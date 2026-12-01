@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EnemyData.gd" id="1_5qvub"]
+
+[resource]
+script = ExtResource("1_5qvub")
+id = "arena_b2_flora"
+nome = "Flora Devoradora"
+max_hp = 980
+ataque = 28
+magia = 38
+defesa = 20
+velocidade = 26
+max_shields = 8
+weaknesses = Array[int]([1, 2, 0])
+sprite_key = "arena_flora"
+exp_reward = 380
+is_boss = true
+boss_title = "Rainha Carnívora"
+boss_scale_multiplier = 2.5
+phase2_hp_ratio = 0.5
+phase2_shields = 10
+phase2_weaknesses = Array[int]([1, 2, 3])
+phase2_heal_amount = 0
+phase2_banner_text = "FLORA EM FLORESCIMENTO — FASE 2!"
+ultimate_charge_text = "⚠ CARREGANDO PÓLEN TÓXICO — QUEBRE OS ESCUDOS! ⚠"
+emissive_phase1_color = Color(0.75, 1, 0.35, 1)
+gold_reward = 650

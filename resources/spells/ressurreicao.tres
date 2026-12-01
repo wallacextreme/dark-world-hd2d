@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SpellData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/SpellData.gd" id="1_ru7gp"]
+
+[resource]
+script = ExtResource("1_ru7gp")
+id = "ressurreicao"
+nome = "Ressurreição"
+descricao = "Luz sagrada revive um aliado caído com 50% de HP (ou cura 40% se vivo)."
+mp_cost = 14
+power_multiplier = 0.5
+element = 1
+category = 4
+target_scope = 2
+hit_count = 1
+debuff_def_turns = 0
+unlock_level = 1
+allowed_heroes = Array[String](["sera"])
+vfx_key = "revive"
+sfx_name = "crystal_heal"

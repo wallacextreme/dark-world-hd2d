@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=3 format=3]
+
+[ext_resource type="Resource" path="res://resources/items/coracao_colosso.tres" id="1_a7s4c"]
+[ext_resource type="Script" path="res://scripts/data/EnemyData.gd" id="2_knqpq"]
+
+[resource]
+script = ExtResource("2_knqpq")
+id = "colosso_magitek"
+nome = "Colosso Magitek MK-IV"
+max_hp = 920
+ataque = 38
+magia = 36
+defesa = 22
+velocidade = 26
+max_shields = 6
+weaknesses = Array[int]([3, 2, 1])
+sprite_key = "colosso_magitek"
+exp_reward = 500
+is_boss = true
+boss_title = "Guardião do Reator Antigo"
+boss_scale_multiplier = 2.6
+phase2_hp_ratio = 0.5
+phase2_shields = 8
+phase2_weaknesses = Array[int]([2, 3, 0])
+phase2_heal_amount = 0
+phase2_banner_text = "SOBRECARGA MAGITEK — FASE 2!"
+ultimate_charge_text = "⚠ CARREGANDO CANHÃO DE ÉTER — QUEBRE OS ESCUDOS! ⚠"
+emissive_phase1_color = Color(0.32, 0.92, 1, 1)
+gold_reward = 1000
+guaranteed_drop = ExtResource("1_a7s4c")

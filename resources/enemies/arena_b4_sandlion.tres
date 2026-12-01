@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EnemyData.gd" id="1_ouawu"]
+
+[resource]
+script = ExtResource("1_ouawu")
+id = "arena_b4_sandlion"
+nome = "Leão-Formiga Abissal"
+max_hp = 1750
+ataque = 48
+magia = 34
+defesa = 28
+velocidade = 31
+max_shields = 12
+weaknesses = Array[int]([1, 2, 0])
+sprite_key = "arena_sandlion"
+exp_reward = 680
+is_boss = true
+boss_title = "Predador Couraçado das Dunas"
+boss_scale_multiplier = 2.7
+phase2_hp_ratio = 0.5
+phase2_shields = 14
+phase2_weaknesses = Array[int]([3, 2])
+phase2_heal_amount = 0
+phase2_banner_text = "TEMPESTADE ABISSAL — FASE 2!"
+ultimate_charge_text = "⚠ CARREGANDO TERREMOTO ABISSAL — QUEBRE OS ESCUDOS! ⚠"
+emissive_phase1_color = Color(0.45, 1, 0.9, 1)
+gold_reward = 1200

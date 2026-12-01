@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="CharacterData" load_steps=4 format=3]
+
+[ext_resource type="Resource" path="res://resources/items/cajado_voltaico.tres" id="1_0e513"]
+[ext_resource type="Resource" path="res://resources/items/anel_hermes.tres" id="2_dwl1d"]
+[ext_resource type="Script" path="res://scripts/data/CharacterData.gd" id="3_wi2vk"]
+
+[resource]
+script = ExtResource("3_wi2vk")
+id = "lyra"
+nome = "Lyra"
+classe = "Maga Rúnica"
+level = 1
+current_exp = 0
+max_hp = 185
+max_mp = 64
+ataque_base = 12
+magia_base = 26
+defesa_base = 12
+velocidade_base = 24
+hp_growth = 18
+mp_growth = 10
+atk_growth = 2
+mag_growth = 5
+def_growth = 2
+vel_growth = 3
+learned_spell_ids = Array[String](["fire", "thunder", "blizzard", "cure"])
+sprite_key = "lyra"
+arma_equipada = ExtResource("1_0e513")
+reliquia_equipada = ExtResource("2_dwl1d")

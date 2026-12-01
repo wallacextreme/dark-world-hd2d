@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SpellData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/SpellData.gd" id="1_spbcr"]
+
+[resource]
+script = ExtResource("1_spbcr")
+id = "furia_glacial"
+nome = "Fúria Glacial"
+descricao = "Explosão de cristais de gelo sobre toda a formação inimiga."
+mp_cost = 15
+power_multiplier = 1.85
+element = 2
+category = 0
+target_scope = 1
+hit_count = 1
+debuff_def_turns = 0
+unlock_level = 3
+allowed_heroes = Array[String](["vael"])
+vfx_key = "glacial_fury"
+sfx_name = "magic_ice"

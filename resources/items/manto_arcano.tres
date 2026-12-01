@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="EquipmentData" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/icons/icon_cloak.png" id="1_thrk0"]
+[ext_resource type="Script" path="res://scripts/data/EquipmentData.gd" id="2_6rjt7"]
+
+[resource]
+script = ExtResource("2_6rjt7")
+id = "manto_arcano"
+nome = "Manto Arcano"
+descricao = "Veste tecida com fios rúnicos que amplia o poder mágico e a defesa."
+slot = 1
+bonus_ataque = 0
+bonus_magia = 12
+bonus_defesa = 8
+bonus_velocidade = 2
+elemento_ataque = 0
+price = 220
+icone = ExtResource("1_thrk0")

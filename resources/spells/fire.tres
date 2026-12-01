@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SpellData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/SpellData.gd" id="1_h28pv"]
+
+[resource]
+script = ExtResource("1_h28pv")
+id = "fire"
+nome = "Fogo"
+descricao = "Lança uma esfera flamejante em um inimigo."
+mp_cost = 6
+power_multiplier = 1.45
+element = 1
+category = 0
+target_scope = 0
+hit_count = 1
+debuff_def_turns = 0
+unlock_level = 1
+allowed_heroes = Array[String](["vael", "lyra"])
+vfx_key = "fire"
+sfx_name = "magic_fire"

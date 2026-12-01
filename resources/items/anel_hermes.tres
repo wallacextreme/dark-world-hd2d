@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="EquipmentData" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/icons/icon_relic.png" id="1_ltkox"]
+[ext_resource type="Script" path="res://scripts/data/EquipmentData.gd" id="2_io881"]
+
+[resource]
+script = ExtResource("2_io881")
+id = "anel_hermes"
+nome = "Anel de Hermes"
+descricao = "Relíquia ancestral que acelera os reflexos e canaliza energia arcana."
+slot = 2
+bonus_ataque = 0
+bonus_magia = 5
+bonus_defesa = 0
+bonus_velocidade = 10
+elemento_ataque = 0
+price = 220
+icone = ExtResource("1_ltkox")

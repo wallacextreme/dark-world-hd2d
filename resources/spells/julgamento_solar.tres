@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SpellData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/SpellData.gd" id="1_t4udr"]
+
+[resource]
+script = ExtResource("1_t4udr")
+id = "julgamento_solar"
+nome = "Julgamento Solar"
+descricao = "Colunas de luz e trovão atingem toda a formação inimiga (2.1x Raio AoE)."
+mp_cost = 18
+power_multiplier = 2.1
+element = 3
+category = 0
+target_scope = 1
+hit_count = 1
+debuff_def_turns = 0
+unlock_level = 3
+allowed_heroes = Array[String](["sera"])
+vfx_key = "solar_judgment"
+sfx_name = "magic_thunder"

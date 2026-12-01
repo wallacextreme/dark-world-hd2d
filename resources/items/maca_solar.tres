@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EquipmentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EquipmentData.gd" id="1_i8j15"]
+
+[resource]
+script = ExtResource("1_i8j15")
+id = "maca_solar"
+nome = "Maça Solar"
+descricao = "Maça consagrada da ordem solar. Canaliza Fogo e amplifica magia sagrada."
+slot = 0
+bonus_ataque = 10
+bonus_magia = 14
+bonus_defesa = 0
+bonus_velocidade = 0
+elemento_ataque = 1
+price = 260

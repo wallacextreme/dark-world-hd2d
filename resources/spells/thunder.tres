@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SpellData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/SpellData.gd" id="1_2bhqb"]
+
+[resource]
+script = ExtResource("1_2bhqb")
+id = "thunder"
+nome = "Trovão"
+descricao = "Invoca um raio vertical de alta voltagem."
+mp_cost = 8
+power_multiplier = 1.6
+element = 3
+category = 0
+target_scope = 0
+hit_count = 1
+debuff_def_turns = 0
+unlock_level = 1
+allowed_heroes = Array[String](["lyra"])
+vfx_key = "thunder"
+sfx_name = "magic_thunder"

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="EquipmentData" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/icons/icon_greatsword.png" id="1_i5133"]
+[ext_resource type="Script" path="res://scripts/data/EquipmentData.gd" id="2_fed38"]
+
+[resource]
+script = ExtResource("2_fed38")
+id = "espada_longa_magitek"
+nome = "Espada Longa Magitek"
+descricao = "Montante pesado de liga Magitek pura com alto impacto físico e guarda reforçada."
+slot = 0
+bonus_ataque = 22
+bonus_magia = 0
+bonus_defesa = 2
+bonus_velocidade = 0
+elemento_ataque = 0
+price = 360
+icone = ExtResource("1_i5133")

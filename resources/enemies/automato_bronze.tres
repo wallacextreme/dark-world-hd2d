@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EnemyData.gd" id="1_ddv82"]
+
+[resource]
+script = ExtResource("1_ddv82")
+id = "automato_bronze"
+nome = "Autômato de Bronze"
+max_hp = 260
+ataque = 34
+magia = 14
+defesa = 26
+velocidade = 16
+max_shields = 4
+weaknesses = Array[int]([3, 1])
+sprite_key = "automato_bronze"
+exp_reward = 180
+is_boss = false
+boss_title = ""
+boss_scale_multiplier = 1.0
+phase2_hp_ratio = 0.5
+phase2_shields = 8
+phase2_weaknesses = Array[int]([])
+phase2_heal_amount = 0
+phase2_banner_text = "SOBRECARGA MAGITEK — FASE 2!"
+ultimate_charge_text = "⚠ CARREGANDO CANHÃO DE ÉTER — QUEBRE OS ESCUDOS! ⚠"
+emissive_phase1_color = Color(0.32, 0.92, 1, 1)
+gold_reward = 175

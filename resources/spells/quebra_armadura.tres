@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SpellData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/SpellData.gd" id="1_7swrt"]
+
+[resource]
+script = ExtResource("1_7swrt")
+id = "quebra_armadura"
+nome = "Golpe Sombrio"
+descricao = "Corte glacial duplo (2 hits Gelo) que reduz a DEF do alvo por 3 turnos."
+mp_cost = 10
+power_multiplier = 0.9
+element = 2
+category = 0
+target_scope = 0
+hit_count = 2
+debuff_def_turns = 3
+unlock_level = 2
+allowed_heroes = Array[String](["kael"])
+vfx_key = "ice"
+sfx_name = "magic_ice"

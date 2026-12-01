@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EnemyData.gd" id="1_hhsix"]
+
+[resource]
+script = ExtResource("1_hhsix")
+id = "arena_b3_drake"
+nome = "Tiranodraco das Cinzas"
+max_hp = 1350
+ataque = 44
+magia = 40
+defesa = 24
+velocidade = 29
+max_shields = 10
+weaknesses = Array[int]([2, 3])
+sprite_key = "arena_drake"
+exp_reward = 520
+is_boss = true
+boss_title = "Soberano Alado de Magma"
+boss_scale_multiplier = 2.7
+phase2_hp_ratio = 0.5
+phase2_shields = 12
+phase2_weaknesses = Array[int]([2, 0])
+phase2_heal_amount = 0
+phase2_banner_text = "FÚRIA DRACÔNICA — FASE 2!"
+ultimate_charge_text = "⚠ CARREGANDO SOPRO VULCÂNICO — QUEBRE OS ESCUDOS! ⚠"
+emissive_phase1_color = Color(1, 0.65, 0.2, 1)
+gold_reward = 900

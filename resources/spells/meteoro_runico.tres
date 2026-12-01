@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SpellData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/SpellData.gd" id="1_vhy35"]
+
+[resource]
+script = ExtResource("1_vhy35")
+id = "meteoro_runico"
+nome = "Meteoro Rúnico"
+descricao = "Invoca um meteoro solar massivo sobre todos os inimigos."
+mp_cost = 22
+power_multiplier = 2.4
+element = 1
+category = 0
+target_scope = 1
+hit_count = 1
+debuff_def_turns = 0
+unlock_level = 4
+allowed_heroes = Array[String](["lyra"])
+vfx_key = "meteor"
+sfx_name = "magic_meteor"

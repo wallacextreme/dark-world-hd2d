@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EnemyData.gd" id="1_r0fys"]
+
+[resource]
+script = ExtResource("1_r0fys")
+id = "arena_b5_leviathan"
+nome = "Tubarão Abissal Cicatrizado"
+max_hp = 2200
+ataque = 54
+magia = 46
+defesa = 30
+velocidade = 34
+max_shields = 14
+weaknesses = Array[int]([3, 1])
+sprite_key = "arena_leviathan"
+exp_reward = 880
+is_boss = true
+boss_title = "Terror dos Mares Profundos"
+boss_scale_multiplier = 2.85
+phase2_hp_ratio = 0.5
+phase2_shields = 16
+phase2_weaknesses = Array[int]([3, 0])
+phase2_heal_amount = 0
+phase2_banner_text = "MARÉ SANGUÍNEA — FASE 2!"
+ultimate_charge_text = "⚠ CARREGANDO VORAGEM ABISSAL — QUEBRE OS ESCUDOS! ⚠"
+emissive_phase1_color = Color(0.32, 0.88, 1, 1)
+gold_reward = 1600

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="EquipmentData" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/icons/icon_ice_sword.png" id="1_ao5b6"]
+[ext_resource type="Script" path="res://scripts/data/EquipmentData.gd" id="2_ulx8u"]
+
+[resource]
+script = ExtResource("2_ulx8u")
+id = "espada_gelo"
+nome = "Espada de Gelo"
+descricao = "Lâmina glacial temperada em cavernas do norte. Concede elemento Gelo aos ataques."
+slot = 0
+bonus_ataque = 12
+bonus_magia = 6
+bonus_defesa = 0
+bonus_velocidade = 2
+elemento_ataque = 2
+price = 240
+icone = ExtResource("1_ao5b6")

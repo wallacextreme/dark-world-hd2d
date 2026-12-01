@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EnemyData.gd" id="1_bvpi4"]
+
+[resource]
+script = ExtResource("1_bvpi4")
+id = "espectro_eter"
+nome = "Espectro do Éter"
+max_hp = 190
+ataque = 16
+magia = 38
+defesa = 15
+velocidade = 28
+max_shields = 3
+weaknesses = Array[int]([1, 2])
+sprite_key = "espectro_eter"
+exp_reward = 165
+is_boss = false
+boss_title = ""
+boss_scale_multiplier = 1.0
+phase2_hp_ratio = 0.5
+phase2_shields = 8
+phase2_weaknesses = Array[int]([])
+phase2_heal_amount = 0
+phase2_banner_text = "SOBRECARGA MAGITEK — FASE 2!"
+ultimate_charge_text = "⚠ CARREGANDO CANHÃO DE ÉTER — QUEBRE OS ESCUDOS! ⚠"
+emissive_phase1_color = Color(0.32, 0.92, 1, 1)
+gold_reward = 155

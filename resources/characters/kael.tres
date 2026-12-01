@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="CharacterData" load_steps=4 format=3]
+
+[ext_resource type="Resource" path="res://resources/items/adagas_sombrias.tres" id="1_g8vcy"]
+[ext_resource type="Resource" path="res://resources/items/tunic_patrulheiro.tres" id="2_tdcx4"]
+[ext_resource type="Script" path="res://scripts/data/CharacterData.gd" id="3_qrlsw"]
+
+[resource]
+script = ExtResource("3_qrlsw")
+id = "kael"
+nome = "Kael"
+classe = "Patrulheiro das Sombras"
+level = 1
+current_exp = 0
+max_hp = 195
+max_mp = 44
+ataque_base = 26
+magia_base = 16
+defesa_base = 16
+velocidade_base = 36
+hp_growth = 22
+mp_growth = 6
+atk_growth = 4
+mag_growth = 2
+def_growth = 2
+vel_growth = 4
+learned_spell_ids = Array[String](["chuva_adagas"])
+sprite_key = "kael"
+arma_equipada = ExtResource("1_g8vcy")
+armadura_equipada = ExtResource("2_tdcx4")

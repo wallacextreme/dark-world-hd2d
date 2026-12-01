@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="EquipmentData" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/icons/icon_thorn_cloak.png" id="1_5r6gm"]
+[ext_resource type="Script" path="res://scripts/data/EquipmentData.gd" id="2_26xya"]
+
+[resource]
+script = ExtResource("2_26xya")
+id = "manto_espinhos"
+nome = "Manto de Espinhos Rúnicos"
+descricao = "Veste tecida com vinhas encantadas da Flora Devoradora."
+slot = 1
+bonus_ataque = 0
+bonus_magia = 16
+bonus_defesa = 18
+bonus_velocidade = 5
+elemento_ataque = 0
+price = 750
+icone = ExtResource("1_5r6gm")

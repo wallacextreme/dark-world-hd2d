@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SpellData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/SpellData.gd" id="1_004at"]
+
+[resource]
+script = ExtResource("1_004at")
+id = "tempestade_arcana"
+nome = "Tempestade Arcana"
+descricao = "Múltiplos raios atingem todos os inimigos 2 vezes."
+mp_cost = 16
+power_multiplier = 1.15
+element = 3
+category = 0
+target_scope = 1
+hit_count = 2
+debuff_def_turns = 0
+unlock_level = 3
+allowed_heroes = Array[String](["lyra"])
+vfx_key = "arcane_storm"
+sfx_name = "magic_thunder"

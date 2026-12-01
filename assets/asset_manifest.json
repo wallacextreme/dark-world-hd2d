@@ -1,0 +1,318 @@
+{
+  "vael": {
+    "path": "res://assets/sprites/vael_sheet.png",
+    "width": 256,
+    "height": 320,
+    "frame_w": 64,
+    "frame_h": 64,
+    "hframes": 4,
+    "vframes": 5,
+    "rows": {
+      "idle": 0,
+      "walk": 1,
+      "attack": 2,
+      "cast": 3,
+      "hit": 4
+    }
+  },
+  "lyra": {
+    "path": "res://assets/sprites/lyra_sheet.png",
+    "width": 256,
+    "height": 320,
+    "frame_w": 64,
+    "frame_h": 64,
+    "hframes": 4,
+    "vframes": 5,
+    "rows": {
+      "idle": 0,
+      "walk": 1,
+      "attack": 2,
+      "cast": 3,
+      "hit": 4
+    }
+  },
+  "npc_villager": {
+    "path": "res://assets/sprites/npc_villager_sheet.png",
+    "width": 256,
+    "height": 128,
+    "frame_w": 64,
+    "frame_h": 64,
+    "hframes": 4,
+    "vframes": 2,
+    "rows": {
+      "idle": 0,
+      "walk": 1
+    }
+  },
+  "npc_guard": {
+    "path": "res://assets/sprites/npc_guard_sheet.png",
+    "width": 256,
+    "height": 128,
+    "frame_w": 64,
+    "frame_h": 64,
+    "hframes": 4,
+    "vframes": 2,
+    "rows": {
+      "idle": 0,
+      "walk": 1
+    }
+  },
+  "soldado_imperial": {
+    "path": "res://assets/sprites/soldado_imperial_sheet.png",
+    "width": 256,
+    "height": 320,
+    "frame_w": 64,
+    "frame_h": 64,
+    "hframes": 4,
+    "vframes": 5,
+    "rows": {
+      "idle": 0,
+      "walk": 1,
+      "attack": 2,
+      "cast": 3,
+      "hit": 4
+    }
+  },
+  "lobo_magitek": {
+    "path": "res://assets/sprites/lobo_magitek_sheet.png",
+    "emissive_path": "res://assets/sprites/lobo_magitek_emissive.png",
+    "width": 256,
+    "height": 320,
+    "frame_w": 64,
+    "frame_h": 64,
+    "hframes": 4,
+    "vframes": 5,
+    "rows": {
+      "idle": 0,
+      "walk": 1,
+      "attack": 2,
+      "cast": 3,
+      "hit": 4
+    }
+  },
+  "colosso_magitek": {
+    "path": "res://assets/sprites/colosso_magitek_sheet.png",
+    "emissive_path": "res://assets/sprites/colosso_magitek_emissive.png",
+    "width": 512,
+    "height": 512,
+    "frame_w": 128,
+    "frame_h": 128,
+    "hframes": 4,
+    "vframes": 4,
+    "rows": {
+      "idle": 0,
+      "attack": 1,
+      "charge": 2,
+      "hit": 3
+    }
+  },
+  "arqueiro_imperial": {
+    "path": "res://assets/sprites/arqueiro_imperial_sheet.png",
+    "width": 256,
+    "height": 320,
+    "frame_w": 64,
+    "frame_h": 64,
+    "hframes": 4,
+    "vframes": 5,
+    "rows": {
+      "idle": 0,
+      "walk": 1,
+      "attack": 2,
+      "cast": 3,
+      "hit": 4
+    }
+  },
+  "mago_sombrio": {
+    "path": "res://assets/sprites/mago_sombrio_sheet.png",
+    "width": 256,
+    "height": 320,
+    "frame_w": 64,
+    "frame_h": 64,
+    "hframes": 4,
+    "vframes": 5,
+    "rows": {
+      "idle": 0,
+      "walk": 1,
+      "attack": 2,
+      "cast": 3,
+      "hit": 4
+    }
+  },
+  "automato_bronze": {
+    "path": "res://assets/sprites/automato_bronze_sheet.png",
+    "width": 256,
+    "height": 320,
+    "frame_w": 64,
+    "frame_h": 64,
+    "hframes": 4,
+    "vframes": 5,
+    "rows": {
+      "idle": 0,
+      "walk": 1,
+      "attack": 2,
+      "cast": 3,
+      "hit": 4
+    }
+  },
+  "espectro_eter": {
+    "path": "res://assets/sprites/espectro_eter_sheet.png",
+    "width": 256,
+    "height": 320,
+    "frame_w": 64,
+    "frame_h": 64,
+    "hframes": 4,
+    "vframes": 5,
+    "rows": {
+      "idle": 0,
+      "walk": 1,
+      "attack": 2,
+      "cast": 3,
+      "hit": 4
+    },
+    "emissive_path": "res://assets/sprites/espectro_eter_emissive.png"
+  },
+  "arena_behemoth": {
+    "path": "res://assets/sprites/arena_behemoth_sheet.png",
+    "emissive_path": "res://assets/sprites/arena_behemoth_emissive.png",
+    "frame_w": 128,
+    "frame_h": 128,
+    "hframes": 4,
+    "vframes": 4,
+    "rows": {
+      "idle": 0,
+      "walk": 0,
+      "attack": 1,
+      "cast": 2,
+      "charge": 2,
+      "hit": 3
+    }
+  },
+  "arena_flora": {
+    "path": "res://assets/sprites/arena_flora_sheet.png",
+    "emissive_path": "res://assets/sprites/arena_flora_emissive.png",
+    "frame_w": 128,
+    "frame_h": 128,
+    "hframes": 4,
+    "vframes": 4,
+    "rows": {
+      "idle": 0,
+      "walk": 0,
+      "attack": 1,
+      "cast": 2,
+      "charge": 2,
+      "hit": 3
+    }
+  },
+  "arena_spore": {
+    "path": "res://assets/sprites/arena_spore_sheet.png",
+    "emissive_path": "res://assets/sprites/arena_spore_emissive.png",
+    "frame_w": 64,
+    "frame_h": 64,
+    "hframes": 4,
+    "vframes": 4,
+    "rows": {
+      "idle": 0,
+      "walk": 0,
+      "attack": 1,
+      "cast": 2,
+      "charge": 2,
+      "hit": 3
+    }
+  },
+  "arena_drake": {
+    "path": "res://assets/sprites/arena_drake_sheet.png",
+    "emissive_path": "res://assets/sprites/arena_drake_emissive.png",
+    "frame_w": 128,
+    "frame_h": 128,
+    "hframes": 4,
+    "vframes": 4,
+    "rows": {
+      "idle": 0,
+      "walk": 0,
+      "attack": 1,
+      "cast": 2,
+      "charge": 2,
+      "hit": 3
+    }
+  },
+  "arena_sandlion": {
+    "path": "res://assets/sprites/arena_sandlion_sheet.png",
+    "emissive_path": "res://assets/sprites/arena_sandlion_emissive.png",
+    "frame_w": 128,
+    "frame_h": 128,
+    "hframes": 4,
+    "vframes": 4,
+    "rows": {
+      "idle": 0,
+      "walk": 0,
+      "attack": 1,
+      "cast": 2,
+      "charge": 2,
+      "hit": 3
+    }
+  },
+  "arena_leviathan": {
+    "path": "res://assets/sprites/arena_leviathan_sheet.png",
+    "emissive_path": "res://assets/sprites/arena_leviathan_emissive.png",
+    "frame_w": 128,
+    "frame_h": 128,
+    "hframes": 4,
+    "vframes": 4,
+    "rows": {
+      "idle": 0,
+      "walk": 0,
+      "attack": 1,
+      "cast": 2,
+      "charge": 2,
+      "hit": 3
+    }
+  },
+  "arena_phoenix": {
+    "path": "res://assets/sprites/arena_phoenix_sheet.png",
+    "emissive_path": "res://assets/sprites/arena_phoenix_emissive.png",
+    "frame_w": 128,
+    "frame_h": 128,
+    "hframes": 4,
+    "vframes": 4,
+    "rows": {
+      "idle": 0,
+      "walk": 0,
+      "attack": 1,
+      "cast": 2,
+      "charge": 2,
+      "hit": 3
+    }
+  },
+  "kael": {
+    "path": "res://assets/sprites/kael_sheet.png",
+    "width": 256,
+    "height": 320,
+    "frame_w": 64,
+    "frame_h": 64,
+    "hframes": 4,
+    "vframes": 5,
+    "rows": {
+      "idle": 0,
+      "walk": 1,
+      "attack": 2,
+      "cast": 3,
+      "hit": 4
+    }
+  },
+  "sera": {
+    "path": "res://assets/sprites/sera_sheet.png",
+    "width": 256,
+    "height": 320,
+    "frame_w": 64,
+    "frame_h": 64,
+    "hframes": 4,
+    "vframes": 5,
+    "rows": {
+      "idle": 0,
+      "walk": 1,
+      "attack": 2,
+      "cast": 3,
+      "hit": 4
+    }
+  }
+}

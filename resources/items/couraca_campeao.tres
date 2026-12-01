@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="EquipmentData" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/icons/icon_champion_cuirass.png" id="1_xukbi"]
+[ext_resource type="Script" path="res://scripts/data/EquipmentData.gd" id="2_2cks4"]
+
+[resource]
+script = ExtResource("2_2cks4")
+id = "couraca_campeao"
+nome = "Couraça do Campeão"
+descricao = "Armadura dourada forjada para lendas invictas do Coliseu."
+slot = 1
+bonus_ataque = 10
+bonus_magia = 10
+bonus_defesa = 30
+bonus_velocidade = 0
+elemento_ataque = 0
+price = 1600
+icone = ExtResource("1_xukbi")

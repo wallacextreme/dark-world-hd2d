@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EquipmentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EquipmentData.gd" id="1_gk2av"]
+
+[resource]
+script = ExtResource("1_gk2av")
+id = "adagas_sombrias"
+nome = "Adagas Sombrias"
+descricao = "Par de lâminas gêmeas balanceadas para golpes rápidos de Kael."
+slot = 0
+bonus_ataque = 13
+bonus_magia = 0
+bonus_defesa = 0
+bonus_velocidade = 8
+elemento_ataque = 0
+price = 240

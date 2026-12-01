@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="EquipmentData" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/icons/icon_eclipse_blade.png" id="1_xe5ro"]
+[ext_resource type="Script" path="res://scripts/data/EquipmentData.gd" id="2_s2t8c"]
+
+[resource]
+script = ExtResource("2_s2t8c")
+id = "lamina_eclipse"
+nome = "Lâmina do Eclipse"
+descricao = "Espada lendária forjada no auge do império antigo. Canaliza chamas solares."
+slot = 0
+bonus_ataque = 30
+bonus_magia = 12
+bonus_defesa = 0
+bonus_velocidade = 6
+elemento_ataque = 1
+price = 900
+icone = ExtResource("1_xe5ro")

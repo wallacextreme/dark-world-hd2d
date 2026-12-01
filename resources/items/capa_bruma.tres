@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="EquipmentData" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/icons/icon_mist_cloak.png" id="1_un2gt"]
+[ext_resource type="Script" path="res://scripts/data/EquipmentData.gd" id="2_rn2kk"]
+
+[resource]
+script = ExtResource("2_rn2kk")
+id = "capa_bruma"
+nome = "Capa da Bruma"
+descricao = "Capa encantada leve como névoa noturna. Concede grande agilidade e esquiva."
+slot = 1
+bonus_ataque = 0
+bonus_magia = 0
+bonus_defesa = 10
+bonus_velocidade = 10
+elemento_ataque = 0
+price = 300
+icone = ExtResource("1_un2gt")

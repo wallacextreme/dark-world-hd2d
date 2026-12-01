@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="EquipmentData" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/icons/icon_staff.png" id="1_8gsid"]
+[ext_resource type="Script" path="res://scripts/data/EquipmentData.gd" id="2_hqmab"]
+
+[resource]
+script = ExtResource("2_hqmab")
+id = "cajado_voltaico"
+nome = "Cajado Voltaico"
+descricao = "Cajado rúnico carregado com éter elétrico. Concede elemento Raio aos ataques."
+slot = 0
+bonus_ataque = 6
+bonus_magia = 18
+bonus_defesa = 0
+bonus_velocidade = 0
+elemento_ataque = 3
+price = 260
+icone = ExtResource("1_8gsid")

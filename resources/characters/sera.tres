@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="CharacterData" load_steps=4 format=3]
+
+[ext_resource type="Resource" path="res://resources/items/maca_solar.tres" id="1_mh6hj"]
+[ext_resource type="Resource" path="res://resources/items/vestes_solares.tres" id="2_onk8h"]
+[ext_resource type="Script" path="res://scripts/data/CharacterData.gd" id="3_4pcwm"]
+
+[resource]
+script = ExtResource("3_4pcwm")
+id = "sera"
+nome = "Sera"
+classe = "Paladina Solar"
+level = 1
+current_exp = 0
+max_hp = 225
+max_mp = 72
+ataque_base = 18
+magia_base = 30
+defesa_base = 24
+velocidade_base = 22
+hp_growth = 25
+mp_growth = 9
+atk_growth = 2
+mag_growth = 4
+def_growth = 3
+vel_growth = 2
+learned_spell_ids = Array[String](["cure", "ressurreicao"])
+sprite_key = "sera"
+arma_equipada = ExtResource("1_mh6hj")
+armadura_equipada = ExtResource("2_onk8h")

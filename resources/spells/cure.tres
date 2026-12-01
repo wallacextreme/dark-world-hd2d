@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SpellData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/SpellData.gd" id="1_3ksnd"]
+
+[resource]
+script = ExtResource("1_3ksnd")
+id = "cure"
+nome = "Cura"
+descricao = "Restaura HP de toda a party com luz vital."
+mp_cost = 7
+power_multiplier = 2.1
+element = 0
+category = 1
+target_scope = 3
+hit_count = 1
+debuff_def_turns = 0
+unlock_level = 1
+allowed_heroes = Array[String](["lyra"])
+vfx_key = "cure"
+sfx_name = "magic_heal"

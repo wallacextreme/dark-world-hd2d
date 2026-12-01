@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SpellData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/SpellData.gd" id="1_7ynnr"]
+
+[resource]
+script = ExtResource("1_7ynnr")
+id = "chama_fenix"
+nome = "Chama da Fênix"
+descricao = "Explosão solar (2.8x Fogo AoE) que cura 35% do HP de toda a party!"
+mp_cost = 26
+power_multiplier = 2.8
+element = 1
+category = 0
+target_scope = 1
+hit_count = 1
+debuff_def_turns = 0
+unlock_level = 99
+allowed_heroes = Array[String](["vael", "lyra"])
+vfx_key = "phoenix_flame"
+sfx_name = "phoenix_cry"

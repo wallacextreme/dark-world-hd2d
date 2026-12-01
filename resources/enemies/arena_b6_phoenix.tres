@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EnemyData.gd" id="1_q2fiu"]
+
+[resource]
+script = ExtResource("1_q2fiu")
+id = "arena_b6_phoenix"
+nome = "Soltravi, A Fênix Eterna"
+max_hp = 2900
+ataque = 58
+magia = 60
+defesa = 32
+velocidade = 38
+max_shields = 16
+weaknesses = Array[int]([2, 3])
+sprite_key = "arena_phoenix"
+exp_reward = 1500
+is_boss = true
+boss_title = "Campeã Solar Imortal"
+boss_scale_multiplier = 3.0
+phase2_hp_ratio = 0.5
+phase2_shields = 18
+phase2_weaknesses = Array[int]([2, 3, 0])
+phase2_heal_amount = 400
+phase2_banner_text = "RENASCIMENTO SOLAR — FASE 2 (+400 HP)!"
+ultimate_charge_text = "⚠ CARREGANDO SUPERNOVA SOLAR — QUEBRE OS ESCUDOS! ⚠"
+emissive_phase1_color = Color(1, 0.65, 0.2, 1)
+gold_reward = 3000

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EquipmentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EquipmentData.gd" id="1_r5ot1"]
+
+[resource]
+script = ExtResource("1_r5ot1")
+id = "vestes_solares"
+nome = "Vestes Solares"
+descricao = "Manto clerical entrelaçado com fios dourados de proteção mágica."
+slot = 1
+bonus_ataque = 0
+bonus_magia = 6
+bonus_defesa = 13
+bonus_velocidade = 0
+elemento_ataque = 0
+price = 250

@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="CharacterData" load_steps=4 format=3]
+
+[ext_resource type="Resource" path="res://resources/items/lamina_runica.tres" id="1_u5xua"]
+[ext_resource type="Resource" path="res://resources/items/cota_magitek.tres" id="2_v3vxo"]
+[ext_resource type="Script" path="res://scripts/data/CharacterData.gd" id="3_7xxfg"]
+
+[resource]
+script = ExtResource("3_7xxfg")
+id = "vael"
+nome = "Vael"
+classe = "Cavaleiro Magitek"
+level = 1
+current_exp = 0
+max_hp = 240
+max_mp = 36
+ataque_base = 22
+magia_base = 14
+defesa_base = 16
+velocidade_base = 20
+hp_growth = 28
+mp_growth = 5
+atk_growth = 4
+mag_growth = 2
+def_growth = 3
+vel_growth = 2
+learned_spell_ids = Array[String](["fire", "corte_flamejante"])
+sprite_key = "vael"
+arma_equipada = ExtResource("1_u5xua")
+armadura_equipada = ExtResource("2_v3vxo")

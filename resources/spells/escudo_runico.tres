@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SpellData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/SpellData.gd" id="1_jr3sp"]
+
+[resource]
+script = ExtResource("1_jr3sp")
+id = "escudo_runico"
+nome = "Escudo Rúnico"
+descricao = "Envolve toda a party com +35% DEF por 3 turnos."
+mp_cost = 9
+power_multiplier = 1.35
+element = 0
+category = 2
+target_scope = 3
+hit_count = 1
+debuff_def_turns = 0
+unlock_level = 2
+allowed_heroes = Array[String](["vael"])
+vfx_key = "buff_shield"
+sfx_name = "magic_buff"

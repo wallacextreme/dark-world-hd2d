@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="EquipmentData" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/icons/icon_arena_axe.png" id="1_avk8u"]
+[ext_resource type="Script" path="res://scripts/data/EquipmentData.gd" id="2_42viv"]
+
+[resource]
+script = ExtResource("2_42viv")
+id = "machado_gladiador"
+nome = "Machado do Gladiador"
+descricao = "Machado pesado da arena de Valenfort. Eleva drasticamente o poder físico e a guarda."
+slot = 0
+bonus_ataque = 24
+bonus_magia = 0
+bonus_defesa = 6
+bonus_velocidade = 0
+elemento_ataque = 0
+price = 600
+icone = ExtResource("1_avk8u")

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EquipmentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EquipmentData.gd" id="1_3bu6d"]
+
+[resource]
+script = ExtResource("1_3bu6d")
+id = "amuleto_erudito"
+nome = "Amuleto do Erudito"
+descricao = "Relíquia antiga entregue por Orin após decifrar os segredos das Ruínas Magitek."
+slot = 2
+bonus_ataque = 0
+bonus_magia = 12
+bonus_defesa = 12
+bonus_velocidade = 6
+elemento_ataque = 0
+price = 450
