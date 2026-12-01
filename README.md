@@ -3,11 +3,11 @@
 [![Godot Engine](https://img.shields.io/badge/Godot-4.4.1%20Forward%2B-478CBF?logo=godotengine&logoColor=white)](https://godotengine.org/)
 [![Blender](https://img.shields.io/badge/Blender-5.3%20Diorama%203D-E87D0D?logo=blender&logoColor=white)](https://www.blender.org/)
 [![License: Open Assets](https://img.shields.io/badge/Assets-CC0%20%2F%20CC--BY--SA%20%2F%20OGA--BY-2EA44F)](#cr%C3%A9ditos--licen%C3%A7as-de-assets)
-[![QA Gates](https://img.shields.io/badge/QA%20Gates-9%20Suites%20Passing-brightgreen)](#como-auditar--rodar-os-testes-automatizados-ai--qa)
+[![QA Gates](https://img.shields.io/badge/QA%20Gates-10%20Suites%20Passing-brightgreen)](#como-auditar--rodar-os-testes-automatizados-ai--qa)
 
 Vertical Slice **JRPG HD-2D** desenvolvido do zero em **Godot 4.4.1 (Forward+)**, combinando sprites pixel art billboarded em dioramas 3D com iluminação volumétrica, *tilt-shift* Depth of Field, shaders customizados e combate tático ATB com sistema de **Fraquezas / BREAK / Limit Break**.
 
-> **[Download da Demo Jogável para Windows (.exe Standalone — v1.0.0)](https://github.com/wallacextreme/dark-world-hd2d/releases/latest)**
+> **[Download da Demo Jogável para Windows (.exe Standalone — v1.1.0)](https://github.com/wallacextreme/dark-world-hd2d/releases/latest)**
 > *(Pacote portátil com `.pck` embutido — basta extrair o `.zip` e executar `DarkWorldHD2D.exe`, sem necessidade de instalar a Godot.)*
 
 ---
@@ -58,6 +58,8 @@ Vertical Slice **JRPG HD-2D** desenvolvido do zero em **Godot 4.4.1 (Forward+)**
 
 | Tecla | Ação |
 | :--- | :--- |
+| Clique Esquerdo | Confirmar / Avançar diálogo / Interagir com NPC, Porta, Baú próximo / Clicar direto no alvo 3D em batalha |
+| Clique Direito | Voltar / Cancelar / Fechar menu |
 | `W A S D` / `Setas` | Movimentar a party / Navegar nos menus |
 | `Enter` / `Espaço` / `Z` | Interagir (NPCs, Baús, Alavancas, Cristais, Portas) / Confirmar |
 | `Esc` / `X` | Cancelar / Fechar menus / Menu de Pausa |
@@ -104,8 +106,11 @@ godot --path .
 # Rodar a suíte E2E do Sprint 8 (party 4 heróis, seguidores, diálogo, quests, combate REVIVE, Save/Load)
 godot --path . -- --qa-gate=15
 
+# Hotfix v1.1 (UI alto contraste, magias da Lyra, mouse completo, prompt 3D único)
+godot --path . -- --qa-gate=16
+
 # Rodar gates de regressão anteriores (Sprint 1..7 + Coliseu)
-foreach ($g in 6,8,9,10,11,12,13,14,15) {
+foreach ($g in 6,8,9,10,11,12,13,14,15,16) {
     godot --path . -- --qa-gate=$g
     if ($LASTEXITCODE -ne 0) { throw "QA Gate $g falhou!" }
 }
