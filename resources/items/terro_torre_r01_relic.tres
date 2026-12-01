@@ -1,18 +1,18 @@
 [gd_resource type="Resource" script_class="EquipmentData" load_steps=3 format=3]
 
-[ext_resource type="Texture2D" path="res://assets/icons/icon_terro_torre_r01.png" id="1_ict1"]
-[ext_resource type="Script" path="res://scripts/data/EquipmentData.gd" id="2_eqsc"]
+[ext_resource type="Texture2D" path="res://assets/icons/icon_terro_torre_r01.png" id="1_34ef5"]
+[ext_resource type="Script" path="res://scripts/data/EquipmentData.gd" id="2_o6qgv"]
 
 [resource]
-script = ExtResource("2_eqsc")
+script = ExtResource("2_o6qgv")
 id = "terro_torre_r01_relic"
-nome = "Selo do Portão de Bronze"
-descricao = "Insígnia celestial forjada pelo Colosso de Bronze no 10º andar da Torre."
+nome = "Selo do Portão Solar"
+descricao = "Selo do Portão Solar — Conquistada ao derrotar Colosso de Bronze (Andar 10 de A Torre)."
 slot = 2
-bonus_ataque = 4
-bonus_magia = 14
-bonus_defesa = 12
-bonus_velocidade = 6
-elemento_ataque = 0
-price = 1150
-icone = ExtResource("1_ict1")
+bonus_ataque = 10
+bonus_magia = 10
+bonus_defesa = 10
+bonus_velocidade = 7
+elemento_ataque = 1
+price = 1420
+icone = ExtResource("1_34ef5")

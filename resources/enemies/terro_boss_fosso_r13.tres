@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EnemyData.gd" id="1_e7kc5"]
+
+[resource]
+script = ExtResource("1_e7kc5")
+id = "terro_boss_fosso_r13"
+nome = "Núcleo Quimérico"
+max_hp = 5130
+ataque = 94
+magia = 90
+defesa = 54
+velocidade = 27
+max_shields = 9
+weaknesses = Array[int]([2, 3, 0])
+sprite_key = "arena_behemoth"
+exp_reward = 2060
+is_boss = true
+boss_title = "Cérebro Visceral do Labirinto Vivo"
+boss_scale_multiplier = 2.925
+phase2_hp_ratio = 0.5
+phase2_shields = 12
+phase2_weaknesses = Array[int]([1, 2, 0])
+phase2_heal_amount = 150
+phase2_banner_text = "LABIRINTO VIVO — FASE 2!"
+ultimate_charge_text = "⚠ NÚCLEO QUIMÉRICO CARREGANDO GOLPE DEVASTADOR! ⚠"
+emissive_phase1_color = Color(1, 0.360784, 0.486275, 1)
+gold_reward = 2640

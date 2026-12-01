@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EnemyData.gd" id="1_ppgjj"]
+
+[resource]
+script = ExtResource("1_ppgjj")
+id = "terro_boss_torre_r08"
+nome = "Grifo Tempestuoso"
+max_hp = 3430
+ataque = 69
+magia = 65
+defesa = 39
+velocidade = 24
+max_shields = 7
+weaknesses = Array[int]([1, 2, 3])
+sprite_key = "arena_phoenix"
+exp_reward = 1360
+is_boss = true
+boss_title = "Senhor das Pontes do Vento"
+boss_scale_multiplier = 2.8
+phase2_hp_ratio = 0.5
+phase2_shields = 10
+phase2_weaknesses = Array[int]([0, 1, 3])
+phase2_heal_amount = 0
+phase2_banner_text = "PONTES DO VENTO — FASE 2!"
+ultimate_charge_text = "⚠ GRIFO TEMPESTUOSO CARREGANDO GOLPE DEVASTADOR! ⚠"
+emissive_phase1_color = Color(1, 1, 1, 1)
+gold_reward = 1740

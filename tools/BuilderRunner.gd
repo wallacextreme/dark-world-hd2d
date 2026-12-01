@@ -36,6 +36,9 @@ func _ready() -> void:
 	if target == "terro_floor" or target == "terro_all":
 		var btf: Variant = load("res://tools/build_terro_floor_scene.gd").new()
 		btf.call("run")
+	if target == "terro_resources" or target == "terro_all":
+		var btr: Variant = load("res://tools/build_terro_300_resources.gd")
+		btr.call("build")
 	if target == "main_world" or target == "all" or target == "all_4" or target == "sprint3":
 		var bw: Variant = load("res://tools/build_main_world.gd").new()
 		bw.call("run")

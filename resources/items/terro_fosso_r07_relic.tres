@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="EquipmentData" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/icons/icon_terro_fosso_r01.png" id="1_5pety"]
+[ext_resource type="Script" path="res://scripts/data/EquipmentData.gd" id="2_82llw"]
+
+[resource]
+script = ExtResource("2_82llw")
+id = "terro_fosso_r07_relic"
+nome = "Lâmina Basáltica"
+descricao = "Lâmina Basáltica — Conquistada ao derrotar Ignisaur Cinzento (Andar 70 de O Fosso)."
+slot = 2
+bonus_ataque = 20
+bonus_magia = 20
+bonus_defesa = 19
+bonus_velocidade = 11
+elemento_ataque = 3
+price = 3940
+icone = ExtResource("1_5pety")

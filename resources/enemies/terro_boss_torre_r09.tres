@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EnemyData.gd" id="1_frbp2"]
+
+[resource]
+script = ExtResource("1_frbp2")
+id = "terro_boss_torre_r09"
+nome = "Querubim Luminar"
+max_hp = 3770
+ataque = 74
+magia = 70
+defesa = 42
+velocidade = 25
+max_shields = 8
+weaknesses = Array[int]([2, 3, 0])
+sprite_key = "colosso_magitek"
+exp_reward = 1500
+is_boss = true
+boss_title = "Paladino Alado da Catedral de Luz"
+boss_scale_multiplier = 2.825
+phase2_hp_ratio = 0.5
+phase2_shields = 11
+phase2_weaknesses = Array[int]([1, 2, 0])
+phase2_heal_amount = 0
+phase2_banner_text = "CATEDRAL DE LUZ — FASE 2!"
+ultimate_charge_text = "⚠ QUERUBIM LUMINAR CARREGANDO GOLPE DEVASTADOR! ⚠"
+emissive_phase1_color = Color(1, 0.941176, 0.658824, 1)
+gold_reward = 1920

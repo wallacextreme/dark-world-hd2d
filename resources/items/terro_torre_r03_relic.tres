@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="EquipmentData" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/icons/icon_terro_torre_weapon.png" id="1_gsbva"]
+[ext_resource type="Script" path="res://scripts/data/EquipmentData.gd" id="2_xpb33"]
+
+[resource]
+script = ExtResource("2_xpb33")
+id = "terro_torre_r03_relic"
+nome = "Grimório Infinito"
+descricao = "Grimório Infinito — Conquistada ao derrotar Bibliotecário Eterno (Andar 30 de A Torre)."
+slot = 0
+bonus_ataque = 16
+bonus_magia = 10
+bonus_defesa = 3
+bonus_velocidade = 5
+elemento_ataque = 3
+price = 2260
+icone = ExtResource("1_gsbva")

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="EquipmentData" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/icons/icon_terro_torre_armor.png" id="1_jj0xv"]
+[ext_resource type="Script" path="res://scripts/data/EquipmentData.gd" id="2_7bdcv"]
+
+[resource]
+script = ExtResource("2_7bdcv")
+id = "terro_torre_r08_relic"
+nome = "Astrolábio Estelar"
+descricao = "Astrolábio Estelar — Conquistada ao derrotar Grifo Tempestuoso (Andar 80 de A Torre)."
+slot = 1
+bonus_ataque = 7
+bonus_magia = 8
+bonus_defesa = 28
+bonus_velocidade = 6
+elemento_ataque = 0
+price = 4360
+icone = ExtResource("1_jj0xv")

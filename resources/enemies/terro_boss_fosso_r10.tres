@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EnemyData.gd" id="1_li1q3"]
+
+[resource]
+script = ExtResource("1_li1q3")
+id = "terro_boss_fosso_r10"
+nome = "Arauto da Fenda"
+max_hp = 4110
+ataque = 79
+magia = 75
+defesa = 45
+velocidade = 26
+max_shields = 8
+weaknesses = Array[int]([3, 0, 1])
+sprite_key = "arena_sandlion"
+exp_reward = 1640
+is_boss = true
+boss_title = "Quimera do Abismo Corrompido"
+boss_scale_multiplier = 2.85
+phase2_hp_ratio = 0.5
+phase2_shields = 11
+phase2_weaknesses = Array[int]([2, 3, 1])
+phase2_heal_amount = 150
+phase2_banner_text = "ABISMO CORROMPIDO — FASE 2!"
+ultimate_charge_text = "⚠ ARAUTO DA FENDA CARREGANDO GOLPE DEVASTADOR! ⚠"
+emissive_phase1_color = Color(1, 0.231373, 0.603922, 1)
+gold_reward = 2100

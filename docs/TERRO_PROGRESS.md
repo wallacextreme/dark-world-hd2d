@@ -14,13 +14,34 @@
 | **Sessão 1** | **1** | Arquitetura & Contratos de Dados (`scripts/terro/`) | ✅ Concluída | **Gate 1 APROVADO** (`TERRO GATE 1 PASSED WITH 0 ERRORS.`) | `2d10f7d` |
 | **Sessão 2** | **2** | Hub do Santuário de Terro & Integração WorldMap | ✅ Concluída | **Gate 2 APROVADO** (`--qa-gate=17`, `terro_sanctuary.png`) | `ae1fe43` |
 | **Sessão 2** | **3** | Motor Procedural Híbrido 3D & Kits Modulares | ✅ Concluída | **Gate 3 APROVADO** (`terro_qa_gate3.gd` 300/300 + 200 seeds + `--qa-gate=17`) | `294e33c` |
-| **Sessão 3** | **4** | Primeira Região do Fosso (Níveis 1–10 + Chefe R1) | ✅ Concluída | **Gate 4 APROVADO** (`--qa-gate=18`, `terro_fosso_floor_005.png`, `terro_fosso_boss_010.png`) | Etapa 4 commit |
-| **Sessão 3** | **5** | Primeira Região da Torre (Níveis 1–10 + Bênçãos + Chefe R1) | ✅ Concluída | **Gate 5 APROVADO** (`--qa-gate=18`, `terro_torre_floor_005.png`, `terro_torre_boss_010.png`) | Etapa 5 commit |
-| **Sessão 4** | **6** | Integração Aditiva com BattleManager & Modificadores | ⏳ Próxima | Gate 6 | — |
-| **Sessão 4** | **7** | Progressão Completa 300 Níveis, 30 Chefes & Recompensas | ⏳ Pendente | Gate 7 | — |
-| Sessão 5 | 8 | SaveManager v1→v2 Seguro, Atomicidade & Checkpoints | ⏳ Pendente | Gate 8 | — |
-| Sessão 5 | 9 | Polimento Visual HD-2D, Áudio & Presets Ultra/Leve | ⏳ Pendente | Gate 9 | — |
+| **Sessão 3** | **4** | Primeira Região do Fosso (Níveis 1–10 + Chefe R1) | ✅ Concluída | **Gate 4 APROVADO** (`--qa-gate=18`, `terro_fosso_floor_005.png`, `terro_fosso_boss_010.png`) | `349b95a` |
+| **Sessão 3** | **5** | Primeira Região da Torre (Níveis 1–10 + Bênçãos + Chefe R1) | ✅ Concluída | **Gate 5 APROVADO** (`--qa-gate=18`, `terro_torre_floor_005.png`, `terro_torre_boss_010.png`) | `02a6de4` |
+| **Sessão 4** | **6** | Integração Aditiva com BattleManager & Modificadores | ✅ Concluída | **Gate 6 APROVADO** (`terro_qa_gate6_7.gd` + `--qa-gate=19`) | `0ec3776` |
+| **Sessão 4** | **7** | Progressão Completa 300 Níveis, 30 Chefes & Recompensas | ✅ Concluída | **Gate 7 APROVADO** (`terro_qa_gate6_7.gd` 300/300 + 30/30 + `--qa-gate=19` screenshots) | HEAD (Etapa 7) |
+| **Sessão 5** | **8** | SaveManager v1→v2 Seguro, Atomicidade & Checkpoints | ⏳ Próxima | Gate 8 | — |
+| **Sessão 5** | **9** | Polimento Visual HD-2D, Áudio & Presets Ultra/Leve | ⏳ Pendente | Gate 9 | — |
 | Sessão 6 | 10 | QA Final, Screenshots, Exportação `.exe` & Relatório | ⏳ Pendente | Gate 10 | — |
+
+---
+
+## Detalhamento — Sessão 4 (Concluída)
+
+### ETAPAS 6 & 7 — Combate Escalonado, 300 Níveis, 30 Chefes, 30 Relíquias & 10 Kits Visuais (Quality Gates 6 e 7 ✅)
+- [x] `scripts/terro/TerroDifficulty.gd` — curva monotônica e limitada para andares `1..150`, rolagem determinística de modificadores via `TerroSeed`, clonagem segura via `EnemyData.duplicate(true)` (sem mutação de `.tres`), formação de grupos de encontro e agregação de bênçãos (`bl_atk`, `bl_mag`, `bl_def`, `bl_break`)
+- [x] `scenes/battle/BattleManager.gd` + `scenes/terro/TerroFloorScene.gd` — API aditiva `start_terro_encounter(enemy_list, context)` mantendo `_is_arena_battle = false`; aplicação em combate dos modificadores (`REGENERATIVE`, `FRENZIED`, `VAMPIRIC`, `CURSED`, `ARMORED`, `ARCANE`, `PROTECTOR`, `UNSTABLE`) e bônus de bênçãos, além de retorno seguro ao Santuário / Retry isolado na derrota
+- [x] `tools/generate_terro_bosses.py` — spritesheets `128x128` (`512x512` + emissivos) dos **2 Chefes Supremos do Andar 150**: **Malakor, Soberano do Abismo** (`terro_boss_fosso_r15`) e **Aurelion, Guardião do Ápice** (`terro_boss_torre_r15`), 6 ícones extras de armas/armaduras/relíquias (total 8) e atualização de `assets/asset_manifest.json` + `ASSETS_CREDITS.md`
+- [x] `tools/build_terro_300_resources.gd` (`--build=terro_resources` via `BuilderRunner.gd`) — geração dos **30 `.tres` de Chefes** (`terro_boss_fosso_r01..r15`, `terro_boss_torre_r01..r15`, com `guaranteed_drop = null`) e **30 `.tres` exclusivos de Equipamentos/Relíquias** (`terro_fosso_r01..r15_relic`, `terro_torre_r01..r15_relic`, rotacionando `WEAPON`/`ARMOR`/`RELIC`)
+- [x] `scenes/terro/TerroRoomModule.gd` — `_resolve_kit_profile()` cobrindo todos os **5 kits modulares do Fosso + 5 kits modulares da Torre** com variação real de texturas PBR, arcos, pilares e props decorativos fora dos corredores
+- [x] `tools/terro_qa_gate6_7.gd`: `ExitCode=0`, `0` erros (`TERRO GATE 6 & 7 PASSED WITH 0 ERRORS.`) validando 30 chefes, 30 relíquias únicas, não-mutação de `.tres`, 10 kits visuais e todos os 300 andares (`150 Fosso + 150 Torre`)
+- [x] `--qa-gate=19` (`--rendering-driver d3d12`): `ExitCode=0`, `0` erros — validou Torre Andar 25 com bênçãos e patrulha escalonada sem alterar contagem do Coliseu, **Malakor Fase 2** no Andar 150 do Fosso (`tools/qa_screenshots/terro_boss_phase2.png`) + *Coroa de Malakor*, e **Aurelion** no Andar 150 da Torre (`tools/qa_screenshots/terro_torre_supreme_150.png`) + *Coroa de Aurelion*
+- [x] Regressão pós-Sessão 4 (`terro_qa_gate1.gd`, `terro_qa_gate3.gd`, `--qa-gate=10`, `16`, `18`) -> todos `ExitCode=0`, `0` erros; `slot_1.json` intacto
+
+---
+
+## Próximo Passo — Sessão 5 (Etapas 8 e 9)
+Ao iniciar a próxima sessão:
+1. **ETAPA 8 — SaveManager v1→v2 Seguro, Atomicidade & Checkpoints:** adicionar migração explícita e retrocompatível `version 1 -> 2` no `SaveManager.gd` persistindo `terro_progress` com escrita atômica (`.tmp` + backup `.bak`), restauração segura ao carregar saves legados `v1` (como `slot_1.json`), e fluxo completo de retomada via Checkpoint a cada 5 andares.
+2. **ETAPA 9 — Polimento Visual HD-2D, Áudio & Presets Ultra/Leve:** revisar iluminação, névoa/partículas por bioma nas regiões, BGM/SFX dedicados no Santuário/Fosso/Torre e benchmark/otimização dos presets Ultra e Leve na Intel UHD 630 (`--rendering-driver d3d12`).
 
 ---
 
@@ -36,8 +57,3 @@
 - [x] Regressão pós-Sessão 3 (`terro_qa_gate1.gd`, `terro_qa_gate3.gd`, `--qa-gate=10` Colosso, `16`, `17`) -> todos `ExitCode=0`, `0` script errors; `slot_1.json` restaurado intacto
 
 ---
-
-## Próximo Passo — Sessão 4 (Etapas 6 e 7)
-Ao iniciar a próxima sessão:
-1. **ETAPA 6 — Combate Avançado & Dificuldade (`TerroDifficulty.gd` + `BattleManager.gd`):** criar `TerroDifficulty.gd` escalonando inimigos com cópias `duplicate(true)` (sem mutar `.tres`), implementar os 10 modificadores (`Blindado`, `Vampírico`, `Arcano`, `Frenético`, `Protetor`, `Amaldiçoado`, `Incendiado`, `Congelante`, `Instável`, `Regenerativo`), aplicar efeitos ativos de *Bênçãos Celestes* em combate e adicionar API explícita `start_terro_encounter()` com contexto de retorno e combate zero-duplicação.
-2. **ETAPA 7 — Progressão Completa dos 300 Níveis & 30 Chefes:** gerar spritesheets `128x128` dos **2 Chefes Supremos (andar 150: Malakor & Aurelion)**, gerar os `.tres` completos dos 30 chefes regionais + recompensas/relíquias regionais + 5 kits visuais temáticos por estrutura, garantindo que todos os 300 andares sejam progressivamente desafiadores e jogáveis de ponta a ponta.

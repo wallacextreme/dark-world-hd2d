@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EnemyData.gd" id="1_fiipx"]
+
+[resource]
+script = ExtResource("1_fiipx")
+id = "terro_boss_fosso_r12"
+nome = "Goliath Ossificado"
+max_hp = 4790
+ataque = 89
+magia = 85
+defesa = 51
+velocidade = 27
+max_shields = 9
+weaknesses = Array[int]([1, 2, 3])
+sprite_key = "arena_drake"
+exp_reward = 1920
+is_boss = true
+boss_title = "Resto Desperto dos Antigos Titãs"
+boss_scale_multiplier = 2.9
+phase2_hp_ratio = 0.5
+phase2_shields = 12
+phase2_weaknesses = Array[int]([0, 1, 3])
+phase2_heal_amount = 150
+phase2_banner_text = "OSSUÁRIO DOS TITÃS — FASE 2!"
+ultimate_charge_text = "⚠ GOLIATH OSSIFICADO CARREGANDO GOLPE DEVASTADOR! ⚠"
+emissive_phase1_color = Color(0.909804, 0.835294, 0.654902, 1)
+gold_reward = 2460

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="EquipmentData" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/icons/icon_terro_torre_armor.png" id="1_6qos4"]
+[ext_resource type="Script" path="res://scripts/data/EquipmentData.gd" id="2_ed26a"]
+
+[resource]
+script = ExtResource("2_ed26a")
+id = "terro_torre_r05_relic"
+nome = "Cota dos Ventos"
+descricao = "Cota dos Ventos — Conquistada ao derrotar Campeão Forjado nas Estrelas (Andar 50 de A Torre)."
+slot = 1
+bonus_ataque = 5
+bonus_magia = 6
+bonus_defesa = 22
+bonus_velocidade = 5
+elemento_ataque = 1
+price = 3100
+icone = ExtResource("1_6qos4")

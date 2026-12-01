@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EnemyData.gd" id="1_d2hli"]
+
+[resource]
+script = ExtResource("1_d2hli")
+id = "terro_boss_torre_r02"
+nome = "Arconte de Alabastro"
+max_hp = 1390
+ataque = 39
+magia = 35
+defesa = 21
+velocidade = 21
+max_shields = 5
+weaknesses = Array[int]([3, 0, 1])
+sprite_key = "arena_sandlion"
+exp_reward = 520
+is_boss = true
+boss_title = "Juiz dos Salões de Mármore"
+boss_scale_multiplier = 2.65
+phase2_hp_ratio = 0.5
+phase2_shields = 8
+phase2_weaknesses = Array[int]([2, 3, 1])
+phase2_heal_amount = 0
+phase2_banner_text = "SALÕES DE MÁRMORE — FASE 2!"
+ultimate_charge_text = "⚠ ARCONTE DE ALABASTRO CARREGANDO GOLPE DEVASTADOR! ⚠"
+emissive_phase1_color = Color(1, 0.886275, 0.541176, 1)
+gold_reward = 660

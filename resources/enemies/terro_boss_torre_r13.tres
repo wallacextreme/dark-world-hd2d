@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EnemyData.gd" id="1_2588u"]
+
+[resource]
+script = ExtResource("1_2588u")
+id = "terro_boss_torre_r13"
+nome = "Paradoxo Dourado"
+max_hp = 5130
+ataque = 94
+magia = 90
+defesa = 54
+velocidade = 27
+max_shields = 9
+weaknesses = Array[int]([2, 3, 0])
+sprite_key = "arena_phoenix"
+exp_reward = 2060
+is_boss = true
+boss_title = "Sentinela Temporal dos Salões"
+boss_scale_multiplier = 2.925
+phase2_hp_ratio = 0.5
+phase2_shields = 12
+phase2_weaknesses = Array[int]([1, 2, 0])
+phase2_heal_amount = 150
+phase2_banner_text = "SALÕES DO TEMPO — FASE 2!"
+ultimate_charge_text = "⚠ PARADOXO DOURADO CARREGANDO GOLPE DEVASTADOR! ⚠"
+emissive_phase1_color = Color(1, 0.85098, 0.4, 1)
+gold_reward = 2640

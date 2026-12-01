@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EnemyData.gd" id="1_rxy4x"]
+
+[resource]
+script = ExtResource("1_rxy4x")
+id = "terro_boss_fosso_r06"
+nome = "Arbórea Ancestral"
+max_hp = 2750
+ataque = 59
+magia = 55
+defesa = 33
+velocidade = 23
+max_shields = 7
+weaknesses = Array[int]([3, 0, 1])
+sprite_key = "arena_flora"
+exp_reward = 1080
+is_boss = true
+boss_title = "Mãe das Raízes Subterrâneas"
+boss_scale_multiplier = 2.75
+phase2_hp_ratio = 0.5
+phase2_shields = 10
+phase2_weaknesses = Array[int]([2, 3, 1])
+phase2_heal_amount = 0
+phase2_banner_text = "FLORESTA SUBTERRÂNEA — FASE 2!"
+ultimate_charge_text = "⚠ ARBÓREA ANCESTRAL CARREGANDO GOLPE DEVASTADOR! ⚠"
+emissive_phase1_color = Color(0.580392, 1, 0.478431, 1)
+gold_reward = 1380

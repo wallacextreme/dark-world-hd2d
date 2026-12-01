@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EnemyData.gd" id="1_cdnxu"]
+
+[resource]
+script = ExtResource("1_cdnxu")
+id = "terro_boss_fosso_r14"
+nome = "Avatar da Cicatriz"
+max_hp = 5470
+ataque = 99
+magia = 95
+defesa = 57
+velocidade = 28
+max_shields = 9
+weaknesses = Array[int]([3, 0, 1])
+sprite_key = "arena_leviathan"
+exp_reward = 2200
+is_boss = true
+boss_title = "Manifestação Pura do Trauma do Mundo"
+boss_scale_multiplier = 2.95
+phase2_hp_ratio = 0.5
+phase2_shields = 12
+phase2_weaknesses = Array[int]([2, 3, 1])
+phase2_heal_amount = 150
+phase2_banner_text = "CORAÇÃO DA CICATRIZ — FASE 2!"
+ultimate_charge_text = "⚠ AVATAR DA CICATRIZ CARREGANDO GOLPE DEVASTADOR! ⚠"
+emissive_phase1_color = Color(0.705882, 0.423529, 1, 1)
+gold_reward = 2820

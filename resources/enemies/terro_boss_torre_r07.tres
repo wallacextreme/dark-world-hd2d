@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EnemyData.gd" id="1_7mu13"]
+
+[resource]
+script = ExtResource("1_7mu13")
+id = "terro_boss_torre_r07"
+nome = "Astrônomo Cego"
+max_hp = 3090
+ataque = 64
+magia = 60
+defesa = 36
+velocidade = 24
+max_shields = 7
+weaknesses = Array[int]([0, 1, 2])
+sprite_key = "terro_boss_torre_r01"
+exp_reward = 1220
+is_boss = true
+boss_title = "Oráculo do Observatório Celeste"
+boss_scale_multiplier = 2.775
+phase2_hp_ratio = 0.5
+phase2_shields = 10
+phase2_weaknesses = Array[int]([3, 0, 2])
+phase2_heal_amount = 0
+phase2_banner_text = "OBSERVATÓRIO DAS NUVENS — FASE 2!"
+ultimate_charge_text = "⚠ ASTRÔNOMO CEGO CARREGANDO GOLPE DEVASTADOR! ⚠"
+emissive_phase1_color = Color(0.611765, 0.909804, 1, 1)
+gold_reward = 1560

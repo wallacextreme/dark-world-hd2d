@@ -28,26 +28,27 @@ func build_from_data(
 	position = Vector3(float(grid_pos.x) * ROOM_STEP, 0.0, float(grid_pos.y) * ROOM_STEP)
 
 	var is_torre: bool = region.structure == TerroTypes.Structure.TORRE
+	var kit: Dictionary = _resolve_kit_profile(region)
 	var mat_floor: StandardMaterial3D = _get_or_make_pbr_mat(
 		mat_cache,
 		"floor_%s" % region.id,
-		"ruins_floor_tile" if not is_torre else "colosseum_stone",
-		region.palette_primary.lerp(Color(0.85, 0.85, 0.90), 0.30 if is_torre else 0.15),
-		0.86,
+		str(kit["floor_tex"]),
+		region.palette_primary.lerp(Color(0.85, 0.85, 0.90), 0.30 if is_torre else 0.16),
+		float(kit["floor_rough"]),
 		0.04
 	)
 	var mat_inlay: StandardMaterial3D = _get_or_make_pbr_mat(
 		mat_cache,
 		"inlay_%s" % region.id,
-		"stone_wall",
+		str(kit["inlay_tex"]),
 		region.palette_secondary.lerp(region.palette_accent, 0.28),
 		0.76,
-		0.12
+		0.10
 	)
 	var mat_wall: StandardMaterial3D = _get_or_make_pbr_mat(
 		mat_cache,
 		"wall_%s" % region.id,
-		"colosseum_stone" if is_torre else "ruins_stone",
+		str(kit["wall_tex"]),
 		region.palette_secondary,
 		0.82,
 		0.08 if is_torre else 0.04
@@ -71,26 +72,30 @@ func build_from_data(
 	for c_var: Variant in (room_data.get("connectors", []) as Array):
 		connectors[int(c_var)] = true
 
-	var arch_path: String = "res://assets/models/terro/torre_celestial_arch.glb" if is_torre else "res://assets/models/terro/fosso_cavern_arch.glb"
-	var pillar_path: String = "res://assets/models/terro/torre_marble_pillar.glb" if is_torre else "res://assets/models/terro/fosso_rock_pillar.glb"
-	var accent_path: String = "res://assets/models/terro/torre_brass_brazier.glb" if is_torre else "res://assets/models/terro/fosso_crystal_cluster.glb"
+	var arch_path: String = str(kit["arch_glb"])
+	var pillar_path: String = str(kit["pillar_glb"])
+	var accent_path: String = str(kit["accent_glb"])
+	var side_prop_path: String = str(kit["side_prop_glb"])
 
 	# 2. Build 4 walls / doorways matching connector contract (South uses low cutaway so HD-2D camera is never occluded!)
 	for d: int in [TerroTypes.Direction.NORTH, TerroTypes.Direction.EAST, TerroTypes.Direction.SOUTH, TerroTypes.Direction.WEST]:
 		var connected: bool = connectors.has(d)
 		_build_edge_side(d as TerroTypes.Direction, connected, locked_dirs.get(d, ""), mat_wall, mat_cutaway, mat_floor, arch_path)
 
-	# 3. Corner pillars (keep North corners tall; South corners short pedestals to preserve camera view) & budgeted light
+	# 3. Corner pillars (keep North corners tall; South corners uncluttered to preserve camera view) & budgeted light
 	for corner: Vector3 in [
 		Vector3(-HALF_SPAN + 0.75, 0.0, -HALF_SPAN + 0.75),
 		Vector3(HALF_SPAN - 0.75, 0.0, -HALF_SPAN + 0.75),
 	]:
 		_spawn_glb_local(pillar_path, "CornerPillar_%d_%d" % [int(signf(corner.x)), int(signf(corner.z))], corner)
 
-	# Place room-type accent props clear of center walkways
+	# Place room-type accent props clear of center walkways & varied by kit/region
 	if room_kind in [TerroTypes.RoomKind.ENTRANCE, TerroTypes.RoomKind.REST, TerroTypes.RoomKind.BOSS_CHAMBER, TerroTypes.RoomKind.TREASURE, TerroTypes.RoomKind.MECHANISM]:
 		_spawn_glb_local(accent_path, "AccentPropL", Vector3(-3.3, 0.0, -3.3))
 		_spawn_glb_local(accent_path, "AccentPropR", Vector3(3.3, 0.0, -3.3))
+	elif room_kind in [TerroTypes.RoomKind.LARGE, TerroTypes.RoomKind.SECRET, TerroTypes.RoomKind.HAZARD] and not side_prop_path.is_empty():
+		var side_x: float = -3.6 if (region.region_index % 2 == 0) else 3.6
+		_spawn_glb_local(side_prop_path, "KitFeatureProp", Vector3(side_x, 0.0, -3.6))
 
 	if room_data.get("on_main_path", false) or room_kind in [TerroTypes.RoomKind.TREASURE, TerroTypes.RoomKind.BOSS_CHAMBER, TerroTypes.RoomKind.REST]:
 		var l: OmniLight3D = OmniLight3D.new()
@@ -101,6 +106,123 @@ func build_from_data(
 		l.omni_range = 9.0
 		l.shadow_enabled = false
 		add_child(l)
+
+
+static func _resolve_kit_profile(region: TerroRegionData) -> Dictionary:
+	var kid: String = region.kit_id
+	var sub_rot: int = region.region_index % 2
+	match kid:
+		"fosso_kit_fungal":
+			return {
+				"floor_tex": "dirt_road" if sub_rot == 0 else "cobblestone",
+				"wall_tex": "bark",
+				"inlay_tex": "foliage_leaves",
+				"floor_rough": 0.90,
+				"arch_glb": "res://assets/models/terro/fosso_cavern_arch.glb",
+				"pillar_glb": "res://assets/models/terro/fosso_rock_pillar.glb",
+				"accent_glb": "res://assets/models/interiors/potted_fern.glb",
+				"side_prop_glb": "res://assets/models/terro/fosso_crystal_cluster.glb",
+			}
+		"fosso_kit_forge":
+			return {
+				"floor_tex": "interior_flagstone",
+				"wall_tex": "brick_wall" if sub_rot == 1 else "stone_wall",
+				"inlay_tex": "magitek_bronze",
+				"floor_rough": 0.78,
+				"arch_glb": "res://assets/models/ruins/broken_archway.glb",
+				"pillar_glb": "res://assets/models/ruins/magitek_pillar.glb",
+				"accent_glb": "res://assets/models/interiors/anvil.glb" if sub_rot == 1 else "res://assets/models/ruins/steam_vent.glb",
+				"side_prop_glb": "res://assets/models/ruins/steam_vent.glb",
+			}
+		"fosso_kit_crypt":
+			return {
+				"floor_tex": "ruins_floor_tile",
+				"wall_tex": "ruins_stone",
+				"inlay_tex": "cobblestone",
+				"floor_rough": 0.84,
+				"arch_glb": "res://assets/models/ruins/broken_archway.glb",
+				"pillar_glb": "res://assets/models/terro/fosso_rock_pillar.glb",
+				"accent_glb": "res://assets/models/ruins/stone_tablet.glb" if sub_rot == 0 else "res://assets/models/terro/fosso_crystal_cluster.glb",
+				"side_prop_glb": "res://assets/models/interiors/stone_fountain.glb",
+			}
+		"fosso_kit_abyss":
+			return {
+				"floor_tex": "ruins_stone",
+				"wall_tex": "stone_wall",
+				"inlay_tex": "magitek_bronze",
+				"floor_rough": 0.80,
+				"arch_glb": "res://assets/models/terro/fosso_cavern_arch.glb",
+				"pillar_glb": "res://assets/models/ruins/magitek_pillar.glb",
+				"accent_glb": "res://assets/models/terro/fosso_crystal_cluster.glb",
+				"side_prop_glb": "res://assets/models/ruins/steam_vent.glb",
+			}
+		"torre_kit_library":
+			return {
+				"floor_tex": "wood_planks",
+				"wall_tex": "brick_wall",
+				"inlay_tex": "rug_fabric",
+				"floor_rough": 0.74,
+				"arch_glb": "res://assets/models/terro/torre_celestial_arch.glb",
+				"pillar_glb": "res://assets/models/terro/torre_marble_pillar.glb",
+				"accent_glb": "res://assets/models/interiors/bookshelf.glb",
+				"side_prop_glb": "res://assets/models/interiors/study_desk.glb",
+			}
+		"torre_kit_skybridge":
+			return {
+				"floor_tex": "bridge_stone",
+				"wall_tex": "colosseum_stone",
+				"inlay_tex": "interior_flagstone",
+				"floor_rough": 0.80,
+				"arch_glb": "res://assets/models/terro/torre_celestial_arch.glb",
+				"pillar_glb": "res://assets/models/terro/torre_marble_pillar.glb",
+				"accent_glb": "res://assets/models/interiors/potted_fern.glb" if sub_rot == 0 else "res://assets/models/terro/torre_brass_brazier.glb",
+				"side_prop_glb": "res://assets/models/interiors/stone_fountain.glb",
+			}
+		"torre_kit_clockwork":
+			return {
+				"floor_tex": "interior_flagstone",
+				"wall_tex": "magitek_bronze",
+				"inlay_tex": "cobblestone",
+				"floor_rough": 0.72,
+				"arch_glb": "res://assets/models/ruins/broken_archway.glb",
+				"pillar_glb": "res://assets/models/ruins/magitek_pillar.glb",
+				"accent_glb": "res://assets/models/terro/torre_brass_brazier.glb",
+				"side_prop_glb": "res://assets/models/ruins/steam_vent.glb",
+			}
+		"torre_kit_celestial":
+			return {
+				"floor_tex": "colosseum_stone",
+				"wall_tex": "plaster_wall",
+				"inlay_tex": "magitek_bronze",
+				"floor_rough": 0.76,
+				"arch_glb": "res://assets/models/terro/torre_celestial_arch.glb",
+				"pillar_glb": "res://assets/models/terro/torre_marble_pillar.glb",
+				"accent_glb": "res://assets/models/colosseum/colosseum_statue.glb" if sub_rot == 1 else "res://assets/models/colosseum/colosseum_brazier.glb",
+				"side_prop_glb": "res://assets/models/colosseum/colosseum_brazier.glb",
+			}
+		"torre_kit_marble":
+			return {
+				"floor_tex": "colosseum_stone",
+				"wall_tex": "plaster_wall" if sub_rot == 0 else "colosseum_stone",
+				"inlay_tex": "rug_fabric",
+				"floor_rough": 0.80,
+				"arch_glb": "res://assets/models/terro/torre_celestial_arch.glb",
+				"pillar_glb": "res://assets/models/terro/torre_marble_pillar.glb",
+				"accent_glb": "res://assets/models/terro/torre_brass_brazier.glb",
+				"side_prop_glb": "res://assets/models/colosseum/colosseum_statue.glb",
+			}
+		_:
+			# Default fosso_kit_cavern
+			return {
+				"floor_tex": "cobblestone" if sub_rot == 0 else "ruins_floor_tile",
+				"wall_tex": "ruins_stone",
+				"inlay_tex": "stone_wall",
+				"floor_rough": 0.86,
+				"arch_glb": "res://assets/models/terro/fosso_cavern_arch.glb",
+				"pillar_glb": "res://assets/models/terro/fosso_rock_pillar.glb",
+				"accent_glb": "res://assets/models/terro/fosso_crystal_cluster.glb",
+				"side_prop_glb": "res://assets/models/ruins/steam_vent.glb",
+			}
 
 
 func _build_edge_side(

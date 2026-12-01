@@ -72,6 +72,9 @@ func _ready() -> void:
 		elif arg == "--qa-gate=18":
 			call_deferred("_run_qa_gate_18")
 			break
+		elif arg == "--qa-gate=19":
+			call_deferred("_run_qa_gate_19")
+			break
 
 
 func _build_camera_toast() -> void:
@@ -2243,3 +2246,138 @@ func _has_inventory_id(item_id: String) -> bool:
 		if it != null and it.id == item_id:
 			return true
 	return false
+
+
+func _count_inventory_id(item_id: String) -> int:
+	var n: int = 0
+	for it: EquipmentData in GameManager.inventory:
+		if it != null and it.id == item_id:
+			n += 1
+	return n
+
+
+func _run_qa_gate_19() -> void:
+	await get_tree().process_frame
+	while get_tree().current_scene == null or get_tree().current_scene.name != "MainWorld":
+		await get_tree().process_frame
+	for _i: int in range(4):
+		await get_tree().process_frame
+
+	# Boost party for smooth Limit Break pacing in supreme fights (~7600 HP bosses -> hits Phase 2 cleanly)
+	for c: CharacterData in GameManager.party:
+		c.level = maxi(c.level, 18)
+		c.ataque_base = maxi(c.ataque_base, 240)
+		c.magia_base = maxi(c.magia_base, 240)
+		c.max_hp = maxi(c.max_hp, 1200)
+		GameManager.set_hero_hp(c, c.max_hp)
+		GameManager.set_hero_mp(c, c.max_mp)
+
+	var arena_before: int = GameManager.get_arena_cleared_count()
+
+	# 1. Torre Floor 25 (Biblioteca Infinita / torre_kit_library + scaled encounter + blessings)
+	GameManager.terro_progress.start_expedition(TerroTypes.Structure.TORRE, 25, 606025, "qa19_t25")
+	var exp25: Dictionary = GameManager.terro_progress.get_track(TerroTypes.Structure.TORRE)["active_expedition"] as Dictionary
+	exp25["active_blessings"] = [{"id": "bl_atk"}, {"id": "bl_break"}]
+	GameManager.terro_pending_launch = {"structure": int(TerroTypes.Structure.TORRE), "floor_num": 25}
+	transition_to("res://scenes/terro/TerroFloorScene.tscn", "spawn_entrance", 0.18)
+	while get_tree().current_scene == null or get_tree().current_scene.name != "TerroFloorScene" or GameManager.current_state != GameManager.GameState.EXPLORATION:
+		await get_tree().process_frame
+	for _i: int in range(10):
+		await get_tree().process_frame
+
+	var t25: TerroFloorScene = get_tree().current_scene as TerroFloorScene
+	var patrol: TerroEnemyNode = null
+	for n: Node in t25.interactables.get_children():
+		if n is TerroEnemyNode and not (n as TerroEnemyNode).is_boss:
+			patrol = n as TerroEnemyNode
+			break
+	if patrol == null:
+		patrol = TerroEnemyNode.new()
+		patrol.encounter_id = "qa19_synth_patrol"
+		var fb_ids: Array[String] = ["mago_sombrio"]
+		patrol.enemy_ids = fb_ids
+		patrol.is_boss = false
+		t25._on_encounter_triggered(patrol)
+	else:
+		patrol.interact()
+	while GameManager.current_state != GameManager.GameState.BATTLE:
+		await get_tree().process_frame
+	for _i: int in range(10):
+		await get_tree().process_frame
+	assert(bool(t25.battle_manager.get("_is_terro_battle")), "Terro battle flag not set on Torre 25!")
+	assert(not bool(t25.battle_manager.get("_is_arena_battle")), "Terro encounter leaked into arena mode!")
+	await _qa18_win_active_battle(t25.battle_manager)
+	assert(GameManager.get_arena_cleared_count() == arena_before, "Colosseum cleared count changed after Terro patrol!")
+	print("[QA19] Torre Floor 25 scaled combat & blessings verified without Colosseum bleed.")
+
+	# 2. Fosso Floor 150 Supreme Boss (Malakor, Soberano do Abismo + Phase 2 capture)
+	GameManager.terro_progress.start_expedition(TerroTypes.Structure.FOSSO, 150, 707150, "qa19_f150")
+	GameManager.terro_pending_launch = {"structure": int(TerroTypes.Structure.FOSSO), "floor_num": 150}
+	transition_to("res://scenes/terro/TerroFloorScene.tscn", "spawn_entrance", 0.18)
+	while is_instance_valid(t25) or get_tree().current_scene == null or get_tree().current_scene.name != "TerroFloorScene" or GameManager.current_state != GameManager.GameState.EXPLORATION:
+		await get_tree().process_frame
+	for _i: int in range(10):
+		await get_tree().process_frame
+
+	var f150: TerroFloorScene = get_tree().current_scene as TerroFloorScene
+	var f150_boss: TerroEnemyNode = null
+	for n: Node in f150.interactables.get_children():
+		if n is TerroEnemyNode and (n as TerroEnemyNode).is_boss:
+			f150_boss = n as TerroEnemyNode
+			break
+	assert(f150_boss != null and f150_boss.display_name == "Malakor, Soberano do Abismo", "Missing Malakor on Fosso Floor 150!")
+	f150_boss.interact()
+	while GameManager.current_state != GameManager.GameState.BATTLE:
+		await get_tree().process_frame
+	for _i: int in range(12):
+		await get_tree().process_frame
+
+	var active_b: Node = f150.battle_manager.get("_active_boss") as Node
+	assert(active_b != null, "Active boss null for Malakor!")
+	var guard_p2: int = 0
+	while int(active_b.get("boss_phase")) < 2 and GameManager.current_state == GameManager.GameState.BATTLE and guard_p2 < 600:
+		if bool(f150.battle_manager.get("_waiting_for_player_input")):
+			f150.battle_manager.call("fill_all_limits_qa")
+			f150.battle_manager.call("submit_qa_command", "limit", "limit_break", active_b)
+		await get_tree().process_frame
+		guard_p2 += 1
+	assert(int(active_b.get("boss_phase")) >= 2, "Malakor Phase 2 failed to trigger!")
+	for _i: int in range(8):
+		await get_tree().process_frame
+	get_viewport().get_texture().get_image().save_png("res://tools/qa_screenshots/terro_boss_phase2.png")
+
+	await _qa18_win_active_battle(f150.battle_manager)
+	assert(_count_inventory_id("terro_fosso_r15_relic") == 1, "Missing or duplicate terro_fosso_r15_relic!")
+	assert(Engine.time_scale == 1.0, "time_scale != 1.0 after Malakor!")
+	print("[QA19] Fosso Floor 150 Supreme Boss Malakor Phase 2 & unique relic verified.")
+
+	# 3. Torre Floor 150 Supreme Boss (Aurelion, Guardiao do Apice)
+	GameManager.terro_progress.start_expedition(TerroTypes.Structure.TORRE, 150, 808150, "qa19_t150")
+	GameManager.terro_pending_launch = {"structure": int(TerroTypes.Structure.TORRE), "floor_num": 150}
+	transition_to("res://scenes/terro/TerroFloorScene.tscn", "spawn_entrance", 0.18)
+	while is_instance_valid(f150) or get_tree().current_scene == null or get_tree().current_scene.name != "TerroFloorScene" or GameManager.current_state != GameManager.GameState.EXPLORATION:
+		await get_tree().process_frame
+	for _i: int in range(10):
+		await get_tree().process_frame
+
+	var t150: TerroFloorScene = get_tree().current_scene as TerroFloorScene
+	var t150_boss: TerroEnemyNode = null
+	for n: Node in t150.interactables.get_children():
+		if n is TerroEnemyNode and (n as TerroEnemyNode).is_boss:
+			t150_boss = n as TerroEnemyNode
+			break
+	assert(t150_boss != null and t150_boss.display_name == "Aurelion, Guardião do Ápice", "Missing Aurelion on Torre Floor 150!")
+	t150_boss.interact()
+	while GameManager.current_state != GameManager.GameState.BATTLE:
+		await get_tree().process_frame
+	for _i: int in range(14):
+		await get_tree().process_frame
+	get_viewport().get_texture().get_image().save_png("res://tools/qa_screenshots/terro_torre_supreme_150.png")
+
+	await _qa18_win_active_battle(t150.battle_manager)
+	assert(_count_inventory_id("terro_torre_r15_relic") == 1, "Missing or duplicate terro_torre_r15_relic!")
+	assert(GameManager.get_arena_cleared_count() == arena_before, "Colosseum count mutated after Terro 150 bosses!")
+	assert(Engine.time_scale == 1.0, "time_scale != 1.0 after Aurelion!")
+	print("[QA19] Torre Floor 150 Supreme Boss Aurelion verified cleanly.")
+	print("GATE 19 TERRO 300-FLOOR PROGRESSION & SUPREME BOSSES COMPLETE.")
+	get_tree().quit(0)

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="EquipmentData" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/icons/icon_terro_torre_armor.png" id="1_11o2d"]
+[ext_resource type="Script" path="res://scripts/data/EquipmentData.gd" id="2_x6wli"]
+
+[resource]
+script = ExtResource("2_x6wli")
+id = "terro_torre_r02_relic"
+nome = "Broche dos Jardins"
+descricao = "Broche dos Jardins — Conquistada ao derrotar Arconte de Alabastro (Andar 20 de A Torre)."
+slot = 1
+bonus_ataque = 4
+bonus_magia = 5
+bonus_defesa = 16
+bonus_velocidade = 3
+elemento_ataque = 2
+price = 1840
+icone = ExtResource("1_11o2d")

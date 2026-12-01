@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="EquipmentData" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/icons/icon_terro_torre_r01.png" id="1_ijyds"]
+[ext_resource type="Script" path="res://scripts/data/EquipmentData.gd" id="2_2db6e"]
+
+[resource]
+script = ExtResource("2_2db6e")
+id = "terro_torre_r13_relic"
+nome = "Manto das Nuvens"
+descricao = "Manto das Nuvens — Conquistada ao derrotar Paradoxo Dourado (Andar 130 de A Torre)."
+slot = 2
+bonus_ataque = 30
+bonus_magia = 30
+bonus_defesa = 28
+bonus_velocidade = 15
+elemento_ataque = 1
+price = 6460
+icone = ExtResource("1_ijyds")

@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EnemyData.gd" id="1_vtc7w"]
+
+[resource]
+script = ExtResource("1_vtc7w")
+id = "terro_boss_fosso_r02"
+nome = "Micélio Soberano"
+max_hp = 1390
+ataque = 39
+magia = 35
+defesa = 21
+velocidade = 21
+max_shields = 5
+weaknesses = Array[int]([3, 0, 1])
+sprite_key = "arena_flora"
+exp_reward = 520
+is_boss = true
+boss_title = "Patriarca dos Esporos Abissais"
+boss_scale_multiplier = 2.65
+phase2_hp_ratio = 0.5
+phase2_shields = 8
+phase2_weaknesses = Array[int]([2, 3, 1])
+phase2_heal_amount = 0
+phase2_banner_text = "BOSQUE FÚNGICO — FASE 2!"
+ultimate_charge_text = "⚠ MICÉLIO SOBERANO CARREGANDO GOLPE DEVASTADOR! ⚠"
+emissive_phase1_color = Color(0.478431, 1, 0.698039, 1)
+gold_reward = 660

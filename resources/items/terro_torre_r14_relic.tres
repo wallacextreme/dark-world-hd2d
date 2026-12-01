@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="EquipmentData" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/icons/icon_terro_torre_armor.png" id="1_pkul6"]
+[ext_resource type="Script" path="res://scripts/data/EquipmentData.gd" id="2_aigf1"]
+
+[resource]
+script = ExtResource("2_aigf1")
+id = "terro_torre_r14_relic"
+nome = "Lança da Tempestade"
+descricao = "Lança da Tempestade — Conquistada ao derrotar Regente da Coroa (Andar 140 de A Torre)."
+slot = 1
+bonus_ataque = 10
+bonus_magia = 11
+bonus_defesa = 40
+bonus_velocidade = 8
+elemento_ataque = 2
+price = 6880
+icone = ExtResource("1_pkul6")

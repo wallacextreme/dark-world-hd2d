@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EnemyData.gd" id="1_cc3j3"]
+
+[resource]
+script = ExtResource("1_cc3j3")
+id = "terro_boss_fosso_r03"
+nome = "Escavador Ferro-Negro"
+max_hp = 1730
+ataque = 44
+magia = 40
+defesa = 24
+velocidade = 21
+max_shields = 6
+weaknesses = Array[int]([0, 1, 2])
+sprite_key = "arena_behemoth"
+exp_reward = 660
+is_boss = true
+boss_title = "Colosso Perfurador da Terceira Veia"
+boss_scale_multiplier = 2.675
+phase2_hp_ratio = 0.5
+phase2_shields = 9
+phase2_weaknesses = Array[int]([3, 0, 2])
+phase2_heal_amount = 0
+phase2_banner_text = "MINAS DE FERRO NEGRO — FASE 2!"
+ultimate_charge_text = "⚠ ESCAVADOR FERRO-NEGRO CARREGANDO GOLPE DEVASTADOR! ⚠"
+emissive_phase1_color = Color(1, 0.611765, 0.258824, 1)
+gold_reward = 840

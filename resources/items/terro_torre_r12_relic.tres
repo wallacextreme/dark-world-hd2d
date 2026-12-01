@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="EquipmentData" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/icons/icon_terro_torre_weapon.png" id="1_ncks7"]
+[ext_resource type="Script" path="res://scripts/data/EquipmentData.gd" id="2_ndcn4"]
+
+[resource]
+script = ExtResource("2_ndcn4")
+id = "terro_torre_r12_relic"
+nome = "Talismã do Horizonte"
+descricao = "Talismã do Horizonte — Conquistada ao derrotar Titã da Antigravidade (Andar 120 de A Torre)."
+slot = 0
+bonus_ataque = 34
+bonus_magia = 23
+bonus_defesa = 6
+bonus_velocidade = 10
+elemento_ataque = 0
+price = 6040
+icone = ExtResource("1_ncks7")

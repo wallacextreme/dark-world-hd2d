@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EnemyData.gd" id="1_thhrn"]
+
+[resource]
+script = ExtResource("1_thhrn")
+id = "terro_boss_fosso_r15"
+nome = "Malakor, Soberano do Abismo"
+max_hp = 7610
+ataque = 122
+magia = 120
+defesa = 72
+velocidade = 29
+max_shields = 10
+weaknesses = Array[int]([0, 1, 2])
+sprite_key = "terro_boss_fosso_r15"
+exp_reward = 3540
+is_boss = true
+boss_title = "Chefe Supremo das Profundezas de Terro"
+boss_scale_multiplier = 3.1
+phase2_hp_ratio = 0.55
+phase2_shields = 13
+phase2_weaknesses = Array[int]([3, 0, 2])
+phase2_heal_amount = 913
+phase2_banner_text = "SOBERANIA SUPREMA — FASE FINAL!"
+ultimate_charge_text = "⚠ COLAPSO DO ABISMO IMINENTE — QUEBRE OS ESCUDOS! ⚠"
+emissive_phase1_color = Color(1, 0.231373, 0.360784, 1)
+gold_reward = 4500

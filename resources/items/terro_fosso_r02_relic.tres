@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="EquipmentData" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/icons/icon_terro_fosso_armor.png" id="1_u0od5"]
+[ext_resource type="Script" path="res://scripts/data/EquipmentData.gd" id="2_j54cu"]
+
+[resource]
+script = ExtResource("2_j54cu")
+id = "terro_fosso_r02_relic"
+nome = "Esporo da Vigília"
+descricao = "Esporo da Vigília — Conquistada ao derrotar Micélio Soberano (Andar 20 de O Fosso)."
+slot = 1
+bonus_ataque = 4
+bonus_magia = 5
+bonus_defesa = 16
+bonus_velocidade = 3
+elemento_ataque = 2
+price = 1840
+icone = ExtResource("1_u0od5")

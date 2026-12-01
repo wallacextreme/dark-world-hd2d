@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EnemyData.gd" id="1_lcfvk"]
+
+[resource]
+script = ExtResource("1_lcfvk")
+id = "terro_boss_fosso_r04"
+nome = "Hidra das Eclusas"
+max_hp = 2070
+ataque = 49
+magia = 45
+defesa = 27
+velocidade = 22
+max_shields = 6
+weaknesses = Array[int]([1, 2, 3])
+sprite_key = "arena_leviathan"
+exp_reward = 800
+is_boss = true
+boss_title = "Terror Submerso das Catacumbas"
+boss_scale_multiplier = 2.7
+phase2_hp_ratio = 0.5
+phase2_shields = 9
+phase2_weaknesses = Array[int]([0, 1, 3])
+phase2_heal_amount = 0
+phase2_banner_text = "CATACUMBAS AFOGADAS — FASE 2!"
+ultimate_charge_text = "⚠ HIDRA DAS ECLUSAS CARREGANDO GOLPE DEVASTADOR! ⚠"
+emissive_phase1_color = Color(0.388235, 0.901961, 1, 1)
+gold_reward = 1020

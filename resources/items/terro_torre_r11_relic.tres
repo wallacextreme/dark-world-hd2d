@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="EquipmentData" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/icons/icon_terro_torre_armor.png" id="1_1n2w8"]
+[ext_resource type="Script" path="res://scripts/data/EquipmentData.gd" id="2_f1hbh"]
+
+[resource]
+script = ExtResource("2_f1hbh")
+id = "terro_torre_r11_relic"
+nome = "Selo das Runas"
+descricao = "Selo das Runas — Conquistada ao derrotar Arquimago Sintético (Andar 110 de A Torre)."
+slot = 1
+bonus_ataque = 8
+bonus_magia = 9
+bonus_defesa = 34
+bonus_velocidade = 7
+elemento_ataque = 3
+price = 5620
+icone = ExtResource("1_1n2w8")

@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EnemyData.gd" id="1_jxpmf"]
+
+[resource]
+script = ExtResource("1_jxpmf")
+id = "terro_boss_torre_r03"
+nome = "Bibliotecário Eterno"
+max_hp = 1730
+ataque = 44
+magia = 40
+defesa = 24
+velocidade = 21
+max_shields = 6
+weaknesses = Array[int]([0, 1, 2])
+sprite_key = "arena_phoenix"
+exp_reward = 660
+is_boss = true
+boss_title = "Guardião dos Tomos Proibidos"
+boss_scale_multiplier = 2.675
+phase2_hp_ratio = 0.5
+phase2_shields = 9
+phase2_weaknesses = Array[int]([3, 0, 2])
+phase2_heal_amount = 0
+phase2_banner_text = "BIBLIOTECA SUSPENSA — FASE 2!"
+ultimate_charge_text = "⚠ BIBLIOTECÁRIO ETERNO CARREGANDO GOLPE DEVASTADOR! ⚠"
+emissive_phase1_color = Color(0.486275, 0.909804, 1, 1)
+gold_reward = 840

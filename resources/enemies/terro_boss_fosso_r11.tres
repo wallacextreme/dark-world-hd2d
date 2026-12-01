@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EnemyData.gd" id="1_4suw4"]
+
+[resource]
+script = ExtResource("1_4suw4")
+id = "terro_boss_fosso_r11"
+nome = "Ferreiro de Cinzas"
+max_hp = 4450
+ataque = 84
+magia = 80
+defesa = 48
+velocidade = 26
+max_shields = 8
+weaknesses = Array[int]([0, 1, 2])
+sprite_key = "colosso_magitek"
+exp_reward = 1780
+is_boss = true
+boss_title = "Mestre da Forja Sepulcral"
+boss_scale_multiplier = 2.875
+phase2_hp_ratio = 0.5
+phase2_shields = 11
+phase2_weaknesses = Array[int]([3, 0, 2])
+phase2_heal_amount = 150
+phase2_banner_text = "FORJA SEPULCRAL — FASE 2!"
+ultimate_charge_text = "⚠ FERREIRO DE CINZAS CARREGANDO GOLPE DEVASTADOR! ⚠"
+emissive_phase1_color = Color(1, 0.466667, 0.2, 1)
+gold_reward = 2280
