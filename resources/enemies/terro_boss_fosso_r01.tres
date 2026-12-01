@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EnemyData.gd" id="1_ensp"]
+
+[resource]
+script = ExtResource("1_ensp")
+id = "terro_boss_fosso_r01"
+nome = "Vigia da Fenda"
+max_hp = 1050
+ataque = 36
+magia = 30
+defesa = 20
+velocidade = 24
+max_shields = 6
+weaknesses = Array[int]([2, 3, 1])
+sprite_key = "terro_boss_fosso_r01"
+exp_reward = 480
+is_boss = true
+boss_title = "Sentinela Litofágica do Limiar"
+boss_scale_multiplier = 2.6
+phase2_hp_ratio = 0.5
+phase2_shields = 9
+phase2_weaknesses = Array[int]([1, 0, 2])
+phase2_heal_amount = 0
+phase2_banner_text = "FISSURA ABISSAL — FASE 2!"
+ultimate_charge_text = "⚠ CARREGANDO RUPTURA DO LIMIAR — QUEBRE OS ESCUDOS! ⚠"
+emissive_phase1_color = Color(0.3, 0.88, 1, 1)
+gold_reward = 900

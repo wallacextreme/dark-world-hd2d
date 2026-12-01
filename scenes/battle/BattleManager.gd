@@ -947,10 +947,12 @@ func _handle_victory() -> void:
 		)
 	elif _is_boss_battle:
 		var drop_line: String = ("\nItem Obtido: ★ %s!" % ", ".join(drop_names)) if not drop_names.is_empty() else ""
+		var boss_disp: String = _active_boss.combatant_name if _active_boss != null else "Colosso Magitek MK-IV"
+		var slay_line: String = "O Colosso Magitek MK-IV foi destruído!" if "Colosso Magitek" in boss_disp else ("%s foi derrotado!" % boss_disp)
 		EventBus.notification_requested.emit(
 			"VITÓRIA ÉPICA — CHEFE DERROTADO!",
-			"O Colosso Magitek MK-IV foi destruído!%s%s\nEXP: +%d  |  Ouro: +%d G (Total: %d G)\nPressione Close / Enter para retornar." % [
-				drop_line, lv_block, total_exp, gold_reward, GameManager.gold
+			"%s%s%s\nEXP: +%d  |  Ouro: +%d G (Total: %d G)\nPressione Close / Enter para retornar." % [
+				slay_line, drop_line, lv_block, total_exp, gold_reward, GameManager.gold
 			]
 		)
 	else:

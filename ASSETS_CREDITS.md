@@ -4,6 +4,7 @@
 - **Vael, Lyra, Kael, Sera, Mercador Alden, Guarda Mirelle, Soldado Imperial, Arqueiro Imperial, Mago Sombrio, Autômato de Bronze, Espectro do Éter:** Gerados via [Universal LPC Spritesheet Character Generator](https://liberatedpixelcup.github.io/Universal-LPC-Spritesheet-Character-Generator/) — Autores diversos do projeto Liberated Pixel Cup (licenças `CC-BY-SA 3.0` / `GPL 3.0` / `OGA-BY` / `CC0`). Detalhes completos por camada salvos em `tools/downloads/lpc_*_credits.txt`.
 - **Lobo Mecânico Magitek (`wolfsheet5.png`):** [OpenGameArt — LPC Wolf Animation](https://opengameart.org/content/lpc-wolf-animation) — Autores: `William.Thompsonj` & `Stephen "Redshrike" Challener` | Licença: `CC-BY 3.0` / `OGA-BY 3.0`.
 - **Colosso Magitek MK-IV & 7 Chefes/Inimigos do Coliseu (`CC0 1.0`):** Spritesheets e retratos pixel art originais gerados via `tools/generate_boss_sprite.py` e `tools/generate_arena_bosses.py`.
+- **Guardiões de Terro Região 1 (`Vigia da Fenda`, `Colosso de Bronze`) & Relíquias (`CC0 1.0`):** Spritesheets `128x128` (`512x512` + mapas emissivos) e ícones `16x16` originais gerados via `tools/generate_terro_bosses.py`.
 - **Retratos de Personagens (`res://assets/ui/portraits/`, `CC0 1.0`):** 10 retratos 96x96 em pixel art gerados via `tools/generate_portraits.py`.
 
 ## Modelos 3D Diorama, Texturas PBR, Ícones, Música & SFX (`CC0 1.0`)

@@ -314,5 +314,41 @@
       "cast": 3,
       "hit": 4
     }
+  },
+  "terro_boss_fosso_r01": {
+    "path": "res://assets/sprites/terro_boss_fosso_r01_sheet.png",
+    "emissive_path": "res://assets/sprites/terro_boss_fosso_r01_emissive.png",
+    "width": 512,
+    "height": 512,
+    "frame_w": 128,
+    "frame_h": 128,
+    "hframes": 4,
+    "vframes": 4,
+    "rows": {
+      "idle": 0,
+      "walk": 0,
+      "attack": 1,
+      "cast": 2,
+      "charge": 2,
+      "hit": 3
+    }
+  },
+  "terro_boss_torre_r01": {
+    "path": "res://assets/sprites/terro_boss_torre_r01_sheet.png",
+    "emissive_path": "res://assets/sprites/terro_boss_torre_r01_emissive.png",
+    "width": 512,
+    "height": 512,
+    "frame_w": 128,
+    "frame_h": 128,
+    "hframes": 4,
+    "vframes": 4,
+    "rows": {
+      "idle": 0,
+      "walk": 0,
+      "attack": 1,
+      "cast": 2,
+      "charge": 2,
+      "hit": 3
+    }
   }
 }
