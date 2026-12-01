@@ -68,6 +68,17 @@ const REGIONS: Array[Dictionary] = [
 		"desc": "Cordilheira congelada ao nordeste onde nasce o rio de Valenfort.",
 		"pin_norm": Vector2(0.568, 0.255),
 	},
+	{
+		"id": "terro_sanctuary",
+		"name": "Santuário de Terro",
+		"scene": "res://scenes/terro/TerroSanctuary.tscn",
+		"spawn": "spawn_entrance",
+		"unlocked": true,
+		"danger": "Lv. 3–60+ (300 Níveis)",
+		"services": "Portais Fosso & Torre / Cristal",
+		"desc": "A Cicatriz do Mundo: hub ancestral que conecta os 150 níveis do Fosso e os 150 níveis da Torre em 30 regiões.",
+		"pin_norm": Vector2(0.755, 0.305),
+	},
 ]
 
 @onready var map_canvas: TextureRect = $MapCanvas
@@ -208,6 +219,11 @@ func _refresh_pins() -> void:
 			var ac: int = GameManager.get_arena_cleared_count()
 			btn.text = ("⚔ %s (%d/6)" % [str(reg["name"]), ac]) if ac < 6 else ("★ %s [Campeão]" % str(reg["name"]))
 			btn.add_theme_color_override("font_color", Color("#ffdf5a") if ac >= 6 else Color("#7ce8ff"))
+		elif str(reg["id"]) == "terro_sanctuary":
+			var fs: Dictionary = GameManager.terro_progress.get_summary(TerroTypes.Structure.FOSSO)
+			var ts: Dictionary = GameManager.terro_progress.get_summary(TerroTypes.Structure.TORRE)
+			btn.text = "✦ %s (F:%d | T:%d)" % [str(reg["name"]), int(fs["highest_floor"]), int(ts["highest_floor"])]
+			btn.add_theme_color_override("font_color", Color("#d8a6ff"))
 		elif unlocked:
 			btn.text = "★ %s" % str(reg["name"])
 			btn.add_theme_color_override("font_color", Color("#f2efe6"))
@@ -237,6 +253,13 @@ func _refresh_side_panel() -> void:
 		GameManager.update_arena_rank()
 		chest_line += "\n[color=#e6c878]Rank:[/color] %s\n[color=#c8bfa8]Chefes Derrotados:[/color] %d / 6\n[color=#ffdf5a]Recompensa Suprema:[/color] Selo do Campeão" % [
 			GameManager.arena_rank_title, GameManager.get_arena_cleared_count()
+		]
+	elif rid == "terro_sanctuary":
+		var f_sum: Dictionary = GameManager.terro_progress.get_summary(TerroTypes.Structure.FOSSO)
+		var t_sum: Dictionary = GameManager.terro_progress.get_summary(TerroTypes.Structure.TORRE)
+		chest_line += "\n[color=#ff6e6e]O Fosso:[/color] Nv. Max %d  |  Chefes %d/15  |  Regiões %d/15\n[color=#7ce8ff]A Torre:[/color] Nv. Max %d  |  Chefes %d/15  |  Regiões %d/15" % [
+			int(f_sum["highest_floor"]), int(f_sum["bosses_defeated_count"]), int(f_sum["unlocked_regions_count"]),
+			int(t_sum["highest_floor"]), int(t_sum["bosses_defeated_count"]), int(t_sum["unlocked_regions_count"]),
 		]
 
 	var status_tag: String = "[color=#6ee68a]Você está aqui[/color]" if is_here else ("[color=#e6c878]Desbloqueada[/color]" if unlocked else "[color=#ee6b6b]Bloqueada (Em Breve)[/color]")

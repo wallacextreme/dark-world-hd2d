@@ -115,6 +115,10 @@ func get_npc_key() -> String:
 		return "mirelle"
 	if "arena" in low:
 		return "arena_master"
+	if "veyra" in low:
+		return "veyra"
+	if "kaelen" in low:
+		return "kaelen"
 	return "orin"
 
 
@@ -291,6 +295,38 @@ func _build_dialogue_lines(key: String) -> Array[Dictionary]:
 			"text": "Escolha seu desafio na escada progressiva ou registre sua glória!",
 			"choices": a_choices,
 		})
+	elif key == "veyra":
+		var f_sum: Dictionary = GameManager.terro_progress.get_summary(TerroTypes.Structure.FOSSO)
+		var t_sum: Dictionary = GameManager.terro_progress.get_summary(TerroTypes.Structure.TORRE)
+		lines.append({
+			"speaker": npc_name, "role": "Guardiã das Crônicas de Terro", "portrait": "orin", "side": "left",
+			"text": "Bem-vindos ao [color=#ffdf5a]Santuário de Terro[/color] — a Cicatriz do Mundo. Aqui convergem o [color=#ff6e6e]Fosso[/color] (150 níveis de descida) e a [color=#7ce8ff]Torre[/color] (150 níveis de ascensão).",
+		})
+		lines.append({
+			"speaker": "Lyra", "role": "Maga Rúnica", "portrait": "lyra", "side": "right",
+			"text": "Cada grupo de 10 níveis forma uma região distinta com seu próprio Guardião... e checkpoints seguros a cada 5 andares.",
+		})
+		lines.append({
+			"speaker": npc_name, "role": "Guardiã das Crônicas de Terro", "portrait": "orin", "side": "left",
+			"text": "Recorde atual — Fosso: Andar [color=#ff6e6e]%d[/color] (%d/15 chefes)  |  Torre: Andar [color=#7ce8ff]%d[/color] (%d/15 chefes)." % [
+				int(f_sum["highest_floor"]), int(f_sum["bosses_defeated_count"]),
+				int(t_sum["highest_floor"]), int(t_sum["bosses_defeated_count"]),
+			],
+			"choices": [
+				{"label": "Painel de Expedições de Terro", "callback": Callable(self, "_open_terro_overview")},
+				{"label": "Continuar Explorando"},
+			],
+		})
+	elif key == "kaelen":
+		lines.append({
+			"speaker": npc_name, "role": "Intendente do Santuário", "portrait": "borin", "side": "left",
+			"text": "Suprimentos, armas temperadas e registro de relíquias para quem ousa descer ao Fosso ou escalar a Torre!",
+			"choices": [
+				{"label": "Suprimentos de Expedição (Loja)", "callback": Callable(self, "_open_shop")},
+				{"label": "Consultar Painel Fosso / Torre", "callback": Callable(self, "_open_terro_overview")},
+				{"label": "Voltar"},
+			],
+		})
 	else:
 		# Mirelle / default
 		var m_txt: String = dialogue_text
@@ -321,6 +357,10 @@ func _open_shop() -> void:
 
 func _open_colosseum() -> void:
 	EventBus.colosseum_menu_requested.emit()
+
+
+func _open_terro_overview() -> void:
+	EventBus.terro_expedition_menu_requested.emit("overview")
 
 
 func interact() -> void:

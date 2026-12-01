@@ -7,6 +7,6 @@
 - **Retratos de Personagens (`res://assets/ui/portraits/`, `CC0 1.0`):** 10 retratos 96x96 em pixel art gerados via `tools/generate_portraits.py`.
 
 ## Modelos 3D Diorama, Texturas PBR, Ícones, Música & SFX (`CC0 1.0`)
-- **Modelos 3D Arquitetônicos (`res://assets/models/*.glb`, `interiors/*.glb`, `ruins/*.glb`, `colosseum/*.glb`):** Modelados no Blender 5.3 via `tools/generate_world_models.py`, `tools/generate_interior_models.py`, `tools/generate_ruins_models.py`, `tools/generate_save_crystal.py` e `tools/generate_colosseum_models.py`.
+- **Modelos 3D Arquitetônicos (`res://assets/models/*.glb`, `interiors/*.glb`, `ruins/*.glb`, `colosseum/*.glb`, `terro/*.glb`):** Modelados no Blender 5.3 via `tools/generate_world_models.py`, `tools/generate_interior_models.py`, `tools/generate_ruins_models.py`, `tools/generate_save_crystal.py`, `tools/generate_colosseum_models.py` e `tools/generate_terro_models.py`.
 - **Texturas Pixel Art + Mapas PBR Sobel & Decals (`res://assets/textures/`):** Gerados via `tools/process_assets.py` e `tools/upgrade_hd2d_textures.py`.
 - **Ícones `16x16` (`res://assets/icons/`) & Áudios 16-bit WAV (`res://assets/audio/`):** Gerados via `tools/process_assets.py` e `tools/generate_music.py`.

@@ -50,6 +50,7 @@ var unlocked_regions: Dictionary = {
 	"outskirts_road": true,
 	"magitek_ruins": true,
 	"colosseum_arena": true,
+	"terro_sanctuary": true,
 }
 var solved_puzzles: Dictionary = {
 	"ruins_lever_seal": false,
@@ -66,6 +67,8 @@ var ultra_graphics: bool = true
 var popup_open: bool = false
 var active_interactable: Node3D = null
 var _interactables: Array[Node3D] = []
+var terro_progress: TerroProgressState = TerroProgressState.new()
+var terro_pending_launch: Dictionary = {}
 
 
 func _ready() -> void:
@@ -390,6 +393,12 @@ func get_region_display_name(region_id: String) -> String:
 			return "Ruínas Magitek"
 		"colosseum_arena":
 			return "Coliseu dos Campeões"
+		"terro_sanctuary":
+			return "Santuário de Terro"
+		"terro_fosso":
+			return "Terro — O Fosso"
+		"terro_torre":
+			return "Terro — A Torre"
 	return "Valenfort"
 
 
@@ -478,6 +487,8 @@ func reset_for_new_game() -> void:
 	title_preview_mode = false
 	popup_open = false
 	active_interactable = null
+	terro_progress.reset_defaults()
+	terro_pending_launch.clear()
 	_load_initial_data()
 	EventBus.gold_changed.emit(gold)
 	EventBus.camera_mode_changed.emit(int(camera_mode), get_isometric_yaw_deg())

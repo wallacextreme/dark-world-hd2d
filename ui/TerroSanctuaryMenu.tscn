@@ -1,0 +1,193 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Theme" path="res://ui/hd2d_theme.tres" id="1_jflhp"]
+[ext_resource type="Script" path="res://ui/TerroSanctuaryMenu.gd" id="2_wbcbv"]
+
+[node name="TerroSanctuaryMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("1_jflhp")
+script = ExtResource("2_wbcbv")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.02, 0.025, 0.045, 0.78)
+
+[node name="MainPanel" type="PanelContainer" parent="."]
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -540.0
+offset_top = -315.0
+offset_right = 540.0
+offset_bottom = 315.0
+
+[node name="Margin" type="MarginContainer" parent="MainPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 18
+
+[node name="RootVBox" type="VBoxContainer" parent="MainPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="HeaderRow" type="HBoxContainer" parent="MainPanel/Margin/RootVBox"]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="MainPanel/Margin/RootVBox/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.960784, 0.815686, 0.380392, 1)
+text = "SANTUÁRIO DE TERRO — PAINEL DE EXPEDIÇÕES"
+
+[node name="SubtitleLabel" type="Label" parent="MainPanel/Margin/RootVBox/HeaderRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.784314, 0.74902, 0.658824, 1)
+text = "Ouro: 600 G   |   Party: 4 Heróis"
+
+[node name="OverviewRow" type="HBoxContainer" parent="MainPanel/Margin/RootVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+
+[node name="FossoPanel" type="PanelContainer" parent="MainPanel/Margin/RootVBox/OverviewRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Margin" type="MarginContainer" parent="MainPanel/Margin/RootVBox/OverviewRow/FossoPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="VBox" type="VBoxContainer" parent="MainPanel/Margin/RootVBox/OverviewRow/FossoPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="HeaderLabel" type="Label" parent="MainPanel/Margin/RootVBox/OverviewRow/FossoPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(1, 0.478431, 0.478431, 1)
+text = "O FOSSO — DESCIDA ABISSAL"
+
+[node name="FossoStats" type="RichTextLabel" parent="MainPanel/Margin/RootVBox/OverviewRow/FossoPanel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+bbcode_enabled = true
+
+[node name="BtnFossoContinue" type="Button" parent="MainPanel/Margin/RootVBox/OverviewRow/FossoPanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+text = "BtnFossoContinue"
+
+[node name="BtnFossoCheckpoint" type="Button" parent="MainPanel/Margin/RootVBox/OverviewRow/FossoPanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+text = "BtnFossoCheckpoint"
+
+[node name="BtnFossoNew" type="Button" parent="MainPanel/Margin/RootVBox/OverviewRow/FossoPanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+text = "BtnFossoNew"
+
+[node name="TorrePanel" type="PanelContainer" parent="MainPanel/Margin/RootVBox/OverviewRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Margin" type="MarginContainer" parent="MainPanel/Margin/RootVBox/OverviewRow/TorrePanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="VBox" type="VBoxContainer" parent="MainPanel/Margin/RootVBox/OverviewRow/TorrePanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="HeaderLabel" type="Label" parent="MainPanel/Margin/RootVBox/OverviewRow/TorrePanel/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.486275, 0.909804, 1, 1)
+text = "A TORRE — ASCENSÃO CELESTE"
+
+[node name="TorreStats" type="RichTextLabel" parent="MainPanel/Margin/RootVBox/OverviewRow/TorrePanel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+bbcode_enabled = true
+
+[node name="BtnTorreContinue" type="Button" parent="MainPanel/Margin/RootVBox/OverviewRow/TorrePanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+text = "BtnTorreContinue"
+
+[node name="BtnTorreCheckpoint" type="Button" parent="MainPanel/Margin/RootVBox/OverviewRow/TorrePanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+text = "BtnTorreCheckpoint"
+
+[node name="BtnTorreNew" type="Button" parent="MainPanel/Margin/RootVBox/OverviewRow/TorrePanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+text = "BtnTorreNew"
+
+[node name="CatalogPanel" type="PanelContainer" parent="MainPanel/Margin/RootVBox"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Margin" type="MarginContainer" parent="MainPanel/Margin/RootVBox/CatalogPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 14
+
+[node name="VBox" type="VBoxContainer" parent="MainPanel/Margin/RootVBox/CatalogPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="CatalogScroll" type="ScrollContainer" parent="MainPanel/Margin/RootVBox/CatalogPanel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="CatalogText" type="RichTextLabel" parent="MainPanel/Margin/RootVBox/CatalogPanel/Margin/VBox/CatalogScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+bbcode_enabled = true
+fit_content = true
+
+[node name="FooterRow" type="HBoxContainer" parent="MainPanel/Margin/RootVBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="BtnToggleCatalog" type="Button" parent="MainPanel/Margin/RootVBox/FooterRow"]
+custom_minimum_size = Vector2(240, 38)
+layout_mode = 2
+text = "Catálogo das 30 Regiões"
+
+[node name="BtnEquip" type="Button" parent="MainPanel/Margin/RootVBox/FooterRow"]
+custom_minimum_size = Vector2(220, 38)
+layout_mode = 2
+text = "Equipamentos & Status [I]"
+
+[node name="Spacer" type="Control" parent="MainPanel/Margin/RootVBox/FooterRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="BtnClose" type="Button" parent="MainPanel/Margin/RootVBox/FooterRow"]
+custom_minimum_size = Vector2(150, 38)
+layout_mode = 2
+text = "Fechar [Esc]"
