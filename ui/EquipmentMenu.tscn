@@ -1,0 +1,231 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://ui/EquipmentMenu.gd" id="1_nn680"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_11n68"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.2, 0.19, 0.15, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.901961, 0.784314, 0.470588, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_40oeg"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.16, 0.18, 0.24, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.901961, 0.784314, 0.470588, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1wuga"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.1, 0.11, 0.15, 0.82)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.78, 0.75, 0.66, 0.45)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lbeeb"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.06, 0.07, 0.09, 0.86)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.784314, 0.74902, 0.658824, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_v8wfb"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.04, 0.05, 0.07, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.5, 0.48, 0.42, 0.6)
+corner_radius_top_left = 1
+corner_radius_top_right = 1
+corner_radius_bottom_right = 1
+corner_radius_bottom_left = 1
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jp8to"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.298039, 0.658824, 0.423529, 1)
+border_color = Color(0.486275, 0.878431, 0.611765, 1)
+corner_radius_top_left = 1
+corner_radius_top_right = 1
+corner_radius_bottom_right = 1
+corner_radius_bottom_left = 1
+
+[sub_resource type="Theme" id="Theme_mbb02"]
+Button/colors/font_color = Color(0.921569, 0.901961, 0.854902, 1)
+Button/colors/font_focus_color = Color(0.901961, 0.784314, 0.470588, 1)
+Button/colors/font_hover_color = Color(0.901961, 0.784314, 0.470588, 1)
+Button/font_sizes/font_size = 15
+Button/styles/focus = SubResource("StyleBoxFlat_11n68")
+Button/styles/hover = SubResource("StyleBoxFlat_40oeg")
+Button/styles/normal = SubResource("StyleBoxFlat_1wuga")
+Button/styles/pressed = SubResource("StyleBoxFlat_11n68")
+Label/colors/font_color = Color(0.94902, 0.937255, 0.901961, 1)
+Label/colors/font_shadow_color = Color(0, 0, 0, 0.85)
+Label/constants/shadow_offset_x = 1
+Label/constants/shadow_offset_y = 1
+Label/font_sizes/font_size = 15
+Panel/styles/panel = SubResource("StyleBoxFlat_lbeeb")
+PanelContainer/styles/panel = SubResource("StyleBoxFlat_lbeeb")
+ProgressBar/styles/background = SubResource("StyleBoxFlat_v8wfb")
+ProgressBar/styles/fill = SubResource("StyleBoxFlat_jp8to")
+RichTextLabel/colors/default_color = Color(0.94902, 0.937255, 0.901961, 1)
+RichTextLabel/colors/font_shadow_color = Color(0, 0, 0, 0.85)
+RichTextLabel/font_sizes/bold_font_size = 15
+RichTextLabel/font_sizes/normal_font_size = 14
+
+[node name="EquipmentMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = SubResource("Theme_mbb02")
+script = ExtResource("1_nn680")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.02, 0.03, 0.05, 0.55)
+
+[node name="CenterPanel" type="PanelContainer" parent="."]
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -520.0
+offset_top = -270.0
+offset_right = 520.0
+offset_bottom = 270.0
+
+[node name="Margin" type="MarginContainer" parent="CenterPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 12
+
+[node name="RootVBox" type="VBoxContainer" parent="CenterPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="HeaderLabel" type="Label" parent="CenterPanel/Margin/RootVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.901961, 0.784314, 0.470588, 1)
+text = "STATUS & EQUIPAMENTOS DA PARTY"
+
+[node name="Columns" type="HBoxContainer" parent="CenterPanel/Margin/RootVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 14
+
+[node name="LeftCol" type="VBoxContainer" parent="CenterPanel/Margin/RootVBox/Columns"]
+custom_minimum_size = Vector2(280, 0)
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="LeftTitle" type="Label" parent="CenterPanel/Margin/RootVBox/Columns/LeftCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.784314, 0.74902, 0.658824, 1)
+text = "Personagem"
+
+[node name="HeroButtons" type="VBoxContainer" parent="CenterPanel/Margin/RootVBox/Columns/LeftCol"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="SlotInfoLabel" type="RichTextLabel" parent="CenterPanel/Margin/RootVBox/Columns/LeftCol"]
+layout_mode = 2
+size_flags_vertical = 3
+bbcode_enabled = true
+
+[node name="CenterCol" type="VBoxContainer" parent="CenterPanel/Margin/RootVBox/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="CenterTitle" type="Label" parent="CenterPanel/Margin/RootVBox/Columns/CenterCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.784314, 0.74902, 0.658824, 1)
+text = "Inventário Disponível"
+
+[node name="ItemScroll" type="ScrollContainer" parent="CenterPanel/Margin/RootVBox/Columns/CenterCol"]
+custom_minimum_size = Vector2(0, 190)
+layout_mode = 2
+
+[node name="ItemButtons" type="VBoxContainer" parent="CenterPanel/Margin/RootVBox/Columns/CenterCol/ItemScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="PreviewLabel" type="RichTextLabel" parent="CenterPanel/Margin/RootVBox/Columns/CenterCol"]
+layout_mode = 2
+size_flags_vertical = 3
+bbcode_enabled = true
+
+[node name="RightCol" type="VBoxContainer" parent="CenterPanel/Margin/RootVBox/Columns"]
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="RightTitle" type="Label" parent="CenterPanel/Margin/RootVBox/Columns/RightCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.784314, 0.74902, 0.658824, 1)
+text = "Resumo da Party"
+
+[node name="PartyCards" type="VBoxContainer" parent="CenterPanel/Margin/RootVBox/Columns/RightCol"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="FooterSep" type="HSeparator" parent="CenterPanel/Margin/RootVBox"]
+layout_mode = 2
+
+[node name="FooterLabel" type="Label" parent="CenterPanel/Margin/RootVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.784314, 0.74902, 0.658824, 1)
+text = "[Setas] Navegar   |   [Enter] Equipar   |   [Esc / I] Fechar"
+horizontal_alignment = 1

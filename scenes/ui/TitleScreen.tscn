@@ -1,0 +1,149 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/TitleScreen.gd" id="1_xnmwc"]
+[ext_resource type="Theme" path="res://ui/hd2d_theme.tres" id="2_j2lur"]
+[ext_resource type="Shader" path="res://shaders/vignette.gdshader" id="3_tbfit"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_j4pmt"]
+shader = ExtResource("3_tbfit")
+shader_parameter/inner_radius = null
+shader_parameter/outer_radius = null
+shader_parameter/darkness = null
+shader_parameter/tint_color = null
+
+[node name="TitleScreen" type="Node3D"]
+script = ExtResource("1_xnmwc")
+
+[node name="DioramaMount" type="Node3D" parent="."]
+
+[node name="TitleCamera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 5.6, 11.2)
+current = true
+fov = 34.0
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="Root" type="Control" parent="CanvasLayer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("2_j2lur")
+
+[node name="VignetteOverlay" type="ColorRect" parent="CanvasLayer/Root"]
+material = SubResource("ShaderMaterial_j4pmt")
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="LogoBox" type="VBoxContainer" parent="CanvasLayer/Root"]
+layout_mode = 0
+anchor_right = 1.0
+offset_top = 56.0
+offset_bottom = 225.0
+theme_override_constants/separation = 8
+
+[node name="MainTitle" type="Label" parent="CanvasLayer/Root/LogoBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 64
+theme_override_colors/font_color = Color(0.952941, 0.85098, 0.545098, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.78)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 5
+theme_override_colors/font_outline_color = Color(0.02, 0.02, 0.05, 0.96)
+theme_override_constants/outline_size = 8
+text = "DARK WORLD"
+horizontal_alignment = 1
+
+[node name="OrnamentCenter" type="CenterContainer" parent="CanvasLayer/Root/LogoBox"]
+layout_mode = 2
+
+[node name="OrnamentLine" type="ColorRect" parent="CanvasLayer/Root/LogoBox/OrnamentCenter"]
+custom_minimum_size = Vector2(460, 2)
+layout_mode = 2
+color = Color(0.901961, 0.784314, 0.470588, 1)
+
+[node name="SubTitle" type="Label" parent="CanvasLayer/Root/LogoBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.898039, 0.870588, 0.796078, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.02, 0.05, 0.92)
+theme_override_constants/outline_size = 4
+text = "CHRONICLES OF VALENFORT — HD-2D"
+horizontal_alignment = 1
+
+[node name="MenuPanel" type="PanelContainer" parent="CanvasLayer/Root"]
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -210.0
+offset_top = -312.0
+offset_right = 210.0
+offset_bottom = -64.0
+
+[node name="Margin" type="MarginContainer" parent="CanvasLayer/Root/MenuPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="VBox" type="VBoxContainer" parent="CanvasLayer/Root/MenuPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="BtnContinue" type="Button" parent="CanvasLayer/Root/MenuPanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+text = "Continuar"
+
+[node name="BtnNewGame" type="Button" parent="CanvasLayer/Root/MenuPanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+text = "Novo Jogo"
+
+[node name="BtnLoad" type="Button" parent="CanvasLayer/Root/MenuPanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+text = "Carregar Jogo"
+
+[node name="BtnOptions" type="Button" parent="CanvasLayer/Root/MenuPanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+text = "Opções"
+
+[node name="BtnQuit" type="Button" parent="CanvasLayer/Root/MenuPanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+text = "Sair"
+
+[node name="FooterBar" type="PanelContainer" parent="CanvasLayer/Root"]
+layout_mode = 0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -42.0
+offset_right = -24.0
+offset_bottom = -10.0
+
+[node name="FooterHBox" type="HBoxContainer" parent="CanvasLayer/Root/FooterBar"]
+layout_mode = 2
+
+[node name="ControlsLabel" type="Label" parent="CanvasLayer/Root/FooterBar/FooterHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.784314, 0.74902, 0.658824, 1)
+text = "  v1.0 Vertical Slice   |   [Setas / Mouse] Navegar   |   [Enter] Confirmar"
+
+[node name="MusicLabel" type="Label" parent="CanvasLayer/Root/FooterBar/FooterHBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.901961, 0.784314, 0.470588, 1)
+text = "♪ Tema: Chronicles of Valenfort  "
+horizontal_alignment = 2

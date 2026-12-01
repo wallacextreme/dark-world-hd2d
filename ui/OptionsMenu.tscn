@@ -1,0 +1,148 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Theme" path="res://ui/hd2d_theme.tres" id="1_876tf"]
+[ext_resource type="Script" path="res://ui/OptionsMenu.gd" id="2_fqj3q"]
+
+[node name="OptionsMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("1_876tf")
+script = ExtResource("2_fqj3q")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.02, 0.025, 0.045, 0.72)
+
+[node name="CenterPanel" type="PanelContainer" parent="."]
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -320.0
+offset_top = -205.0
+offset_right = 320.0
+offset_bottom = 205.0
+
+[node name="Margin" type="MarginContainer" parent="CenterPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 22
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 22
+theme_override_constants/margin_bottom = 22
+
+[node name="VBox" type="VBoxContainer" parent="CenterPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="TitleLabel" type="Label" parent="CenterPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.901961, 0.784314, 0.470588, 1)
+text = "OPÇÕES DO SISTEMA"
+
+[node name="MasterRow" type="HBoxContainer" parent="CenterPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="CenterPanel/Margin/VBox/MasterRow"]
+custom_minimum_size = Vector2(210, 0)
+layout_mode = 2
+text = "Volume Geral (Master):"
+
+[node name="MasterSlider" type="HSlider" parent="CenterPanel/Margin/VBox/MasterRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+step = 5.0
+value = 85.0
+
+[node name="MasterValue" type="Label" parent="CenterPanel/Margin/VBox/MasterRow"]
+custom_minimum_size = Vector2(54, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.901961, 0.784314, 0.470588, 1)
+text = "85%"
+horizontal_alignment = 2
+
+[node name="BGMRow" type="HBoxContainer" parent="CenterPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="CenterPanel/Margin/VBox/BGMRow"]
+custom_minimum_size = Vector2(210, 0)
+layout_mode = 2
+text = "Música (BGM):"
+
+[node name="BGMSlider" type="HSlider" parent="CenterPanel/Margin/VBox/BGMRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+step = 5.0
+value = 85.0
+
+[node name="BGMValue" type="Label" parent="CenterPanel/Margin/VBox/BGMRow"]
+custom_minimum_size = Vector2(54, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.901961, 0.784314, 0.470588, 1)
+text = "85%"
+horizontal_alignment = 2
+
+[node name="SFXRow" type="HBoxContainer" parent="CenterPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="CenterPanel/Margin/VBox/SFXRow"]
+custom_minimum_size = Vector2(210, 0)
+layout_mode = 2
+text = "Efeitos Sonoros (SFX):"
+
+[node name="SFXSlider" type="HSlider" parent="CenterPanel/Margin/VBox/SFXRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+step = 5.0
+value = 85.0
+
+[node name="SFXValue" type="Label" parent="CenterPanel/Margin/VBox/SFXRow"]
+custom_minimum_size = Vector2(54, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.901961, 0.784314, 0.470588, 1)
+text = "85%"
+horizontal_alignment = 2
+
+[node name="QualityRow" type="HBoxContainer" parent="CenterPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="CenterPanel/Margin/VBox/QualityRow"]
+custom_minimum_size = Vector2(210, 0)
+layout_mode = 2
+text = "Qualidade Gráfica:"
+
+[node name="BtnQuality" type="Button" parent="CenterPanel/Margin/VBox/QualityRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Ultra (SDFGI + SSR + Névoa)"
+
+[node name="CameraRow" type="HBoxContainer" parent="CenterPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="CenterPanel/Margin/VBox/CameraRow"]
+custom_minimum_size = Vector2(210, 0)
+layout_mode = 2
+text = "Câmera Padrão:"
+
+[node name="BtnCamera" type="Button" parent="CenterPanel/Margin/VBox/CameraRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "HD-2D Clássico"
+
+[node name="Sep" type="HSeparator" parent="CenterPanel/Margin/VBox"]
+layout_mode = 2
+
+[node name="BtnBack" type="Button" parent="CenterPanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+text = "Salvar e Voltar [Esc]"

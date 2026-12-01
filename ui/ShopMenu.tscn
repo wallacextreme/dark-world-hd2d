@@ -1,0 +1,107 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Theme" path="res://ui/hd2d_theme.tres" id="1_08nf6"]
+[ext_resource type="Script" path="res://ui/ShopMenu.gd" id="2_se73t"]
+
+[node name="ShopMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("1_08nf6")
+script = ExtResource("2_se73t")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.02, 0.03, 0.05, 0.58)
+
+[node name="CenterPanel" type="PanelContainer" parent="."]
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -520.0
+offset_top = -270.0
+offset_right = 520.0
+offset_bottom = 270.0
+
+[node name="Margin" type="MarginContainer" parent="CenterPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 12
+
+[node name="RootVBox" type="VBoxContainer" parent="CenterPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="HeaderLabel" type="Label" parent="CenterPanel/Margin/RootVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.901961, 0.784314, 0.470588, 1)
+text = "FORJA MAGITEK DE BORIN   |   Ouro: 600 G"
+
+[node name="Columns" type="HBoxContainer" parent="CenterPanel/Margin/RootVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 14
+
+[node name="LeftCol" type="VBoxContainer" parent="CenterPanel/Margin/RootVBox/Columns"]
+custom_minimum_size = Vector2(320, 0)
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="LeftTitle" type="Label" parent="CenterPanel/Margin/RootVBox/Columns/LeftCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.784314, 0.74902, 0.658824, 1)
+text = "Equipamentos à Venda"
+
+[node name="ItemScroll" type="ScrollContainer" parent="CenterPanel/Margin/RootVBox/Columns/LeftCol"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ShopButtons" type="VBoxContainer" parent="CenterPanel/Margin/RootVBox/Columns/LeftCol/ItemScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="CenterCol" type="VBoxContainer" parent="CenterPanel/Margin/RootVBox/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="HeroToggleButton" type="Button" parent="CenterPanel/Margin/RootVBox/Columns/CenterCol"]
+layout_mode = 2
+text = "Comparar com: Vael [Tab]"
+
+[node name="PreviewLabel" type="RichTextLabel" parent="CenterPanel/Margin/RootVBox/Columns/CenterCol"]
+layout_mode = 2
+size_flags_vertical = 3
+bbcode_enabled = true
+
+[node name="RightCol" type="VBoxContainer" parent="CenterPanel/Margin/RootVBox/Columns"]
+custom_minimum_size = Vector2(288, 0)
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="RightTitle" type="Label" parent="CenterPanel/Margin/RootVBox/Columns/RightCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.784314, 0.74902, 0.658824, 1)
+text = "Resumo da Party"
+
+[node name="PartyCards" type="VBoxContainer" parent="CenterPanel/Margin/RootVBox/Columns/RightCol"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="FooterSep" type="HSeparator" parent="CenterPanel/Margin/RootVBox"]
+layout_mode = 2
+
+[node name="FooterLabel" type="Label" parent="CenterPanel/Margin/RootVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.784314, 0.74902, 0.658824, 1)
+text = "[Setas] Navegar   |   [Enter] Comprar   |   [Tab] Trocar Herói   |   [Esc] Fechar"
+horizontal_alignment = 1

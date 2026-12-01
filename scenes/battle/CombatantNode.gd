@@ -1,0 +1,343 @@
+class_name CombatantNode
+extends Node3D
+
+@onready var sprite_mesh: MeshInstance3D = $SpriteMesh
+
+var is_hero: bool = true
+var hero_data: CharacterData = null
+var enemy_data: EnemyData = null
+
+var combatant_name: String = ""
+var max_hp: int = 100
+var current_hp: int = 100
+var max_mp: int = 40
+var current_mp: int = 40
+
+var atb: float = 0.0
+var limit_gauge: float = 0.0
+var shields: int = 0
+var max_shields: int = 0
+var is_broken: bool = false
+var is_defending: bool = false
+var is_dead: bool = false
+
+var is_boss: bool = false
+var boss_phase: int = 1
+var is_charging_ultimate: bool = false
+var active_weaknesses: Array[EquipmentData.Element] = []
+var speed_multiplier: float = 1.0
+var def_buff_turns: int = 0
+var atk_buff_turns: int = 0
+var def_debuff_turns: int = 0
+
+var home_position: Vector3 = Vector3.ZERO
+
+var _shader_mat: ShaderMaterial = null
+var _manifest_entry: Dictionary = {}
+var _current_anim: String = "idle"
+var _anim_timer: float = 0.0
+var _anim_frame: int = 0
+var _base_flip_h: bool = false
+var _quad_height: float = 2.0
+
+
+func setup_hero(data: CharacterData, start_pos: Vector3) -> void:
+	is_hero = true
+	is_boss = false
+	boss_phase = 1
+	is_charging_ultimate = false
+	speed_multiplier = 1.0
+	def_buff_turns = 0
+	atk_buff_turns = 0
+	def_debuff_turns = 0
+	active_weaknesses.clear()
+	hero_data = data
+	combatant_name = data.nome
+	max_hp = data.max_hp
+	current_hp = GameManager.get_hero_hp(data)
+	max_mp = data.max_mp
+	current_mp = GameManager.get_hero_mp(data)
+	atb = randf_range(15.0, 35.0)
+	limit_gauge = 0.0
+	is_dead = current_hp <= 0
+	home_position = start_pos
+	global_position = start_pos
+	_base_flip_h = true  # Heroes on the right face left toward enemies
+	_configure_visual(data.sprite_key, 0.031)
+
+
+func setup_enemy(data: EnemyData, start_pos: Vector3) -> void:
+	is_hero = false
+	enemy_data = data
+	is_boss = data.is_boss
+	boss_phase = 1
+	is_charging_ultimate = false
+	speed_multiplier = 1.0
+	def_buff_turns = 0
+	atk_buff_turns = 0
+	def_debuff_turns = 0
+	active_weaknesses = data.weaknesses.duplicate()
+	combatant_name = data.nome
+	max_hp = data.max_hp
+	current_hp = data.max_hp
+	max_mp = 0
+	current_mp = 0
+	max_shields = data.max_shields
+	shields = data.max_shields
+	atb = randf_range(5.0, 20.0)
+	is_broken = false
+	is_dead = false
+	home_position = start_pos
+	global_position = start_pos
+	_base_flip_h = false  # Enemies on the left face right toward heroes
+	var ps: float = 0.0335 * (data.boss_scale_multiplier / 2.6) if is_boss else (0.034 if data.sprite_key == "lobo_magitek" else 0.035)
+	_configure_visual(data.sprite_key, ps)
+	if is_boss:
+		set_emissive_tint(data.emissive_phase1_color, 1.45)
+
+
+func _configure_visual(sprite_key: String, pixel_size: float) -> void:
+	_manifest_entry = AssetManifest.get_entry(sprite_key)
+	var fw: float = float(_manifest_entry.get("frame_w", 64))
+	var fh: float = float(_manifest_entry.get("frame_h", 64))
+	var q: QuadMesh = QuadMesh.new()
+	q.size = Vector2(fw * pixel_size, fh * pixel_size)
+	_quad_height = q.size.y
+	sprite_mesh.mesh = q
+	sprite_mesh.position = Vector3(0.0, q.size.y * 0.5, 0.0)
+	sprite_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+
+	_shader_mat = ShaderMaterial.new()
+	_shader_mat.shader = load("res://shaders/sprite_flash.gdshader") as Shader
+	_shader_mat.set_shader_parameter("albedo_tex", AssetManifest.load_sprite_texture(sprite_key))
+	var em_tex: Texture2D = AssetManifest.load_emissive_texture(sprite_key)
+	_shader_mat.set_shader_parameter("has_emissive", em_tex != null)
+	if em_tex != null:
+		_shader_mat.set_shader_parameter("emissive_tex", em_tex)
+	_shader_mat.set_shader_parameter("hframes", int(_manifest_entry.get("hframes", 4)))
+	_shader_mat.set_shader_parameter("vframes", int(_manifest_entry.get("vframes", 5)))
+	_shader_mat.set_shader_parameter("cell_pixels", fw)
+	_shader_mat.set_shader_parameter("flip_h", _base_flip_h)
+	_shader_mat.set_shader_parameter("full_billboard", GameManager.camera_mode == GameManager.CameraMode.TOP_DOWN)
+	_shader_mat.set_shader_parameter("current_frame", 0)
+	sprite_mesh.material_override = _shader_mat
+	if not EventBus.camera_mode_changed.is_connected(_on_camera_mode_changed):
+		EventBus.camera_mode_changed.connect(_on_camera_mode_changed)
+
+
+func _on_camera_mode_changed(mode_int: int, _yaw_deg: float) -> void:
+	if _shader_mat != null:
+		_shader_mat.set_shader_parameter("full_billboard", (mode_int as GameManager.CameraMode) == GameManager.CameraMode.TOP_DOWN)
+
+
+func _process(delta: float) -> void:
+	if _shader_mat == null or is_dead:
+		return
+	var rows: Dictionary = _manifest_entry.get("rows", {"idle": 0})
+	var row_idx: int = int(rows.get(_current_anim, 0))
+	var hframes: int = maxi(int(_manifest_entry.get("hframes", 4)), 1)
+	var fps: float = 6.0 if _current_anim in ["attack", "cast", "walk", "charge"] else 3.5
+	_anim_timer += delta * fps
+	if _anim_timer >= 1.0:
+		_anim_timer -= 1.0
+		_anim_frame = (_anim_frame + 1) % hframes
+	_shader_mat.set_shader_parameter("current_frame", row_idx * hframes + _anim_frame)
+
+
+func play_anim(anim_name: String) -> void:
+	if _current_anim == anim_name:
+		return
+	_current_anim = anim_name
+	_anim_frame = 0
+	_anim_timer = 0.0
+
+
+func get_speed() -> float:
+	if is_hero and hero_data != null:
+		return float(hero_data.get_total_velocidade())
+	if not is_hero and enemy_data != null:
+		return float(enemy_data.velocidade) * speed_multiplier
+	return 15.0
+
+
+func get_attack() -> int:
+	var base_atk: int = 15
+	if is_hero and hero_data != null:
+		base_atk = hero_data.get_total_ataque()
+	elif not is_hero and enemy_data != null:
+		base_atk = enemy_data.ataque
+	if atk_buff_turns > 0:
+		return int(ceil(float(base_atk) * 1.25))
+	return base_atk
+
+
+func get_magic() -> int:
+	if is_hero and hero_data != null:
+		return hero_data.get_total_magia()
+	if not is_hero and enemy_data != null:
+		return enemy_data.magia
+	return 15
+
+
+func get_defense() -> int:
+	var base_def: int = 10
+	if is_hero and hero_data != null:
+		base_def = hero_data.get_total_defesa()
+	elif not is_hero and enemy_data != null:
+		base_def = enemy_data.defesa
+	var mult: float = 1.0
+	if def_buff_turns > 0:
+		mult *= 1.35
+	if def_debuff_turns > 0:
+		mult *= 0.75
+	return maxi(1, int(round(float(base_def) * mult)))
+
+
+func tick_buffs() -> void:
+	if def_buff_turns > 0:
+		def_buff_turns -= 1
+	if atk_buff_turns > 0:
+		atk_buff_turns -= 1
+	if def_debuff_turns > 0:
+		def_debuff_turns -= 1
+
+
+func get_head_world_pos() -> Vector3:
+	return global_position + Vector3(0.0, _quad_height + 0.12, 0.0)
+
+
+func get_center_world_pos() -> Vector3:
+	return global_position + Vector3(0.0, _quad_height * 0.52, 0.0)
+
+
+func set_emissive_tint(col: Color, strength: float = 2.6) -> void:
+	if _shader_mat != null:
+		_shader_mat.set_shader_parameter("emissive_tint", col)
+		_shader_mat.set_shader_parameter("emissive_strength", strength)
+
+
+func set_charge_aura(active: bool) -> void:
+	if _shader_mat != null:
+		_shader_mat.set_shader_parameter("aura_color", Color(1.0, 0.28, 0.18, 1.0) if active else Color(1.0, 0.82, 0.25, 1.0))
+		_shader_mat.set_shader_parameter("aura_intensity", 1.45 if active else 0.0)
+
+
+func enter_phase2() -> void:
+	if not is_boss or enemy_data == null or boss_phase >= 2:
+		return
+	boss_phase = 2
+	max_shields = enemy_data.phase2_shields
+	shields = max_shields
+	if not enemy_data.phase2_weaknesses.is_empty():
+		active_weaknesses = enemy_data.phase2_weaknesses.duplicate()
+	speed_multiplier = 1.2
+	set_broken_state(false)
+	set_emissive_tint(Color(1.0, 0.28, 0.16, 1.0), 3.6)
+
+
+func lunge_toward(target_pos: Vector3, step_dist: float = 0.95) -> void:
+	var dir: Vector3 = (target_pos - home_position).normalized()
+	var dest: Vector3 = home_position + dir * step_dist
+	var tw: Tween = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(self, "global_position", dest, 0.14)
+	await tw.finished
+
+
+func return_home() -> void:
+	var tw: Tween = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(self, "global_position", home_position, 0.18)
+	await tw.finished
+
+
+func play_telegraph_flash(duration: float = 0.25) -> void:
+	if _shader_mat == null:
+		return
+	_shader_mat.set_shader_parameter("flash_color", Color(1.0, 1.0, 1.0, 1.0))
+	_shader_mat.set_shader_parameter("flash_amount", 0.9)
+	await get_tree().create_timer(duration).timeout
+	if _shader_mat != null:
+		_shader_mat.set_shader_parameter("flash_amount", 0.0)
+
+
+func play_hit_flash(color: Color = Color(1.0, 0.25, 0.25, 1.0)) -> void:
+	play_anim("hit")
+	if _shader_mat != null:
+		_shader_mat.set_shader_parameter("flash_color", color)
+		_shader_mat.set_shader_parameter("flash_amount", 0.85)
+	var shake_x: float = -0.18 if is_hero else 0.18
+	var tw: Tween = create_tween()
+	tw.tween_property(self, "global_position", home_position + Vector3(shake_x, 0.0, 0.0), 0.07)
+	tw.tween_property(self, "global_position", home_position, 0.10)
+	await tw.finished
+	if _shader_mat != null:
+		_shader_mat.set_shader_parameter("flash_amount", 0.0)
+	if not is_dead:
+		play_anim("charge" if is_charging_ultimate else "idle")
+
+
+func set_limit_aura(active: bool) -> void:
+	if _shader_mat != null:
+		_shader_mat.set_shader_parameter("aura_color", Color(1.0, 0.82, 0.25, 1.0))
+		_shader_mat.set_shader_parameter("aura_intensity", 1.25 if active else 0.0)
+
+
+func set_broken_state(broken: bool) -> void:
+	is_broken = broken
+	if _shader_mat != null:
+		_shader_mat.set_shader_parameter("broken_tint", 1.0 if broken else 0.0)
+
+
+func mark_dead() -> void:
+	is_dead = true
+	atb = 0.0
+	set_limit_aura(false)
+	var tw: Tween = create_tween()
+	tw.tween_property(sprite_mesh, "scale", Vector3(1.0, 0.05, 1.0), 0.22)
+	await tw.finished
+	visible = false
+
+
+func play_boss_collapse() -> void:
+	is_dead = true
+	atb = 0.0
+	is_charging_ultimate = false
+	set_charge_aura(false)
+	for i: int in range(4):
+		if _shader_mat != null:
+			_shader_mat.set_shader_parameter("flash_color", Color(1.0, 0.92, 0.65, 1.0))
+			_shader_mat.set_shader_parameter("flash_amount", 0.9 if i % 2 == 0 else 0.2)
+		global_position = home_position + Vector3(-0.22 if i % 2 == 0 else 0.22, 0.0, 0.0)
+		await get_tree().create_timer(0.11).timeout
+	global_position = home_position
+	var tw: Tween = create_tween().set_parallel(true)
+	tw.tween_property(sprite_mesh, "scale", Vector3(1.15, 0.04, 1.0), 0.45)
+	tw.tween_property(sprite_mesh, "position:y", 0.1, 0.45)
+	await tw.finished
+	visible = false
+
+
+func revive_full() -> void:
+	is_dead = false
+	visible = true
+	sprite_mesh.scale = Vector3.ONE
+	current_hp = max_hp
+	current_mp = max_mp
+	atb = randf_range(10.0, 30.0)
+	is_defending = false
+	set_broken_state(false)
+	play_anim("idle")
+
+
+func revive_with_ratio(hp_ratio: float = 0.5) -> int:
+	is_dead = false
+	visible = true
+	sprite_mesh.scale = Vector3.ONE
+	var restored: int = maxi(1, int(ceil(float(max_hp) * clampf(hp_ratio, 0.1, 1.0))))
+	current_hp = mini(max_hp, restored)
+	if is_hero and hero_data != null:
+		GameManager.set_hero_hp(hero_data, current_hp)
+	atb = randf_range(15.0, 35.0)
+	is_defending = false
+	set_broken_state(false)
+	play_anim("idle")
+	return current_hp

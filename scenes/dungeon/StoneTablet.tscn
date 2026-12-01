@@ -1,0 +1,123 @@
+[gd_scene load_steps=11 format=4]
+
+[ext_resource type="Script" path="res://scenes/dungeon/StoneTablet.gd" id="1_orbww"]
+[ext_resource type="PackedScene" path="res://assets/models/ruins/stone_tablet.glb" id="2_q75u1"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_n0rk1"]
+radius = 1.75
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ugocd"]
+resource_name = "Tablet_Cyan"
+cull_mode = 2
+albedo_color = Color(0.583832, 0.954687, 1, 1)
+roughness = 0.2
+emission_enabled = true
+emission = Color(0.527113, 0.935741, 1, 1)
+emission_energy_multiplier = 2.6
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_53luj"]
+_surfaces = [{
+"aabb": AABB(-0.32, 0.69, 0.165, 0.64, 0.54, 0.03),
+"format": 34896613377,
+"index_count": 108,
+"index_data": PackedByteArray("AAABAAIAAAADAAEABAACAAEAAwAEAAEABQAAAAIAAwAAAAUABAAGAAIABQACAAYAAwAHAAQAAwAFAAcABwAGAAQABwAFAAYACAAJAAoACAALAAkADAAKAAkACwAMAAkADQAIAAoACwAIAA0ADAAOAAoADQAKAA4ACwAPAAwACwANAA8ADwAOAAwADwANAA4AEAARABIAEAATABEAFAASABEAEwAUABEAFQAQABIAEwAQABUAFAAWABIAFQASABYAEwAXABQAEwAVABcAFwAWABQAFwAVABYA"),
+"name": "Tablet_Cyan",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 24,
+"vertex_data": PackedByteArray("AAAAAP//AAAAAHEcAAAAAAAAcRz//wAAAAAAAAAAAAD//3EcAAAAAP//AAD//wAA//9xHP//AAD//wAAAAAAAAAAxnH//wAAAAA4jgAAAAAAADiO//8AAAAAxnEAAAAA//84jgAAAAD//8Zx//8AAP//OI7//wAA///GcQAAAAAAAI3j//8AAAAA//8AAAAAAAD/////AAAAAI3jAAAAAP////8AAAAA//+N4///AAD///////8AAP//jeMAAAAA")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_1geyb"]
+resource_name = "stone_tablet_Tablet_ConduitCyan"
+_surfaces = [{
+"aabb": AABB(-0.32, 0.69, 0.165, 0.64, 0.54, 0.03),
+"attribute_data": PackedByteArray("/zElw/89Bb//MQW//z0lwwAAJcP//wW/AAAFv///JcP/PSXD/zEFv/89Bb//MSXD//8lwwAABb///wW/AAAlwwAA7v3////////u/QAA/////+79AAD//wAA7v3//////zGlsv89ha7/MYWu/z2lsgAApbL//4WuAACFrv//pbL/PaWy/zGFrv89ha7/MaWy//+lsgAAha7//4WuAAClsgAA7v3////////u/QAA/////+79AAD//wAA7v3//////zElov89BZ7/MQWe/z0logAAJaL//wWeAAAFnv//JaL/PSWi/zEFnv89BZ7/MSWi//8logAABZ7//wWeAAAlogAA7v3////////u/QAA/////+79AAD//wAA7v3/////"),
+"format": 34896613399,
+"index_count": 108,
+"index_data": PackedByteArray("AAABAAIAAAADAAEABAAFAAYABAAHAAUACAAJAAoACAALAAkADAANAA4ADAAPAA0AEAARABIAEAATABEAFAAVABYAFAAXABUAGAAZABoAGAAbABkAHAAdAB4AHAAfAB0AIAAhACIAIAAjACEAJAAlACYAJAAnACUAKAApACoAKAArACkALAAtAC4ALAAvAC0AMAAxADIAMAAzADEANAA1ADYANAA3ADUAOAA5ADoAOAA7ADkAPAA9AD4APAA/AD0AQABBAEIAQABDAEEARABFAEYARABHAEUA"),
+"material": SubResource("StandardMaterial3D_ugocd"),
+"name": "Tablet_Cyan",
+"primitive": 3,
+"uv_scale": Vector4(0.384, 2.234, 0, 0),
+"vertex_count": 72,
+"vertex_data": PackedByteArray("AAAAAP//AAAAAHEcAAAAAAAAcRz//wAAAAAAAAAAAAAAAAAAAAAAAP//cRwAAAAAAABxHAAAAAD//wAAAAAAAP//AAAAAP+///9xHP///7///3EcAAD/v///AAD///+///8AAP//AIAAAHEc//8AgP//cRz//wCAAAAAAP//AIAAAAAAAAD/P///AAD///8///8AAAAA/z8AAAAA////P///cRwAAP+/AABxHP///78AAHEcAAD/v///cRz///+/AADGcf//AAAAADiOAAAAAAAAOI7//wAAAADGcQAAAAAAAMZxAAAAAP//OI4AAAAAAAA4jgAAAAD//8ZxAAAAAP//xnEAAP+///84jv///7///ziOAAD/v///xnH///+////Gcf//AIAAADiO//8AgP//OI7//wCAAADGcf//AIAAAMZxAAD/P///xnH///8////GcQAA/z8AAMZx////P///OI4AAP+/AAA4jv///78AADiOAAD/v///OI7///+/AACN4///AAAAAP//AAAAAAAA/////wAAAACN4wAAAAAAAI3jAAAAAP////8AAAAAAAD//wAAAAD//43jAAAAAP//jeMAAP+//////////7//////AAD/v///jeP///+///+N4///AIAAAP////8AgP///////wCAAACN4///AIAAAI3jAAD/P///jeP///8///+N4wAA/z8AAI3j////P/////8AAP+/AAD//////78AAP//AAD/v/////////+//z//f/8//3//P/9//z//f////3////9/////f////3//fwAA/38AAP9/AAD/fwAA/3////9/////f////3///wAA/38AAP9/AAD/fwAA/3////9/////f////3////9//z//f/8//3//P/9//z//f////3////9/////f////3//fwAA/38AAP9/AAD/fwAA/3////9/////f////3///wAA/38AAP9/AAD/fwAA/3////9/////f////3////9//z//f/8//3//P/9//z//f////3////9/////f////3//fwAA/38AAP9/AAD/fwAA/3////9/////f////3///wAA/38AAP9/AAD/fwAA/3////9/////f////3////9/")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_53luj")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_15k5s"]
+resource_name = "Tablet_Stone"
+cull_mode = 2
+albedo_color = Color(0.583832, 0.62621, 0.694361, 1)
+roughness = 0.84
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_1ji61"]
+_surfaces = [{
+"aabb": AABB(-0.64, -5.96046e-10, -0.36, 1.28, 1.84, 0.72),
+"format": 34896613377,
+"index_count": 108,
+"index_data": PackedByteArray("AAABAAIAAAADAAEABAACAAEAAwAEAAEABQAAAAIAAwAAAAUABAAGAAIABQACAAYAAwAHAAQAAwAFAAcABwAGAAQABwAFAAYACAAJAAoACAALAAkADAAKAAkACwAMAAkADQAIAAoACwAIAA0ADAAOAAoADQAKAA4ACwAPAAwACwANAA8ADwAOAAwADwANAA4AEAARABIAEAATABEAFAASABEAEwAUABEAFQAQABIAEwAQABUAFAAWABIAFQASABYAEwAXABQAEwAVABcAFwAWABQAFwAVABYA"),
+"name": "Tablet_Stone",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 24,
+"vertex_data": PackedByteArray("AAAAAP//AAAAAPQmAAAAAAAA9Cb//wAAAAAAAAAAAAD///QmAAAAAP//AAD//wAA///0Jv//AAD//wAAAAAAAP8dkCVxvAAA/x2P5Y1DAAD/HY/lcbwAAP8dkCWNQwAA/+GP5Y1DAAD/4ZAlcbwAAP/hj+VxvAAA/+GQJY1DAAD/M5re4rgAAP8z//8cRwAA/zP//+K4AAD/M5reHEcAAP/L//8cRwAA/8ua3uK4AAD/y///4rgAAP/Lmt4cRwAA")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_7lyq8"]
+resource_name = "stone_tablet_Tablet_RuinsStone-col"
+_surfaces = [{
+"aabb": AABB(-0.64, -5.96046e-10, -0.36, 1.28, 1.84, 0.72),
+"attribute_data": PackedByteArray("/zdC6f/Hk9f/N5PX/8dC6QAAQun//5PXAACT1///Qun/x0Lp/zeT1//Hk9f/N0Lp//9C6QAAk9f//5PXAABC6QAAhdL///////+F0gAA/////4XSAAD//wAAhdL//////1012P+hDIH/XQyB/6E12P8dNdj/4QyB/x0Mgf/hNdj/oTXY/10Mgf+hDIH/XTXY/+E12P8dDIH/4QyB/x012P8dhd7/4f/z/+GF3v8d//P/4YXe/x3/8/8dhd7/4f/z/181hP+fDXX/Xw11/581hP8zNYT/yw11/zMNdf/LNYT/nzWE/18Ndf+fDXX/XzWE/8s1hP8zDXX/yw11/zM1hP8zJ9//y13z/8sn3/8zXfP/yyff/zNd8/8zJ9//y13z"),
+"format": 34896613399,
+"index_count": 108,
+"index_data": PackedByteArray("AAABAAIAAAADAAEABAAFAAYABAAHAAUACAAJAAoACAALAAkADAANAA4ADAAPAA0AEAARABIAEAATABEAFAAVABYAFAAXABUAGAAZABoAGAAbABkAHAAdAB4AHAAfAB0AIAAhACIAIAAjACEAJAAlACYAJAAnACUAKAApACoAKAArACkALAAtAC4ALAAvAC0AMAAxADIAMAAzADEANAA1ADYANAA3ADUAOAA5ADoAOAA7ADkAPAA9AD4APAA/AD0AQABBAEIAQABDAEEARABFAEYARABHAEUA"),
+"material": SubResource("StandardMaterial3D_15k5s"),
+"name": "Tablet_Stone",
+"primitive": 3,
+"uv_scale": Vector4(0.768, 2.432, 0, 0),
+"vertex_count": 72,
+"vertex_data": PackedByteArray("AAAAAP//AAAAAPQmAAAAAAAA9Cb//wAAAAAAAAAAAAAAAAAAAAAAAP//9CYAAAAAAAD0JgAAAAD//wAAAAAAAP//AAAAAP+////0Jv///7////QmAAD/v///AAD///+///8AAP//AIAAAPQm//8AgP//9Cb//wCAAAAAAP//AIAAAAAAAAD/P///AAD///8///8AAAAA/z8AAAAA////P///9CYAAP+/AAD0Jv///78AAPQmAAD/v///9Cb///+//x2QJXG8AAD/HY/ljUMAAP8dj+VxvAAA/x2QJY1DAAD/HZAljUMAAP/hj+WNQwAA/x2P5Y1DAAD/4ZAljUMAAP/hkCWNQ/+//+GP5XG8/7//4Y/ljUP/v//hkCVxvP+//+GQJXG8AID/HY/lcbwAgP/hj+VxvACA/x2QJXG8AID/HZAljUP/P//hkCVxvP8//+GQJY1D/z//HZAlcbz/P//hj+WNQ/+//x2P5XG8/7//HY/ljUP/v//hj+VxvP+//zOa3uK4AAD/M///HEcAAP8z///iuAAA/zOa3hxHAAD/M5reHEcAAP/L//8cRwAA/zP//xxHAAD/y5reHEcAAP/Lmt4cR/+//8v//+K4/7//y///HEf/v//Lmt7iuP+//8ua3uK4AID/M///4rgAgP/L///iuACA/zOa3uK4AID/M5reHEf/P//Lmt7iuP8//8ua3hxH/z//M5re4rj/P//L//8cR/+//zP//+K4/7//M///HEf/v//L///iuP+//z//f/8//3//P/9//z//f////3////9/////f////3//fwAA/38AAP9/AAD/fwAA/3////9/////f////3///wAA/38AAP9/AAD/fwAA/3////9/////f////3////9//z//f/8//3//P/9//z//f////3////9/////f////3//fwAA/38AAP9/AAD/fwAA/3////9/////f////3///wAA/38AAP9/AAD/fwAA/3////9/////f////3////9//z//f/8//3//P/9//z//f////3////9/////f////3//fwAA/38AAP9/AAD/fwAA/3////9/////f////3///wAA/38AAP9/AAD/fwAA/3////9/////f////3////9/")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_1ji61")
+
+[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_jlpj7"]
+data = PackedVector3Array(-0.64, -5.96046e-10, 0.36, -0.64, 0.28, -0.36, -0.64, 0.28, 0.36, -0.64, -5.96046e-10, 0.36, -0.64, -5.96046e-10, -0.36, -0.64, 0.28, -0.36, -0.64, -5.96046e-10, -0.36, 0.64, 0.28, -0.36, -0.64, 0.28, -0.36, -0.64, -5.96046e-10, -0.36, 0.64, -5.96046e-10, -0.36, 0.64, 0.28, -0.36, 0.64, -5.96046e-10, -0.36, 0.64, 0.28, 0.36, 0.64, 0.28, -0.36, 0.64, -5.96046e-10, -0.36, 0.64, -5.96046e-10, 0.36, 0.64, 0.28, 0.36, 0.64, -5.96046e-10, 0.36, -0.64, 0.28, 0.36, 0.64, 0.28, 0.36, 0.64, -5.96046e-10, 0.36, -0.64, -5.96046e-10, 0.36, -0.64, 0.28, 0.36, -0.64, -5.96046e-10, -0.36, 0.64, -5.96046e-10, 0.36, 0.64, -5.96046e-10, -0.36, -0.64, -5.96046e-10, -0.36, -0.64, -5.96046e-10, 0.36, 0.64, -5.96046e-10, 0.36, 0.64, 0.28, -0.36, -0.64, 0.28, 0.36, -0.64, 0.28, -0.36, 0.64, 0.28, -0.36, 0.64, 0.28, 0.36, -0.64, 0.28, 0.36, -0.49, 0.27, 0.17, -0.49, 1.65, -0.17, -0.49, 1.65, 0.17, -0.49, 0.27, 0.17, -0.49, 0.27, -0.17, -0.49, 1.65, -0.17, -0.49, 0.27, -0.17, 0.49, 1.65, -0.17, -0.49, 1.65, -0.17, -0.49, 0.27, -0.17, 0.49, 0.27, -0.17, 0.49, 1.65, -0.17, 0.49, 0.27, -0.17, 0.49, 1.65, 0.17, 0.49, 1.65, -0.17, 0.49, 0.27, -0.17, 0.49, 0.27, 0.17, 0.49, 1.65, 0.17, 0.49, 0.27, 0.17, -0.49, 1.65, 0.17, 0.49, 1.65, 0.17, 0.49, 0.27, 0.17, -0.49, 0.27, 0.17, -0.49, 1.65, 0.17, -0.49, 0.27, -0.17, 0.49, 0.27, 0.17, 0.49, 0.27, -0.17, -0.49, 0.27, -0.17, -0.49, 0.27, 0.17, 0.49, 0.27, 0.17, 0.49, 1.65, -0.17, -0.49, 1.65, 0.17, -0.49, 1.65, -0.17, 0.49, 1.65, -0.17, 0.49, 1.65, 0.17, -0.49, 1.65, 0.17, -0.38, 1.6, 0.16, -0.38, 1.84, -0.16, -0.38, 1.84, 0.16, -0.38, 1.6, 0.16, -0.38, 1.6, -0.16, -0.38, 1.84, -0.16, -0.38, 1.6, -0.16, 0.38, 1.84, -0.16, -0.38, 1.84, -0.16, -0.38, 1.6, -0.16, 0.38, 1.6, -0.16, 0.38, 1.84, -0.16, 0.38, 1.6, -0.16, 0.38, 1.84, 0.16, 0.38, 1.84, -0.16, 0.38, 1.6, -0.16, 0.38, 1.6, 0.16, 0.38, 1.84, 0.16, 0.38, 1.6, 0.16, -0.38, 1.84, 0.16, 0.38, 1.84, 0.16, 0.38, 1.6, 0.16, -0.38, 1.6, 0.16, -0.38, 1.84, 0.16, -0.38, 1.6, -0.16, 0.38, 1.6, 0.16, 0.38, 1.6, -0.16, -0.38, 1.6, -0.16, -0.38, 1.6, 0.16, 0.38, 1.6, 0.16, 0.38, 1.84, -0.16, -0.38, 1.84, 0.16, -0.38, 1.84, -0.16, 0.38, 1.84, -0.16, 0.38, 1.84, 0.16, -0.38, 1.84, 0.16)
+
+[node name="StoneTablet" type="Area3D"]
+script = ExtResource("1_orbww")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("SphereShape3D_n0rk1")
+
+[node name="TabletModel" type="Node3D" parent="." instance=ExtResource("2_q75u1")]
+
+[node name="Tablet_ConduitCyan" type="MeshInstance3D" parent="TabletModel"]
+mesh = SubResource("ArrayMesh_1geyb")
+skeleton = NodePath("")
+
+[node name="Tablet_RuinsStone" type="MeshInstance3D" parent="TabletModel"]
+mesh = SubResource("ArrayMesh_7lyq8")
+skeleton = NodePath("")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="TabletModel/Tablet_RuinsStone"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TabletModel/Tablet_RuinsStone/StaticBody3D"]
+shape = SubResource("ConcavePolygonShape3D_jlpj7")
+
+[node name="PromptLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.15, 0)
+pixel_size = 0.01
+billboard = 1
+no_depth_test = true
+render_priority = 10
+modulate = Color(0.901961, 0.784314, 0.470588, 1)
+outline_modulate = Color(0.04, 0.05, 0.08, 0.95)
+text = "[Enter] Ler Inscrição"
+font_size = 24
+outline_size = 6

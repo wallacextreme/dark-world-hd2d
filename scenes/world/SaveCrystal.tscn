@@ -1,0 +1,61 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scenes/world/SaveCrystal.gd" id="1_f5pd7"]
+[ext_resource type="PackedScene" path="res://assets/models/props/save_crystal.glb" id="2_hcfww"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_fuqa3"]
+radius = 1.65
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_tphpa"]
+emission_shape = 6
+emission_ring_axis = Vector3(0, 0, 1)
+emission_ring_height = 0.2
+emission_ring_radius = 0.65
+emission_ring_inner_radius = 0.25
+emission_ring_cone_angle = 90.0
+initial_velocity_min = 0.12
+initial_velocity_max = 0.3
+gravity = Vector3(0, 0.28, 0)
+color = Color(1, 0.85, 0.38, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lcrhu"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.88, 0.45, 0.9)
+billboard_mode = 1
+
+[sub_resource type="QuadMesh" id="QuadMesh_kpevf"]
+material = SubResource("StandardMaterial3D_lcrhu")
+size = Vector2(0.06, 0.06)
+
+[node name="SaveCrystal" type="Area3D"]
+script = ExtResource("1_f5pd7")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("SphereShape3D_fuqa3")
+
+[node name="SaveCrystalModel" type="Node3D" parent="." instance=ExtResource("2_hcfww")]
+
+[node name="SaveGlowLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+light_color = Color(1, 0.811765, 0.4, 1)
+light_energy = 2.2
+omni_range = 5.5
+omni_attenuation = 1.4
+
+[node name="CrystalMotes" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+amount = 18
+lifetime = 2.2
+process_material = SubResource("ParticleProcessMaterial_tphpa")
+draw_pass_1 = SubResource("QuadMesh_kpevf")
+
+[node name="PromptLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+visible = false
+billboard = 1
+modulate = Color(1, 0.85098, 0.470588, 1)
+text = "[Enter] Cristal de Salvamento"
+font_size = 34
+outline_size = 6

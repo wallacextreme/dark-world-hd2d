@@ -1,0 +1,118 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Theme" path="res://ui/hd2d_theme.tres" id="1_qjth"]
+[ext_resource type="Script" path="res://ui/QuestJournal.gd" id="2_qjsc"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qjbg"]
+bg_color = Color(0.055, 0.065, 0.09, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.784314, 0.74902, 0.658824, 1)
+corner_radius_left_top = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="QuestJournal" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_qjth")
+script = ExtResource("2_qjsc")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.015, 0.02, 0.035, 0.62)
+
+[node name="CenterPanel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -430.0
+offset_top = -245.0
+offset_right = 430.0
+offset_bottom = 245.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_qjbg")
+
+[node name="Margin" type="MarginContainer" parent="CenterPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 12
+
+[node name="RootVBox" type="VBoxContainer" parent="CenterPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="HeaderLabel" type="Label" parent="CenterPanel/Margin/RootVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.901961, 0.784314, 0.470588, 1)
+theme_override_font_sizes/font_size = 18
+text = "DIÁRIO DE MISSÕES"
+
+[node name="Columns" type="HBoxContainer" parent="CenterPanel/Margin/RootVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+
+[node name="LeftCol" type="VBoxContainer" parent="CenterPanel/Margin/RootVBox/Columns"]
+custom_minimum_size = Vector2(310, 0)
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="ListTitle" type="Label" parent="CenterPanel/Margin/RootVBox/Columns/LeftCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.784314, 0.74902, 0.658824, 1)
+theme_override_font_sizes/font_size = 14
+text = "Missões Registradas"
+
+[node name="QuestScroll" type="ScrollContainer" parent="CenterPanel/Margin/RootVBox/Columns/LeftCol"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="QuestButtons" type="VBoxContainer" parent="CenterPanel/Margin/RootVBox/Columns/LeftCol/QuestScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="RightCol" type="VBoxContainer" parent="CenterPanel/Margin/RootVBox/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="DetailTitle" type="Label" parent="CenterPanel/Margin/RootVBox/Columns/RightCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.784314, 0.74902, 0.658824, 1)
+theme_override_font_sizes/font_size = 14
+text = "Detalhes & Recompensas"
+
+[node name="DetailLabel" type="RichTextLabel" parent="CenterPanel/Margin/RootVBox/Columns/RightCol"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/normal_font_size = 15
+bbcode_enabled = true
+text = "Selecione uma missão."
+
+[node name="FooterLabel" type="Label" parent="CenterPanel/Margin/RootVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.784314, 0.74902, 0.658824, 0.9)
+theme_override_font_sizes/font_size = 13
+text = "[Setas] Selecionar Missão   |   [J / Esc] Fechar Diário"
+horizontal_alignment = 1

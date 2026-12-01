@@ -1,0 +1,923 @@
+[gd_scene load_steps=82 format=3]
+
+[ext_resource type="Script" path="res://scenes/world/ColosseumArena.gd" id="1_xurlp"]
+[ext_resource type="PackedScene" path="res://assets/models/colosseum/colosseum_arch_gate.glb" id="2_k8ii8"]
+[ext_resource type="PackedScene" path="res://assets/models/colosseum/colosseum_statue.glb" id="3_v8gfd"]
+[ext_resource type="PackedScene" path="res://assets/models/colosseum/colosseum_wall_segment.glb" id="4_v5q7q"]
+[ext_resource type="PackedScene" path="res://assets/models/colosseum/colosseum_banner_red.glb" id="5_soiqa"]
+[ext_resource type="PackedScene" path="res://assets/models/colosseum/colosseum_banner_blue.glb" id="6_clxti"]
+[ext_resource type="PackedScene" path="res://assets/models/colosseum/colosseum_bleachers.glb" id="7_j8tuq"]
+[ext_resource type="PackedScene" path="res://assets/models/colosseum/colosseum_brazier.glb" id="8_po6mh"]
+[ext_resource type="Script" path="res://scripts/world/FlickerLight.gd" id="9_8wj7n"]
+[ext_resource type="Shader" path="res://shaders/god_ray.gdshader" id="10_dl2xx"]
+[ext_resource type="Texture2D" path="res://assets/textures/decals/decal_arena_scuff.png" id="11_0t8x8"]
+[ext_resource type="Texture2D" path="res://assets/textures/decals/decal_ao_round.png" id="12_qcd8c"]
+[ext_resource type="Texture2D" path="res://assets/textures/decals/decal_ao_wall_seam.png" id="13_7uksf"]
+[ext_resource type="PackedScene" path="res://assets/models/colosseum/arena_desk_board.glb" id="14_wxnby"]
+[ext_resource type="PackedScene" path="res://assets/models/colosseum/colosseum_exit_arch.glb" id="15_7atd7"]
+[ext_resource type="Script" path="res://scenes/world/ArenaCrowd.gd" id="16_10ngf"]
+[ext_resource type="PackedScene" path="res://scenes/characters/NPC.tscn" id="17_5x5my"]
+[ext_resource type="Script" path="res://scenes/characters/NPC.gd" id="18_uvre5"]
+[ext_resource type="PackedScene" path="res://scenes/dungeon/HealingCrystal.tscn" id="19_7vgs5"]
+[ext_resource type="Script" path="res://scenes/dungeon/HealingCrystal.gd" id="20_yoey3"]
+[ext_resource type="PackedScene" path="res://scenes/world/SaveCrystal.tscn" id="21_3xidd"]
+[ext_resource type="Script" path="res://scenes/world/SaveCrystal.gd" id="22_yga21"]
+[ext_resource type="PackedScene" path="res://scenes/world/DoorPortal.tscn" id="23_kjjo0"]
+[ext_resource type="Script" path="res://scenes/world/DoorPortal.gd" id="24_gh32l"]
+[ext_resource type="Script" path="res://scenes/battle/BattleManager.gd" id="25_qpdnf"]
+[ext_resource type="PackedScene" path="res://scenes/characters/Player.tscn" id="26_vo16o"]
+[ext_resource type="Script" path="res://scenes/characters/Player.gd" id="27_v6t67"]
+[ext_resource type="Script" path="res://scenes/characters/HD2DCamera.gd" id="28_313bf"]
+[ext_resource type="PackedScene" path="res://ui/BattleHUD.tscn" id="29_1qpph"]
+[ext_resource type="Theme" path="res://ui/hd2d_theme.tres" id="30_du3r0"]
+[ext_resource type="Script" path="res://ui/BattleHUD.gd" id="31_id22e"]
+[ext_resource type="PackedScene" path="res://ui/EquipmentMenu.tscn" id="32_2erja"]
+[ext_resource type="Script" path="res://ui/EquipmentMenu.gd" id="33_iwqil"]
+[ext_resource type="PackedScene" path="res://ui/ShopMenu.tscn" id="34_t3yyc"]
+[ext_resource type="Script" path="res://ui/ShopMenu.gd" id="35_da1gq"]
+[ext_resource type="PackedScene" path="res://ui/WorldMap.tscn" id="36_mend0"]
+[ext_resource type="Script" path="res://ui/WorldMap.gd" id="37_8nj7y"]
+[ext_resource type="PackedScene" path="res://ui/ColosseumMenu.tscn" id="38_03qhq"]
+[ext_resource type="Script" path="res://ui/ColosseumMenu.gd" id="39_b68fb"]
+[ext_resource type="PackedScene" path="res://ui/NotificationPopup.tscn" id="40_60hm7"]
+[ext_resource type="Script" path="res://ui/NotificationPopup.gd" id="41_vni1q"]
+[ext_resource type="PackedScene" path="res://ui/DebugOverlay.tscn" id="42_qc6ji"]
+[ext_resource type="Script" path="res://ui/DebugOverlay.gd" id="43_fmtfb"]
+
+[sub_resource type="Environment" id="Environment_6g8du"]
+background_mode = 1
+background_color = Color(0.05, 0.03, 0.06, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.22, 0.15, 0.16, 1)
+ambient_light_energy = 0.36
+tonemap_mode = 3
+tonemap_exposure = 0.92
+ssao_enabled = true
+ssao_radius = 0.9
+ssao_intensity = 1.6
+glow_enabled = true
+glow_intensity = 0.32
+glow_bloom = 0.07
+glow_hdr_threshold = 1.28
+
+[sub_resource type="BoxMesh" id="BoxMesh_mx6mf"]
+size = Vector3(26, 0.5, 22)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_20lhi"]
+size = Vector3(26, 0.5, 22)
+
+[sub_resource type="BoxMesh" id="BoxMesh_3k4v1"]
+size = Vector3(44, 0.2, 9)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ub2gy"]
+size = Vector3(44, 4, 0.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_kyvjb"]
+size = Vector3(44, 0.2, 9)
+
+[sub_resource type="BoxMesh" id="BoxMesh_46ghf"]
+size = Vector3(9, 0.2, 36)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vbf0s"]
+size = Vector3(9, 0.2, 36)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_swr1v"]
+render_priority = 0
+shader = ExtResource("10_dl2xx")
+shader_parameter/ray_color = Color(1, 0.8, 0.44, 1)
+shader_parameter/ray_alpha = 0.12
+shader_parameter/edge_power = 2.5
+shader_parameter/dust_speed = 0.18
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_lcnu2"]
+top_radius = 0.85
+bottom_radius = 2.8
+height = 13.0
+radial_segments = 24
+rings = 6
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_6s6my"]
+render_priority = 0
+shader = ExtResource("10_dl2xx")
+shader_parameter/ray_color = Color(1, 0.8, 0.44, 1)
+shader_parameter/ray_alpha = 0.12
+shader_parameter/edge_power = 2.5
+shader_parameter/dust_speed = 0.22
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_d5xbd"]
+top_radius = 0.85
+bottom_radius = 2.8
+height = 13.0
+radial_segments = 24
+rings = 6
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_k00vt"]
+render_priority = 0
+shader = ExtResource("10_dl2xx")
+shader_parameter/ray_color = Color(1, 0.8, 0.44, 1)
+shader_parameter/ray_alpha = 0.12
+shader_parameter/edge_power = 2.5
+shader_parameter/dust_speed = 0.26
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_vhmg2"]
+top_radius = 0.85
+bottom_radius = 2.8
+height = 13.0
+radial_segments = 24
+rings = 6
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ueqgd"]
+emission_shape = 3
+emission_box_extents = Vector3(9, 2, 8)
+initial_velocity_min = 0.05
+initial_velocity_max = 0.16
+gravity = Vector3(0, 0.08, 0)
+color = Color(1, 0.86, 0.45, 0.75)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6pyvn"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.88, 0.52, 0.6)
+billboard_mode = 1
+
+[sub_resource type="QuadMesh" id="QuadMesh_tsjfa"]
+material = SubResource("StandardMaterial3D_6pyvn")
+size = Vector2(0.06, 0.06)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_11n68"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.2, 0.19, 0.15, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.901961, 0.784314, 0.470588, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_40oeg"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.16, 0.18, 0.24, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.901961, 0.784314, 0.470588, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1wuga"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.1, 0.11, 0.15, 0.82)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.78, 0.75, 0.66, 0.45)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lbeeb"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.06, 0.07, 0.09, 0.86)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.784314, 0.74902, 0.658824, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_v8wfb"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.04, 0.05, 0.07, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.5, 0.48, 0.42, 0.6)
+corner_radius_top_left = 1
+corner_radius_top_right = 1
+corner_radius_bottom_right = 1
+corner_radius_bottom_left = 1
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jp8to"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.298039, 0.658824, 0.423529, 1)
+border_color = Color(0.486275, 0.878431, 0.611765, 1)
+corner_radius_top_left = 1
+corner_radius_top_right = 1
+corner_radius_bottom_right = 1
+corner_radius_bottom_left = 1
+
+[sub_resource type="Theme" id="Theme_mbb02"]
+Button/colors/font_color = Color(0.921569, 0.901961, 0.854902, 1)
+Button/colors/font_focus_color = Color(0.901961, 0.784314, 0.470588, 1)
+Button/colors/font_hover_color = Color(0.901961, 0.784314, 0.470588, 1)
+Button/font_sizes/font_size = 15
+Button/styles/focus = SubResource("StyleBoxFlat_11n68")
+Button/styles/hover = SubResource("StyleBoxFlat_40oeg")
+Button/styles/normal = SubResource("StyleBoxFlat_1wuga")
+Button/styles/pressed = SubResource("StyleBoxFlat_11n68")
+Label/colors/font_color = Color(0.94902, 0.937255, 0.901961, 1)
+Label/colors/font_shadow_color = Color(0, 0, 0, 0.85)
+Label/constants/shadow_offset_x = 1
+Label/constants/shadow_offset_y = 1
+Label/font_sizes/font_size = 15
+Panel/styles/panel = SubResource("StyleBoxFlat_lbeeb")
+PanelContainer/styles/panel = SubResource("StyleBoxFlat_lbeeb")
+ProgressBar/styles/background = SubResource("StyleBoxFlat_v8wfb")
+ProgressBar/styles/fill = SubResource("StyleBoxFlat_jp8to")
+RichTextLabel/colors/default_color = Color(0.94902, 0.937255, 0.901961, 1)
+RichTextLabel/colors/font_shadow_color = Color(0, 0, 0, 0.85)
+RichTextLabel/font_sizes/bold_font_size = 15
+RichTextLabel/font_sizes/normal_font_size = 14
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_02avp"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.2, 0.19, 0.15, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.901961, 0.784314, 0.470588, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hddwr"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.16, 0.18, 0.24, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.901961, 0.784314, 0.470588, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mu7to"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.1, 0.11, 0.15, 0.82)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.78, 0.75, 0.66, 0.45)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ouod0"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.06, 0.07, 0.09, 0.86)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.784314, 0.74902, 0.658824, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_r4lke"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.04, 0.05, 0.07, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.5, 0.48, 0.42, 0.6)
+corner_radius_top_left = 1
+corner_radius_top_right = 1
+corner_radius_bottom_right = 1
+corner_radius_bottom_left = 1
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0hwpr"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.298039, 0.658824, 0.423529, 1)
+border_color = Color(0.486275, 0.878431, 0.611765, 1)
+corner_radius_top_left = 1
+corner_radius_top_right = 1
+corner_radius_bottom_right = 1
+corner_radius_bottom_left = 1
+
+[sub_resource type="Theme" id="Theme_l8whq"]
+Button/colors/font_color = Color(0.921569, 0.901961, 0.854902, 1)
+Button/colors/font_focus_color = Color(0.901961, 0.784314, 0.470588, 1)
+Button/colors/font_hover_color = Color(0.901961, 0.784314, 0.470588, 1)
+Button/font_sizes/font_size = 15
+Button/styles/focus = SubResource("StyleBoxFlat_02avp")
+Button/styles/hover = SubResource("StyleBoxFlat_hddwr")
+Button/styles/normal = SubResource("StyleBoxFlat_mu7to")
+Button/styles/pressed = SubResource("StyleBoxFlat_02avp")
+Label/colors/font_color = Color(0.94902, 0.937255, 0.901961, 1)
+Label/colors/font_shadow_color = Color(0, 0, 0, 0.85)
+Label/constants/shadow_offset_x = 1
+Label/constants/shadow_offset_y = 1
+Label/font_sizes/font_size = 15
+Panel/styles/panel = SubResource("StyleBoxFlat_ouod0")
+PanelContainer/styles/panel = SubResource("StyleBoxFlat_ouod0")
+ProgressBar/styles/background = SubResource("StyleBoxFlat_r4lke")
+ProgressBar/styles/fill = SubResource("StyleBoxFlat_0hwpr")
+RichTextLabel/colors/default_color = Color(0.94902, 0.937255, 0.901961, 1)
+RichTextLabel/colors/font_shadow_color = Color(0, 0, 0, 0.85)
+RichTextLabel/font_sizes/bold_font_size = 15
+RichTextLabel/font_sizes/normal_font_size = 14
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7tbim"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.2, 0.19, 0.15, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.901961, 0.784314, 0.470588, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_up7qx"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.16, 0.18, 0.24, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.901961, 0.784314, 0.470588, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_42uie"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.1, 0.11, 0.15, 0.82)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.78, 0.75, 0.66, 0.45)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_whgod"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.06, 0.07, 0.09, 0.86)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.784314, 0.74902, 0.658824, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_f83ne"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.04, 0.05, 0.07, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.5, 0.48, 0.42, 0.6)
+corner_radius_top_left = 1
+corner_radius_top_right = 1
+corner_radius_bottom_right = 1
+corner_radius_bottom_left = 1
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_nyiv7"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.298039, 0.658824, 0.423529, 1)
+border_color = Color(0.486275, 0.878431, 0.611765, 1)
+corner_radius_top_left = 1
+corner_radius_top_right = 1
+corner_radius_bottom_right = 1
+corner_radius_bottom_left = 1
+
+[sub_resource type="Theme" id="Theme_r1vuj"]
+Button/colors/font_color = Color(0.921569, 0.901961, 0.854902, 1)
+Button/colors/font_focus_color = Color(0.901961, 0.784314, 0.470588, 1)
+Button/colors/font_hover_color = Color(0.901961, 0.784314, 0.470588, 1)
+Button/font_sizes/font_size = 15
+Button/styles/focus = SubResource("StyleBoxFlat_7tbim")
+Button/styles/hover = SubResource("StyleBoxFlat_up7qx")
+Button/styles/normal = SubResource("StyleBoxFlat_42uie")
+Button/styles/pressed = SubResource("StyleBoxFlat_7tbim")
+Label/colors/font_color = Color(0.94902, 0.937255, 0.901961, 1)
+Label/colors/font_shadow_color = Color(0, 0, 0, 0.85)
+Label/constants/shadow_offset_x = 1
+Label/constants/shadow_offset_y = 1
+Label/font_sizes/font_size = 15
+Panel/styles/panel = SubResource("StyleBoxFlat_whgod")
+PanelContainer/styles/panel = SubResource("StyleBoxFlat_whgod")
+ProgressBar/styles/background = SubResource("StyleBoxFlat_f83ne")
+ProgressBar/styles/fill = SubResource("StyleBoxFlat_nyiv7")
+RichTextLabel/colors/default_color = Color(0.94902, 0.937255, 0.901961, 1)
+RichTextLabel/colors/font_shadow_color = Color(0, 0, 0, 0.85)
+RichTextLabel/font_sizes/bold_font_size = 15
+RichTextLabel/font_sizes/normal_font_size = 14
+
+[node name="ColosseumArena" type="Node3D"]
+script = ExtResource("1_xurlp")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_6g8du")
+
+[node name="SunLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.848048, -0.354585, 0.393807, 0, 0.743145, 0.669131, -0.529919, -0.567455, 0.630223, 0, 0, 0)
+light_color = Color(1, 0.745098, 0.462745, 1)
+light_energy = 1.05
+shadow_enabled = true
+shadow_bias = 0.05
+shadow_normal_bias = 1.5
+
+[node name="ArenaMainLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.8, -0.5)
+light_color = Color(1, 0.831373, 0.580392, 1)
+light_energy = 1.15
+omni_range = 18.0
+omni_attenuation = 1.45
+
+[node name="ArenaGeometry" type="Node3D" parent="."]
+
+[node name="ArenaSandFloor" type="StaticBody3D" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+
+[node name="ArenaSandFloorMesh" type="MeshInstance3D" parent="ArenaGeometry/ArenaSandFloor"]
+mesh = SubResource("BoxMesh_mx6mf")
+
+[node name="Collision" type="CollisionShape3D" parent="ArenaGeometry/ArenaSandFloor"]
+shape = SubResource("BoxShape3D_20lhi")
+
+[node name="Cutaway_SkirtSouth" type="MeshInstance3D" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 15.5)
+mesh = SubResource("BoxMesh_3k4v1")
+
+[node name="Cutaway_SkirtSouthDrop" type="MeshInstance3D" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2, 11.1)
+mesh = SubResource("BoxMesh_ub2gy")
+
+[node name="Cutaway_SkirtNorth" type="MeshInstance3D" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, -16)
+mesh = SubResource("BoxMesh_kyvjb")
+
+[node name="Cutaway_SkirtWest" type="MeshInstance3D" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, -0.1, 0)
+mesh = SubResource("BoxMesh_46ghf")
+
+[node name="Cutaway_SkirtEast" type="MeshInstance3D" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, -0.1, 0)
+mesh = SubResource("BoxMesh_vbf0s")
+
+[node name="ArenaArchGate" type="Node3D" parent="ArenaGeometry" instance=ExtResource("2_k8ii8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -9.8)
+
+[node name="StatueWest" type="Node3D" parent="ArenaGeometry" instance=ExtResource("3_v8gfd")]
+transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, -4, 0, -8.8)
+
+[node name="StatueEast" type="Node3D" parent="ArenaGeometry" instance=ExtResource("3_v8gfd")]
+transform = Transform3D(0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, 0.965926, 4, 0, -8.8)
+
+[node name="WallNW1" type="Node3D" parent="ArenaGeometry" instance=ExtResource("4_v5q7q")]
+transform = Transform3D(0.927184, 0, 0.374607, 0, 1, 0, -0.374607, 0, 0.927184, -9.2, 0, -8.8)
+
+[node name="Banner_WallNW1" type="Node3D" parent="ArenaGeometry" instance=ExtResource("5_soiqa")]
+transform = Transform3D(0.927184, 0, 0.374607, 0, 1, 0, -0.374607, 0, 0.927184, -9.2, 0.75, -8.8)
+
+[node name="WallNW2" type="Node3D" parent="ArenaGeometry" instance=ExtResource("4_v5q7q")]
+transform = Transform3D(0.990268, 0, 0.139173, 0, 1, 0, -0.139173, 0, 0.990268, -5.2, 0, -10)
+
+[node name="Banner_WallNW2" type="Node3D" parent="ArenaGeometry" instance=ExtResource("6_clxti")]
+transform = Transform3D(0.990268, 0, 0.139173, 0, 1, 0, -0.139173, 0, 0.990268, -5.2, 0.75, -10)
+
+[node name="WallNE2" type="Node3D" parent="ArenaGeometry" instance=ExtResource("4_v5q7q")]
+transform = Transform3D(0.990268, 0, -0.139173, 0, 1, 0, 0.139173, 0, 0.990268, 5.2, 0, -10)
+
+[node name="Banner_WallNE2" type="Node3D" parent="ArenaGeometry" instance=ExtResource("6_clxti")]
+transform = Transform3D(0.990268, 0, -0.139173, 0, 1, 0, 0.139173, 0, 0.990268, 5.2, 0.75, -10)
+
+[node name="WallNE1" type="Node3D" parent="ArenaGeometry" instance=ExtResource("4_v5q7q")]
+transform = Transform3D(0.927184, 0, -0.374607, 0, 1, 0, 0.374607, 0, 0.927184, 9.2, 0, -8.8)
+
+[node name="Banner_WallNE1" type="Node3D" parent="ArenaGeometry" instance=ExtResource("5_soiqa")]
+transform = Transform3D(0.927184, 0, -0.374607, 0, 1, 0, 0.374607, 0, 0.927184, 9.2, 0.75, -8.8)
+
+[node name="WallW1" type="Node3D" parent="ArenaGeometry" instance=ExtResource("4_v5q7q")]
+transform = Transform3D(0.207912, 0, 0.978148, 0, 1, 0, -0.978148, 0, 0.207912, -11.2, 0, -4.5)
+
+[node name="Banner_WallW1" type="Node3D" parent="ArenaGeometry" instance=ExtResource("6_clxti")]
+transform = Transform3D(0.207912, 0, 0.978148, 0, 1, 0, -0.978148, 0, 0.207912, -11.2, 0.75, -4.5)
+
+[node name="WallW2" type="Node3D" parent="ArenaGeometry" instance=ExtResource("4_v5q7q")]
+transform = Transform3D(-4.37114e-08, 0, 1, 0, 1, 0, -1, 0, -4.37114e-08, -11.8, 0, 0.2)
+
+[node name="Banner_WallW2" type="Node3D" parent="ArenaGeometry" instance=ExtResource("5_soiqa")]
+transform = Transform3D(-4.37114e-08, 0, 1, 0, 1, 0, -1, 0, -4.37114e-08, -11.8, 0.75, 0.2)
+
+[node name="WallW3" type="Node3D" parent="ArenaGeometry" instance=ExtResource("4_v5q7q")]
+transform = Transform3D(-0.207912, 0, 0.978148, 0, 1, 0, -0.978148, 0, -0.207912, -11.2, 0, 4.8)
+
+[node name="Banner_WallW3" type="Node3D" parent="ArenaGeometry" instance=ExtResource("6_clxti")]
+transform = Transform3D(-0.207912, 0, 0.978148, 0, 1, 0, -0.978148, 0, -0.207912, -11.2, 0.75, 4.8)
+
+[node name="WallE1" type="Node3D" parent="ArenaGeometry" instance=ExtResource("4_v5q7q")]
+transform = Transform3D(0.207912, 0, -0.978148, 0, 1, 0, 0.978148, 0, 0.207912, 11.2, 0, -4.5)
+
+[node name="Banner_WallE1" type="Node3D" parent="ArenaGeometry" instance=ExtResource("6_clxti")]
+transform = Transform3D(0.207912, 0, -0.978148, 0, 1, 0, 0.978148, 0, 0.207912, 11.2, 0.75, -4.5)
+
+[node name="WallE2" type="Node3D" parent="ArenaGeometry" instance=ExtResource("4_v5q7q")]
+transform = Transform3D(-4.37114e-08, 0, -1, 0, 1, 0, 1, 0, -4.37114e-08, 11.8, 0, 0.2)
+
+[node name="Banner_WallE2" type="Node3D" parent="ArenaGeometry" instance=ExtResource("5_soiqa")]
+transform = Transform3D(-4.37114e-08, 0, -1, 0, 1, 0, 1, 0, -4.37114e-08, 11.8, 0.75, 0.2)
+
+[node name="WallE3" type="Node3D" parent="ArenaGeometry" instance=ExtResource("4_v5q7q")]
+transform = Transform3D(-0.207912, 0, -0.978148, 0, 1, 0, 0.978148, 0, -0.207912, 11.2, 0, 4.8)
+
+[node name="Banner_WallE3" type="Node3D" parent="ArenaGeometry" instance=ExtResource("6_clxti")]
+transform = Transform3D(-0.207912, 0, -0.978148, 0, 1, 0, 0.978148, 0, -0.207912, 11.2, 0.75, 4.8)
+
+[node name="BleacherNW" type="Node3D" parent="ArenaGeometry" instance=ExtResource("7_j8tuq")]
+transform = Transform3D(0.951057, 0, 0.309017, 0, 1, 0, -0.309017, 0, 0.951057, -8.2, 0, -11)
+
+[node name="BleacherNE" type="Node3D" parent="ArenaGeometry" instance=ExtResource("7_j8tuq")]
+transform = Transform3D(0.951057, 0, -0.309017, 0, 1, 0, 0.309017, 0, 0.951057, 8.2, 0, -11)
+
+[node name="BleacherW" type="Node3D" parent="ArenaGeometry" instance=ExtResource("7_j8tuq")]
+transform = Transform3D(-4.37114e-08, 0, 1, 0, 1, 0, -1, 0, -4.37114e-08, -12.6, 0, -1.5)
+
+[node name="BleacherW2" type="Node3D" parent="ArenaGeometry" instance=ExtResource("7_j8tuq")]
+transform = Transform3D(-4.37114e-08, 0, 1, 0, 1, 0, -1, 0, -4.37114e-08, -12.6, 0, 3)
+
+[node name="BleacherE" type="Node3D" parent="ArenaGeometry" instance=ExtResource("7_j8tuq")]
+transform = Transform3D(-4.37114e-08, 0, -1, 0, 1, 0, 1, 0, -4.37114e-08, 12.6, 0, -1.5)
+
+[node name="BleacherE2" type="Node3D" parent="ArenaGeometry" instance=ExtResource("7_j8tuq")]
+transform = Transform3D(-4.37114e-08, 0, -1, 0, 1, 0, 1, 0, -4.37114e-08, 12.6, 0, 3)
+
+[node name="Brazier_0" type="Node3D" parent="ArenaGeometry" instance=ExtResource("8_po6mh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 0, -6.8)
+
+[node name="BrazierLight_0" type="OmniLight3D" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 1.9, -6.8)
+light_color = Color(1, 0.541176, 0.188235, 1)
+light_energy = 1.15
+omni_range = 6.2
+script = ExtResource("9_8wj7n")
+base_energy = 1.15
+
+[node name="Brazier_1" type="Node3D" parent="ArenaGeometry" instance=ExtResource("8_po6mh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 0, -6.8)
+
+[node name="BrazierLight_1" type="OmniLight3D" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 1.9, -6.8)
+light_color = Color(1, 0.541176, 0.188235, 1)
+light_energy = 1.15
+omni_range = 6.2
+script = ExtResource("9_8wj7n")
+base_energy = 1.15
+
+[node name="Brazier_2" type="Node3D" parent="ArenaGeometry" instance=ExtResource("8_po6mh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.4, 0, 5.2)
+
+[node name="BrazierLight_2" type="OmniLight3D" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.4, 1.9, 5.2)
+light_color = Color(1, 0.541176, 0.188235, 1)
+light_energy = 1.15
+omni_range = 6.2
+script = ExtResource("9_8wj7n")
+base_energy = 1.15
+
+[node name="Brazier_3" type="Node3D" parent="ArenaGeometry" instance=ExtResource("8_po6mh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4, 0, 5.2)
+
+[node name="BrazierLight_3" type="OmniLight3D" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4, 1.9, 5.2)
+light_color = Color(1, 0.541176, 0.188235, 1)
+light_energy = 1.15
+omni_range = 6.2
+script = ExtResource("9_8wj7n")
+base_energy = 1.15
+
+[node name="GodRay_0" type="MeshInstance3D" parent="ArenaGeometry"]
+transform = Transform3D(0.882948, 0.469472, 0, -0.455526, 0.85672, -0.241922, -0.113575, 0.213604, 0.970296, -3.2, 5.6, -1.6)
+material_override = SubResource("ShaderMaterial_swr1v")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_lcnu2")
+
+[node name="GodRay_1" type="MeshInstance3D" parent="ArenaGeometry"]
+transform = Transform3D(0.882948, 0.469472, 0, -0.455526, 0.85672, -0.241922, -0.113575, 0.213604, 0.970296, 0, 5.6, -1.6)
+material_override = SubResource("ShaderMaterial_6s6my")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_d5xbd")
+
+[node name="GodRay_2" type="MeshInstance3D" parent="ArenaGeometry"]
+transform = Transform3D(0.882948, 0.469472, 0, -0.455526, 0.85672, -0.241922, -0.113575, 0.213604, 0.970296, 3.2, 5.6, -1.6)
+material_override = SubResource("ShaderMaterial_k00vt")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_vhmg2")
+
+[node name="Decal_ArenaScuff" type="Decal" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.2)
+size = Vector3(11.5, 0.4, 9)
+texture_albedo = ExtResource("11_0t8x8")
+albedo_mix = 0.85
+
+[node name="AO_Brazier0" type="Decal" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 0, -6.8)
+size = Vector3(1.8, 0.35, 1.8)
+texture_albedo = ExtResource("12_qcd8c")
+albedo_mix = 0.85
+
+[node name="AO_Brazier1" type="Decal" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 0, -6.8)
+size = Vector3(1.8, 0.35, 1.8)
+texture_albedo = ExtResource("12_qcd8c")
+albedo_mix = 0.85
+
+[node name="AO_Brazier2" type="Decal" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.4, 0, 5.2)
+size = Vector3(1.8, 0.35, 1.8)
+texture_albedo = ExtResource("12_qcd8c")
+albedo_mix = 0.85
+
+[node name="AO_Brazier3" type="Decal" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4, 0, 5.2)
+size = Vector3(1.8, 0.35, 1.8)
+texture_albedo = ExtResource("12_qcd8c")
+albedo_mix = 0.85
+
+[node name="AO_StatueW" type="Decal" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -8.8)
+size = Vector3(2.2, 0.35, 2.2)
+texture_albedo = ExtResource("12_qcd8c")
+albedo_mix = 0.85
+
+[node name="AO_StatueE" type="Decal" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -8.8)
+size = Vector3(2.2, 0.35, 2.2)
+texture_albedo = ExtResource("12_qcd8c")
+albedo_mix = 0.85
+
+[node name="AO_ArenaDesk" type="Decal" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.8, 0, 2.2)
+size = Vector3(2.4, 0.35, 3)
+texture_albedo = ExtResource("12_qcd8c")
+albedo_mix = 0.85
+
+[node name="AO_HealCrystal" type="Decal" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0, 4.4)
+size = Vector3(2, 0.35, 2)
+texture_albedo = ExtResource("12_qcd8c")
+albedo_mix = 0.85
+
+[node name="AO_SaveCrystal" type="Decal" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 0, 4.4)
+size = Vector3(2, 0.35, 2)
+texture_albedo = ExtResource("12_qcd8c")
+albedo_mix = 0.85
+
+[node name="AO_WallN" type="Decal" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -9.4)
+size = Vector3(18, 0.35, 1.2)
+texture_albedo = ExtResource("13_7uksf")
+albedo_mix = 0.85
+
+[node name="AO_WallW" type="Decal" parent="ArenaGeometry"]
+transform = Transform3D(-4.37114e-08, 0, 1, 0, 1, 0, -1, 0, -4.37114e-08, -11, 0, 0)
+size = Vector3(13, 0.35, 1.2)
+texture_albedo = ExtResource("13_7uksf")
+albedo_mix = 0.85
+
+[node name="AO_WallE" type="Decal" parent="ArenaGeometry"]
+transform = Transform3D(-4.37114e-08, 0, -1, 0, 1, 0, 1, 0, -4.37114e-08, 11, 0, 0)
+size = Vector3(13, 0.35, 1.2)
+texture_albedo = ExtResource("13_7uksf")
+albedo_mix = 0.85
+
+[node name="ArenaDustMotes" type="GPUParticles3D" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)
+amount = 60
+lifetime = 4.5
+process_material = SubResource("ParticleProcessMaterial_ueqgd")
+draw_pass_1 = SubResource("QuadMesh_tsjfa")
+
+[node name="ArenaDeskProp" type="Node3D" parent="ArenaGeometry" instance=ExtResource("14_wxnby")]
+transform = Transform3D(0.309017, 0, 0.951057, 0, 1, 0, -0.951057, 0, 0.309017, -6.8, 0, 2.2)
+
+[node name="SouthExitArch" type="Node3D" parent="ArenaGeometry" instance=ExtResource("15_7atd7")]
+transform = Transform3D(0.559193, 0, 0.829038, 0, 1, 0, -0.829038, 0, 0.559193, -6.8, 0, 6.2)
+
+[node name="ArenaCrowd" type="Node3D" parent="."]
+script = ExtResource("16_10ngf")
+
+[node name="BattleArena" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.2)
+
+[node name="HeroSlot0" type="Marker3D" parent="BattleArena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0, -1.35)
+
+[node name="HeroSlot1" type="Marker3D" parent="BattleArena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9, 0, -0.45)
+
+[node name="HeroSlot2" type="Marker3D" parent="BattleArena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0, 0.55)
+
+[node name="HeroSlot3" type="Marker3D" parent="BattleArena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9, 0, 1.45)
+
+[node name="EnemySlot0" type="Marker3D" parent="BattleArena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.1, 0, -0.1)
+
+[node name="EnemySlot1" type="Marker3D" parent="BattleArena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, -1.7)
+
+[node name="EnemySlot2" type="Marker3D" parent="BattleArena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, 1.5)
+
+[node name="BattleCameraAnchor" type="Marker3D" parent="BattleArena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.4, 10.8)
+
+[node name="SpawnPoints" type="Node3D" parent="."]
+
+[node name="spawn_entrance" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 5.4)
+
+[node name="Interactables" type="Node3D" parent="."]
+
+[node name="NPC_ArenaMaster" type="StaticBody3D" parent="Interactables" instance=ExtResource("17_5x5my")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.8, 0, 2.2)
+script = ExtResource("18_uvre5")
+npc_name = "Mestre da Arena"
+sprite_key = "npc_guard"
+interaction_type = "colosseum"
+
+[node name="HealingCrystal" type="Area3D" parent="Interactables" instance=ExtResource("19_7vgs5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0, 4.4)
+script = ExtResource("20_yoey3")
+
+[node name="SaveCrystal" type="Area3D" parent="Interactables" instance=ExtResource("21_3xidd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 0, 4.4)
+script = ExtResource("22_yga21")
+
+[node name="PortalToValenfort" type="Area3D" parent="Interactables" instance=ExtResource("23_kjjo0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.9, 0, 5.8)
+script = ExtResource("24_gh32l")
+target_scene = "res://scenes/world/MainWorld.tscn"
+target_spawn_id = "spawn_south_gate"
+prompt_text = "[Enter] Retornar a Valenfort"
+
+[node name="BattleManager" type="Node" parent="."]
+script = ExtResource("25_qpdnf")
+
+[node name="Player" type="CharacterBody3D" parent="." instance=ExtResource("26_vo16o")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 5.4)
+floor_max_angle = 0.872665
+floor_snap_length = 0.25
+script = ExtResource("27_v6t67")
+
+[node name="HD2DCamera" type="Camera3D" parent="."]
+current = true
+script = ExtResource("28_313bf")
+target_path = NodePath("../Player")
+follow_offset = Vector3(0, 5.8, 12.2)
+base_rotation_deg = Vector3(-25.5, 0, 0)
+
+[node name="UILayer" type="CanvasLayer" parent="."]
+
+[node name="BattleHUD" type="Control" parent="UILayer" instance=ExtResource("29_1qpph")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme = ExtResource("30_du3r0")
+script = ExtResource("31_id22e")
+
+[node name="EquipmentMenu" type="Control" parent="UILayer" instance=ExtResource("32_2erja")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = SubResource("Theme_mbb02")
+script = ExtResource("33_iwqil")
+
+[node name="ShopMenu" type="Control" parent="UILayer" instance=ExtResource("34_t3yyc")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("30_du3r0")
+script = ExtResource("35_da1gq")
+
+[node name="WorldMap" type="Control" parent="UILayer" instance=ExtResource("36_mend0")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("30_du3r0")
+script = ExtResource("37_8nj7y")
+
+[node name="ColosseumMenu" type="Control" parent="UILayer" instance=ExtResource("38_03qhq")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("30_du3r0")
+script = ExtResource("39_b68fb")
+
+[node name="NotificationPopup" type="Control" parent="UILayer" instance=ExtResource("40_60hm7")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = SubResource("Theme_l8whq")
+script = ExtResource("41_vni1q")
+
+[node name="DebugOverlay" type="Control" parent="UILayer" instance=ExtResource("42_qc6ji")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme = SubResource("Theme_r1vuj")
+script = ExtResource("43_fmtfb")

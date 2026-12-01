@@ -1,0 +1,85 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Theme" path="res://ui/hd2d_theme.tres" id="1_ld6oc"]
+[ext_resource type="Script" path="res://ui/WorldMap.gd" id="2_cvjko"]
+
+[node name="WorldMap" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("1_ld6oc")
+script = ExtResource("2_cvjko")
+
+[node name="MapCanvas" type="TextureRect" parent="."]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+expand_mode = 1
+stretch_mode = 6
+
+[node name="PinsLayer" type="Control" parent="MapCanvas"]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="SidePanel" type="PanelContainer" parent="."]
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -380.0
+offset_top = 32.0
+offset_right = -24.0
+offset_bottom = -56.0
+
+[node name="Margin" type="MarginContainer" parent="SidePanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 14
+
+[node name="VBox" type="VBoxContainer" parent="SidePanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="RegionTitle" type="Label" parent="SidePanel/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.901961, 0.784314, 0.470588, 1)
+text = "Vila de Valenfort"
+
+[node name="Sep" type="HSeparator" parent="SidePanel/Margin/VBox"]
+layout_mode = 2
+
+[node name="RegionBody" type="RichTextLabel" parent="SidePanel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+bbcode_enabled = true
+
+[node name="BtnTravel" type="Button" parent="SidePanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+text = "Viagem Rápida [Enter]"
+
+[node name="BtnClose" type="Button" parent="SidePanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+text = "Fechar [Esc / M]"
+
+[node name="FooterBar" type="PanelContainer" parent="."]
+layout_mode = 0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -42.0
+offset_right = -24.0
+offset_bottom = -10.0
+
+[node name="FooterLabel" type="Label" parent="FooterBar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.784314, 0.74902, 0.658824, 1)
+text = "[Setas / Mouse] Selecionar Região   |   [Enter] Viagem Rápida   |   [Esc / M] Fechar Mapa-Múndi"
+horizontal_alignment = 1

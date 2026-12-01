@@ -1,0 +1,244 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Theme" path="res://ui/hd2d_theme.tres" id="1_d2tcb"]
+[ext_resource type="Script" path="res://ui/ColosseumMenu.gd" id="2_u3sc0"]
+[ext_resource type="Texture2D" path="res://assets/ui/arena_poster_bg.png" id="3_oxqf6"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ekabt"]
+texture = ExtResource("3_oxqf6")
+
+[node name="ColosseumMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("1_d2tcb")
+script = ExtResource("2_u3sc0")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.02, 0.02, 0.04, 0.72)
+
+[node name="MainPanel" type="PanelContainer" parent="."]
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -520.0
+offset_top = -310.0
+offset_right = 520.0
+offset_bottom = 310.0
+
+[node name="Margin" type="MarginContainer" parent="MainPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 18
+
+[node name="RootVBox" type="VBoxContainer" parent="MainPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="HeaderRow" type="HBoxContainer" parent="MainPanel/Margin/RootVBox"]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="MainPanel/Margin/RootVBox/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.901961, 0.784314, 0.470588, 1)
+text = "COLISEU DOS CAMPEÕES"
+
+[node name="RankLabel" type="Label" parent="MainPanel/Margin/RootVBox/HeaderRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.486275, 0.909804, 1, 1)
+text = "Rank: Desafiante  |  Chefes: 0 / 6"
+
+[node name="Columns" type="HBoxContainer" parent="MainPanel/Margin/RootVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+
+[node name="LeftPanel" type="PanelContainer" parent="MainPanel/Margin/RootVBox/Columns"]
+custom_minimum_size = Vector2(430, 0)
+layout_mode = 2
+
+[node name="LeftMargin" type="MarginContainer" parent="MainPanel/Margin/RootVBox/Columns/LeftPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="LeftVBox" type="VBoxContainer" parent="MainPanel/Margin/RootVBox/Columns/LeftPanel/LeftMargin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="MatchesSubLabel" type="Label" parent="MainPanel/Margin/RootVBox/Columns/LeftPanel/LeftMargin/LeftVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.784314, 0.74902, 0.658824, 1)
+text = "DESAFIOS DO COLISEU"
+
+[node name="MatchesScroll" type="ScrollContainer" parent="MainPanel/Margin/RootVBox/Columns/LeftPanel/LeftMargin/LeftVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="MatchesList" type="VBoxContainer" parent="MainPanel/Margin/RootVBox/Columns/LeftPanel/LeftMargin/LeftVBox/MatchesScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="PosterPanel" type="PanelContainer" parent="MainPanel/Margin/RootVBox/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxTexture_ekabt")
+
+[node name="PosterMargin" type="MarginContainer" parent="MainPanel/Margin/RootVBox/Columns/PosterPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 26
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 22
+
+[node name="PosterVBox" type="VBoxContainer" parent="MainPanel/Margin/RootVBox/Columns/PosterPanel/PosterMargin"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="BossNameLabel" type="Label" parent="MainPanel/Margin/RootVBox/Columns/PosterPanel/PosterMargin/PosterVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.964706, 0.870588, 0.643137, 1)
+text = "GORGON BEHEMOTH"
+horizontal_alignment = 1
+
+[node name="BossTitleLabel" type="Label" parent="MainPanel/Margin/RootVBox/Columns/PosterPanel/PosterMargin/PosterVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.227451, 0.141176, 0.0784314, 1)
+text = "Besta Blindada das Galerias"
+horizontal_alignment = 1
+
+[node name="StrengthLabel" type="Label" parent="MainPanel/Margin/RootVBox/Columns/PosterPanel/PosterMargin/PosterVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.541176, 0.12549, 0.0941176, 1)
+text = "Força: ◆◆◆◆◇◇◇◇◇◇ (4/10)"
+horizontal_alignment = 1
+
+[node name="PortraitCenter" type="CenterContainer" parent="MainPanel/Margin/RootVBox/Columns/PosterPanel/PosterMargin/PosterVBox"]
+custom_minimum_size = Vector2(0, 155)
+layout_mode = 2
+
+[node name="PortraitRect" type="TextureRect" parent="MainPanel/Margin/RootVBox/Columns/PosterPanel/PosterMargin/PosterVBox/PortraitCenter"]
+texture_filter = 1
+custom_minimum_size = Vector2(148, 148)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="WeakRow" type="HBoxContainer" parent="MainPanel/Margin/RootVBox/Columns/PosterPanel/PosterMargin/PosterVBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="ShieldsLabel" type="Label" parent="MainPanel/Margin/RootVBox/Columns/PosterPanel/PosterMargin/PosterVBox/WeakRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.227451, 0.141176, 0.0784314, 1)
+text = "Escudos: 6   |   Fraquezas:"
+
+[node name="WeakIcons" type="HBoxContainer" parent="MainPanel/Margin/RootVBox/Columns/PosterPanel/PosterMargin/PosterVBox/WeakRow"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="DescLabel" type="RichTextLabel" parent="MainPanel/Margin/RootVBox/Columns/PosterPanel/PosterMargin/PosterVBox"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme_override_font_sizes/normal_font_size = 14
+theme_override_colors/default_color = Color(0.164706, 0.101961, 0.0627451, 1)
+bbcode_enabled = true
+fit_content = true
+
+[node name="RewardsLabel" type="RichTextLabel" parent="MainPanel/Margin/RootVBox/Columns/PosterPanel/PosterMargin/PosterVBox"]
+custom_minimum_size = Vector2(0, 74)
+layout_mode = 2
+theme_override_font_sizes/normal_font_size = 14
+theme_override_colors/default_color = Color(0.164706, 0.101961, 0.0627451, 1)
+bbcode_enabled = true
+fit_content = true
+
+[node name="FooterRow" type="HBoxContainer" parent="MainPanel/Margin/RootVBox"]
+layout_mode = 2
+
+[node name="HintLabel" type="Label" parent="MainPanel/Margin/RootVBox/FooterRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.784314, 0.74902, 0.658824, 1)
+text = "[Setas / Mouse] Selecionar Chefe   |   [Enter] Desafiar   |   [Esc] Fechar"
+
+[node name="BtnClose" type="Button" parent="MainPanel/Margin/RootVBox/FooterRow"]
+custom_minimum_size = Vector2(140, 34)
+layout_mode = 2
+text = "Fechar [Esc]"
+
+[node name="ConfirmModal" type="Control" parent="."]
+visible = false
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Dim" type="ColorRect" parent="ConfirmModal"]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.01, 0.01, 0.03, 0.55)
+
+[node name="CenterPanel" type="PanelContainer" parent="ConfirmModal"]
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -220.0
+offset_top = -85.0
+offset_right = 220.0
+offset_bottom = 85.0
+
+[node name="Margin" type="MarginContainer" parent="ConfirmModal/CenterPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 18
+
+[node name="VBox" type="VBoxContainer" parent="ConfirmModal/CenterPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="ConfirmText" type="Label" parent="ConfirmModal/CenterPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.901961, 0.784314, 0.470588, 1)
+text = "Iniciar combate?"
+horizontal_alignment = 1
+
+[node name="BtnRow" type="HBoxContainer" parent="ConfirmModal/CenterPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="BtnYes" type="Button" parent="ConfirmModal/CenterPanel/Margin/VBox/BtnRow"]
+custom_minimum_size = Vector2(120, 36)
+layout_mode = 2
+text = "Sim"
+
+[node name="BtnNo" type="Button" parent="ConfirmModal/CenterPanel/Margin/VBox/BtnRow"]
+custom_minimum_size = Vector2(120, 36)
+layout_mode = 2
+text = "Não"

@@ -1,0 +1,1015 @@
+class_name BattleManager
+extends Node
+
+const COMBATANT_SCENE: PackedScene = preload("res://scenes/battle/CombatantNode.tscn")
+const FLOATING_DMG_SCENE: PackedScene = preload("res://scenes/battle/FloatingDamage.tscn")
+
+var _world: Node = null
+var _camera: HD2DCamera = null
+var _player: Player = null
+var _arena: Node3D = null
+var _normal_arena: Node3D = null
+var _boss_arena: Node3D = null
+var _boss_data: EnemyData = null
+var _hud: BattleHUD = null
+var _ui_layer: CanvasLayer = null
+
+var heroes: Array[CombatantNode] = []
+var enemies: Array[CombatantNode] = []
+var region_enemies: Array[EnemyData] = []
+var encounter_formations: Array = []
+var _encounter_idx: int = 0
+
+var _action_queue: Array[Dictionary] = []
+var _executing_action: bool = false
+var _waiting_for_player_input: bool = false
+var _pending_hero: CombatantNode = null
+var _ready_hero_queue: Array[CombatantNode] = []
+var _battle_active: bool = false
+var _waiting_victory_close: bool = false
+var _is_boss_battle: bool = false
+var _active_boss: CombatantNode = null
+var _boss_turn_counter: int = 0
+var _is_arena_battle: bool = false
+var _active_arena_tier: Dictionary = {}
+
+
+func _ready() -> void:
+	EventBus.battle_requested.connect(_on_battle_requested)
+
+
+func _exit_tree() -> void:
+	# Mandatory safety guarantee: never leave Engine.time_scale locked on exit
+	Engine.time_scale = 1.0
+
+
+func setup_references(world: Node, cam: HD2DCamera, player_node: Player, arena: Node3D, hud: BattleHUD, ui_layer: CanvasLayer) -> void:
+	_world = world
+	_camera = cam
+	_player = player_node
+	_arena = arena
+	_normal_arena = arena
+	_hud = hud
+	_ui_layer = ui_layer
+	if _hud != null:
+		if not _hud.command_selected.is_connected(_on_hud_command_selected):
+			_hud.command_selected.connect(_on_hud_command_selected)
+		if not _hud.retry_requested.is_connected(_on_retry_requested):
+			_hud.retry_requested.connect(_on_retry_requested)
+		if _hud.has_signal("lobby_requested") and not _hud.is_connected("lobby_requested", _on_lobby_requested):
+			_hud.connect("lobby_requested", _on_lobby_requested)
+
+
+func set_boss_arena(boss_arena: Node3D, boss_data: EnemyData) -> void:
+	_boss_arena = boss_arena
+	_boss_data = boss_data
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("debug_start_battle"):
+		if GameManager.current_state == GameManager.GameState.EXPLORATION and not GameManager.popup_open:
+			EventBus.battle_requested.emit()
+			get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("debug_fill_limit"):
+		if GameManager.current_state == GameManager.GameState.BATTLE and _battle_active:
+			fill_all_limits_qa()
+			get_viewport().set_input_as_handled()
+
+
+func fill_all_limits_qa() -> void:
+	for h: CombatantNode in heroes:
+		if not h.is_dead:
+			h.limit_gauge = 100.0
+			h.set_limit_aura(true)
+			EventBus.limit_ready.emit(h)
+	AudioManager.play_sfx("ui_confirm")
+	if _waiting_for_player_input and _pending_hero != null and _hud != null and not _hud.is_in_submenu:
+		_hud.show_command_for_hero(_pending_hero)
+
+
+func _on_battle_requested() -> void:
+	if GameManager.current_state != GameManager.GameState.EXPLORATION:
+		return
+	start_battle()
+
+
+func start_battle() -> void:
+	var target_arena: Node3D = _normal_arena if _normal_arena != null else _arena
+	if _battle_active or target_arena == null:
+		return
+	_is_boss_battle = false
+	_is_arena_battle = false
+	_active_arena_tier = {}
+	_arena = target_arena
+	_active_boss = null
+	_boss_turn_counter = 0
+
+	var enemy_list: Array[EnemyData] = []
+	if not encounter_formations.is_empty():
+		var raw_form: Variant = encounter_formations[_encounter_idx % encounter_formations.size()]
+		_encounter_idx += 1
+		if raw_form is Array:
+			for e_item: Variant in raw_form as Array:
+				if e_item is EnemyData:
+					enemy_list.append(e_item as EnemyData)
+	if enemy_list.is_empty():
+		enemy_list = region_enemies if not region_enemies.is_empty() else GameManager.enemy_templates
+
+	await _begin_battle_sequence(enemy_list, 33.0)
+
+
+func start_boss_battle(custom_boss: EnemyData = null) -> void:
+	var target_arena: Node3D = _boss_arena if _boss_arena != null else _normal_arena
+	var boss_res: EnemyData = custom_boss if custom_boss != null else _boss_data
+	if _battle_active or target_arena == null or boss_res == null:
+		return
+	_is_boss_battle = true
+	_is_arena_battle = false
+	_active_arena_tier = {}
+	_arena = target_arena
+	_boss_turn_counter = 0
+	AudioManager.play_sfx("boss_roar")
+	if _camera != null:
+		_camera.add_trauma(0.5)
+	var b_list: Array[EnemyData] = [boss_res]
+	await _begin_battle_sequence(b_list, 36.0)
+
+
+func start_arena_match(tier_data: Dictionary) -> void:
+	var target_arena: Node3D = _normal_arena if _normal_arena != null else _arena
+	if _battle_active or target_arena == null or tier_data.is_empty():
+		return
+	_is_boss_battle = true
+	_is_arena_battle = true
+	_active_arena_tier = tier_data
+	_arena = target_arena
+	_boss_turn_counter = 0
+	AudioManager.play_sfx("arena_horn")
+	AudioManager.play_sfx("crowd_cheer", 1.0, -3.0)
+	if _camera != null:
+		_camera.add_trauma(0.35)
+	var e_list: Array[EnemyData] = []
+	for raw_p: Variant in (tier_data.get("enemy_paths", []) as Array):
+		var p_str: String = str(raw_p)
+		if ResourceLoader.exists(p_str):
+			var ed: EnemyData = load(p_str) as EnemyData
+			if ed != null:
+				e_list.append(ed)
+	if e_list.is_empty():
+		return
+	EventBus.arena_match_started.emit(str(tier_data.get("tier_id", "")))
+	await _begin_battle_sequence(e_list, 36.0)
+
+
+func _begin_battle_sequence(enemy_list: Array[EnemyData], target_fov: float) -> void:
+	_battle_active = true
+	_action_queue.clear()
+	_ready_hero_queue.clear()
+	_executing_action = false
+	_waiting_for_player_input = false
+	_pending_hero = null
+	GameManager.set_state(GameManager.GameState.BATTLE_TRANSITION)
+	AudioManager.play_bgm("bgm_boss" if _is_boss_battle else "bgm_battle", 0.65, false)
+
+	if _player != null:
+		_player.visible = false
+
+	_clear_combatants()
+	_spawn_combatants(enemy_list)
+
+	var cam_anchor: Marker3D = _arena.get_node("BattleCameraAnchor") as Marker3D
+	if _camera != null and cam_anchor != null:
+		await _camera.transition_to_battle(cam_anchor.global_position, _arena.global_position + Vector3(0.0, 1.35 if _is_boss_battle else 0.85, 0.0), target_fov, 0.55)
+
+	if _hud != null:
+		_hud.start_battle_ui(_camera, heroes, enemies)
+	GameManager.set_state(GameManager.GameState.BATTLE)
+
+
+func _spawn_combatants(enemy_list: Array[EnemyData]) -> void:
+	for i: int in range(GameManager.party.size()):
+		var slot: Marker3D = _arena.get_node_or_null("HeroSlot%d" % i) as Marker3D
+		var pos: Vector3
+		if slot != null:
+			pos = slot.global_position
+		else:
+			var s0: Marker3D = _arena.get_node_or_null("HeroSlot0") as Marker3D
+			var base_p: Vector3 = s0.global_position if s0 != null else (_arena.global_position + Vector3(2.4, 0.0, -1.2))
+			var offsets: Array[Vector3] = [
+				Vector3.ZERO,
+				Vector3(0.45, 0.0, 1.1),
+				Vector3(0.90, 0.0, 2.2),
+				Vector3(1.35, 0.0, -0.9),
+			]
+			pos = base_p + (offsets[i] if i < offsets.size() else Vector3(0.4 * float(i), 0.0, float(i) * 1.1))
+		var node: CombatantNode = COMBATANT_SCENE.instantiate() as CombatantNode
+		_arena.add_child(node)
+		node.setup_hero(GameManager.party[i], pos)
+		heroes.append(node)
+
+	_active_boss = null
+	var count: int = enemy_list.size()
+	for i: int in range(count):
+		var pos: Vector3 = _arena.global_position + Vector3(-2.5, 0.0, float(i) * 1.4)
+		var slot0: Marker3D = _arena.get_node_or_null("EnemySlot0") as Marker3D
+		var slot1: Marker3D = _arena.get_node_or_null("EnemySlot1") as Marker3D
+		var slot2: Marker3D = _arena.get_node_or_null("EnemySlot2") as Marker3D
+		if count >= 3 and _is_boss_battle and slot0 != null and slot1 != null:
+			if i == 0:
+				pos = slot0.global_position
+			elif i == 1:
+				pos = slot1.global_position
+			else:
+				pos = slot2.global_position if slot2 != null else (slot1.global_position + Vector3(0.45, 0.0, 1.35))
+		elif count >= 3 and not _is_boss_battle and slot0 != null and slot1 != null:
+			if i == 0:
+				pos = slot0.global_position + Vector3(0.0, 0.0, -0.45)
+			elif i == 1:
+				pos = slot1.global_position + Vector3(-0.35, 0.0, -0.40)
+			else:
+				pos = slot1.global_position + Vector3(0.45, 0.0, 1.05)
+		else:
+			var slot: Marker3D = _arena.get_node_or_null("EnemySlot%d" % i) as Marker3D
+			if slot != null:
+				pos = slot.global_position
+		var node: CombatantNode = COMBATANT_SCENE.instantiate() as CombatantNode
+		_arena.add_child(node)
+		node.setup_enemy(enemy_list[i], pos)
+		enemies.append(node)
+		if node.is_boss:
+			_active_boss = node
+
+
+func _clear_combatants() -> void:
+	for h: CombatantNode in heroes:
+		if is_instance_valid(h):
+			h.queue_free()
+	for e: CombatantNode in enemies:
+		if is_instance_valid(e):
+			e.queue_free()
+	heroes.clear()
+	enemies.clear()
+
+
+func _process(delta: float) -> void:
+	if not _battle_active or GameManager.current_state != GameManager.GameState.BATTLE:
+		return
+
+	# ATB Mode Wait: pause ATB fill whenever player is inside submenus (Magic / Target) or executing an action
+	var wait_paused: bool = (_hud != null and _hud.is_in_submenu) or _executing_action
+	if not wait_paused:
+		for h: CombatantNode in heroes:
+			if h.is_dead or h == _pending_hero or _ready_hero_queue.has(h):
+				continue
+			h.atb = minf(100.0, h.atb + delta * (12.0 + h.get_speed() * 1.15))
+			if h.atb >= 100.0:
+				_ready_hero_queue.append(h)
+
+		for e: CombatantNode in enemies:
+			if e.is_dead or _is_actor_queued(e):
+				continue
+			e.atb = minf(100.0, e.atb + delta * (10.0 + e.get_speed() * 1.05))
+			if e.atb >= 100.0:
+				if e.is_broken:
+					e.shields = e.max_shields
+					e.set_broken_state(false)
+					e.atb = 0.0
+				else:
+					_action_queue.append({"actor": e, "type": "enemy_attack", "skill": "", "target": null})
+
+	if not _waiting_for_player_input and not _ready_hero_queue.is_empty():
+		_prompt_next_hero()
+
+	if not _executing_action and not _action_queue.is_empty():
+		var next_act: Dictionary = _action_queue.pop_front() as Dictionary
+		_execute_action(next_act)
+
+
+func _is_actor_queued(actor: CombatantNode) -> bool:
+	for act: Dictionary in _action_queue:
+		if act.get("actor") == actor:
+			return true
+	return false
+
+
+func _prompt_next_hero() -> void:
+	while not _ready_hero_queue.is_empty():
+		var candidate: CombatantNode = _ready_hero_queue.pop_front() as CombatantNode
+		if not candidate.is_dead:
+			_pending_hero = candidate
+			_pending_hero.is_defending = false
+			_waiting_for_player_input = true
+			if _hud != null:
+				_hud.show_command_for_hero(_pending_hero)
+			return
+
+
+func _on_hud_command_selected(action_type: String, skill_id: String, target: CombatantNode) -> void:
+	if _pending_hero == null:
+		return
+	var hero_actor: CombatantNode = _pending_hero
+	_pending_hero = null
+	_waiting_for_player_input = false
+	_action_queue.append({
+		"actor": hero_actor,
+		"type": action_type,
+		"skill": skill_id,
+		"target": target,
+	})
+
+
+func submit_qa_command(action_type: String, skill_id: String = "", target: CombatantNode = null) -> void:
+	if _hud != null:
+		_hud.hide_command_menus()
+	_on_hud_command_selected(action_type, skill_id, target)
+
+
+func _execute_action(act: Dictionary) -> void:
+	_executing_action = true
+	var actor: CombatantNode = act.get("actor") as CombatantNode
+	if actor == null or actor.is_dead or not _battle_active:
+		_executing_action = false
+		return
+
+	var act_type: String = str(act.get("type", ""))
+	var skill_id: String = str(act.get("skill", ""))
+	var target: CombatantNode = act.get("target") as CombatantNode
+
+	var applied_buff: bool = false
+	if act_type == "attack":
+		await _perform_hero_attack(actor, target)
+	elif act_type == "magic":
+		applied_buff = await _perform_hero_magic(actor, skill_id, target)
+	elif act_type == "limit":
+		await _perform_limit_break(actor)
+	elif act_type == "defend":
+		await _perform_defend(actor)
+	elif act_type == "enemy_attack":
+		await _perform_enemy_attack(actor)
+
+	if actor.is_hero and not applied_buff and act_type != "defend":
+		actor.tick_buffs()
+	elif not actor.is_hero:
+		actor.tick_buffs()
+
+	actor.atb = 0.0
+	_check_battle_end()
+	_executing_action = false
+
+
+func _perform_hero_attack(hero: CombatantNode, target: CombatantNode) -> void:
+	if target == null or target.is_dead:
+		target = _first_alive(enemies)
+	if target == null:
+		return
+	var elem: EquipmentData.Element = hero.hero_data.get_attack_element()
+	hero.play_anim("attack")
+	await hero.lunge_toward(target.global_position, 1.0)
+	SpellVFX.play_weapon_slash(_arena, target.get_center_world_pos(), elem)
+	await _apply_damage_to_enemy(hero, target, float(hero.get_attack()), 1.0, elem)
+	await hero.return_home()
+	hero.play_anim("idle")
+
+
+func _perform_hero_magic(hero: CombatantNode, skill_id: String, target: CombatantNode) -> bool:
+	var sp: SpellData = GameManager.get_spell(skill_id)
+	if sp == null or hero.current_mp < sp.mp_cost:
+		hero.play_anim("idle")
+		return false
+
+	hero.play_anim("cast")
+	hero.current_mp -= sp.mp_cost
+	GameManager.set_hero_mp(hero.hero_data, hero.current_mp)
+
+	if sp.category == SpellData.Category.REVIVE:
+		var ally_target: CombatantNode = target if (target != null and target.is_hero) else null
+		if ally_target == null:
+			for h_cand: CombatantNode in heroes:
+				if h_cand.is_dead:
+					ally_target = h_cand
+					break
+		if ally_target == null:
+			ally_target = hero
+		await SpellVFX.play_revive(_arena, ally_target.get_center_world_pos())
+		var restored_hp: int = 0
+		if ally_target.is_dead:
+			restored_hp = ally_target.revive_with_ratio(sp.power_multiplier)
+			if _hud != null:
+				_hud.show_phase_banner("%s RESSUSCITADO!" % ally_target.combatant_name.to_upper(), Color("#ffdf5a"))
+		else:
+			restored_hp = maxi(12, int(ceil(float(ally_target.max_hp) * 0.40)))
+			ally_target.current_hp = mini(ally_target.max_hp, ally_target.current_hp + restored_hp)
+			GameManager.set_hero_hp(ally_target.hero_data, ally_target.current_hp)
+		_spawn_floating_number(restored_hp, ally_target.get_head_world_pos(), false, true, false)
+		EventBus.damage_dealt.emit(ally_target, restored_hp, false, true)
+		hero.play_anim("idle")
+		return false
+
+	if sp.category == SpellData.Category.HEAL:
+		var pos_list: Array[Vector3] = []
+		var heal_targets: Array[CombatantNode] = []
+		if sp.target_scope == SpellData.TargetScope.SINGLE_ALLY and target != null and target.is_hero and not target.is_dead:
+			heal_targets.append(target)
+		else:
+			for h: CombatantNode in heroes:
+				if not h.is_dead:
+					heal_targets.append(h)
+		for h: CombatantNode in heal_targets:
+			pos_list.append(h.get_center_world_pos())
+		await SpellVFX.play_cure(_arena, pos_list)
+		for h: CombatantNode in heal_targets:
+			var heal_amt: int = int(hero.get_magic() * sp.power_multiplier + randf_range(8.0, 16.0))
+			h.current_hp = mini(h.max_hp, h.current_hp + heal_amt)
+			GameManager.set_hero_hp(h.hero_data, h.current_hp)
+			_spawn_floating_number(heal_amt, h.get_head_world_pos(), false, true, false)
+			EventBus.damage_dealt.emit(h, heal_amt, false, true)
+		hero.play_anim("idle")
+		return false
+
+	if sp.category == SpellData.Category.BUFF_DEF or sp.category == SpellData.Category.BUFF_ATK:
+		var bpos: Array[Vector3] = []
+		for h: CombatantNode in heroes:
+			if not h.is_dead:
+				bpos.append(h.get_center_world_pos())
+				if sp.category == SpellData.Category.BUFF_DEF:
+					h.def_buff_turns = 3
+				else:
+					h.atk_buff_turns = 3
+		await SpellVFX.play_buff_shield(_arena, bpos)
+		if _hud != null:
+			_hud.show_phase_banner("%s! (+35%% DEF por 3 turnos)" % sp.nome.to_upper(), Color("#ffdf5a"))
+		hero.play_anim("idle")
+		return true
+
+	# Offensive Spell (Single or All Enemies, 1 or more hits)
+	var targets: Array[CombatantNode] = []
+	if sp.target_scope == SpellData.TargetScope.ALL_ENEMIES:
+		for en: CombatantNode in enemies:
+			if not en.is_dead:
+				targets.append(en)
+	else:
+		if target == null or target.is_dead:
+			target = _first_alive(enemies)
+		if target != null:
+			targets.append(target)
+
+	if targets.is_empty():
+		hero.play_anim("idle")
+		return false
+
+	var target_centers: Array[Vector3] = []
+	for en: CombatantNode in targets:
+		target_centers.append(en.get_center_world_pos())
+
+	if sp.vfx_key == "fire":
+		await SpellVFX.play_fire(_arena, hero.get_center_world_pos(), target_centers[0])
+	elif sp.vfx_key == "thunder":
+		await SpellVFX.play_thunder(_arena, target_centers[0])
+	elif sp.vfx_key == "ice":
+		await SpellVFX.play_ice(_arena, target_centers[0])
+	elif sp.vfx_key == "fire_slash":
+		hero.play_anim("attack")
+		await hero.lunge_toward(targets[0].global_position, 1.0)
+		AudioManager.play_sfx(sp.sfx_name)
+		SpellVFX.play_weapon_slash(_arena, target_centers[0], EquipmentData.Element.FIRE)
+	elif sp.vfx_key == "arcane_storm":
+		await SpellVFX.play_arcane_storm(_arena, target_centers, _camera)
+	elif sp.vfx_key == "glacial_fury":
+		await SpellVFX.play_glacial_fury(_arena, target_centers, _camera)
+	elif sp.vfx_key == "meteor":
+		var avg: Vector3 = Vector3.ZERO
+		for tc: Vector3 in target_centers:
+			avg += tc
+		avg /= float(target_centers.size())
+		await SpellVFX.play_meteor(_arena, avg, target_centers, _camera)
+	elif sp.vfx_key == "dagger_rain":
+		await SpellVFX.play_dagger_rain(_arena, target_centers[0])
+	elif sp.vfx_key == "solar_judgment":
+		await SpellVFX.play_solar_judgment(_arena, target_centers, _camera)
+	elif sp.vfx_key == "phoenix_flame":
+		var h_centers: Array[Vector3] = []
+		for hc: CombatantNode in heroes:
+			if not hc.is_dead:
+				h_centers.append(hc.get_center_world_pos())
+		await SpellVFX.play_phoenix_flame(_arena, target_centers, h_centers, _camera)
+		for hc: CombatantNode in heroes:
+			if not hc.is_dead:
+				var p_heal: int = maxi(10, int(ceil(float(hc.max_hp) * 0.35)))
+				hc.current_hp = mini(hc.max_hp, hc.current_hp + p_heal)
+				GameManager.set_hero_hp(hc.hero_data, hc.current_hp)
+				_spawn_floating_number(p_heal, hc.get_head_world_pos(), false, true, false)
+				EventBus.damage_dealt.emit(hc, p_heal, false, true)
+
+	var stat_val: float = float(hero.get_magic())
+	if sp.vfx_key == "fire_slash":
+		stat_val = maxf(float(hero.get_attack()), float(hero.get_magic()))
+	elif sp.vfx_key == "dagger_rain" or sp.id == "quebra_armadura":
+		stat_val = float(hero.get_attack())
+
+	for _hit_i: int in range(maxi(1, sp.hit_count)):
+		for en: CombatantNode in targets:
+			if en.is_dead:
+				continue
+			await _apply_damage_to_enemy(hero, en, stat_val, sp.power_multiplier, sp.element)
+
+	if sp.debuff_def_turns > 0:
+		for en: CombatantNode in targets:
+			if not en.is_dead:
+				en.def_debuff_turns = sp.debuff_def_turns
+				if _hud != null:
+					_hud.show_phase_banner("%s: DEF -25%%!" % en.combatant_name.to_upper(), Color("#88e4ff"))
+
+	if sp.vfx_key == "fire_slash":
+		await hero.return_home()
+	hero.play_anim("idle")
+	return false
+
+
+func _perform_limit_break(hero: CombatantNode) -> void:
+	hero.limit_gauge = 0.0
+	hero.play_anim("cast")
+	await SpellVFX.play_limit_break(_arena, hero, _arena.global_position, _world, _camera)
+
+	var base_stat: float = maxf(float(hero.get_attack()), float(hero.get_magic()))
+	for en: CombatantNode in enemies:
+		if en.is_dead:
+			continue
+		var mult_break: float = 2.0 if en.is_broken else 1.0
+		var dmg: int = maxi(1, int((base_stat * 2.8) * mult_break * randf_range(0.95, 1.05)))
+		en.current_hp = maxi(0, en.current_hp - dmg)
+		_spawn_floating_number(dmg, en.get_head_world_pos(), true, false, false)
+		EventBus.damage_dealt.emit(en, dmg, true, false)
+		en.play_hit_flash(Color(1.0, 0.88, 0.3))
+		if en.current_hp <= 0:
+			if en.is_boss:
+				await en.play_boss_collapse()
+			else:
+				await en.mark_dead()
+		else:
+			await _check_boss_phase2_trigger(en)
+
+	var cam_anchor: Marker3D = _arena.get_node("BattleCameraAnchor") as Marker3D
+	if _camera != null and cam_anchor != null:
+		await _camera.transition_to_battle(cam_anchor.global_position, _arena.global_position + Vector3(0.0, 1.35 if _is_boss_battle else 0.85, 0.0), 36.0 if _is_boss_battle else 33.0, 0.40)
+	hero.play_anim("idle")
+
+
+func _perform_defend(hero: CombatantNode) -> void:
+	hero.is_defending = true
+	var mp_gain: int = maxi(2, int(round(float(hero.max_mp) * 0.10)))
+	hero.current_mp = mini(hero.max_mp, hero.current_mp + mp_gain)
+	GameManager.set_hero_mp(hero.hero_data, hero.current_mp)
+	_spawn_floating_number(mp_gain, hero.get_head_world_pos(), false, true, false)
+	await get_tree().create_timer(0.25).timeout
+
+
+func _perform_enemy_attack(enemy: CombatantNode) -> void:
+	if enemy.is_boss:
+		await _perform_boss_turn(enemy)
+		return
+
+	var eid: String = enemy.enemy_data.id if enemy.enemy_data != null else ""
+	if eid == "mago_sombrio":
+		var m_target: CombatantNode = _random_alive_hero()
+		if m_target == null:
+			return
+		enemy.play_anim("cast")
+		if randi() % 2 == 0:
+			await SpellVFX.play_fire(_arena, enemy.get_center_world_pos(), m_target.get_center_world_pos())
+		else:
+			await SpellVFX.play_ice(_arena, m_target.get_center_world_pos())
+		await _apply_enemy_damage_to_hero(float(enemy.get_magic()) * 1.15, m_target, Color(1.0, 0.45, 0.25))
+		enemy.play_anim("idle")
+		return
+
+	if eid == "espectro_eter":
+		enemy.play_anim("cast")
+		var first_h: CombatantNode = _first_alive(heroes)
+		if first_h != null:
+			await SpellVFX.play_boss_plasma(_arena, enemy.get_center_world_pos(), first_h.get_center_world_pos())
+		for h: CombatantNode in heroes:
+			if h.is_dead:
+				continue
+			h.current_mp = maxi(0, h.current_mp - 5)
+			GameManager.set_hero_mp(h.hero_data, h.current_mp)
+			await _apply_enemy_damage_to_hero(float(enemy.get_magic()) * 0.78, h, Color(0.45, 0.88, 1.0))
+		enemy.play_anim("idle")
+		return
+
+	var target: CombatantNode = _random_alive_hero()
+	if target == null:
+		return
+	await enemy.play_telegraph_flash(0.25)
+	enemy.play_anim("attack")
+	await enemy.lunge_toward(target.global_position, 0.95)
+	await _apply_enemy_damage_to_hero(float(enemy.get_attack()) * 1.15, target, Color(1.0, 0.25, 0.25))
+	await enemy.return_home()
+	enemy.play_anim("idle")
+
+
+func _apply_enemy_damage_to_hero(raw_power: float, target: CombatantNode, flash_col: Color) -> void:
+	var raw: float = raw_power - float(target.get_defense()) * 0.5
+	var mult_def: float = 0.5 if target.is_defending else 1.0
+	var dmg: int = maxi(1, int(raw * mult_def * randf_range(0.92, 1.08)))
+	target.current_hp = maxi(0, target.current_hp - dmg)
+	GameManager.set_hero_hp(target.hero_data, target.current_hp)
+	AudioManager.play_sfx("hit_normal")
+	_spawn_floating_number(dmg, target.get_head_world_pos(), false, false, false)
+	EventBus.damage_dealt.emit(target, dmg, false, false)
+	if target.current_hp > 0:
+		_add_limit_gauge(target, 25.0)
+	await target.play_hit_flash(flash_col)
+	if target.current_hp <= 0:
+		await target.mark_dead()
+
+
+func _perform_boss_turn(boss: CombatantNode) -> void:
+	if boss.is_charging_ultimate:
+		boss.is_charging_ultimate = false
+		boss.set_charge_aura(false)
+		boss.play_anim("attack")
+		var targets: Array[Vector3] = []
+		for h: CombatantNode in heroes:
+			if not h.is_dead:
+				targets.append(h.get_center_world_pos())
+		await SpellVFX.play_boss_aether_cannon(_arena, boss.get_center_world_pos() + Vector3(0.9, 0.2, 0.0), targets, _camera)
+		for h: CombatantNode in heroes:
+			if h.is_dead:
+				continue
+			var raw_aoe: float = float(boss.get_magic()) * 1.75 - float(h.get_defense()) * 0.45
+			var mult_def: float = 0.5 if h.is_defending else 1.0
+			var dmg_aoe: int = maxi(8, int(raw_aoe * mult_def * randf_range(0.95, 1.05)))
+			h.current_hp = maxi(0, h.current_hp - dmg_aoe)
+			GameManager.set_hero_hp(h.hero_data, h.current_hp)
+			_spawn_floating_number(dmg_aoe, h.get_head_world_pos(), false, false, false)
+			EventBus.damage_dealt.emit(h, dmg_aoe, false, false)
+			if h.current_hp > 0:
+				_add_limit_gauge(h, 30.0)
+				await h.play_hit_flash(Color(1.0, 0.28, 0.20))
+			else:
+				await h.mark_dead()
+		boss.play_anim("idle")
+		return
+
+	_boss_turn_counter += 1
+	var charge_interval: int = 2 if boss.boss_phase >= 2 else 3
+	if _boss_turn_counter % charge_interval == 0:
+		boss.is_charging_ultimate = true
+		boss.play_anim("charge")
+		boss.set_charge_aura(true)
+		AudioManager.play_sfx("boss_charge")
+		EventBus.boss_charging_started.emit(boss.combatant_name)
+		await get_tree().create_timer(0.45).timeout
+		return
+
+	if _boss_turn_counter % 2 == 1:
+		var target: CombatantNode = _random_alive_hero()
+		if target == null:
+			return
+		await boss.play_telegraph_flash(0.25)
+		boss.play_anim("attack")
+		await boss.lunge_toward(target.global_position, 1.0)
+		var raw: float = float(boss.get_attack()) * 1.25 - float(target.get_defense()) * 0.5
+		var mult_def: float = 0.5 if target.is_defending else 1.0
+		var dmg: int = maxi(4, int(raw * mult_def * randf_range(0.92, 1.08)))
+		target.current_hp = maxi(0, target.current_hp - dmg)
+		GameManager.set_hero_hp(target.hero_data, target.current_hp)
+		AudioManager.play_sfx("hit_normal")
+		if _camera != null:
+			_camera.add_trauma(0.35)
+		_spawn_floating_number(dmg, target.get_head_world_pos(), false, false, false)
+		EventBus.damage_dealt.emit(target, dmg, false, false)
+		if target.current_hp > 0:
+			_add_limit_gauge(target, 25.0)
+		await target.play_hit_flash(Color(1.0, 0.25, 0.25))
+		if target.current_hp <= 0:
+			await target.mark_dead()
+		await boss.return_home()
+		boss.play_anim("idle")
+	else:
+		boss.play_anim("attack")
+		var first_h: CombatantNode = _first_alive(heroes)
+		if first_h != null:
+			await SpellVFX.play_boss_plasma(_arena, boss.get_center_world_pos() + Vector3(0.9, 0.2, 0.0), first_h.get_center_world_pos())
+		for h: CombatantNode in heroes:
+			if h.is_dead:
+				continue
+			var raw_p: float = float(boss.get_magic()) * 0.92 - float(h.get_defense()) * 0.4
+			var mult_def: float = 0.5 if h.is_defending else 1.0
+			var dmg_p: int = maxi(4, int(raw_p * mult_def * randf_range(0.92, 1.08)))
+			h.current_hp = maxi(0, h.current_hp - dmg_p)
+			GameManager.set_hero_hp(h.hero_data, h.current_hp)
+			_spawn_floating_number(dmg_p, h.get_head_world_pos(), false, false, false)
+			EventBus.damage_dealt.emit(h, dmg_p, false, false)
+			if h.current_hp > 0:
+				_add_limit_gauge(h, 20.0)
+				await h.play_hit_flash(Color(0.45, 0.88, 1.0))
+			else:
+				await h.mark_dead()
+		boss.play_anim("idle")
+
+
+func _apply_damage_to_enemy(
+	attacker: CombatantNode,
+	enemy: CombatantNode,
+	atk_or_mag: float,
+	mult_skill: float,
+	elem: EquipmentData.Element
+) -> void:
+	var weak_list: Array[EquipmentData.Element] = enemy.active_weaknesses if not enemy.active_weaknesses.is_empty() else (enemy.enemy_data.weaknesses if enemy.enemy_data != null else [])
+	var is_weak: bool = weak_list.has(elem)
+	var mult_fraqueza: float = 1.4 if is_weak else 1.0
+	var mult_break: float = 2.0 if enemy.is_broken else 1.0
+
+	var dmg: int = maxi(
+		1,
+		int((atk_or_mag * mult_skill - float(enemy.get_defense()) * 0.5) * mult_fraqueza * mult_break * randf_range(0.92, 1.08))
+	)
+	enemy.current_hp = maxi(0, enemy.current_hp - dmg)
+
+	var triggered_break: bool = false
+	var interrupted_charge: bool = false
+	if is_weak and not enemy.is_broken and enemy.shields > 0:
+		enemy.shields = maxi(0, enemy.shields - 1)
+		SpellVFX.play_weakness_sparks(_arena, enemy.get_center_world_pos())
+		if enemy.shields == 0:
+			triggered_break = true
+			enemy.set_broken_state(true)
+			enemy.atb = 0.0
+			if enemy.is_boss and enemy.is_charging_ultimate:
+				interrupted_charge = true
+				enemy.is_charging_ultimate = false
+				enemy.set_charge_aura(false)
+			_add_limit_gauge(attacker, 35.0)
+			EventBus.enemy_broken.emit(enemy)
+		else:
+			AudioManager.play_sfx("hit_weakness")
+	else:
+		AudioManager.play_sfx("hit_weakness" if is_weak else "hit_normal")
+
+	_spawn_floating_number(dmg, enemy.get_head_world_pos(), is_weak, false, triggered_break)
+	EventBus.damage_dealt.emit(enemy, dmg, is_weak, false)
+
+	if interrupted_charge and _hud != null:
+		_hud.show_phase_banner("ATAQUE INTERROMPIDO! BREAK!", Color("#ffdf5a"))
+
+	if triggered_break:
+		await _trigger_break_hitstop()
+
+	await enemy.play_hit_flash(Color(1.0, 0.85, 0.28) if is_weak else Color(1.0, 0.25, 0.25))
+	if enemy.current_hp <= 0:
+		if enemy.is_boss:
+			await enemy.play_boss_collapse()
+		else:
+			await enemy.mark_dead()
+	else:
+		await _check_boss_phase2_trigger(enemy)
+
+
+func _check_boss_phase2_trigger(enemy: CombatantNode) -> void:
+	if not enemy.is_boss or enemy.enemy_data == null or enemy.boss_phase >= 2 or enemy.current_hp <= 0:
+		return
+	var threshold: int = int(float(enemy.max_hp) * enemy.enemy_data.phase2_hp_ratio)
+	if enemy.current_hp <= threshold:
+		enemy.enter_phase2()
+		if enemy.enemy_data.phase2_heal_amount > 0:
+			var p2h: int = enemy.enemy_data.phase2_heal_amount
+			enemy.current_hp = mini(enemy.max_hp, enemy.current_hp + p2h)
+			_spawn_floating_number(p2h, enemy.get_head_world_pos(), false, true, false)
+			AudioManager.play_sfx("phoenix_cry")
+		else:
+			AudioManager.play_sfx("boss_roar")
+		if _camera != null:
+			_camera.add_trauma(0.75)
+		if _world != null and _world.has_method("set_boss_overload_lighting"):
+			_world.call("set_boss_overload_lighting", true)
+		if _hud != null:
+			var b_txt: String = enemy.enemy_data.phase2_banner_text if not enemy.enemy_data.phase2_banner_text.is_empty() else "SOBRECARGA MAGITEK — FASE 2!"
+			_hud.show_phase_banner(b_txt, Color("#ff4238"))
+		EventBus.boss_phase_changed.emit(enemy.combatant_name, 2)
+		await get_tree().create_timer(0.35).timeout
+
+
+func _trigger_break_hitstop() -> void:
+	AudioManager.play_sfx("shield_break")
+	if _camera != null:
+		_camera.add_trauma(0.65)
+	Engine.time_scale = 0.05
+	await get_tree().create_timer(0.15, true, false, true).timeout
+	Engine.time_scale = 1.0
+
+
+func _add_limit_gauge(hero: CombatantNode, amount: float) -> void:
+	var prev: float = hero.limit_gauge
+	hero.limit_gauge = minf(100.0, hero.limit_gauge + amount)
+	if prev < 100.0 and hero.limit_gauge >= 100.0:
+		hero.set_limit_aura(true)
+		EventBus.limit_ready.emit(hero)
+
+
+func _spawn_floating_number(amount: int, world_pos: Vector3, is_weak: bool, is_heal: bool, is_break: bool) -> void:
+	if _camera == null or _ui_layer == null:
+		return
+	var lbl: FloatingDamage = FLOATING_DMG_SCENE.instantiate() as FloatingDamage
+	_ui_layer.add_child(lbl)
+	var sp: Vector2 = _camera.unproject_position(world_pos)
+	lbl.setup(amount, sp, is_weak, is_heal, is_break)
+
+
+func _check_battle_end() -> void:
+	if not _battle_active:
+		return
+	var any_enemy_alive: bool = _first_alive(enemies) != null
+	var any_hero_alive: bool = _first_alive(heroes) != null
+
+	if not any_enemy_alive:
+		_handle_victory()
+	elif not any_hero_alive:
+		_handle_defeat()
+
+
+func _handle_victory() -> void:
+	_battle_active = false
+	_waiting_for_player_input = false
+	Engine.time_scale = 1.0
+	for h: CombatantNode in heroes:
+		h.set_limit_aura(false)
+	if _hud != null:
+		_hud.hide_command_menus()
+	AudioManager.play_bgm("bgm_victory", 0.35, false)
+	GameManager.set_state(GameManager.GameState.VICTORY)
+
+	var total_exp: int = 0
+	var total_gold: int = 0
+	var drop_names: Array[String] = []
+	var first_clear_arena: bool = false
+	var arena_tid: String = str(_active_arena_tier.get("tier_id", ""))
+
+	if _is_arena_battle and not _active_arena_tier.is_empty():
+		first_clear_arena = GameManager.mark_arena_tier_cleared(arena_tid)
+		total_exp = int(_active_arena_tier.get("first_exp", 250)) if first_clear_arena else int(_active_arena_tier.get("rematch_exp", 150))
+		total_gold = int(_active_arena_tier.get("first_gold", 450)) if first_clear_arena else int(_active_arena_tier.get("rematch_gold", 250))
+		if GameManager.claim_arena_reward(arena_tid):
+			var r_item_id: String = str(_active_arena_tier.get("reward_item_id", ""))
+			if not r_item_id.is_empty():
+				var eq_rew: EquipmentData = GameManager.load_item_by_id(r_item_id)
+				if eq_rew != null:
+					GameManager.add_inventory_item(eq_rew)
+					drop_names.append(eq_rew.nome)
+			var r_spell_id: String = str(_active_arena_tier.get("reward_spell_id", ""))
+			if not r_spell_id.is_empty():
+				GameManager.unlock_spell_for_party(r_spell_id)
+				var sp_rew: SpellData = GameManager.get_spell(r_spell_id)
+				if sp_rew != null:
+					drop_names.append("Magia: " + sp_rew.nome)
+	else:
+		for e: CombatantNode in enemies:
+			if e.enemy_data != null:
+				total_exp += e.enemy_data.exp_reward
+				total_gold += e.enemy_data.gold_reward
+				if e.is_boss and e.enemy_data.guaranteed_drop != null:
+					GameManager.add_inventory_item(e.enemy_data.guaranteed_drop)
+					drop_names.append(e.enemy_data.guaranteed_drop.nome)
+
+	GameManager.party_exp += total_exp
+	var gold_reward: int = total_gold if total_gold > 0 else randi_range(120, 220)
+	GameManager.add_gold(gold_reward)
+
+	var all_spells: Array[SpellData] = GameManager.get_all_spells()
+	var levelup_lines: Array[String] = []
+	var any_levelup: bool = false
+	for i: int in range(heroes.size()):
+		var hn: CombatantNode = heroes[i]
+		var cd: CharacterData = hn.hero_data
+		if cd == null:
+			continue
+		var grant_exp: int = total_exp if not hn.is_dead else maxi(1, int(float(total_exp) * 0.5))
+		var res: Dictionary = cd.add_exp(grant_exp, all_spells)
+		if bool(res["leveled_up"]):
+			any_levelup = true
+			GameManager.set_hero_hp(cd, cd.max_hp)
+			GameManager.set_hero_mp(cd, cd.max_mp)
+			EventBus.character_leveled_up.emit(cd.id, res)
+			var gains: Dictionary = res["stat_gains"] as Dictionary
+			var sp_arr: Array = res["unlocked_spells"] as Array
+			var sp_txt: String = (" — Nova(s) Magia(s): %s!" % ", ".join(sp_arr)) if not sp_arr.is_empty() else ""
+			levelup_lines.append("★ LEVEL UP! %s Nv. %d -> %d (+%d HP, +%d ATK, +%d MAG)%s" % [
+				cd.nome, int(res["old_level"]), int(res["new_level"]),
+				int(gains["hp"]), int(gains["atk"]), int(gains["mag"]), sp_txt
+			])
+	if any_levelup:
+		AudioManager.play_sfx("level_up")
+
+	if _is_boss_battle:
+		if _world != null and _world.has_method("set_boss_overload_lighting"):
+			_world.call("set_boss_overload_lighting", false)
+		if _is_arena_battle:
+			EventBus.arena_match_won.emit(arena_tid, first_clear_arena)
+		else:
+			var boss_id: String = _active_boss.enemy_data.id if (_active_boss != null and _active_boss.enemy_data != null) else "colosso_magitek"
+			GameManager.mark_boss_defeated(boss_id)
+
+	var lv_block: String = ("\n" + "\n".join(levelup_lines)) if not levelup_lines.is_empty() else ""
+	_waiting_victory_close = true
+	if _is_arena_battle:
+		var drop_line_a: String = ("\nRecompensa Exclusiva: ★ %s!" % ", ".join(drop_names)) if not drop_names.is_empty() else ""
+		var unlock_line: String = "\nNovo Rank: %s (%d / 6)" % [GameManager.arena_rank_title, GameManager.get_arena_cleared_count()]
+		EventBus.notification_requested.emit(
+			"VITÓRIA NO COLISEU!",
+			"%s derrotado!%s%s%s\nEXP: +%d  |  Ouro: +%d G (Total: %d G)\nPressione Close / Enter para retornar à Arena." % [
+				str(_active_arena_tier.get("boss_name", "Campeão")), drop_line_a, unlock_line, lv_block, total_exp, gold_reward, GameManager.gold
+			]
+		)
+	elif _is_boss_battle:
+		var drop_line: String = ("\nItem Obtido: ★ %s!" % ", ".join(drop_names)) if not drop_names.is_empty() else ""
+		EventBus.notification_requested.emit(
+			"VITÓRIA ÉPICA — CHEFE DERROTADO!",
+			"O Colosso Magitek MK-IV foi destruído!%s%s\nEXP: +%d  |  Ouro: +%d G (Total: %d G)\nPressione Close / Enter para retornar." % [
+				drop_line, lv_block, total_exp, gold_reward, GameManager.gold
+			]
+		)
+	else:
+		EventBus.notification_requested.emit(
+			"VITÓRIA!",
+			"Ameaça eliminada!%s\nEXP: +%d  |  Ouro: +%d G (Total: %d G)\nPressione Close / Enter para retornar." % [
+				lv_block, total_exp, gold_reward, GameManager.gold
+			]
+		)
+	_await_victory_popup_close()
+
+
+func _await_victory_popup_close() -> void:
+	while GameManager.popup_open and is_inside_tree():
+		await get_tree().process_frame
+	if not _waiting_victory_close:
+		return
+	_waiting_victory_close = false
+	await finish_battle_return(true)
+
+
+func _handle_defeat() -> void:
+	_battle_active = false
+	_waiting_for_player_input = false
+	Engine.time_scale = 1.0
+	GameManager.set_state(GameManager.GameState.DEFEAT)
+	if _hud != null:
+		_hud.show_defeat_overlay(_is_arena_battle)
+
+
+func _on_retry_requested() -> void:
+	GameManager.restore_party_full()
+	_clear_combatants()
+	var was_boss: bool = _is_boss_battle
+	var was_arena: bool = _is_arena_battle
+	_battle_active = false
+	if was_arena and not _active_arena_tier.is_empty():
+		if _world != null and _world.has_method("set_boss_overload_lighting"):
+			_world.call("set_boss_overload_lighting", false)
+		start_arena_match(_active_arena_tier)
+	elif was_boss:
+		if _world != null and _world.has_method("set_boss_overload_lighting"):
+			_world.call("set_boss_overload_lighting", false)
+		start_boss_battle()
+	else:
+		start_battle()
+
+
+func _on_lobby_requested() -> void:
+	GameManager.restore_party_full()
+	_is_arena_battle = false
+	_active_arena_tier = {}
+	if _world != null and _world.has_method("set_boss_overload_lighting"):
+		_world.call("set_boss_overload_lighting", false)
+	await finish_battle_return(false)
+
+
+func finish_battle_return(victory: bool) -> void:
+	Engine.time_scale = 1.0
+	if _hud != null:
+		_hud.end_battle_ui()
+	_clear_combatants()
+	if _player != null:
+		_player.visible = true
+		_player.reset_step_counter()
+	if _camera != null:
+		await _camera.return_to_exploration(0.55)
+	AudioManager.restore_area_bgm(0.8)
+	GameManager.set_state(GameManager.GameState.EXPLORATION)
+	EventBus.battle_finished.emit(victory)
+
+
+func _first_alive(list: Array[CombatantNode]) -> CombatantNode:
+	for c: CombatantNode in list:
+		if not c.is_dead:
+			return c
+	return null
+
+
+func _random_alive_hero() -> CombatantNode:
+	var alive: Array[CombatantNode] = []
+	for h: CombatantNode in heroes:
+		if not h.is_dead:
+			alive.append(h)
+	if alive.is_empty():
+		return null
+	return alive[randi() % alive.size()]
