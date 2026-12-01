@@ -45,4 +45,4 @@ func _refresh() -> void:
 
 	var leader: CharacterData = GameManager.get_active_leader()
 	var leader_name: String = leader.nome if leader != null else "Vael"
-	hints_label.text = "[WASD] Mover | [Enter] Falar | [J] Missões | [I] Equip. | [M] Mapa | [Tab] Líder: %s | [C] Câmera | [F1] Qualidade" % leader_name
+	hints_label.text = "[WASD] Mover | [Clique / Enter] Interagir | [J] Missões | [I] Equip. | [M] Mapa | [Tab] Líder: %s | [C] Câmera | [F1] Qualidade" % leader_name

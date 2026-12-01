@@ -28,10 +28,19 @@ func _ready() -> void:
 		sfx_slider.value_changed.connect(_on_sfx_changed)
 	if btn_quality != null:
 		btn_quality.pressed.connect(_on_quality_pressed)
+		btn_quality.mouse_entered.connect(func() -> void:
+			btn_quality.grab_focus()
+		)
 	if btn_camera != null:
 		btn_camera.pressed.connect(_on_camera_pressed)
+		btn_camera.mouse_entered.connect(func() -> void:
+			btn_camera.grab_focus()
+		)
 	if btn_back != null:
 		btn_back.pressed.connect(close_menu)
+		btn_back.mouse_entered.connect(func() -> void:
+			btn_back.grab_focus()
+		)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -40,6 +49,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		close_menu()
 		get_viewport().set_input_as_handled()
+
+
+func _input(event: InputEvent) -> void:
+	if visible and event is InputEventMouseButton:
+		var mb: InputEventMouseButton = event as InputEventMouseButton
+		if mb.pressed and mb.button_index == MOUSE_BUTTON_RIGHT:
+			close_menu()
+			get_viewport().set_input_as_handled()
 
 
 func open_menu() -> void:

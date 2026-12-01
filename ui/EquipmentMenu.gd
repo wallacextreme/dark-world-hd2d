@@ -30,6 +30,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+func _input(event: InputEvent) -> void:
+	if visible and event is InputEventMouseButton:
+		var mb: InputEventMouseButton = event as InputEventMouseButton
+		if mb.pressed and mb.button_index == MOUSE_BUTTON_RIGHT:
+			close_menu()
+			get_viewport().set_input_as_handled()
+
+
 func open_menu() -> void:
 	GameManager.set_state(GameManager.GameState.MENU)
 	AudioManager.play_sfx("ui_confirm")
@@ -71,12 +79,21 @@ func _rebuild_hero_buttons(active_hero: CharacterData) -> void:
 		btn.text = ("%s (%s)" % [c.nome, c.classe]) if c != active_hero else ("▶ %s (%s)" % [c.nome, c.classe])
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		var idx: int = i
+		btn.mouse_entered.connect(func() -> void:
+			btn.grab_focus()
+		)
 		btn.pressed.connect(func() -> void:
 			_selected_hero_idx = idx
 			AudioManager.play_sfx("ui_move")
 			refresh_ui()
+			call_deferred("_focus_hero_btn", idx)
 		)
 		hero_list.add_child(btn)
+
+
+func _focus_hero_btn(idx: int) -> void:
+	if idx >= 0 and idx < hero_list.get_child_count() and hero_list.get_child(idx) is Button:
+		(hero_list.get_child(idx) as Button).grab_focus()
 
 
 func _update_slots_text(hero: CharacterData) -> void:
@@ -127,6 +144,7 @@ func _rebuild_item_buttons(hero: CharacterData) -> void:
 			_update_preview(hero, captured)
 		)
 		btn.mouse_entered.connect(func() -> void:
+			btn.grab_focus()
 			_hovered_item = captured
 			_update_preview(hero, captured)
 		)

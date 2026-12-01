@@ -18,6 +18,9 @@ func _ready() -> void:
 	EventBus.shop_requested.connect(_on_shop_requested)
 	if hero_toggle_btn != null:
 		hero_toggle_btn.pressed.connect(_on_toggle_hero)
+		hero_toggle_btn.mouse_entered.connect(func() -> void:
+			hero_toggle_btn.grab_focus()
+		)
 
 
 func _on_shop_requested(title: String, item_ids: Array[String]) -> void:
@@ -62,6 +65,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+func _input(event: InputEvent) -> void:
+	if visible and event is InputEventMouseButton:
+		var mb: InputEventMouseButton = event as InputEventMouseButton
+		if mb.pressed and mb.button_index == MOUSE_BUTTON_RIGHT:
+			close_shop()
+			get_viewport().set_input_as_handled()
+
+
 func _on_toggle_hero() -> void:
 	if GameManager.party.is_empty():
 		return
@@ -101,6 +112,8 @@ func _rebuild_shop_list(hero: CharacterData) -> void:
 			_update_preview(hero, captured)
 		)
 		btn.mouse_entered.connect(func() -> void:
+			if not btn.disabled:
+				btn.grab_focus()
 			_hovered_item = captured
 			_update_preview(hero, captured)
 		)

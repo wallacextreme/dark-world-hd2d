@@ -105,6 +105,7 @@ func _physics_process(delta: float) -> void:
 
 	_update_animation(delta)
 	_update_trail_and_followers(delta)
+	GameManager.update_active_interactable(global_position, 2.30)
 
 	if random_encounters_enabled and _is_walking and _encounter_cooldown <= 0.0:
 		var moved: float = Vector2(global_position.x - prev_pos.x, global_position.z - prev_pos.z).length()
@@ -125,13 +126,55 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("ui_accept"):
-		var target: Node3D = _get_nearest_interactable()
+		var target: Node3D = GameManager.update_active_interactable(global_position, 2.30)
+		if target == null:
+			target = _get_nearest_interactable()
 		if target != null:
-			if target.has_method("interact_dialogue"):
-				target.call("interact_dialogue")
-			elif target.has_method("interact"):
-				target.call("interact")
+			_trigger_interactable(target)
 			get_viewport().set_input_as_handled()
+	elif event is InputEventMouseButton:
+		var mb: InputEventMouseButton = event as InputEventMouseButton
+		if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+			var target: Node3D = GameManager.update_active_interactable(global_position, 2.30)
+			if target != null and _is_screen_point_over_interactable(mb.position, target):
+				_trigger_interactable(target)
+				get_viewport().set_input_as_handled()
+
+
+func _trigger_interactable(target: Node3D) -> void:
+	if target == null or not is_instance_valid(target):
+		return
+	if target.has_method("interact_dialogue"):
+		target.call("interact_dialogue")
+	elif target.has_method("interact"):
+		target.call("interact")
+
+
+func get_interactable_screen_center(target: Node3D) -> Vector2:
+	var cam: Camera3D = get_viewport().get_camera_3d()
+	if cam == null or target == null or not is_instance_valid(target):
+		return Vector2.ZERO
+	var world_pt: Vector3 = target.global_position + Vector3(0.0, 1.15, 0.0)
+	if cam.is_position_behind(world_pt):
+		return Vector2.ZERO
+	return cam.unproject_position(world_pt)
+
+
+func _is_screen_point_over_interactable(screen_pos: Vector2, target: Node3D) -> bool:
+	var cam: Camera3D = get_viewport().get_camera_3d()
+	if cam == null or target == null or not is_instance_valid(target):
+		return false
+	var base_w: Vector3 = target.global_position
+	var top_w: Vector3 = target.global_position + Vector3(0.0, 2.15, 0.0)
+	if cam.is_position_behind(base_w) and cam.is_position_behind(top_w):
+		return false
+	var base_sp: Vector2 = cam.unproject_position(base_w)
+	var top_sp: Vector2 = cam.unproject_position(top_w)
+	var min_y: float = minf(top_sp.y, base_sp.y) - 36.0
+	var max_y: float = maxf(top_sp.y, base_sp.y) + 28.0
+	var cx: float = (base_sp.x + top_sp.x) * 0.5
+	var hit_rect: Rect2 = Rect2(cx - 95.0, min_y, 190.0, maxf(96.0, max_y - min_y))
+	return hit_rect.has_point(screen_pos)
 
 
 func _init_trail_and_followers() -> void:

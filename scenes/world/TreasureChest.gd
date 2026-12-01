@@ -20,16 +20,30 @@ func _ready() -> void:
 	_opened = GameManager.is_chest_opened(chest_id)
 	if _opened and _lid_node != null:
 		_lid_node.rotation_degrees.x = -75.0
+	GameManager.register_interactable(self)
 	if prompt_label != null:
-		prompt_label.text = "[Enter] Abrir Baú"
+		prompt_label.text = "[Enter / Clique] Abrir Baú"
+		prompt_label.pixel_size = 0.0085
+		prompt_label.font_size = 24
+		prompt_label.outline_size = 6
+		prompt_label.no_depth_test = true
+		prompt_label.render_priority = 10
 		prompt_label.visible = false
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 
 
+func _exit_tree() -> void:
+	GameManager.unregister_interactable(self)
+
+
+func is_interactable_available() -> bool:
+	return not _opened
+
+
 func _process(_delta: float) -> void:
 	if prompt_label != null:
-		prompt_label.visible = _player_near and not _opened and GameManager.can_player_move()
+		prompt_label.visible = GameManager.current_state == GameManager.GameState.EXPLORATION and not GameManager.popup_open and not _opened and GameManager.active_interactable == self
 
 
 func interact() -> void:

@@ -88,8 +88,15 @@ func _ready() -> void:
 		map_canvas.texture = load("res://assets/ui/world_map_continent.png") as Texture2D
 	if travel_btn != null:
 		travel_btn.pressed.connect(_on_travel_pressed)
+		travel_btn.mouse_entered.connect(func() -> void:
+			if not travel_btn.disabled:
+				travel_btn.grab_focus()
+		)
 	if close_btn != null:
 		close_btn.pressed.connect(close_map)
+		close_btn.mouse_entered.connect(func() -> void:
+			close_btn.grab_focus()
+		)
 	_build_pins()
 
 
@@ -120,11 +127,13 @@ func _build_pins() -> void:
 			_refresh_side_panel()
 		)
 		btn.mouse_entered.connect(func() -> void:
+			btn.grab_focus()
 			_selected_idx = idx
 			_refresh_side_panel()
 		)
 		btn.pressed.connect(func() -> void:
 			_selected_idx = idx
+			btn.grab_focus()
 			_refresh_side_panel()
 			_on_travel_pressed()
 		)
@@ -143,6 +152,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif visible and event.is_action_pressed("ui_cancel"):
 		close_map()
 		get_viewport().set_input_as_handled()
+
+
+func _input(event: InputEvent) -> void:
+	if visible and event is InputEventMouseButton:
+		var mb: InputEventMouseButton = event as InputEventMouseButton
+		if mb.pressed and mb.button_index == MOUSE_BUTTON_RIGHT:
+			close_map()
+			get_viewport().set_input_as_handled()
 
 
 func open_map() -> void:

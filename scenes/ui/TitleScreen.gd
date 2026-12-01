@@ -19,7 +19,7 @@ var _waiting_submenu: bool = false
 
 func _ready() -> void:
 	for arg: String in OS.get_cmdline_user_args():
-		if arg in ["--qa-gate=6", "--qa-gate=8", "--qa-gate=9", "--qa-gate=10", "--qa-gate=11", "--qa-gate=13", "--qa-gate=14", "--qa-gate=15"]:
+		if arg in ["--qa-gate=6", "--qa-gate=8", "--qa-gate=9", "--qa-gate=10", "--qa-gate=11", "--qa-gate=13", "--qa-gate=14", "--qa-gate=15", "--qa-gate=16"]:
 			GameManager.title_preview_mode = false
 			get_tree().call_deferred("change_scene_to_file", "res://scenes/world/MainWorld.tscn")
 			return
@@ -54,6 +54,12 @@ func _ready() -> void:
 
 	refresh_continue_button()
 
+	for b: Button in [btn_continue, btn_new_game, btn_load, btn_options, btn_quit]:
+		if b != null:
+			b.mouse_entered.connect(func() -> void:
+				if not b.disabled and b.visible:
+					b.grab_focus()
+			)
 	if btn_continue != null:
 		btn_continue.pressed.connect(_on_continue_pressed)
 	if btn_new_game != null:

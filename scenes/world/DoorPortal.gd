@@ -19,18 +19,33 @@ var _triggered: bool = false
 
 func _ready() -> void:
 	_grace_timer = entry_grace_time
+	GameManager.register_interactable(self)
 	if prompt_label != null:
-		prompt_label.text = prompt_text
+		var clean_prompt: String = prompt_text.replace("[Enter] ", "[Enter / Clique] ").replace("[Enter]", "[Enter / Clique]")
+		prompt_label.text = clean_prompt
+		prompt_label.pixel_size = 0.0085
+		prompt_label.font_size = 24
+		prompt_label.outline_size = 6
+		prompt_label.no_depth_test = true
+		prompt_label.render_priority = 10
 		prompt_label.visible = false
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
+
+
+func _exit_tree() -> void:
+	GameManager.unregister_interactable(self)
+
+
+func is_interactable_available() -> bool:
+	return not _triggered
 
 
 func _process(delta: float) -> void:
 	if _grace_timer > 0.0:
 		_grace_timer = maxf(0.0, _grace_timer - delta)
 	if prompt_label != null:
-		prompt_label.visible = _player_near and GameManager.can_player_move() and not _triggered
+		prompt_label.visible = GameManager.current_state == GameManager.GameState.EXPLORATION and not GameManager.popup_open and not _triggered and GameManager.active_interactable == self
 	if trigger_on_walk and not _triggered and _player_near and _player_ref != null and _grace_timer <= 0.0 and GameManager.can_player_move():
 		var dist_xz: float = Vector2(
 			global_position.x - _player_ref.global_position.x,

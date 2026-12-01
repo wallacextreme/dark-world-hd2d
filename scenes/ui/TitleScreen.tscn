@@ -139,7 +139,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 13
 theme_override_colors/font_color = Color(0.784314, 0.74902, 0.658824, 1)
-text = "  v1.0 Vertical Slice   |   [Setas / Mouse] Navegar   |   [Enter] Confirmar"
+text = "  v1.1 Vertical Slice   |   [Mouse / Setas] Navegar   |   [Clique / Enter] Confirmar"
 
 [node name="MusicLabel" type="Label" parent="CanvasLayer/Root/FooterBar/FooterHBox"]
 layout_mode = 2

@@ -12,6 +12,11 @@ var _suspended_for_submenu: bool = false
 func _ready() -> void:
 	visible = false
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	for b: Button in [btn_resume, btn_load, btn_options, btn_title]:
+		if b != null:
+			b.mouse_entered.connect(func() -> void:
+				b.grab_focus()
+			)
 	if btn_resume != null:
 		btn_resume.pressed.connect(close_menu)
 	if btn_load != null:
@@ -30,6 +35,14 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		elif GameManager.current_state == GameManager.GameState.EXPLORATION and not GameManager.popup_open and not GameManager.title_preview_mode:
 			open_menu()
+			get_viewport().set_input_as_handled()
+
+
+func _input(event: InputEvent) -> void:
+	if visible and event is InputEventMouseButton:
+		var mb: InputEventMouseButton = event as InputEventMouseButton
+		if mb.pressed and mb.button_index == MOUSE_BUTTON_RIGHT:
+			close_menu()
 			get_viewport().set_input_as_handled()
 
 

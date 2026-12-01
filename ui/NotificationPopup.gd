@@ -12,6 +12,9 @@ func _ready() -> void:
 	EventBus.notification_requested.connect(_on_notification_requested)
 	if close_button != null:
 		close_button.pressed.connect(close_popup)
+		close_button.mouse_entered.connect(func() -> void:
+			close_button.grab_focus()
+		)
 
 
 func _on_notification_requested(title: String, message: String) -> void:
@@ -35,6 +38,16 @@ func close_popup() -> void:
 	AudioManager.play_sfx("ui_cancel")
 	visible = false
 	GameManager.popup_open = false
+
+
+func _input(event: InputEvent) -> void:
+	if not visible:
+		return
+	if event is InputEventMouseButton:
+		var mb: InputEventMouseButton = event as InputEventMouseButton
+		if mb.pressed and (mb.button_index == MOUSE_BUTTON_LEFT or mb.button_index == MOUSE_BUTTON_RIGHT):
+			close_popup()
+			get_viewport().set_input_as_handled()
 
 
 func _unhandled_input(event: InputEvent) -> void:

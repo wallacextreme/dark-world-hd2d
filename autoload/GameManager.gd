@@ -64,6 +64,8 @@ var current_region_id: String = "valenfort_village"
 var pending_spawn_id: String = ""
 var ultra_graphics: bool = true
 var popup_open: bool = false
+var active_interactable: Node3D = null
+var _interactables: Array[Node3D] = []
 
 
 func _ready() -> void:
@@ -475,6 +477,47 @@ func reset_for_new_game() -> void:
 	pending_world_pos = Vector3.ZERO
 	title_preview_mode = false
 	popup_open = false
+	active_interactable = null
 	_load_initial_data()
 	EventBus.gold_changed.emit(gold)
 	EventBus.camera_mode_changed.emit(int(camera_mode), get_isometric_yaw_deg())
+
+
+func register_interactable(node: Node3D) -> void:
+	if node == null or not is_instance_valid(node):
+		return
+	if not _interactables.has(node):
+		_interactables.append(node)
+
+
+func unregister_interactable(node: Node3D) -> void:
+	_interactables.erase(node)
+	if active_interactable == node:
+		active_interactable = null
+
+
+func update_active_interactable(player_pos: Vector3, max_radius: float = 2.30) -> Node3D:
+	if not can_player_move() or title_preview_mode:
+		active_interactable = null
+		return null
+
+	var best: Node3D = null
+	var best_dist: float = max_radius
+	var alive: Array[Node3D] = []
+	for node: Node3D in _interactables:
+		if not is_instance_valid(node) or not node.is_inside_tree():
+			continue
+		alive.append(node)
+		if not node.visible:
+			continue
+		if node.has_method("is_interactable_available") and not bool(node.call("is_interactable_available")):
+			continue
+		if absf(node.global_position.y - player_pos.y) > 2.2:
+			continue
+		var d_xz: float = Vector2(node.global_position.x - player_pos.x, node.global_position.z - player_pos.z).length()
+		if d_xz <= best_dist:
+			best_dist = d_xz
+			best = node
+	_interactables = alive
+	active_interactable = best
+	return active_interactable

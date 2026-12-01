@@ -197,11 +197,11 @@ func _spawn_combatants(enemy_list: Array[EnemyData]) -> void:
 			var base_p: Vector3 = s0.global_position if s0 != null else (_arena.global_position + Vector3(2.4, 0.0, -1.2))
 			var offsets: Array[Vector3] = [
 				Vector3.ZERO,
-				Vector3(0.45, 0.0, 1.1),
-				Vector3(0.90, 0.0, 2.2),
-				Vector3(1.35, 0.0, -0.9),
+				Vector3(0.80, 0.0, 1.20),
+				Vector3(1.60, 0.0, 2.40),
+				Vector3(2.40, 0.0, 3.60),
 			]
-			pos = base_p + (offsets[i] if i < offsets.size() else Vector3(0.4 * float(i), 0.0, float(i) * 1.1))
+			pos = base_p + (offsets[i] if i < offsets.size() else Vector3(0.8 * float(i), 0.0, float(i) * 1.2))
 		var node: CombatantNode = COMBATANT_SCENE.instantiate() as CombatantNode
 		_arena.add_child(node)
 		node.setup_hero(GameManager.party[i], pos)
@@ -238,6 +238,27 @@ func _spawn_combatants(enemy_list: Array[EnemyData]) -> void:
 		enemies.append(node)
 		if node.is_boss:
 			_active_boss = node
+	_ensure_enemy_fill_light()
+
+
+func _ensure_enemy_fill_light() -> void:
+	if _arena == null or enemies.is_empty():
+		return
+	var fill: OmniLight3D = _arena.get_node_or_null("ArenaEnemyFillLight") as OmniLight3D
+	if fill == null:
+		fill = OmniLight3D.new()
+		fill.name = "ArenaEnemyFillLight"
+		fill.shadow_enabled = false
+		_arena.add_child(fill)
+	var avg_pos: Vector3 = Vector3.ZERO
+	for e: CombatantNode in enemies:
+		avg_pos += e.global_position
+	avg_pos /= float(maxi(1, enemies.size()))
+	fill.global_position = avg_pos + Vector3(1.1, 2.25, 2.35)
+	fill.light_color = Color("#dceeff")
+	fill.light_energy = 1.60
+	fill.omni_range = 8.5
+	fill.visible = true
 
 
 func _clear_combatants() -> void:
@@ -249,6 +270,10 @@ func _clear_combatants() -> void:
 			e.queue_free()
 	heroes.clear()
 	enemies.clear()
+	if _arena != null:
+		var fill: OmniLight3D = _arena.get_node_or_null("ArenaEnemyFillLight") as OmniLight3D
+		if fill != null:
+			fill.visible = false
 
 
 func _process(delta: float) -> void:

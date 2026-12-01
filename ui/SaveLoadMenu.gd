@@ -27,10 +27,19 @@ func _ready() -> void:
 		confirm_row.visible = false
 	if btn_confirm_yes != null:
 		btn_confirm_yes.pressed.connect(_on_confirm_overwrite_yes)
+		btn_confirm_yes.mouse_entered.connect(func() -> void:
+			btn_confirm_yes.grab_focus()
+		)
 	if btn_confirm_no != null:
 		btn_confirm_no.pressed.connect(_on_confirm_overwrite_no)
+		btn_confirm_no.mouse_entered.connect(func() -> void:
+			btn_confirm_no.grab_focus()
+		)
 	if btn_close != null:
 		btn_close.pressed.connect(close_menu)
+		btn_close.mouse_entered.connect(func() -> void:
+			btn_close.grab_focus()
+		)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -42,6 +51,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			close_menu()
 		get_viewport().set_input_as_handled()
+
+
+func _input(event: InputEvent) -> void:
+	if visible and event is InputEventMouseButton:
+		var mb: InputEventMouseButton = event as InputEventMouseButton
+		if mb.pressed and mb.button_index == MOUSE_BUTTON_RIGHT:
+			if confirm_row != null and confirm_row.visible:
+				_on_confirm_overwrite_no()
+			else:
+				close_menu()
+			get_viewport().set_input_as_handled()
 
 
 func open_menu(mode_str: String = "load") -> void:
@@ -116,6 +136,10 @@ func _rebuild_slots() -> void:
 
 		var s_copy: int = slot_idx
 		var has_save: bool = exists
+		btn.mouse_entered.connect(func() -> void:
+			if not btn.disabled:
+				btn.grab_focus()
+		)
 		btn.pressed.connect(func() -> void:
 			_on_slot_pressed(s_copy, has_save)
 		)

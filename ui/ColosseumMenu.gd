@@ -31,10 +31,19 @@ func _ready() -> void:
 		confirm_modal.visible = false
 	if btn_close != null:
 		btn_close.pressed.connect(close_menu)
+		btn_close.mouse_entered.connect(func() -> void:
+			btn_close.grab_focus()
+		)
 	if btn_yes != null:
 		btn_yes.pressed.connect(_on_confirm_yes)
+		btn_yes.mouse_entered.connect(func() -> void:
+			btn_yes.grab_focus()
+		)
 	if btn_no != null:
 		btn_no.pressed.connect(_on_confirm_no)
+		btn_no.mouse_entered.connect(func() -> void:
+			btn_no.grab_focus()
+		)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -46,6 +55,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			close_menu()
 		get_viewport().set_input_as_handled()
+
+
+func _input(event: InputEvent) -> void:
+	if visible and event is InputEventMouseButton:
+		var mb: InputEventMouseButton = event as InputEventMouseButton
+		if mb.pressed and mb.button_index == MOUSE_BUTTON_RIGHT:
+			if confirm_modal != null and confirm_modal.visible:
+				_on_confirm_no()
+			else:
+				close_menu()
+			get_viewport().set_input_as_handled()
 
 
 func open_menu() -> void:
@@ -121,6 +141,8 @@ func _rebuild_list() -> void:
 			_refresh_poster()
 		)
 		btn.mouse_entered.connect(func() -> void:
+			if not btn.disabled:
+				btn.grab_focus()
 			_selected_idx = idx_copy
 			_refresh_poster()
 		)

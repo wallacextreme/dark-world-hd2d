@@ -25,11 +25,21 @@ func _ready() -> void:
 			m.emission_energy_multiplier = 3.2
 			m.roughness = 0.14
 			(_crystal_core as MeshInstance3D).material_override = m
+	GameManager.register_interactable(self)
 	if prompt_label != null:
-		prompt_label.text = "[Enter] Cristal de Salvamento"
+		prompt_label.text = "[Enter / Clique] Cristal de Salvamento"
+		prompt_label.pixel_size = 0.0085
+		prompt_label.font_size = 24
+		prompt_label.outline_size = 6
+		prompt_label.no_depth_test = true
+		prompt_label.render_priority = 10
 		prompt_label.visible = false
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
+
+
+func _exit_tree() -> void:
+	GameManager.unregister_interactable(self)
 
 
 func _process(delta: float) -> void:
@@ -45,7 +55,7 @@ func _process(delta: float) -> void:
 		_ring_inner.rotate_y(delta * 1.5)
 		_ring_inner.position.y = _base_y + y_off
 	if prompt_label != null:
-		prompt_label.visible = _player_near and GameManager.can_player_move()
+		prompt_label.visible = GameManager.current_state == GameManager.GameState.EXPLORATION and not GameManager.popup_open and GameManager.active_interactable == self
 
 
 func interact() -> void:

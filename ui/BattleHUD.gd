@@ -5,6 +5,8 @@ signal command_selected(action_type: String, skill_id: String, target: Combatant
 signal retry_requested
 signal lobby_requested
 
+enum MenuState { NONE, MAIN, MAGIC, TARGET }
+
 @onready var enemy_overlay: Control = $EnemyOverlay
 @onready var party_cards_box: VBoxContainer = $BottomRightPanel/Margin/PartyCards
 @onready var command_panel: PanelContainer = $CommandPanel
@@ -16,7 +18,8 @@ signal lobby_requested
 
 @onready var submenu_panel: PanelContainer = $SubmenuPanel
 @onready var submenu_title: Label = $SubmenuPanel/Margin/VBox/SubmenuTitle
-@onready var submenu_buttons: VBoxContainer = $SubmenuPanel/Margin/VBox/SubmenuButtons
+@onready var submenu_scroll: ScrollContainer = get_node_or_null("SubmenuPanel/Margin/VBox/SubmenuScroll") as ScrollContainer
+@onready var submenu_buttons: VBoxContainer = _resolve_submenu_buttons()
 @onready var btn_submenu_back: Button = $SubmenuPanel/Margin/VBox/BtnBack
 
 @onready var defeat_panel: CenterContainer = $DefeatOverlay
@@ -40,6 +43,11 @@ var _enemies: Array[CombatantNode] = []
 var _active_hero: CombatantNode = null
 var _pending_action: String = ""
 var _pending_skill: String = ""
+var _menu_state: MenuState = MenuState.NONE
+var _target_return_state: MenuState = MenuState.MAIN
+var _last_main_button: Button = null
+var _target_buttons_map: Dictionary = {}
+var _hovered_combatant: CombatantNode = null
 
 var _hero_card_refs: Dictionary = {}
 var _enemy_widgets: Dictionary = {}
@@ -49,10 +57,19 @@ var _rendered_boss_phase: int = -1
 var is_in_submenu: bool = false
 
 
+func _resolve_submenu_buttons() -> VBoxContainer:
+	var in_scroll: VBoxContainer = get_node_or_null("SubmenuPanel/Margin/VBox/SubmenuScroll/SubmenuButtons") as VBoxContainer
+	if in_scroll != null:
+		return in_scroll
+	return get_node_or_null("SubmenuPanel/Margin/VBox/SubmenuButtons") as VBoxContainer
+
+
 func _ready() -> void:
 	visible = false
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if defeat_panel != null:
 		defeat_panel.visible = false
+		defeat_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if command_panel != null:
 		command_panel.visible = false
 	if submenu_panel != null:
@@ -67,10 +84,13 @@ func _ready() -> void:
 		boss_hp_bar.add_theme_stylebox_override("fill", _make_fill_box(Color("#d94848")))
 	var br_panel: Control = get_node_or_null("BottomRightPanel") as Control
 	if br_panel != null:
-		br_panel.offset_left = -520
+		br_panel.offset_left = -528
 	var footer_lbl: Label = get_node_or_null("FooterBar/FooterLabel") as Label
 	if footer_lbl != null:
-		footer_lbl.text = "[Setas] Escolher  |  [Enter] Confirmar  |  [Esc] Voltar  |  [C] Câmera  |  [K] Limit Break"
+		footer_lbl.text = "[Mouse / Setas] Escolher  |  [Clique Esq. / Enter] Confirmar (ou clique no Alvo 3D)  |  [Clique Dir. / Esc] Voltar"
+
+	for b: Button in [btn_attack, btn_magic, btn_limit, btn_defend, btn_submenu_back, btn_retry, btn_lobby]:
+		_wire_button_hover(b)
 
 	btn_attack.pressed.connect(_on_attack_pressed)
 	btn_magic.pressed.connect(_on_magic_pressed)
@@ -80,14 +100,25 @@ func _ready() -> void:
 	btn_retry.pressed.connect(func() -> void:
 		AudioManager.play_sfx("ui_confirm")
 		defeat_panel.visible = false
+		defeat_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		retry_requested.emit()
 	)
 	if btn_lobby != null:
 		btn_lobby.pressed.connect(func() -> void:
 			AudioManager.play_sfx("ui_confirm")
 			defeat_panel.visible = false
+			defeat_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			lobby_requested.emit()
 		)
+
+
+func _wire_button_hover(btn: Button) -> void:
+	if btn == null:
+		return
+	btn.mouse_entered.connect(func() -> void:
+		if not btn.disabled and btn.visible:
+			btn.grab_focus()
+	)
 
 
 func start_battle_ui(cam: Camera3D, heroes: Array[CombatantNode], enemies: Array[CombatantNode]) -> void:
@@ -95,8 +126,12 @@ func start_battle_ui(cam: Camera3D, heroes: Array[CombatantNode], enemies: Array
 	_heroes = heroes
 	_enemies = enemies
 	_active_hero = null
+	_menu_state = MenuState.NONE
+	_hovered_combatant = null
+	_target_buttons_map.clear()
 	is_in_submenu = false
 	defeat_panel.visible = false
+	defeat_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	command_panel.visible = false
 	submenu_panel.visible = false
 	_build_party_cards()
@@ -106,10 +141,14 @@ func start_battle_ui(cam: Camera3D, heroes: Array[CombatantNode], enemies: Array
 
 func end_battle_ui() -> void:
 	visible = false
+	_menu_state = MenuState.NONE
+	_hovered_combatant = null
+	_target_buttons_map.clear()
 	is_in_submenu = false
 	command_panel.visible = false
 	submenu_panel.visible = false
 	defeat_panel.visible = false
+	defeat_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if boss_bar_panel != null:
 		boss_bar_panel.visible = false
 	if boss_charge_banner != null:
@@ -130,6 +169,9 @@ func _process(delta: float) -> void:
 
 func show_command_for_hero(hero: CombatantNode) -> void:
 	_active_hero = hero
+	_menu_state = MenuState.MAIN
+	_hovered_combatant = null
+	_target_buttons_map.clear()
 	is_in_submenu = false
 	submenu_panel.visible = false
 	command_panel.visible = true
@@ -137,14 +179,29 @@ func show_command_for_hero(hero: CombatantNode) -> void:
 
 	var elem_name: String = EquipmentData.element_to_name(hero.hero_data.get_attack_element())
 	btn_attack.text = "Atacar (%s)" % elem_name
+	btn_attack.disabled = false
+	btn_magic.disabled = false
+	btn_defend.disabled = false
 	var limit_full: bool = hero.limit_gauge >= 100.0
 	btn_limit.visible = limit_full
 	btn_limit.disabled = not limit_full
+
+	var main_btns: Array[Button] = [btn_attack, btn_magic]
+	if btn_limit.visible:
+		main_btns.append(btn_limit)
+	main_btns.append(btn_defend)
+	_wire_vertical_focus(main_btns)
+
+	_last_main_button = btn_attack
 	btn_attack.grab_focus()
+	call_deferred("_focus_control_safe", btn_attack)
 
 
 func hide_command_menus() -> void:
 	_active_hero = null
+	_menu_state = MenuState.NONE
+	_hovered_combatant = null
+	_target_buttons_map.clear()
 	is_in_submenu = false
 	command_panel.visible = false
 	submenu_panel.visible = false
@@ -154,19 +211,27 @@ func show_defeat_overlay(allow_lobby: bool = false) -> void:
 	hide_command_menus()
 	if btn_lobby != null:
 		btn_lobby.visible = allow_lobby
+	defeat_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	defeat_panel.visible = true
 	btn_retry.grab_focus()
 
 
 func _on_attack_pressed() -> void:
+	if _active_hero == null:
+		return
 	AudioManager.play_sfx("ui_confirm")
+	_last_main_button = btn_attack
+	_target_return_state = MenuState.MAIN
 	_pending_action = "attack"
 	_pending_skill = ""
 	_open_enemy_target_submenu("Escolher Alvo — Atacar")
 
 
 func _on_magic_pressed() -> void:
+	if _active_hero == null:
+		return
 	AudioManager.play_sfx("ui_confirm")
+	_last_main_button = btn_magic
 	_open_magic_submenu()
 
 
@@ -191,21 +256,34 @@ func _on_defend_pressed() -> void:
 func _open_magic_submenu() -> void:
 	if _active_hero == null or _active_hero.hero_data == null:
 		return
+	_menu_state = MenuState.MAGIC
+	_hovered_combatant = null
+	_target_buttons_map.clear()
 	is_in_submenu = true
 	submenu_panel.visible = true
-	submenu_title.text = "Magias (Wait ATB Pausado)"
+	submenu_title.text = "Magias (%s — %d MP)" % [_active_hero.combatant_name, _active_hero.current_mp]
 	_clear_submenu_buttons()
 
 	var hero_spells: Array[SpellData] = GameManager.get_hero_spells(_active_hero.hero_data)
+	var focus_candidates: Array[Button] = []
+	var first_enabled: Button = null
+
 	for sp: SpellData in hero_spells:
 		var btn: Button = Button.new()
 		var scope_tag: String = " [Área]" if (sp.target_scope == SpellData.TargetScope.ALL_ENEMIES or sp.target_scope == SpellData.TargetScope.ALL_ALLIES) else ""
 		var hit_tag: String = " [%dx]" % sp.hit_count if sp.hit_count > 1 else ""
 		btn.text = "%s (%d MP)%s%s" % [sp.nome, sp.mp_cost, scope_tag, hit_tag]
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if sp.category == SpellData.Category.DAMAGE:
 			btn.icon = load(EquipmentData.element_icon_path(sp.element)) as Texture2D
 		btn.disabled = _active_hero.current_mp < sp.mp_cost
+		_wire_button_hover(btn)
+		if not btn.disabled:
+			focus_candidates.append(btn)
+			if first_enabled == null:
+				first_enabled = btn
+
 		var sid: String = sp.id
 		var needs_enemy_target: bool = (sp.category == SpellData.Category.DAMAGE and sp.target_scope == SpellData.TargetScope.SINGLE_ENEMY)
 		var needs_ally_target: bool = (sp.target_scope == SpellData.TargetScope.SINGLE_ALLY)
@@ -216,8 +294,10 @@ func _open_magic_submenu() -> void:
 			_pending_action = "magic"
 			_pending_skill = sid
 			if needs_enemy_target:
+				_target_return_state = MenuState.MAGIC
 				_open_enemy_target_submenu("Alvo — %s" % sname)
-			elif needs_ally_target:
+			elif needs_ally_target or is_revive_spell:
+				_target_return_state = MenuState.MAGIC
 				_open_ally_target_submenu("Aliado — %s" % sname, is_revive_spell)
 			else:
 				var hero_ref: CombatantNode = _active_hero
@@ -226,15 +306,28 @@ func _open_magic_submenu() -> void:
 		)
 		submenu_buttons.add_child(btn)
 
+	focus_candidates.append(btn_submenu_back)
+	_wire_vertical_focus(focus_candidates)
+	if submenu_scroll != null:
+		submenu_scroll.scroll_vertical = 0
+
 	await get_tree().process_frame
-	if submenu_buttons.get_child_count() > 0 and submenu_buttons.get_child(0) is Button:
-		(submenu_buttons.get_child(0) as Button).grab_focus()
+	if _menu_state != MenuState.MAGIC or not visible:
+		return
+	var target_focus: Button = first_enabled if first_enabled != null else btn_submenu_back
+	if is_instance_valid(target_focus):
+		target_focus.grab_focus()
+		if submenu_scroll != null and target_focus != btn_submenu_back:
+			submenu_scroll.ensure_control_visible(target_focus)
 
 
 func _open_ally_target_submenu(title: String, allow_dead: bool = true) -> void:
+	_menu_state = MenuState.TARGET
+	_hovered_combatant = null
+	_target_buttons_map.clear()
 	is_in_submenu = true
 	submenu_panel.visible = true
-	submenu_title.text = "%s (Wait)" % title
+	submenu_title.text = "%s (Clique no Alvo)" % title
 	_clear_submenu_buttons()
 
 	var sorted_heroes: Array[CombatantNode] = []
@@ -245,70 +338,230 @@ func _open_ally_target_submenu(title: String, allow_dead: bool = true) -> void:
 		if not h.is_dead:
 			sorted_heroes.append(h)
 
+	var focus_candidates: Array[Button] = []
+	var first_enabled: Button = null
 	for h: CombatantNode in sorted_heroes:
 		var btn: Button = Button.new()
 		var status_tag: String = " [CAÍDO]" if h.is_dead else (" (%d/%d HP)" % [h.current_hp, h.max_hp])
 		btn.text = "%s%s" % [h.combatant_name, status_tag]
+		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		btn.disabled = h.is_dead and not allow_dead
 		var target_ref: CombatantNode = h
+		if not btn.disabled:
+			_target_buttons_map[target_ref] = btn
+			focus_candidates.append(btn)
+			if first_enabled == null:
+				first_enabled = btn
+		btn.mouse_entered.connect(func() -> void:
+			if not btn.disabled:
+				_hovered_combatant = target_ref
+				btn.grab_focus()
+		)
+		btn.focus_entered.connect(func() -> void:
+			_hovered_combatant = target_ref
+		)
 		btn.pressed.connect(func() -> void:
-			AudioManager.play_sfx("ui_confirm")
-			var act: String = _pending_action
-			var skl: String = _pending_skill
-			hide_command_menus()
-			command_selected.emit(act, skl, target_ref)
+			_execute_target_selection(target_ref)
 		)
 		submenu_buttons.add_child(btn)
 
+	focus_candidates.append(btn_submenu_back)
+	_wire_vertical_focus(focus_candidates)
+	if submenu_scroll != null:
+		submenu_scroll.scroll_vertical = 0
+
 	await get_tree().process_frame
-	if submenu_buttons.get_child_count() > 0 and submenu_buttons.get_child(0) is Button:
-		(submenu_buttons.get_child(0) as Button).grab_focus()
+	if _menu_state != MenuState.TARGET or not visible:
+		return
+	var target_focus: Button = first_enabled if first_enabled != null else btn_submenu_back
+	if is_instance_valid(target_focus):
+		target_focus.grab_focus()
+		if submenu_scroll != null and target_focus != btn_submenu_back:
+			submenu_scroll.ensure_control_visible(target_focus)
 
 
 func _open_enemy_target_submenu(title: String) -> void:
+	_menu_state = MenuState.TARGET
+	_hovered_combatant = null
+	_target_buttons_map.clear()
 	is_in_submenu = true
 	submenu_panel.visible = true
-	submenu_title.text = "%s (Wait)" % title
+	submenu_title.text = "%s (Clique no Alvo)" % title
 	_clear_submenu_buttons()
 
+	var focus_candidates: Array[Button] = []
+	var first_enabled: Button = null
 	for en: CombatantNode in _enemies:
 		if en.is_dead:
 			continue
 		var btn: Button = Button.new()
 		var brk_txt: String = " [BREAK!]" if en.is_broken else (" [Escudos: %d]" % en.shields)
 		btn.text = "%s (%d/%d)%s" % [en.combatant_name, en.current_hp, en.max_hp, brk_txt]
+		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var target_ref: CombatantNode = en
+		_target_buttons_map[target_ref] = btn
+		focus_candidates.append(btn)
+		if first_enabled == null:
+			first_enabled = btn
+		btn.mouse_entered.connect(func() -> void:
+			_hovered_combatant = target_ref
+			btn.grab_focus()
+		)
+		btn.focus_entered.connect(func() -> void:
+			_hovered_combatant = target_ref
+		)
 		btn.pressed.connect(func() -> void:
-			AudioManager.play_sfx("ui_confirm")
-			var act: String = _pending_action
-			var skl: String = _pending_skill
-			hide_command_menus()
-			command_selected.emit(act, skl, target_ref)
+			_execute_target_selection(target_ref)
 		)
 		submenu_buttons.add_child(btn)
 
+	focus_candidates.append(btn_submenu_back)
+	_wire_vertical_focus(focus_candidates)
+	if submenu_scroll != null:
+		submenu_scroll.scroll_vertical = 0
+
 	await get_tree().process_frame
-	if submenu_buttons.get_child_count() > 0 and submenu_buttons.get_child(0) is Button:
-		(submenu_buttons.get_child(0) as Button).grab_focus()
+	if _menu_state != MenuState.TARGET or not visible:
+		return
+	var target_focus: Button = first_enabled if first_enabled != null else btn_submenu_back
+	if is_instance_valid(target_focus):
+		target_focus.grab_focus()
+		if submenu_scroll != null and target_focus != btn_submenu_back:
+			submenu_scroll.ensure_control_visible(target_focus)
+
+
+func _execute_target_selection(target_ref: CombatantNode) -> void:
+	if target_ref == null or not _target_buttons_map.has(target_ref):
+		return
+	AudioManager.play_sfx("ui_confirm")
+	var act: String = _pending_action
+	var skl: String = _pending_skill
+	hide_command_menus()
+	command_selected.emit(act, skl, target_ref)
 
 
 func _on_submenu_back() -> void:
+	if not is_in_submenu:
+		return
 	AudioManager.play_sfx("ui_cancel")
+	_hovered_combatant = null
+	_target_buttons_map.clear()
+	if _menu_state == MenuState.TARGET and _target_return_state == MenuState.MAGIC:
+		_open_magic_submenu()
+		return
+	_menu_state = MenuState.MAIN
 	is_in_submenu = false
 	submenu_panel.visible = false
 	if command_panel.visible:
-		btn_attack.grab_focus()
+		var back_btn: Button = _last_main_button if (_last_main_button != null and not _last_main_button.disabled and _last_main_button.visible) else btn_attack
+		call_deferred("_focus_control_safe", back_btn)
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if not visible or not is_in_submenu:
+func _input(event: InputEvent) -> void:
+	if not visible or GameManager.current_state != GameManager.GameState.BATTLE or GameManager.popup_open:
 		return
-	if event.is_action_pressed("ui_cancel"):
-		_on_submenu_back()
-		get_viewport().set_input_as_handled()
+	if is_in_submenu:
+		var is_right_cancel: bool = (event is InputEventMouseButton and (event as InputEventMouseButton).pressed and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_RIGHT)
+		if event.is_action_pressed("ui_cancel") or is_right_cancel:
+			_on_submenu_back()
+			get_viewport().set_input_as_handled()
+			return
+
+	if _menu_state == MenuState.TARGET:
+		if event is InputEventMouseMotion:
+			var mpos: Vector2 = (event as InputEventMouseMotion).position
+			if not _is_point_over_menu_panels(mpos):
+				var hit: CombatantNode = _find_combatant_at_screen_pos(mpos)
+				if hit != _hovered_combatant:
+					_hovered_combatant = hit
+					if hit != null and _target_buttons_map.has(hit):
+						var tb: Button = _target_buttons_map[hit] as Button
+						if is_instance_valid(tb) and not tb.disabled:
+							tb.grab_focus()
+		elif event is InputEventMouseButton:
+			var mb: InputEventMouseButton = event as InputEventMouseButton
+			if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT and not _is_point_over_menu_panels(mb.position):
+				var hit_click: CombatantNode = _find_combatant_at_screen_pos(mb.position)
+				if hit_click != null:
+					_execute_target_selection(hit_click)
+					get_viewport().set_input_as_handled()
+
+
+func _is_point_over_menu_panels(pos: Vector2) -> bool:
+	if command_panel != null and command_panel.visible and command_panel.get_global_rect().has_point(pos):
+		return true
+	if submenu_panel != null and submenu_panel.visible and submenu_panel.get_global_rect().has_point(pos):
+		return true
+	return false
+
+
+func _find_combatant_at_screen_pos(pos: Vector2) -> CombatantNode:
+	if _camera == null:
+		return null
+	# Priority 1: Enemy floating nameplate card
+	for c_var: Variant in _target_buttons_map.keys():
+		var c: CombatantNode = c_var as CombatantNode
+		if c != null and not c.is_hero and _enemy_widgets.has(c):
+			var wpanel: PanelContainer = (_enemy_widgets[c] as Dictionary).get("panel") as PanelContainer
+			if wpanel != null and wpanel.visible and wpanel.get_global_rect().has_point(pos):
+				return c
+	# Priority 2: Projected 3D sprite bounding rectangle
+	var best: CombatantNode = null
+	var best_dist: float = INF
+	for c_var: Variant in _target_buttons_map.keys():
+		var c: CombatantNode = c_var as CombatantNode
+		if c == null or not is_instance_valid(c):
+			continue
+		var rect: Rect2 = get_combatant_screen_rect(c)
+		if rect.has_point(pos):
+			var d: float = rect.get_center().distance_squared_to(pos)
+			if d < best_dist:
+				best_dist = d
+				best = c
+	return best
+
+
+func get_combatant_screen_rect(c: CombatantNode) -> Rect2:
+	if _camera == null or c == null or not is_instance_valid(c):
+		return Rect2()
+	var feet_w: Vector3 = c.global_position
+	var top_w: Vector3 = c.global_position + Vector3(0.0, c._quad_height, 0.0)
+	if _camera.is_position_behind(feet_w) and _camera.is_position_behind(top_w):
+		return Rect2()
+	var feet_sp: Vector2 = _camera.unproject_position(feet_w)
+	var top_sp: Vector2 = _camera.unproject_position(top_w)
+	var h_px: float = clampf(absf(feet_sp.y - top_sp.y), 52.0, 320.0)
+	var w_px: float = h_px * (1.15 if c.is_boss else 0.90)
+	var cx: float = (feet_sp.x + top_sp.x) * 0.5
+	var top_y: float = minf(top_sp.y, feet_sp.y) - 10.0
+	return Rect2(cx - w_px * 0.5, top_y, w_px, h_px + 20.0)
+
+
+func get_combatant_screen_center(c: CombatantNode) -> Vector2:
+	return get_combatant_screen_rect(c).get_center()
+
+
+func _wire_vertical_focus(btns: Array[Button]) -> void:
+	if btns.is_empty():
+		return
+	for i: int in range(btns.size()):
+		var cur: Button = btns[i]
+		var prev_b: Button = btns[(i - 1 + btns.size()) % btns.size()]
+		var next_b: Button = btns[(i + 1) % btns.size()]
+		cur.focus_neighbor_top = cur.get_path_to(prev_b)
+		cur.focus_neighbor_bottom = cur.get_path_to(next_b)
+
+
+func _focus_control_safe(ctrl: Control) -> void:
+	if is_instance_valid(ctrl) and ctrl.is_visible_in_tree():
+		ctrl.grab_focus()
 
 
 func _clear_submenu_buttons() -> void:
+	if submenu_buttons == null:
+		return
 	for c: Node in submenu_buttons.get_children():
 		c.queue_free()
 
@@ -421,7 +674,9 @@ func _build_enemy_widgets() -> void:
 			continue
 		var panel: PanelContainer = PanelContainer.new()
 		panel.custom_minimum_size = Vector2(168, 56)
+		panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var vb: VBoxContainer = VBoxContainer.new()
+		vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		vb.add_theme_constant_override("separation", 2)
 
 		var name_lbl: Label = Label.new()
@@ -433,11 +688,13 @@ func _build_enemy_widgets() -> void:
 		hp_bar.max_value = en.max_hp
 		hp_bar.value = en.current_hp
 		hp_bar.show_percentage = false
+		hp_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		hp_bar.custom_minimum_size = Vector2(150, 8)
 		hp_bar.add_theme_stylebox_override("fill", _make_fill_box(Color("#d94848")))
 		vb.add_child(hp_bar)
 
 		var info_row: HBoxContainer = HBoxContainer.new()
+		info_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		info_row.add_theme_constant_override("separation", 4)
 		var s_icon: TextureRect = TextureRect.new()
 		s_icon.texture = shield_tex
@@ -501,6 +758,10 @@ func _update_enemy_widgets() -> void:
 		(refs["hp"] as ProgressBar).value = en.current_hp
 		(refs["shields"] as Label).text = str(en.shields)
 		(refs["break_lbl"] as Label).visible = en.is_broken
+		if _menu_state == MenuState.TARGET and en == _hovered_combatant:
+			panel.self_modulate = Color(1.35, 1.25, 0.85, 1.0)
+		else:
+			panel.self_modulate = Color.WHITE
 
 
 func _setup_boss_bar(boss: CombatantNode) -> void:

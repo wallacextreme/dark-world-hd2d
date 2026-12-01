@@ -38,7 +38,7 @@ func _build_colosseum_menu() -> void:
 	bg.name = "Backdrop"
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	bg.color = Color(0.02, 0.02, 0.04, 0.72)
-	bg.mouse_filter = Control.MOUSE_FILTER_STOP
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(bg)
 	bg.owner = root
 
@@ -251,8 +251,8 @@ func _build_colosseum_menu() -> void:
 
 	var fhint: Label = Label.new()
 	fhint.name = "HintLabel"
-	fhint.text = "[Setas / Mouse] Selecionar Chefe   |   [Enter] Desafiar   |   [Esc] Fechar"
-	fhint.add_theme_color_override("font_color", Color("#c8bfa8"))
+	fhint.text = "[Mouse / Setas] Selecionar Chefe   |   [Clique Esq. / Enter] Desafiar   |   [Clique Dir. / Esc] Fechar"
+	fhint.add_theme_color_override("font_color", Color(0.80, 0.78, 0.72, 1.0))
 	fhint.add_theme_font_size_override("font_size", 13)
 	fhint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	frow.add_child(fhint)
@@ -276,6 +276,7 @@ func _build_colosseum_menu() -> void:
 	var cbg: ColorRect = ColorRect.new()
 	cbg.name = "Dim"
 	cbg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cbg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cbg.color = Color(0.01, 0.01, 0.03, 0.55)
 	cmodal.add_child(cbg)
 	cbg.owner = root
@@ -587,14 +588,14 @@ func _build_colosseum_arena() -> void:
 	root.add_child(arena)
 	arena.owner = root
 	for m_pair: Array in [
-		["HeroSlot0", Vector3(2.4, 0.0, -1.35)],
-		["HeroSlot1", Vector3(2.9, 0.0, -0.45)],
-		["HeroSlot2", Vector3(3.4, 0.0, 0.55)],
-		["HeroSlot3", Vector3(3.9, 0.0, 1.45)],
+		["HeroSlot0", Vector3(2.25, 0.0, -1.75)],
+		["HeroSlot1", Vector3(3.05, 0.0, -0.55)],
+		["HeroSlot2", Vector3(3.85, 0.0, 0.65)],
+		["HeroSlot3", Vector3(4.65, 0.0, 1.85)],
 		["EnemySlot0", Vector3(-3.1, 0.0, -0.1)],
 		["EnemySlot1", Vector3(-1.5, 0.0, -1.7)],
 		["EnemySlot2", Vector3(-1.5, 0.0, 1.5)],
-		["BattleCameraAnchor", Vector3(0.0, 4.4, 10.8)],
+		["BattleCameraAnchor", Vector3(0.1, 4.6, 11.4)],
 	]:
 		var mk: Marker3D = Marker3D.new()
 		mk.name = str(m_pair[0])

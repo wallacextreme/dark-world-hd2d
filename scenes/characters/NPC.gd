@@ -20,6 +20,7 @@ var _anim_frame: int = 0
 var _player_near: bool = false
 var _quest_marker: Label3D = null
 var _marker_time: float = 0.0
+var _has_quest_marker: bool = false
 
 
 func _ready() -> void:
@@ -29,12 +30,24 @@ func _ready() -> void:
 	EventBus.quest_updated.connect(_on_quest_refresh)
 	EventBus.quest_completed.connect(_on_quest_refresh)
 	_apply_billboard_mode(GameManager.camera_mode)
+	GameManager.register_interactable(self)
 	if prompt_label != null:
+		var action_word: String = "Forja" if interaction_type == "shop" else ("Coliseu" if interaction_type == "colosseum" else ("Descansar" if interaction_type == "inn" else "Falar"))
+		prompt_label.text = "[Enter / Clique] %s" % action_word
+		prompt_label.pixel_size = 0.0085
+		prompt_label.font_size = 24
+		prompt_label.outline_size = 6
+		prompt_label.no_depth_test = true
+		prompt_label.render_priority = 10
 		prompt_label.visible = false
 	if detect_area != null:
 		detect_area.body_entered.connect(_on_body_entered)
 		detect_area.body_exited.connect(_on_body_exited)
 	_refresh_quest_marker()
+
+
+func _exit_tree() -> void:
+	GameManager.unregister_interactable(self)
 
 
 func _on_camera_mode_changed(mode_int: int, _yaw_deg: float) -> void:
@@ -80,10 +93,12 @@ func _process(delta: float) -> void:
 		_anim_frame = (_anim_frame + 1) % maxi(sprite.hframes, 1)
 		sprite.frame = _anim_frame
 	if prompt_label != null:
-		prompt_label.visible = _player_near and GameManager.can_player_move()
-	if _quest_marker != null and _quest_marker.visible:
-		_marker_time += delta * 3.5
-		_quest_marker.position.y = 2.38 + sin(_marker_time) * 0.08
+		prompt_label.visible = GameManager.current_state == GameManager.GameState.EXPLORATION and not GameManager.popup_open and GameManager.active_interactable == self
+	if _quest_marker != null:
+		_quest_marker.visible = _has_quest_marker and GameManager.current_state == GameManager.GameState.EXPLORATION and not GameManager.popup_open
+		if _quest_marker.visible:
+			_marker_time += delta * 3.5
+			_quest_marker.position.y = 2.38 + sin(_marker_time) * 0.08
 
 
 func get_npc_key() -> String:
@@ -126,11 +141,13 @@ func _refresh_quest_marker() -> void:
 		return
 	var mark: String = QuestManager.get_npc_marker_type(get_npc_key())
 	if mark.is_empty():
+		_has_quest_marker = false
 		_quest_marker.visible = false
 	else:
+		_has_quest_marker = true
 		_quest_marker.text = mark
 		_quest_marker.modulate = Color("#6ee68a") if mark == "?" else Color("#ffdf5a")
-		_quest_marker.visible = true
+		_quest_marker.visible = GameManager.current_state == GameManager.GameState.EXPLORATION and not GameManager.popup_open
 
 
 func interact_dialogue() -> void:

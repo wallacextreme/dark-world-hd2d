@@ -214,7 +214,7 @@ func _build_battle_hud(theme: Theme) -> void:
 	cmd_panel.name = "CommandPanel"
 	cmd_panel.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	cmd_panel.offset_left = 24
-	cmd_panel.offset_top = -238
+	cmd_panel.offset_top = -246
 	cmd_panel.offset_right = 248
 	cmd_panel.offset_bottom = -46
 	root.add_child(cmd_panel)
@@ -238,7 +238,7 @@ func _build_battle_hud(theme: Theme) -> void:
 	var act_lbl: Label = Label.new()
 	act_lbl.name = "ActiveHeroLabel"
 	act_lbl.text = "Vael — Turno"
-	act_lbl.add_theme_color_override("font_color", Color("#e6c878"))
+	act_lbl.add_theme_color_override("font_color", Color("#f5d061"))
 	cvb.add_child(act_lbl)
 	act_lbl.owner = root
 
@@ -259,13 +259,13 @@ func _build_battle_hud(theme: Theme) -> void:
 		cvb.add_child(b)
 		b.owner = root
 
-	# Submenu Panel (beside command panel)
+	# Submenu Panel (beside command panel, with ScrollContainer for spells/targets)
 	var sub_panel: PanelContainer = PanelContainer.new()
 	sub_panel.name = "SubmenuPanel"
 	sub_panel.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	sub_panel.offset_left = 262
-	sub_panel.offset_top = -238
-	sub_panel.offset_right = 560
+	sub_panel.offset_left = 258
+	sub_panel.offset_top = -246
+	sub_panel.offset_right = 602
 	sub_panel.offset_bottom = -46
 	root.add_child(sub_panel)
 	sub_panel.owner = root
@@ -288,29 +288,38 @@ func _build_battle_hud(theme: Theme) -> void:
 	var stitle: Label = Label.new()
 	stitle.name = "SubmenuTitle"
 	stitle.text = "Submenu"
-	stitle.add_theme_color_override("font_color", Color("#c8bfa8"))
+	stitle.add_theme_color_override("font_color", Color("#f5d061"))
 	svb.add_child(stitle)
 	stitle.owner = root
 
+	var sscroll: ScrollContainer = ScrollContainer.new()
+	sscroll.name = "SubmenuScroll"
+	sscroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sscroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sscroll.follow_focus = true
+	svb.add_child(sscroll)
+	sscroll.owner = root
+
 	var sbtns: VBoxContainer = VBoxContainer.new()
 	sbtns.name = "SubmenuButtons"
-	sbtns.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sbtns.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sbtns.add_theme_constant_override("separation", 5)
-	svb.add_child(sbtns)
+	sscroll.add_child(sbtns)
 	sbtns.owner = root
 
 	var sback: Button = Button.new()
 	sback.name = "BtnBack"
-	sback.text = "Voltar [Esc]"
+	sback.text = "Voltar [Esc / Botão Dir.]"
 	svb.add_child(sback)
 	sback.owner = root
 
 	# Bottom-right Party Status Cards
 	var br_panel: PanelContainer = PanelContainer.new()
 	br_panel.name = "BottomRightPanel"
+	br_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	br_panel.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	br_panel.offset_left = -520
-	br_panel.offset_top = -188
+	br_panel.offset_left = -528
+	br_panel.offset_top = -246
 	br_panel.offset_right = -24
 	br_panel.offset_bottom = -46
 	root.add_child(br_panel)
@@ -318,22 +327,25 @@ func _build_battle_hud(theme: Theme) -> void:
 
 	var bm: MarginContainer = MarginContainer.new()
 	bm.name = "Margin"
+	bm.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bm.add_theme_constant_override("margin_left", 8)
 	bm.add_theme_constant_override("margin_right", 8)
-	bm.add_theme_constant_override("margin_top", 6)
-	bm.add_theme_constant_override("margin_bottom", 6)
+	bm.add_theme_constant_override("margin_top", 4)
+	bm.add_theme_constant_override("margin_bottom", 4)
 	br_panel.add_child(bm)
 	bm.owner = root
 
 	var pcards: VBoxContainer = VBoxContainer.new()
 	pcards.name = "PartyCards"
-	pcards.add_theme_constant_override("separation", 6)
+	pcards.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pcards.add_theme_constant_override("separation", 4)
 	bm.add_child(pcards)
 	pcards.owner = root
 
 	# Footer bar
 	var footer_panel: PanelContainer = PanelContainer.new()
 	footer_panel.name = "FooterBar"
+	footer_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	footer_panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	footer_panel.offset_left = 24
 	footer_panel.offset_right = -24
@@ -344,9 +356,10 @@ func _build_battle_hud(theme: Theme) -> void:
 
 	var footer_lbl: Label = Label.new()
 	footer_lbl.name = "FooterLabel"
-	footer_lbl.text = "[Setas] Escolher  |  [Enter] Confirmar  |  [Esc] Voltar  |  [C] Câmera  |  [K] Limit Break"
+	footer_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	footer_lbl.text = "[Mouse / Setas] Escolher  |  [Clique Esq. / Enter] Confirmar (ou clique no Alvo 3D)  |  [Clique Dir. / Esc] Voltar"
 	footer_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	footer_lbl.add_theme_color_override("font_color", Color("#c8bfa8"))
+	footer_lbl.add_theme_color_override("font_color", Color(0.80, 0.78, 0.72, 1.0))
 	footer_lbl.add_theme_font_size_override("font_size", 13)
 	footer_panel.add_child(footer_lbl)
 	footer_lbl.owner = root

@@ -28,6 +28,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+func _input(event: InputEvent) -> void:
+	if visible and event is InputEventMouseButton:
+		var mb: InputEventMouseButton = event as InputEventMouseButton
+		if mb.pressed and mb.button_index == MOUSE_BUTTON_RIGHT:
+			close_journal()
+			get_viewport().set_input_as_handled()
+
+
 func open_journal() -> void:
 	GameManager.set_state(GameManager.GameState.MENU)
 	AudioManager.play_sfx("ui_confirm")
@@ -70,6 +78,9 @@ func refresh_ui() -> void:
 		elif st == QuestManager.Status.AVAILABLE:
 			btn.add_theme_color_override("font_color", Color("#9ca6b8"))
 		var captured_id: String = qid
+		btn.mouse_entered.connect(func() -> void:
+			btn.grab_focus()
+		)
 		btn.focus_entered.connect(func() -> void:
 			_selected_qid = captured_id
 			_update_detail()

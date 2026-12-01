@@ -99,7 +99,7 @@ func _show_current_line() -> void:
 	_last_sfx_char = -1
 	_typing = true
 	_blink_t = 0.0
-	continue_hint.text = "[Enter] Acelerar"
+	continue_hint.text = "[Clique / Enter] Acelerar"
 	continue_hint.modulate.a = 0.85
 
 
@@ -130,12 +130,12 @@ func _finish_typing() -> void:
 	var choices: Array = line.get("choices", []) as Array
 	if not choices.is_empty():
 		_waiting_choice = true
-		continue_hint.text = "[Setas / Enter] Escolher"
+		continue_hint.text = "[Clique / Enter] Escolher"
 		continue_hint.modulate.a = 0.9
 		_build_choices(choices)
 	else:
 		var has_next: bool = (_line_idx + 1) < _lines.size()
-		continue_hint.text = "▼ [Enter] Continuar" if has_next else "▼ [Enter] Fechar"
+		continue_hint.text = "▼ [Clique / Enter] Continuar" if has_next else "▼ [Clique / Enter] Fechar"
 
 
 func _build_choices(choices: Array) -> void:
@@ -150,10 +150,14 @@ func _build_choices(choices: Array) -> void:
 		btn.custom_minimum_size = Vector2(150, 30)
 		var cb: Variant = ch.get("callback", Callable())
 		var next_jump: int = int(ch.get("next_line", -1))
+		btn.mouse_entered.connect(func() -> void:
+			btn.grab_focus()
+		)
 		btn.pressed.connect(func() -> void:
 			AudioManager.play_sfx("ui_confirm")
 			_waiting_choice = false
 			_clear_choices()
+			get_viewport().set_input_as_handled()
 			if cb is Callable and (cb as Callable).is_valid():
 				_close_internal(false)
 				(cb as Callable).call()
@@ -177,6 +181,34 @@ func _clear_choices() -> void:
 		return
 	for c: Node in choices_box.get_children():
 		c.queue_free()
+
+
+func _input(event: InputEvent) -> void:
+	if not visible:
+		return
+	if event is InputEventMouseButton:
+		var mb: InputEventMouseButton = event as InputEventMouseButton
+		if not mb.pressed:
+			return
+		if mb.button_index == MOUSE_BUTTON_LEFT:
+			if _waiting_choice and choices_box != null:
+				for c: Node in choices_box.get_children():
+					if c is Button and (c as Button).get_global_rect().has_point(mb.position):
+						return
+				return
+			if _typing:
+				_finish_typing()
+			elif not _waiting_choice:
+				AudioManager.play_sfx("ui_move")
+				advance_or_finish()
+			get_viewport().set_input_as_handled()
+		elif mb.button_index == MOUSE_BUTTON_RIGHT:
+			if _typing:
+				_finish_typing()
+			elif not _waiting_choice:
+				AudioManager.play_sfx("ui_cancel")
+				_close_internal(true)
+			get_viewport().set_input_as_handled()
 
 
 func _unhandled_input(event: InputEvent) -> void:

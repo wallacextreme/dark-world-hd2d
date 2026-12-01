@@ -12,6 +12,9 @@ func _ready() -> void:
 	visible = false
 	if preset_button != null:
 		preset_button.pressed.connect(_on_preset_pressed)
+		preset_button.mouse_entered.connect(func() -> void:
+			preset_button.grab_focus()
+		)
 
 
 func bind_world(world: Node, player: Node3D) -> void:
