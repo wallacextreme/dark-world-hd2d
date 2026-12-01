@@ -1,0 +1,32 @@
+# Godot 4 generated cache & local state
+.godot/
+*.translation
+
+# Compiled builds & release artifacts (hosted in GitHub Releases)
+builds/
+
+# External visual reference images (local only, not part of source repo)
+references/
+
+# Local Godot binary & downloaded raw packs (keep LPC attribution *_credits.txt)
+tools/godot/
+tools/downloads/*
+!tools/downloads/lpc_*_credits.txt
+
+# Raw automated QA screenshot dumps (curated showcase images live in docs/screenshots/)
+tools/qa_screenshots/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp
+*.bak
+.env
+.env.*
