@@ -9,13 +9,13 @@
 ## Resumo das Etapas e Quality Gates
 
 | Sessão | Etapa | Título | Status | Gate | Commit |
-| :---: | :---: | :--- | :---: | :---: | :--- |
+| :---: | :---: | :--- | :---: | :--- | :--- |
 | **Sessão 1** | **0** | Auditoria, Backup Externo, Branch e Baseline QA | ✅ Concluída | **Gate 0 APROVADO** (10/10 gates + métricas) | `27e4f61` |
-| **Sessão 1** | **1** | Arquitetura & Contratos de Dados (`scripts/terro/`) | ✅ Concluída | **Gate 1 APROVADO** (`TERRO GATE 1 PASSED WITH 0 ERRORS.`, `--qa-gate=16` exit `0`) | Etapa 1 commit |
-| **Sessão 2** | **2** | Hub do Santuário de Terro & Integração WorldMap | ⏳ Próxima | Gate 2 | — |
-| **Sessão 2** | **3** | Motor Procedural Híbrido 3D & Kits Modulares | ⏳ Próxima | Gate 3 | — |
-| Sessão 3 | 4 | Primeira Região do Fosso (Níveis 1–10 + Chefe R1) | ⏳ Pendente | Gate 4 | — |
-| Sessão 3 | 5 | Primeira Região da Torre (Níveis 1–10 + Bênçãos + Chefe R1) | ⏳ Pendente | Gate 5 | — |
+| **Sessão 1** | **1** | Arquitetura & Contratos de Dados (`scripts/terro/`) | ✅ Concluída | **Gate 1 APROVADO** (`TERRO GATE 1 PASSED WITH 0 ERRORS.`, `--qa-gate=16` exit `0`) | `2d10f7d` |
+| **Sessão 2** | **2** | Hub do Santuário de Terro & Integração WorldMap | ✅ Concluída | **Gate 2 APROVADO** (`--qa-gate=17`, `terro_sanctuary.png`, regressão `8/12/16` exit `0`) | Etapa 2 commit |
+| **Sessão 2** | **3** | Motor Procedural Híbrido 3D & Kits Modulares | ✅ Concluída | **Gate 3 APROVADO** (`terro_qa_gate3.gd` 300/300 + 200 seeds + fallbacks + `--qa-gate=17`) | Etapa 3 commit |
+| **Sessão 3** | **4** | Primeira Região do Fosso (Níveis 1–10 + Chefe R1) | ⏳ Próxima | Gate 4 | — |
+| **Sessão 3** | **5** | Primeira Região da Torre (Níveis 1–10 + Bênçãos + Chefe R1) | ⏳ Próxima | Gate 5 | — |
 | Sessão 4 | 6 | Integração Aditiva com BattleManager & Modificadores | ⏳ Pendente | Gate 6 | — |
 | Sessão 4 | 7 | Progressão Completa 300 Níveis, 30 Chefes & Recompensas | ⏳ Pendente | Gate 7 | — |
 | Sessão 5 | 8 | SaveManager v1→v2 Seguro, Atomicidade & Checkpoints | ⏳ Pendente | Gate 8 | — |
@@ -24,31 +24,26 @@
 
 ---
 
-## Detalhamento — Sessão 1 (Concluída)
+## Detalhamento — Sessão 2 (Concluída)
 
-### ETAPA 0 — Auditoria e Segurança (Quality Gate 0 ✅)
-- [x] Workspace identificado e versão Godot `4.4.1.stable.official.49a5bc7b6` + Blender `5.3` confirmados
-- [x] Arquitetura completa de 17+ arquivos documentada em `docs/TERRO_AUDIT.md`
-- [x] Git status limpo em `main` (`7ac97d5`) registrado; branch `feature/terro-procedural-expeditions` criada
-- [x] Backup externo criado em `C:\Users\Usu\Documents\Workspace 2026\dark_world_backups\terro_pre_implementation_20261201_160954` (`repo.bundle` 51,3 MB + `source_snapshot/` + `user_saves_backup/`)
-- [x] Save real (`slot_1.json`) protegido e restaurado após testes de baseline (`3265` bytes)
-- [x] Baseline QA completo executado com `--rendering-driver d3d12`: Gates `6, 8, 9, 10, 11, 12, 13, 14, 15, 16` todos exit code `0`, `0` script errors + `verify_sprint7_metrics.py` OK
-- [x] Documentos `docs/TERRO_AUDIT.md`, `docs/TERRO_ROLLBACK.md` e `docs/TERRO_PROGRESS.md` commitados (`27e4f61`) antes de qualquer código
+### ETAPA 2 — Hub do Santuário de Terro (Quality Gate 2 ✅)
+- [x] `tools/generate_terro_models.py` — 10 modelos `.glb` esculpidos no Blender `5.3` em `assets/models/terro/` (`terro_portal_fosso`, `terro_portal_torre`, `terro_sanctuary_obelisk`, `terro_floor_dais` com anel metálico sem blowout, + peças modulares Fosso/Torre) e creditados em `ASSETS_CREDITS.md`
+- [x] Hooks aditivos em `EventBus.gd`, `GameManager.gd`, `SceneTransition.gd` (`terro_sanctuary`, `terro_fosso`, `terro_torre`, `HD2DPostGradeLayer` preservado em `layer = 0`), `NPC.gd` (Guardiã Veyra + Intendente Kaelen com itens válidos da loja) e `WorldMap.gd` (`terro_sanctuary` com resumo ao vivo de Fosso & Torre)
+- [x] `scenes/terro/TerroPortal.gd`, `scenes/terro/TerroStatusObelisk.gd`, `scenes/terro/TerroSanctuary.gd/.tscn` (`UILayer.layer = 14`, `TerroModalLayer.layer = 50`)
+- [x] `ui/TerroSanctuaryMenu.gd/.tscn` — painéis independentes Fosso/Torre (maior nível, atual, chefes `X/15`, regiões `X/15`, checkpoint, recompensas, Continuar/Checkpoint/Nova Expedição + Catálogo das 30 Regiões)
+- [x] `--qa-gate=17` executado em `--rendering-driver d3d12`: `ExitCode=0`, `0` erros, screenshot real `tools/qa_screenshots/terro_sanctuary.png` inspecionada e aprovada
 
-### ETAPA 1 — Arquitetura e Contratos de Dados de Terro (Quality Gate 1 ✅)
-- [x] `scripts/terro/TerroTypes.gd` — Enums (`Structure`, `RoomKind`, `ObjectiveKind`, `EventKind`, `EnemyModifier`, `Direction`) e matemática centralizada `1..150`
-- [x] `scripts/terro/TerroRegionData.gd` — Resource tipado de região com validação (`validate()`)
-- [x] `scripts/terro/TerroSeed.gd` — Derivação determinística split-62bit sem alterar RNG global
-- [x] `scripts/terro/TerroCatalog.gd` — 30 regiões reais completas (15 Fosso + 15 Torre), 5+5 kits modulares Blender, 300 IDs de andar, 30 chefes únicos, 2 chefes supremos (andar 150) e matriz de compatibilidade de objetivos
-- [x] `scripts/terro/TerroFloorData.gd` — Contrato de grafo, BFS com validação chave-antes-tranca e round-trip JSON
-- [x] `scripts/terro/TerroProgressState.gd` — Progressão independente Fosso/Torre, checkpoints a cada 5 andares, desbloqueio regional e reivindicação idempotente de recompensas
-- [x] `docs/TERRO_ARCHITECTURE.md` criado
-- [x] `tools/terro_qa_gate1.gd` executado após atualização do class cache (`--headless --editor --quit`) -> **`TERRO GATE 1 PASSED WITH 0 ERRORS.` (`ExitCode=0`)**
-- [x] Regressão pós-Etapa 1 (`--qa-gate=16` com `--rendering-driver d3d12`) -> **`GATE 16 HOTFIX V1.1 COMPLETE.` (`ExitCode=0`)**
+### ETAPA 3 — Motor Procedural Híbrido 3D (Quality Gate 3 ✅)
+- [x] `scripts/terro/TerroGenerator.gd` — geração híbrida determinística (5–9 salas em andares normais, câmara de chefe + selo em múltiplos de 10, rotas secundárias e loops, chaves sempre alcançáveis antes das trancas, fallback determinístico `r_boss`/normal)
+- [x] `scenes/terro/TerroRoomModule.gd` — módulos 3D com passo `14.0m`, pisos PBR texturizados sem blowout emissivo, conectores simétricos e parede Sul cutaway `0.44m` para visão HD-2D desobstruída da câmera
+- [x] `scenes/terro/TerroExitPortal.gd`, `scenes/terro/TerroFloorScene.gd/.tscn`, `ui/TerroExpeditionHUD.gd/.tscn` (`TerroHUDLayer.layer = 14`, `UILayer.layer = 20`)
+- [x] `tools/terro_qa_gate3.gd` — **300/300 andares validados em `219,53 ms` (média `0,732 ms/andar`, `0` fallbacks)** + **200 seeds extras** + **30 fallbacks regionais forçados** -> `TERRO GATE 3 PASSED WITH 0 ERRORS.` (`ExitCode=0`)
+- [x] `--qa-gate=17` validando entrada no Fosso Andar 1 e Torre Andar 1 + retirada ao Santuário -> `ExitCode=0`, `terro_fosso_floor_001.png` e `terro_torre_floor_001.png` inspecionadas e aprovadas
+- [x] Regressão pós-Sessão 2 (`terro_qa_gate1.gd`, `--qa-gate=8`, `12`, `16` via `d3d12`) -> todos `ExitCode=0`, `0` erros de script; `slot_1.json` restaurado intacto
 
 ---
 
-## Próximo Passo — Sessão 2 (Etapas 2 e 3)
+## Próximo Passo — Sessão 3 (Etapas 4 e 5)
 Ao iniciar a próxima sessão:
-1. **ETAPA 2 — Hub do Santuário (`TerroSanctuary.tscn`):** construir cena 3D HD-2D do Santuário de Terro, Portal Vermelho (Fosso), Portal Azul/Dourado (Torre), NPC historiador + NPC de recompensas, Cristal de Salvamento/Recuperação, UI de Status/Expedição em `CanvasLayer` com `layer >= 10` (acima de `HD2DPostGradeLayer`), integração ao `WorldMap.gd` + acesso em `MainWorld`/`OutskirtsRoad` e validar Gate 2.
-2. **ETAPA 3 — Motor Procedural 3D:** implementar `TerroGenerator.gd` e módulos 3D com conectores/sockets validados (sem portas para paredes ou softlocks), gerar layouts determinísticos a partir de `TerroSeed`, validar centenas de seeds nos 300 andares com fallback determinístico e validar Gate 3.
+1. **ETAPA 4 — Primeira Região do Fosso (Níveis 1–10):** tornar os 10 primeiros andares do Fosso (*Cavernas do Limiar*) totalmente jogáveis com baús interativos, alavancas/mecanismos de abertura de selo, armadilhas ambientais (*Pressão do Abismo*), eventos, NPC/aventureiro ferido, encontros no mapa, spritesheet `128x128` e mecânica do Guardião do andar 10 (*Vigia da Fenda*) + recompensa exclusiva + desbloqueio da Região 2.
+2. **ETAPA 5 — Primeira Região da Torre (Níveis 1–10):** tornar os 10 primeiros andares da Torre (*Portão de Bronze*) totalmente jogáveis com mecanismos celestes/portas com glifos, eventos, altares de **Ressonância Celestial** (UI de escolha de bênçãos em `CanvasLayer.layer >= 10`), spritesheet `128x128` do Guardião do andar 10 (*Colosso de Bronze*) + recompensa exclusiva.

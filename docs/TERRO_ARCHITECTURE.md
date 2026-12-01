@@ -1,12 +1,12 @@
 # TERRO: THE SCAR OF THE WORLD — ARQUITETURA TÉCNICA
 
-**Versão de Arquitetura:** Etapa 1 (`scripts/terro/`)  
+**Versão de Arquitetura:** Etapas 1–3 (`scripts/terro/`, `scenes/terro/`, `ui/Terro*.tscn`)  
 **Motor Alvo:** Godot `4.4.1` Forward+ (`--rendering-driver d3d12` na Intel UHD Graphics 630)  
 **Regra de Ouro:** Expansão 100% aditiva e nativa ao **Dark World HD-2D**, sem alterar ou duplicar os sistemas base de combate, mundo ou persistência existentes.
 
 ---
 
-## 1. Estrutura de Arquivos (Etapa 1 e Roadmap)
+## 1. Estrutura de Arquivos (Etapas 1–3 e Roadmap)
 
 ```text
 scripts/terro/
@@ -15,16 +15,28 @@ scripts/terro/
 ├── TerroSeed.gd           # Derivação determinística isolada (mix split-62bit sem uso do RNG global)
 ├── TerroCatalog.gd        # Registro completo das 30 regiões (15 Fosso + 15 Torre), 300 andares e compatibilidade de objetivos
 ├── TerroFloorData.gd      # Contrato do grafo de salas, validação BFS com chave-antes-tranca e serialização JSON
-└── TerroProgressState.gd  # Estado persistente independente para Fosso e Torre (recordes, checkpoints, expedição ativa)
+├── TerroProgressState.gd  # Estado persistente independente para Fosso e Torre (recordes, checkpoints, expedição ativa)
+└── TerroGenerator.gd      # Gerador procedural híbrido determinístico 3D (5..9 salas, caminhos alternativos, chefe % 10, fallback)
 
-docs/
-├── TERRO_AUDIT.md         # Auditoria completa da Fase Zero + Baseline QA (10 gates)
-├── TERRO_ARCHITECTURE.md  # Este documento
-├── TERRO_PROGRESS.md      # Checklist vivo de execução por sessão (máx. 2 etapas/sessão)
-└── TERRO_ROLLBACK.md      # Procedimentos de restauração por etapa + backup externo
+scenes/terro/
+├── TerroSanctuary.tscn/.gd     # Hub 3D HD-2D de Terro (Portal Vermelho, Portal Azul/Dourado, Obelisco, Veyra, Kaelen, Cristais)
+├── TerroPortal.gd              # Portal interativo para O Fosso / A Torre com prompt único e brilho animado
+├── TerroStatusObelisk.gd       # Obelisco de consulta global das 30 regiões e recordes
+├── TerroRoomModule.gd          # Módulo 3D reutilizável (piso PBR, colisão, cutaway Sul 0.44m, portas/arcos simétricos, selos)
+├── TerroExitPortal.gd          # Portal de avanço ao próximo andar / retorno ao Santuário
+└── TerroFloorScene.tscn/.gd    # Cena executora do andar procedural ativo (atmosfera regional, BattleArena, HUD layer=14)
+
+ui/
+├── TerroSanctuaryMenu.tscn/.gd # Modal de seleção Fosso/Torre, checkpoints e catálogo das 30 regiões (CanvasLayer layer=50)
+└── TerroExpeditionHUD.tscn/.gd # HUD de expedição (estrutura, região, andar, objetivo, seed, retirada em CanvasLayer layer=14)
+
+assets/models/terro/            # 10 modelos .glb originais esculpidos no Blender 5.3 (tools/generate_terro_models.py)
 
 tools/
-└── terro_qa_gate1.gd      # Suíte headless automatizada de validação da Etapa 1
+├── build_terro_sanctuary.gd    # Construtor programático de TerroSanctuaryMenu & TerroSanctuary (--build=terro_sanctuary)
+├── build_terro_floor_scene.gd  # Construtor programático de TerroExpeditionHUD & TerroFloorScene (--build=terro_floor)
+├── terro_qa_gate1.gd           # Suíte headless automatizada de validação da Etapa 1
+└── terro_qa_gate3.gd           # Stress test procedural headless de 500+ seeds / 300 andares da Etapa 3
 ```
 
 ---

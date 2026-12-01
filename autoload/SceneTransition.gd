@@ -66,6 +66,9 @@ func _ready() -> void:
 		elif arg == "--qa-gate=16":
 			call_deferred("_run_qa_gate_16")
 			break
+		elif arg == "--qa-gate=17":
+			call_deferred("_run_qa_gate_17")
+			break
 
 
 func _build_camera_toast() -> void:
@@ -372,6 +375,36 @@ func set_post_grade_preset(biome: String) -> void:
 			_post_grade_mat.set_shader_parameter("vignette_outer", 1.25)
 			_post_grade_mat.set_shader_parameter("vignette_strength", 0.14)
 			_post_grade_mat.set_shader_parameter("vignette_color", Color(0.02, 0.02, 0.045))
+		"terro_sanctuary":
+			_post_grade_mat.set_shader_parameter("contrast", 1.08)
+			_post_grade_mat.set_shader_parameter("saturation", 1.06)
+			_post_grade_mat.set_shader_parameter("shadow_tint", Color(0.04, 0.045, 0.10))
+			_post_grade_mat.set_shader_parameter("highlight_tint", Color(1.05, 0.98, 0.88))
+			_post_grade_mat.set_shader_parameter("tint_strength", 0.22)
+			_post_grade_mat.set_shader_parameter("vignette_inner", 0.48)
+			_post_grade_mat.set_shader_parameter("vignette_outer", 1.20)
+			_post_grade_mat.set_shader_parameter("vignette_strength", 0.40)
+			_post_grade_mat.set_shader_parameter("vignette_color", Color(0.02, 0.025, 0.05))
+		"terro_fosso":
+			_post_grade_mat.set_shader_parameter("contrast", 1.10)
+			_post_grade_mat.set_shader_parameter("saturation", 1.04)
+			_post_grade_mat.set_shader_parameter("shadow_tint", Color(0.04, 0.025, 0.09))
+			_post_grade_mat.set_shader_parameter("highlight_tint", Color(0.96, 0.98, 1.05))
+			_post_grade_mat.set_shader_parameter("tint_strength", 0.26)
+			_post_grade_mat.set_shader_parameter("vignette_inner", 0.44)
+			_post_grade_mat.set_shader_parameter("vignette_outer", 1.14)
+			_post_grade_mat.set_shader_parameter("vignette_strength", 0.52)
+			_post_grade_mat.set_shader_parameter("vignette_color", Color(0.02, 0.012, 0.035))
+		"terro_torre":
+			_post_grade_mat.set_shader_parameter("contrast", 1.07)
+			_post_grade_mat.set_shader_parameter("saturation", 1.06)
+			_post_grade_mat.set_shader_parameter("shadow_tint", Color(0.06, 0.05, 0.10))
+			_post_grade_mat.set_shader_parameter("highlight_tint", Color(1.06, 1.00, 0.86))
+			_post_grade_mat.set_shader_parameter("tint_strength", 0.22)
+			_post_grade_mat.set_shader_parameter("vignette_inner", 0.50)
+			_post_grade_mat.set_shader_parameter("vignette_outer", 1.22)
+			_post_grade_mat.set_shader_parameter("vignette_strength", 0.38)
+			_post_grade_mat.set_shader_parameter("vignette_color", Color(0.03, 0.025, 0.045))
 		_:
 			# village_night
 			_post_grade_mat.set_shader_parameter("contrast", 1.07)
@@ -1950,4 +1983,103 @@ func _run_qa_gate_16() -> void:
 		await get_tree().process_frame
 	print("[QA16] Clean Battle Return OK | state=%s time_scale=%.2f" % [GameManager.state_to_string(), Engine.time_scale])
 	print("GATE 16 HOTFIX V1.1 COMPLETE.")
+	get_tree().quit(0)
+
+
+func _run_qa_gate_17() -> void:
+	await get_tree().process_frame
+	while get_tree().current_scene == null or get_tree().current_scene.name != "MainWorld":
+		await get_tree().process_frame
+	for _i: int in range(6):
+		await get_tree().process_frame
+
+	# 1. Open WorldMap in MainWorld and fast-travel to TerroSanctuary
+	var wmap: WorldMap = get_tree().current_scene.get_node_or_null("UILayer/WorldMap") as WorldMap
+	assert(wmap != null, "WorldMap not found in MainWorld!")
+	wmap.open_map()
+	for _i: int in range(4):
+		await get_tree().process_frame
+	var found_terro: bool = false
+	for i: int in range(WorldMap.REGIONS.size()):
+		if str(WorldMap.REGIONS[i]["id"]) == "terro_sanctuary":
+			wmap.set("_selected_idx", i)
+			found_terro = true
+			break
+	assert(found_terro, "terro_sanctuary missing from WorldMap.REGIONS!")
+	wmap.call("_on_travel_pressed")
+
+	while get_tree().current_scene == null or get_tree().current_scene.name != "TerroSanctuary" or GameManager.current_state != GameManager.GameState.EXPLORATION:
+		await get_tree().process_frame
+	for _i: int in range(10):
+		await get_tree().process_frame
+
+	var sanc: Node = get_tree().current_scene
+	assert(GameManager.current_region_id == "terro_sanctuary", "Region ID mismatch in TerroSanctuary!")
+	for req_node: String in ["Interactables/PortalFosso", "Interactables/PortalTorre", "Interactables/StatusObelisk", "Interactables/NPC_Veyra", "Interactables/NPC_Kaelen", "Interactables/HealingCrystal", "Interactables/SaveCrystal", "Interactables/PortalToValenfort"]:
+		assert(sanc.get_node_or_null(req_node) != null, "Missing Sanctuary node: %s" % req_node)
+
+	var modal_layer: CanvasLayer = sanc.get_node_or_null("TerroModalLayer") as CanvasLayer
+	var ui_layer: CanvasLayer = sanc.get_node_or_null("UILayer") as CanvasLayer
+	assert(modal_layer != null and modal_layer.layer >= 10, "TerroModalLayer must be >= 10!")
+	assert(ui_layer != null and ui_layer.layer >= 10, "UILayer must be >= 10!")
+	assert(_post_grade_layer == null or _post_grade_layer.layer == 0, "HD2DPostGradeLayer must be layer 0!")
+
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://tools/qa_screenshots"))
+	get_viewport().get_texture().get_image().save_png("res://tools/qa_screenshots/terro_sanctuary.png")
+	print("[QA17] TerroSanctuary validated & screenshot captured.")
+
+	# 2. Open TerroSanctuaryMenu -> check 30 regions catalog -> launch Fosso Floor 1
+	EventBus.terro_expedition_menu_requested.emit("fosso")
+	for _i: int in range(6):
+		await get_tree().process_frame
+	var smenu: TerroSanctuaryMenu = sanc.get_node_or_null("TerroModalLayer/TerroSanctuaryMenu") as TerroSanctuaryMenu
+	assert(smenu != null and smenu.visible, "TerroSanctuaryMenu did not open!")
+	smenu.call("_on_toggle_catalog")
+	await get_tree().process_frame
+	assert(smenu.catalog_panel.visible and "Trono do Abismo" in smenu.catalog_list.text and "Ápice Eterno" in smenu.catalog_list.text, "30-region catalog missing supreme regions!")
+	smenu.call("_on_toggle_catalog")
+	await get_tree().process_frame
+	await _send_mouse_click(smenu.btn_fosso_new.get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
+
+	while get_tree().current_scene == null or get_tree().current_scene.name != "TerroFloorScene" or GameManager.current_state != GameManager.GameState.EXPLORATION:
+		await get_tree().process_frame
+	for _i: int in range(12):
+		await get_tree().process_frame
+
+	var f_scene: TerroFloorScene = get_tree().current_scene as TerroFloorScene
+	assert(f_scene != null and f_scene.active_floor_data != null, "TerroFloorScene missing active_floor_data (Fosso)!")
+	assert(f_scene.active_floor_data.structure == TerroTypes.Structure.FOSSO and f_scene.active_floor_data.floor_num == 1, "Expected Fosso floor 1!")
+	assert(bool(f_scene.active_floor_data.validate_graph()["ok"]), "Fosso floor 1 graph invalid!")
+	assert(f_scene.hud_layer != null and f_scene.hud_layer.layer >= 10, "TerroHUDLayer must be >= 10!")
+	assert(f_scene.get_node_or_null("Interactables/TerroExitPortal") != null, "Missing TerroExitPortal on Fosso floor 1!")
+	get_viewport().get_texture().get_image().save_png("res://tools/qa_screenshots/terro_fosso_floor_001.png")
+	print("[QA17] Fosso Floor 1 validated (%d rooms, seed=%d) & screenshot captured." % [f_scene.active_floor_data.rooms.size(), f_scene.active_floor_data.floor_seed])
+
+	# 3. Launch Torre Floor 1 and verify independent progression & visual contrast
+	var t_seed: int = 909091
+	GameManager.terro_progress.start_expedition(TerroTypes.Structure.TORRE, 1, t_seed, "qa17_torre")
+	GameManager.terro_pending_launch = {"structure": int(TerroTypes.Structure.TORRE), "floor_num": 1}
+	transition_to("res://scenes/terro/TerroFloorScene.tscn", "spawn_entrance", 0.22)
+
+	while is_instance_valid(f_scene) or get_tree().current_scene == null or get_tree().current_scene.name != "TerroFloorScene" or GameManager.current_state != GameManager.GameState.EXPLORATION:
+		await get_tree().process_frame
+	for _i: int in range(14):
+		await get_tree().process_frame
+
+	var t_scene: TerroFloorScene = get_tree().current_scene as TerroFloorScene
+	assert(t_scene != null and t_scene.active_floor_data != null, "TerroFloorScene missing active_floor_data (Torre)!")
+	assert(t_scene.active_floor_data.structure == TerroTypes.Structure.TORRE and t_scene.active_floor_data.region_id == "torre_r01", "Expected Torre R1 Floor 1!")
+	assert(GameManager.terro_progress.has_active_expedition(TerroTypes.Structure.FOSSO), "Fosso active expedition lost when starting Torre!")
+	assert(GameManager.terro_progress.has_active_expedition(TerroTypes.Structure.TORRE), "Torre active expedition missing!")
+	get_viewport().get_texture().get_image().save_png("res://tools/qa_screenshots/terro_torre_floor_001.png")
+	print("[QA17] Torre Floor 1 validated (%d rooms, seed=%d) & screenshot captured." % [t_scene.active_floor_data.rooms.size(), t_scene.active_floor_data.floor_seed])
+
+	# 4. Click Retreat button on HUD to return cleanly to Sanctuary
+	await _send_mouse_click(t_scene.expedition_hud.btn_retreat.get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
+	while get_tree().current_scene == null or get_tree().current_scene.name != "TerroSanctuary" or GameManager.current_state != GameManager.GameState.EXPLORATION:
+		await get_tree().process_frame
+	for _i: int in range(8):
+		await get_tree().process_frame
+	assert(Engine.time_scale == 1.0, "Engine.time_scale not 1.0!")
+	print("GATE 17 TERRO SANCTUARY & PROCEDURAL COMPLETE.")
 	get_tree().quit(0)

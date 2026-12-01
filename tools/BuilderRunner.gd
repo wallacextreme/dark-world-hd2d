@@ -30,6 +30,12 @@ func _ready() -> void:
 	if target == "colosseum":
 		var bc: Variant = load("res://tools/build_colosseum_scene.gd").new()
 		bc.call("run")
+	if target == "terro_sanctuary" or target == "terro_all":
+		var bts: Variant = load("res://tools/build_terro_sanctuary.gd").new()
+		bts.call("run")
+	if target == "terro_floor" or target == "terro_all":
+		var btf: Variant = load("res://tools/build_terro_floor_scene.gd").new()
+		btf.call("run")
 	if target == "main_world" or target == "all" or target == "all_4" or target == "sprint3":
 		var bw: Variant = load("res://tools/build_main_world.gd").new()
 		bw.call("run")
