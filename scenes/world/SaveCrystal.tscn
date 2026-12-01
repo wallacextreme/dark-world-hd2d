@@ -54,8 +54,12 @@ draw_pass_1 = SubResource("QuadMesh_kpevf")
 [node name="PromptLabel" type="Label3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
 visible = false
+pixel_size = 0.0085
 billboard = 1
-modulate = Color(1, 0.85098, 0.470588, 1)
-text = "[Enter] Cristal de Salvamento"
-font_size = 34
+no_depth_test = true
+render_priority = 10
+modulate = Color(0.960784, 0.815686, 0.380392, 1)
+outline_modulate = Color(0.04, 0.05, 0.08, 0.95)
+text = "[Enter / Clique] Cristal de Salvamento"
+font_size = 24
 outline_size = 6

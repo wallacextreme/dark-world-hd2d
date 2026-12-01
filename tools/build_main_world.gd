@@ -243,7 +243,7 @@ func run() -> void:
 		dp.set("prompt_text", str(d_cfg[4]))
 		dp.set("opens_world_map", bool(d_cfg[5]))
 		inter.add_child(dp)
-		_set_owner_recursive(dp, root)
+		dp.owner = root
 
 	var chest_scene: PackedScene = load("res://scenes/world/TreasureChest.tscn") as PackedScene
 	for c_cfg: Array in [
@@ -259,13 +259,13 @@ func run() -> void:
 		ch.set("item_id", str(c_cfg[5]))
 		ch.set("gold_reward", int(c_cfg[6]))
 		inter.add_child(ch)
-		_set_owner_recursive(ch, root)
+		ch.owner = root
 
 	var save_crys: Area3D = (load("res://scenes/world/SaveCrystal.tscn") as PackedScene).instantiate() as Area3D
 	save_crys.name = "SaveCrystal"
 	save_crys.position = Vector3(2.2, 0.0, -0.2)
 	inter.add_child(save_crys)
-	_set_owner_recursive(save_crys, root)
+	save_crys.owner = root
 
 	# 8. BattleArena on East Terrace
 	var arena: Node3D = Node3D.new()
@@ -273,13 +273,13 @@ func run() -> void:
 	arena.position = Vector3(18.5, 0.0, 1.0)
 	root.add_child(arena)
 	arena.owner = root
-	_add_marker(arena, root, "HeroSlot0", Vector3(2.1, 0.0, -1.25))
-	_add_marker(arena, root, "HeroSlot1", Vector3(2.6, 0.0, -0.35))
-	_add_marker(arena, root, "HeroSlot2", Vector3(3.1, 0.0, 0.55))
-	_add_marker(arena, root, "HeroSlot3", Vector3(3.6, 0.0, 1.45))
-	_add_marker(arena, root, "EnemySlot0", Vector3(-2.3, 0.0, -0.8))
-	_add_marker(arena, root, "EnemySlot1", Vector3(-2.7, 0.0, 0.85))
-	_add_marker(arena, root, "BattleCameraAnchor", Vector3(0.0, 4.1, 9.6))
+	_add_marker(arena, root, "HeroSlot0", Vector3(1.85, 0.0, -1.75))
+	_add_marker(arena, root, "HeroSlot1", Vector3(2.65, 0.0, -0.55))
+	_add_marker(arena, root, "HeroSlot2", Vector3(3.45, 0.0, 0.65))
+	_add_marker(arena, root, "HeroSlot3", Vector3(4.25, 0.0, 1.85))
+	_add_marker(arena, root, "EnemySlot0", Vector3(-2.35, 0.0, -0.95))
+	_add_marker(arena, root, "EnemySlot1", Vector3(-2.85, 0.0, 0.95))
+	_add_marker(arena, root, "BattleCameraAnchor", Vector3(0.2, 4.3, 10.4))
 
 	var arena_key: OmniLight3D = OmniLight3D.new()
 	arena_key.name = "ArenaKeyLight"
@@ -290,6 +290,16 @@ func run() -> void:
 	arena_key.shadow_enabled = false
 	arena.add_child(arena_key)
 	arena_key.owner = root
+
+	var enemy_fill: OmniLight3D = OmniLight3D.new()
+	enemy_fill.name = "ArenaEnemyFillLight"
+	enemy_fill.position = Vector3(-1.4, 2.2, 2.2)
+	enemy_fill.light_color = Color("#dce8ff")
+	enemy_fill.light_energy = 1.55
+	enemy_fill.omni_range = 8.0
+	enemy_fill.shadow_enabled = false
+	arena.add_child(enemy_fill)
+	enemy_fill.owner = root
 
 	var bm: Node = Node.new()
 	bm.name = "BattleManager"
@@ -302,7 +312,7 @@ func run() -> void:
 	player.name = "Player"
 	player.position = Vector3(-0.8, 0.06, 2.8)
 	root.add_child(player)
-	_set_owner_recursive(player, root)
+	player.owner = root
 
 	var p_fill: OmniLight3D = OmniLight3D.new()
 	p_fill.name = "PlayerFillLight"
@@ -336,7 +346,7 @@ func run() -> void:
 	npc1.set("dialogue_text", "Valenfort tem tudo: a Forja e a Taverna ficam a oeste; atravesse a ponte a leste para a Biblioteca.\nPressione [M] para abrir o Mapa-Múndi ou vá ao Portão Sul!")
 	npc1.set("sprite_key", "npc_villager")
 	npcs_node.add_child(npc1)
-	_set_owner_recursive(npc1, root)
+	npc1.owner = root
 
 	var npc2: Node3D = npc_scene.instantiate() as Node3D
 	npc2.name = "NPC_Mirelle"
@@ -346,11 +356,12 @@ func run() -> void:
 	npc2.set("sprite_key", "npc_guard")
 	npc2.set("flip_sprite", true)
 	npcs_node.add_child(npc2)
-	_set_owner_recursive(npc2, root)
+	npc2.owner = root
 
 	# 11. UILayer
 	var ui_layer: CanvasLayer = CanvasLayer.new()
 	ui_layer.name = "UILayer"
+	ui_layer.layer = 1
 	root.add_child(ui_layer)
 	ui_layer.owner = root
 	for ui_path: String in [
@@ -363,7 +374,7 @@ func run() -> void:
 	]:
 		var ui_inst: Control = (load(ui_path) as PackedScene).instantiate() as Control
 		ui_layer.add_child(ui_inst)
-		_set_owner_recursive(ui_inst, root)
+		ui_inst.owner = root
 
 	var packed: PackedScene = PackedScene.new()
 	var err: Error = packed.pack(root)
@@ -431,7 +442,7 @@ func _spawn_glb(parent: Node3D, owner_node: Node, path: String, node_name: Strin
 	inst.position = pos
 	inst.rotation_degrees = rot_deg
 	parent.add_child(inst)
-	_set_owner_recursive(inst, owner_node)
+	inst.owner = owner_node
 
 
 func _set_owner_recursive(node: Node, owner_node: Node) -> void:

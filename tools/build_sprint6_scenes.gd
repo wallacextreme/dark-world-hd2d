@@ -79,12 +79,16 @@ func _build_save_crystal() -> void:
 
 	var lbl: Label3D = Label3D.new()
 	lbl.name = "PromptLabel"
-	lbl.text = "[Enter] Cristal de Salvamento"
+	lbl.text = "[Enter / Clique] Cristal de Salvamento"
 	lbl.position = Vector3(0.0, 2.35, 0.0)
 	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	lbl.font_size = 34
+	lbl.font_size = 24
+	lbl.pixel_size = 0.0085
 	lbl.outline_size = 6
-	lbl.modulate = Color("#ffd978")
+	lbl.outline_modulate = Color(0.04, 0.05, 0.08, 0.95)
+	lbl.modulate = Color("#f5d061")
+	lbl.no_depth_test = true
+	lbl.render_priority = 10
 	lbl.visible = false
 	root.add_child(lbl)
 	lbl.owner = root
@@ -100,7 +104,7 @@ func _make_backdrop(root: Control, owner_node: Node, alpha: float = 0.72) -> voi
 	bg.name = "Backdrop"
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	bg.color = Color(0.02, 0.025, 0.045, alpha)
-	bg.mouse_filter = Control.MOUSE_FILTER_STOP
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(bg)
 	bg.owner = owner_node
 
@@ -114,16 +118,15 @@ func _build_save_load_menu() -> void:
 	root.set_script(load("res://ui/SaveLoadMenu.gd"))
 	_make_backdrop(root, root, 0.72)
 
-	var cc: CenterContainer = CenterContainer.new()
-	cc.name = "Center"
-	cc.set_anchors_preset(Control.PRESET_FULL_RECT)
-	root.add_child(cc)
-	cc.owner = root
-
 	var panel: PanelContainer = PanelContainer.new()
 	panel.name = "CenterPanel"
 	panel.custom_minimum_size = Vector2(780, 470)
-	cc.add_child(panel)
+	panel.set_anchors_preset(Control.PRESET_CENTER)
+	panel.offset_left = -390
+	panel.offset_right = 390
+	panel.offset_top = -235
+	panel.offset_bottom = 235
+	root.add_child(panel)
 	panel.owner = root
 
 	var mg: MarginContainer = MarginContainer.new()
@@ -208,33 +211,6 @@ func _build_save_load_menu() -> void:
 	frow.add_child(bclose)
 	bclose.owner = root
 
-	# Note: Build helper reparented CenterPanel under Center -> fix node path in script!
-	root.set_anchors_preset(Control.PRESET_FULL_RECT)
-	cc.remove_child(panel)
-	root.remove_child(cc)
-	cc.free()
-
-	var cwrap: CenterContainer = CenterContainer.new()
-	cwrap.name = "CenterContainer"
-	cwrap.set_anchors_preset(Control.PRESET_FULL_RECT)
-	root.add_child(cwrap)
-	cwrap.owner = root
-	cwrap.add_child(panel)
-	_set_owner_recursive(panel, root)
-
-	#Wait: SaveLoadMenu.gd references $CenterPanel/... so let's reparent CenterPanel directly centered on root?
-	# Even cleaner: anchor CenterPanel directly with PRESET_CENTER so path is $CenterPanel/Margin/RootVBox!
-	cwrap.remove_child(panel)
-	root.remove_child(cwrap)
-	cwrap.free()
-	panel.set_anchors_preset(Control.PRESET_CENTER)
-	panel.offset_left = -390
-	panel.offset_right = 390
-	panel.offset_top = -235
-	panel.offset_bottom = 235
-	root.add_child(panel)
-	panel.owner = root
-	_set_owner_recursive(panel, root)
 
 	var packed: PackedScene = PackedScene.new()
 	packed.pack(root)
@@ -568,7 +544,7 @@ func _build_title_screen() -> void:
 
 	var clbl: Label = Label.new()
 	clbl.name = "ControlsLabel"
-	clbl.text = "  v1.0 Vertical Slice   |   [Setas / Mouse] Navegar   |   [Enter] Confirmar"
+	clbl.text = "  v1.1 Vertical Slice   |   [Mouse / Setas] Navegar   |   [Clique / Enter] Confirmar"
 	clbl.add_theme_color_override("font_color", Color("#c8bfa8"))
 	clbl.add_theme_font_size_override("font_size", 13)
 	clbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL

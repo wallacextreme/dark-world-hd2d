@@ -1,122 +1,10 @@
-[gd_scene load_steps=13 format=4]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scenes/world/TreasureChest.gd" id="1_kx5xc"]
 [ext_resource type="PackedScene" path="res://assets/models/interiors/treasure_chest.glb" id="2_p28oh"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_dlbbg"]
 radius = 1.5
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_u7ysp"]
-resource_name = "Chest_Wood"
-cull_mode = 2
-albedo_color = Color(0.679976, 0.556393, 0.436627, 1)
-roughness = 0.75
-
-[sub_resource type="ArrayMesh" id="ArrayMesh_lu10d"]
-_surfaces = [{
-"aabb": AABB(-0.48, 6.55651e-09, -0.28, 0.96, 0.42, 0.56),
-"format": 34896613377,
-"index_count": 36,
-"index_data": PackedByteArray("AAABAAIAAAADAAEABAACAAEAAwAEAAEABQAAAAIAAwAAAAUABAAGAAIABQACAAYAAwAHAAQAAwAFAAcABwAGAAQABwAFAAYA"),
-"name": "Chest_Wood",
-"primitive": 3,
-"uv_scale": Vector4(0, 0, 0, 0),
-"vertex_count": 8,
-"vertex_data": PackedByteArray("AAAAAP//AAAAAP//AAAAAAAA/////wAAAAAAAAAAAAD/////AAAAAP//AAD//wAA////////AAD//wAAAAAAAA==")
-}]
-blend_shape_mode = 0
-
-[sub_resource type="ArrayMesh" id="ArrayMesh_y4pyf"]
-resource_name = "treasure_chest_Chest_Base-col"
-_surfaces = [{
-"aabb": AABB(-0.48, 6.55651e-09, -0.28, 0.96, 0.42, 0.56),
-"attribute_data": PackedByteArray("VTWV7anK+NFVNfjRqcqV7QAAle3///jRAAD40f//le2pypXtVTX40anK+NFVNZXt//+V7QAA+NH///jRAACV7QAALNv///////8s2wAA/////yzbAAD//wAALNv/////"),
-"format": 34896613399,
-"index_count": 36,
-"index_data": PackedByteArray("AAABAAIAAAADAAEABAAFAAYABAAHAAUACAAJAAoACAALAAkADAANAA4ADAAPAA0AEAARABIAEAATABEAFAAVABYAFAAXABUA"),
-"material": SubResource("StandardMaterial3D_u7ysp"),
-"name": "Chest_Wood",
-"primitive": 3,
-"uv_scale": Vector4(0.576, 2.336, 0, 0),
-"vertex_count": 24,
-"vertex_data": PackedByteArray("AAAAAP//AAAAAP//AAAAAAAA/////wAAAAAAAAAAAAAAAAAAAAAAAP////8AAAAAAAD//wAAAAD//wAAAAAAAP//AAAAAP+//////////7//////AAD/v///AAD///+///8AAP//AIAAAP////8AgP///////wCAAAAAAP//AIAAAAAAAAD/P///AAD///8///8AAAAA/z8AAAAA////P/////8AAP+/AAD//////78AAP//AAD/v/////////+//z//f/8//3//P/9//z//f////3////9/////f////3//fwAA/38AAP9/AAD/fwAA/3////9/////f////3///wAA/38AAP9/AAD/fwAA/3////9/////f////3////9/")
-}]
-blend_shape_mode = 0
-shadow_mesh = SubResource("ArrayMesh_lu10d")
-
-[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_n0a0c"]
-data = PackedVector3Array(-0.48, 6.55651e-09, 0.28, -0.48, 0.42, -0.28, -0.48, 0.42, 0.28, -0.48, 6.55651e-09, 0.28, -0.48, 6.55651e-09, -0.28, -0.48, 0.42, -0.28, -0.48, 6.55651e-09, -0.28, 0.48, 0.42, -0.28, -0.48, 0.42, -0.28, -0.48, 6.55651e-09, -0.28, 0.48, 6.55651e-09, -0.28, 0.48, 0.42, -0.28, 0.48, 6.55651e-09, -0.28, 0.48, 0.42, 0.28, 0.48, 0.42, -0.28, 0.48, 6.55651e-09, -0.28, 0.48, 6.55651e-09, 0.28, 0.48, 0.42, 0.28, 0.48, 6.55651e-09, 0.28, -0.48, 0.42, 0.28, 0.48, 0.42, 0.28, 0.48, 6.55651e-09, 0.28, -0.48, 6.55651e-09, 0.28, -0.48, 0.42, 0.28, -0.48, 6.55651e-09, -0.28, 0.48, 6.55651e-09, 0.28, 0.48, 6.55651e-09, -0.28, -0.48, 6.55651e-09, -0.28, -0.48, 6.55651e-09, 0.28, 0.48, 6.55651e-09, 0.28, 0.48, 0.42, -0.28, -0.48, 0.42, 0.28, -0.48, 0.42, -0.28, 0.48, 0.42, -0.28, 0.48, 0.42, 0.28, -0.48, 0.42, 0.28)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_g5p4r"]
-resource_name = "Chest_Iron"
-cull_mode = 2
-albedo_color = Color(0.896244, 0.826657, 0.537099, 1)
-metallic = 0.8
-roughness = 0.35
-
-[sub_resource type="ArrayMesh" id="ArrayMesh_055u2"]
-_surfaces = [{
-"aabb": AABB(-0.455, -0.005, -0.3, 0.91, 0.435, 0.615),
-"format": 34896613377,
-"index_count": 144,
-"index_data": PackedByteArray("AAABAAIAAAADAAEABAACAAEAAwAEAAEABQAAAAIAAwAAAAUABAAGAAIABQACAAYAAwAHAAQAAwAFAAcABwAGAAQABwAFAAYACAAJAAoACAALAAkADAAKAAkACwAMAAkADQAIAAoACwAIAA0ADAAOAAoADQAKAA4ACwAPAAwACwANAA8ADwAOAAwADwANAA4AEAARABIAEAATABEAFAASABEAEwAUABEAFQAQABIAEwAQABUAFAAWABIAFQASABYAEwAXABQAEwAVABcAFwAWABQAFwAVABYAGAAZABoAGAAbABkAHAAaABkAGwAcABkAHQAYABoAGwAYAB0AHAAeABoAHQAaAB4AGwAfABwAGwAdAB8AHwAeABwAHwAdAB4A"),
-"name": "Chest_Iron",
-"primitive": 3,
-"uv_scale": Vector4(0, 0, 0, 0),
-"vertex_count": 32,
-"vertex_data": PackedByteArray("AAAAAMD5AAAAAA39AAAAAAAADf3A+QAAAAAAAAAAAACxEw39AAAAALETAADA+QAAsRMN/cD5AACxEwAAAAAAACZ2AADA+QAAJnYN/QAAAAAmdg39wPkAACZ2AAAAAAAA2IkN/QAAAADYiQAAwPkAANiJDf3A+QAA2IkAAAAAAABN7AAAwPkAAE3sDf0AAAAATewN/cD5AABN7AAAAAAAAP//Df0AAAAA//8AAMD5AAD//w39wPkAAP//AAAAAAAATmybrf//AABObP//LusAAE5s/////wAATmybrS7rAACwk///LusAALCTm63//wAAsJP/////AACwk5utLusAAA==")
-}]
-blend_shape_mode = 0
-
-[sub_resource type="ArrayMesh" id="ArrayMesh_6xkq4"]
-resource_name = "treasure_chest_Chest_Iron"
-_surfaces = [{
-"aabb": AABB(-0.455, -0.005, -0.3, 0.91, 0.435, 0.615),
-"attribute_data": PackedByteArray("miv562TUMtCaKzLQZNT56wAA+euxEzLQAAAy0LET+etk1Pnrmisy0GTUMtCaK/nrsRP56wAAMtCxEzLQAAD56wAARdixEwb/sRNF2AAABv+xE0XYAAAG/wAARdixEwb/miv562TUMtCaKzLQZNT56yZ2+evYiTLQJnYy0NiJ+etk1Pnrmisy0GTUMtCaK/nr2In56yZ2MtDYiTLQJnb56yZ2RdjYiQb/2IlF2CZ2Bv/YiUXYJnYG/yZ2RdjYiQb/miv562TUMtCaKzLQZNT5603s+ev//zLQTewy0P//+etk1Pnrmisy0GTUMtCaK/nr///5603sMtD//zLQTez5603sRdj//wb///9F2E3sBv///0XYTewG/03sRdj//wb/Yifr2HM14M9iJ+DPczXr2E5s69iwk+DPTmzgz7CT69hzNevYYifgz3M14M9iJ+vYsJPr2E5s4M+wk+DPTmzr2E5sxPywk///sJPE/E5s//+wk8T8Tmz//05sxPywk///"),
-"format": 34896613399,
-"index_count": 144,
-"index_data": PackedByteArray("AAABAAIAAAADAAEABAAFAAYABAAHAAUACAAJAAoACAALAAkADAANAA4ADAAPAA0AEAARABIAEAATABEAFAAVABYAFAAXABUAGAAZABoAGAAbABkAHAAdAB4AHAAfAB0AIAAhACIAIAAjACEAJAAlACYAJAAnACUAKAApACoAKAArACkALAAtAC4ALAAvAC0AMAAxADIAMAAzADEANAA1ADYANAA3ADUAOAA5ADoAOAA7ADkAPAA9AD4APAA/AD0AQABBAEIAQABDAEEARABFAEYARABHAEUASABJAEoASABLAEkATABNAE4ATABPAE0AUABRAFIAUABTAFEAVABVAFYAVABXAFUAWABZAFoAWABbAFkAXABdAF4AXABfAF0A"),
-"material": SubResource("StandardMaterial3D_g5p4r"),
-"name": "Chest_Iron",
-"primitive": 3,
-"uv_scale": Vector4(0.546, 2.378, 0, 0),
-"vertex_count": 96,
-"vertex_data": PackedByteArray("AAAAAMD5AAAAAA39AAAAAAAADf3A+QAAAAAAAAAAAAAAAAAAAAAAALETDf0AAAAAAAAN/QAAAACxEwAAAAAAALETAAAAAP+/sRMN/cD5/7+xEw39AAD/v7ETAADA+f+/sRMAAMD5AIAAAA39wPkAgLETDf3A+QCAAAAAAMD5AIAAAAAAAAD/P7ETAADA+f8/sRMAAAAA/z8AAAAAwPn/P7ETDf0AAP+/AAAN/cD5/78AAA39AAD/v7ETDf3A+f+/JnYAAMD5AAAmdg39AAAAACZ2Df3A+QAAJnYAAAAAAAAmdgAAAAAAANiJDf0AAAAAJnYN/QAAAADYiQAAAAAAANiJAAAAAP+/2IkN/cD5/7/YiQ39AAD/v9iJAADA+f+/2IkAAMD5AIAmdg39wPkAgNiJDf3A+QCAJnYAAMD5AIAmdgAAAAD/P9iJAADA+f8/2IkAAAAA/z8mdgAAwPn/P9iJDf0AAP+/JnYN/cD5/78mdg39AAD/v9iJDf3A+f+/TewAAMD5AABN7A39AAAAAE3sDf3A+QAATewAAAAAAABN7AAAAAAAAP//Df0AAAAATewN/QAAAAD//wAAAAAAAP//AAAAAP+///8N/cD5/7///w39AAD/v///AADA+f+///8AAMD5AIBN7A39wPkAgP//Df3A+QCATewAAMD5AIBN7AAAAAD/P///AADA+f8///8AAAAA/z9N7AAAwPn/P///Df0AAP+/TewN/cD5/79N7A39AAD/v///Df3A+f+/Tmybrf//AABObP//LusAAE5s/////wAATmybrS7rAABObJutLusAALCT//8u6wAATmz//y7rAACwk5utLusAALCTm60u6/+/sJP//////7+wk///Luv/v7CTm63///+/sJObrf//AIBObP////8AgLCT/////wCATmybrf//AIBObJutLuv/P7CTm63///8/sJObrS7r/z9ObJut////P7CT//8u6/+/Tmz//////79ObP//Luv/v7CT//////+//z//f/8//3//P/9//z//f////3////9/////f////3//fwAA/38AAP9/AAD/fwAA/3////9/////f////3///wAA/38AAP9/AAD/fwAA/3////9/////f////3////9//z//f/8//3//P/9//z//f////3////9/////f////3//fwAA/38AAP9/AAD/fwAA/3////9/////f////3///wAA/38AAP9/AAD/fwAA/3////9/////f////3////9//z//f/8//3//P/9//z//f////3////9/////f////3//fwAA/38AAP9/AAD/fwAA/3////9/////f////3///wAA/38AAP9/AAD/fwAA/3////9/////f////3////9//z//f/8//3//P/9//z//f////3////9/////f////3//fwAA/38AAP9/AAD/fwAA/3////9/////f////3///wAA/38AAP9/AAD/fwAA/3////9/////f////3////9/")
-}]
-blend_shape_mode = 0
-shadow_mesh = SubResource("ArrayMesh_055u2")
-
-[sub_resource type="ArrayMesh" id="ArrayMesh_36l8b"]
-_surfaces = [{
-"aabb": AABB(-0.49, -1.49012e-09, -0.03, 0.98, 0.265, 0.58),
-"format": 34896613377,
-"index_count": 72,
-"index_data": PackedByteArray("AAABAAIAAAADAAEABAACAAEAAwAEAAEABQAAAAIAAwAAAAUABAAGAAIABQACAAYAAwAHAAQAAwAFAAcABwAGAAQABwAFAAYACAAJAAoACAALAAkADAAKAAkACwAMAAkADQAIAAoACwAIAA0ADAAOAAoADQAKAA4ACwAPAAwACwANAA8ADwAOAAwADwANAA4A"),
-"name": "Chest_Wood",
-"primitive": 3,
-"uv_scale": Vector4(0, 0, 0, 0),
-"vertex_count": 16,
-"vertex_data": PackedByteArray("AAAAAP//AAAAADTBAAAAAAAANMH//wAAAAAAAAAAAAD//zTBAAAAAP//AAD//wAA//80wf//AAD//wAAAAAAADkFDakZ4QAAOQX//+UeAAA5Bf//GeEAADkFDanlHgAAxfr//+UeAADF+g2pGeEAAMX6//8Z4QAAxfoNqeUeAAA=")
-}]
-blend_shape_mode = 0
-
-[sub_resource type="ArrayMesh" id="ArrayMesh_i8a13"]
-resource_name = "treasure_chest_Chest_Lid"
-_surfaces = [{
-"aabb": AABB(-0.49, -1.49012e-09, -0.03, 0.98, 0.265, 0.58),
-"attribute_data": PackedByteArray("AAA84PqGsNQAALDU+oY84PYNPOAI8rDU9g2w1AjyPOD6hjzgAACw1PqGsNQAADzgCPI84PYNsNQI8rDU9g084PYNgd4I8v//CPKB3vYN//8I8oHe9g3///YNgd4I8v//ShAh1rB279BKEO/QsHYh1p4SIdZg7e/QnhLv0GDtIdawdiHWShDv0LB279BKECHWYO0h1p4S79Bg7e/QnhIh1p4SjOJg7fT7YO2M4p4S9Ptg7YzinhL0+54SjOJg7fT7"),
-"format": 34896613399,
-"index_count": 72,
-"index_data": PackedByteArray("AAABAAIAAAADAAEABAAFAAYABAAHAAUACAAJAAoACAALAAkADAANAA4ADAAPAA0AEAARABIAEAATABEAFAAVABYAFAAXABUAGAAZABoAGAAbABkAHAAdAB4AHAAfAB0AIAAhACIAIAAjACEAJAAlACYAJAAnACUAKAApACoAKAArACkALAAtAC4ALAAvAC0A"),
-"material": SubResource("StandardMaterial3D_u7ysp"),
-"name": "Chest_Wood",
-"primitive": 3,
-"uv_scale": Vector4(0.66, 2.66, 0, 0),
-"vertex_count": 48,
-"vertex_data": PackedByteArray("AAAAAP//AAAAADTBAAAAAAAANMH//wAAAAAAAAAAAAAAAAAAAAAAAP//NMEAAAAAAAA0wQAAAAD//wAAAAAAAP//AAAAAP+///80wf///7///zTBAAD/v///AAD///+///8AAP//AIAAADTB//8AgP//NMH//wCAAAAAAP//AIAAAAAAAAD/P///AAD///8///8AAAAA/z8AAAAA////P///NMEAAP+/AAA0wf///78AADTBAAD/v///NMH///+/OQUNqRnhAAA5Bf//5R4AADkF//8Z4QAAOQUNqeUeAAA5BQ2p5R4AAMX6///lHgAAOQX//+UeAADF+g2p5R4AAMX6DanlHv+/xfr//xnh/7/F+v//5R7/v8X6DakZ4f+/xfoNqRnhAIA5Bf//GeEAgMX6//8Z4QCAOQUNqRnhAIA5BQ2p5R7/P8X6DakZ4f8/xfoNqeUe/z85BQ2pGeH/P8X6///lHv+/OQX//xnh/785Bf//5R7/v8X6//8Z4f+//z//f/8//3//P/9//z//f////3////9/////f////3//fwAA/38AAP9/AAD/fwAA/3////9/////f////3///wAA/38AAP9/AAD/fwAA/3////9/////f////3////9//z//f/8//3//P/9//z//f////3////9/////f////3//fwAA/38AAP9/AAD/fwAA/3////9/////f////3///wAA/38AAP9/AAD/fwAA/3////9/////f////3////9/")
-}]
-blend_shape_mode = 0
-shadow_mesh = SubResource("ArrayMesh_36l8b")
 
 [node name="TreasureChest" type="Area3D"]
 script = ExtResource("1_kx5xc")
@@ -127,30 +15,15 @@ shape = SubResource("SphereShape3D_dlbbg")
 
 [node name="ChestModel" type="Node3D" parent="." instance=ExtResource("2_p28oh")]
 
-[node name="Chest_Base" type="MeshInstance3D" parent="ChestModel"]
-mesh = SubResource("ArrayMesh_y4pyf")
-skeleton = NodePath("")
-
-[node name="StaticBody3D" type="StaticBody3D" parent="ChestModel/Chest_Base"]
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="ChestModel/Chest_Base/StaticBody3D"]
-shape = SubResource("ConcavePolygonShape3D_n0a0c")
-
-[node name="Chest_Iron" type="MeshInstance3D" parent="ChestModel"]
-mesh = SubResource("ArrayMesh_6xkq4")
-skeleton = NodePath("")
-
-[node name="Chest_Lid" type="MeshInstance3D" parent="ChestModel"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, -0.26)
-mesh = SubResource("ArrayMesh_i8a13")
-skeleton = NodePath("")
-
 [node name="PromptLabel" type="Label3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0)
-pixel_size = 0.01
+visible = false
+pixel_size = 0.0085
 billboard = 1
-modulate = Color(0.901961, 0.784314, 0.470588, 1)
+no_depth_test = true
+render_priority = 10
+modulate = Color(0.960784, 0.815686, 0.380392, 1)
 outline_modulate = Color(0.04, 0.05, 0.08, 0.95)
-text = "[Enter] Abrir Baú"
+text = "[Enter / Clique] Abrir Baú"
 font_size = 24
 outline_size = 6

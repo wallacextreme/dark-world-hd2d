@@ -144,7 +144,7 @@ layout_mode = 0
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 24.0
-offset_top = -238.0
+offset_top = -246.0
 offset_right = 248.0
 offset_bottom = -46.0
 
@@ -161,7 +161,7 @@ theme_override_constants/separation = 6
 
 [node name="ActiveHeroLabel" type="Label" parent="CommandPanel/Margin/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.901961, 0.784314, 0.470588, 1)
+theme_override_colors/font_color = Color(0.960784, 0.815686, 0.380392, 1)
 text = "Vael — Turno"
 
 [node name="BtnAttack" type="Button" parent="CommandPanel/Margin/VBox"]
@@ -189,9 +189,9 @@ alignment = 0
 layout_mode = 0
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 262.0
-offset_top = -238.0
-offset_right = 560.0
+offset_left = 258.0
+offset_top = -246.0
+offset_right = 602.0
 offset_bottom = -46.0
 
 [node name="Margin" type="MarginContainer" parent="SubmenuPanel"]
@@ -207,17 +207,23 @@ theme_override_constants/separation = 6
 
 [node name="SubmenuTitle" type="Label" parent="SubmenuPanel/Margin/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.784314, 0.74902, 0.658824, 1)
+theme_override_colors/font_color = Color(0.960784, 0.815686, 0.380392, 1)
 text = "Submenu"
 
-[node name="SubmenuButtons" type="VBoxContainer" parent="SubmenuPanel/Margin/VBox"]
+[node name="SubmenuScroll" type="ScrollContainer" parent="SubmenuPanel/Margin/VBox"]
 layout_mode = 2
 size_flags_vertical = 3
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="SubmenuButtons" type="VBoxContainer" parent="SubmenuPanel/Margin/VBox/SubmenuScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/separation = 5
 
 [node name="BtnBack" type="Button" parent="SubmenuPanel/Margin/VBox"]
 layout_mode = 2
-text = "Voltar [Esc]"
+text = "Voltar [Esc / Botão Dir.]"
 
 [node name="BottomRightPanel" type="PanelContainer" parent="."]
 layout_mode = 0
@@ -225,13 +231,15 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -520.0
-offset_top = -238.0
+offset_left = -528.0
+offset_top = -246.0
 offset_right = -24.0
 offset_bottom = -46.0
+mouse_filter = 2
 
 [node name="Margin" type="MarginContainer" parent="BottomRightPanel"]
 layout_mode = 2
+mouse_filter = 2
 theme_override_constants/margin_left = 8
 theme_override_constants/margin_top = 4
 theme_override_constants/margin_right = 8
@@ -239,7 +247,8 @@ theme_override_constants/margin_bottom = 4
 
 [node name="PartyCards" type="VBoxContainer" parent="BottomRightPanel/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 3
+mouse_filter = 2
+theme_override_constants/separation = 4
 
 [node name="FooterBar" type="PanelContainer" parent="."]
 layout_mode = 0
@@ -250,12 +259,13 @@ offset_left = 24.0
 offset_top = -38.0
 offset_right = -24.0
 offset_bottom = -8.0
+mouse_filter = 2
 
 [node name="FooterLabel" type="Label" parent="FooterBar"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 13
-theme_override_colors/font_color = Color(0.784314, 0.74902, 0.658824, 1)
-text = "[Setas] Escolher  |  [Enter] Confirmar  |  [Esc] Voltar  |  [C] Câmera  |  [K] Limit Break"
+theme_override_colors/font_color = Color(0.8, 0.78, 0.72, 1)
+text = "[Mouse / Setas] Escolher  |  [Clique Esq. / Enter] Confirmar (ou clique no Alvo 3D)  |  [Clique Dir. / Esc] Voltar"
 horizontal_alignment = 1
 
 [node name="DefeatOverlay" type="CenterContainer" parent="."]

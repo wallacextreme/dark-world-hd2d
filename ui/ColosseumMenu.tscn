@@ -19,6 +19,7 @@ script = ExtResource("2_u3sc0")
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
+mouse_filter = 2
 color = Color(0.02, 0.02, 0.04, 0.72)
 
 [node name="MainPanel" type="PanelContainer" parent="."]
@@ -179,8 +180,8 @@ layout_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 13
-theme_override_colors/font_color = Color(0.784314, 0.74902, 0.658824, 1)
-text = "[Setas / Mouse] Selecionar Chefe   |   [Enter] Desafiar   |   [Esc] Fechar"
+theme_override_colors/font_color = Color(0.8, 0.78, 0.72, 1)
+text = "[Mouse / Setas] Selecionar Chefe   |   [Clique Esq. / Enter] Desafiar   |   [Clique Dir. / Esc] Fechar"
 
 [node name="BtnClose" type="Button" parent="MainPanel/Margin/RootVBox/FooterRow"]
 custom_minimum_size = Vector2(140, 34)
@@ -197,6 +198,7 @@ anchor_bottom = 1.0
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
+mouse_filter = 2
 color = Color(0.01, 0.01, 0.03, 0.55)
 
 [node name="CenterPanel" type="PanelContainer" parent="ConfirmModal"]

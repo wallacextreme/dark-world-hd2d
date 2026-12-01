@@ -26,6 +26,7 @@ func _ready() -> void:
 	_fade_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_fade_rect.color = Color(0.02, 0.02, 0.04, 1.0)
 	_fade_rect.modulate.a = 0.0
+	_fade_rect.visible = false
 	_fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_fade_rect)
 
@@ -35,6 +36,7 @@ func _ready() -> void:
 	EventBus.camera_mode_changed.connect(_on_camera_mode_changed)
 	EventBus.save_menu_requested.connect(_on_save_menu_requested)
 	EventBus.options_menu_requested.connect(_on_options_menu_requested)
+	EventBus.state_changed.connect(_on_game_state_changed)
 
 	for arg: String in OS.get_cmdline_user_args():
 		if arg == "--qa-gate=8":
@@ -60,6 +62,9 @@ func _ready() -> void:
 			break
 		elif arg == "--qa-gate=15":
 			call_deferred("_run_qa_gate_15")
+			break
+		elif arg == "--qa-gate=16":
+			call_deferred("_run_qa_gate_16")
 			break
 
 
@@ -121,6 +126,7 @@ func transition_to(scene_path: String, spawn_id: String = "", duration: float = 
 	GameManager.set_state(GameManager.GameState.SCENE_TRANSITION)
 
 	var tw_out: Tween = create_tween()
+	_fade_rect.visible = true
 	tw_out.tween_property(_fade_rect, "modulate:a", 1.0, duration)
 	await tw_out.finished
 
@@ -134,6 +140,7 @@ func transition_to(scene_path: String, spawn_id: String = "", duration: float = 
 	var tw_in: Tween = create_tween()
 	tw_in.tween_property(_fade_rect, "modulate:a", 0.0, duration)
 	await tw_in.finished
+	_fade_rect.visible = false
 
 	GameManager.set_state(GameManager.GameState.EXPLORATION)
 	_is_transitioning = false
@@ -146,6 +153,7 @@ func quick_fade_rest(on_dark: Callable, duration: float = 0.22) -> void:
 	GameManager.set_state(GameManager.GameState.SCENE_TRANSITION)
 
 	var tw_out: Tween = create_tween()
+	_fade_rect.visible = true
 	tw_out.tween_property(_fade_rect, "modulate:a", 1.0, duration)
 	await tw_out.finished
 
@@ -157,6 +165,7 @@ func quick_fade_rest(on_dark: Callable, duration: float = 0.22) -> void:
 	var tw_in: Tween = create_tween()
 	tw_in.tween_property(_fade_rect, "modulate:a", 0.0, duration)
 	await tw_in.finished
+	_fade_rect.visible = false
 
 	GameManager.set_state(GameManager.GameState.EXPLORATION)
 	_is_transitioning = false
@@ -292,6 +301,19 @@ func _build_post_grade_layer() -> void:
 	_post_grade_rect.material = _post_grade_mat
 	_post_grade_layer.add_child(_post_grade_rect)
 	set_post_grade_preset("village_night")
+
+
+func _on_game_state_changed(new_state: int) -> void:
+	if _post_grade_layer == null:
+		return
+	var st: GameManager.GameState = new_state as GameManager.GameState
+	var hide_for_menu: bool = st in [
+		GameManager.GameState.MENU,
+		GameManager.GameState.SHOP,
+		GameManager.GameState.WORLD_MAP,
+		GameManager.GameState.PAUSE,
+	]
+	_post_grade_layer.visible = not hide_for_menu
 
 
 func set_post_grade_preset(biome: String) -> void:
@@ -642,6 +664,10 @@ func _run_qa_gate_10() -> void:
 	lev_e.call("interact")
 	for _i: int in range(8):
 		await get_tree().process_frame
+	if GameManager.popup_open:
+		await _send_mouse_click(Vector2(640, 360), MOUSE_BUTTON_LEFT)
+		for _i: int in range(6):
+			await get_tree().process_frame
 	_close_any_popup()
 	print("[QA10] Wrong order reset verified: solved=%s" % str(GameManager.is_puzzle_solved("ruins_lever_seal")))
 
@@ -998,6 +1024,10 @@ func _run_qa_gate_11() -> void:
 
 	for _i: int in range(8):
 		await get_tree().process_frame
+	if GameManager.popup_open:
+		await _send_mouse_click(Vector2(640, 360), MOUSE_BUTTON_LEFT)
+		for _i: int in range(6):
+			await get_tree().process_frame
 	_close_any_popup()
 	guard = 0
 	while GameManager.current_state != GameManager.GameState.EXPLORATION and guard < 240:
@@ -1657,4 +1687,267 @@ func _run_qa_gate_15() -> void:
 		GameManager.gold, GameManager.state_to_string(), Engine.time_scale,
 	])
 	print("GATE 15 SPRINT 8 COMPLETE.")
+	get_tree().quit(0)
+
+
+func _send_mouse_click(pos: Vector2, btn_idx: MouseButton = MOUSE_BUTTON_LEFT) -> void:
+	var ev_move: InputEventMouseMotion = InputEventMouseMotion.new()
+	ev_move.position = pos
+	ev_move.global_position = pos
+	get_viewport().push_input(ev_move)
+	await get_tree().process_frame
+
+	var ev_down: InputEventMouseButton = InputEventMouseButton.new()
+	ev_down.position = pos
+	ev_down.global_position = pos
+	ev_down.button_index = btn_idx
+	ev_down.pressed = true
+	get_viewport().push_input(ev_down)
+	await get_tree().process_frame
+
+	var ev_up: InputEventMouseButton = InputEventMouseButton.new()
+	ev_up.position = pos
+	ev_up.global_position = pos
+	ev_up.button_index = btn_idx
+	ev_up.pressed = false
+	get_viewport().push_input(ev_up)
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+
+func _count_visible_prompt_labels(node: Node) -> int:
+	if node == null:
+		return 0
+	var count: int = 0
+	if node is Label3D and node.name == "PromptLabel" and (node as Label3D).visible:
+		count += 1
+	for c: Node in node.get_children():
+		count += _count_visible_prompt_labels(c)
+	return count
+
+
+func _run_qa_gate_16() -> void:
+	await _ensure_main_world_ready()
+	GameManager.reset_for_new_game()
+	QuestManager.reset_for_new_game()
+	for _i: int in range(16):
+		await get_tree().process_frame
+
+	var village: Node = get_tree().current_scene
+	var player: CharacterBody3D = village.get_node_or_null("Player") as CharacterBody3D
+	if player != null:
+		player.set("random_encounters_enabled", false)
+
+	# 1. EquipmentMenu (I): Left-click Lyra -> Left-click item to equip -> Screenshot -> Right-click close
+	var eq_menu: Control = village.get_node_or_null("UILayer/EquipmentMenu") as Control
+	assert(eq_menu != null, "EquipmentMenu missing!")
+	eq_menu.call("open_menu")
+	for _i: int in range(6):
+		await get_tree().process_frame
+
+	var hero_btns: VBoxContainer = eq_menu.get_node("CenterPanel/Margin/RootVBox/Columns/LeftCol/HeroButtons") as VBoxContainer
+	var lyra_btn: Button = hero_btns.get_child(1) as Button
+	await _send_mouse_click(lyra_btn.get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
+	for _i: int in range(4):
+		await get_tree().process_frame
+	assert(int(eq_menu.get("_selected_hero_idx")) == 1, "Left-click failed to select Lyra!")
+
+	var item_btns: VBoxContainer = eq_menu.get_node("CenterPanel/Margin/RootVBox/Columns/CenterCol/ItemScroll/ItemButtons") as VBoxContainer
+	var first_item_btn: Button = item_btns.get_child(0) as Button
+	var lyra_rel_before: Variant = GameManager.party[1].reliquia_equipada
+	var lyra_arm_before: Variant = GameManager.party[1].armadura_equipada
+	var lyra_wpn_before: Variant = GameManager.party[1].arma_equipada
+	await _send_mouse_click(first_item_btn.get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
+	for _i: int in range(6):
+		await get_tree().process_frame
+	var gear_changed: bool = (GameManager.party[1].reliquia_equipada != lyra_rel_before) or (GameManager.party[1].armadura_equipada != lyra_arm_before) or (GameManager.party[1].arma_equipada != lyra_wpn_before)
+	assert(gear_changed, "Left-click failed to equip item on Lyra!")
+	get_viewport().get_texture().get_image().save_png("res://tools/qa_screenshots/hotfix_v11_inventory.png")
+
+	await _send_mouse_click(Vector2(640, 360), MOUSE_BUTTON_RIGHT)
+	for _i: int in range(4):
+		await get_tree().process_frame
+	assert(not eq_menu.visible and GameManager.current_state == GameManager.GameState.EXPLORATION, "Right-click failed to close EquipmentMenu!")
+	print("[QA16] EquipmentMenu Mouse OK (Lyra selected & equipped + Right-click closed)")
+
+	# 2. WorldMap (M): Left-click a region pin -> Verify SidePanel -> Screenshot -> Right-click close
+	var wm: Control = village.get_node_or_null("UILayer/WorldMap") as Control
+	assert(wm != null, "WorldMap missing!")
+	wm.call("open_map")
+	for _i: int in range(6):
+		await get_tree().process_frame
+	var pins: Array = wm.get("_pin_buttons") as Array
+	var glacial_pin: Button = pins[5] as Button
+	await _send_mouse_click(glacial_pin.get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
+	for _i: int in range(4):
+		await get_tree().process_frame
+	var wm_title: Label = wm.get_node("SidePanel/Margin/VBox/RegionTitle") as Label
+	assert(wm_title.text == "Pico Glacial", "WorldMap pin click failed: %s" % wm_title.text)
+	get_viewport().get_texture().get_image().save_png("res://tools/qa_screenshots/hotfix_v11_worldmap.png")
+
+	await _send_mouse_click(Vector2(300, 300), MOUSE_BUTTON_RIGHT)
+	for _i: int in range(4):
+		await get_tree().process_frame
+	assert(not wm.visible and GameManager.current_state == GameManager.GameState.EXPLORATION, "Right-click failed to close WorldMap!")
+	print("[QA16] WorldMap Mouse OK (Pin click + Right-click closed)")
+
+	# 3. Single 3D Prompt Check near Tavern & Dialogue Left-Click on NPC Alden
+	var portal_inn: Node3D = village.get_node("Interactables/Portal_Inn") as Node3D
+	player.global_position = portal_inn.global_position + Vector3(0.0, 0.06, 1.35)
+	for _i: int in range(6):
+		await get_tree().physics_frame
+		await get_tree().process_frame
+	var vis_tavern: int = _count_visible_prompt_labels(village)
+	assert(vis_tavern == 1, "Expected exactly 1 PromptLabel near Tavern, got %d!" % vis_tavern)
+	get_viewport().get_texture().get_image().save_png("res://tools/qa_screenshots/hotfix_v11_tavern_prompt.png")
+
+	var alden: Node3D = village.get_node("NPCs/NPC_Alden") as Node3D
+	player.global_position = alden.global_position + Vector3(0.8, 0.06, 1.1)
+	for _i: int in range(6):
+		await get_tree().physics_frame
+		await get_tree().process_frame
+	assert(GameManager.active_interactable == alden, "Expected active_interactable == NPC_Alden!")
+	assert(_count_visible_prompt_labels(village) == 1, "Expected 1 PromptLabel near Alden!")
+
+	var alden_sp: Vector2 = player.call("get_interactable_screen_center", alden)
+	assert(alden_sp != Vector2.ZERO, "Alden unproject failed!")
+	await _send_mouse_click(alden_sp, MOUSE_BUTTON_LEFT)
+	for _i: int in range(40):
+		await get_tree().process_frame
+	var dbox: Control = get_dialogue_box()
+	assert(dbox != null and bool(dbox.call("is_dialogue_open")), "Left-click on Alden failed to open DialogueBox!")
+	get_viewport().get_texture().get_image().save_png("res://tools/qa_screenshots/hotfix_v11_dialogue_click.png")
+
+	var dguard: int = 0
+	while bool(dbox.call("is_dialogue_open")) and dguard < 16:
+		if bool(dbox.get("_waiting_choice")):
+			var cbox: HBoxContainer = dbox.get("choices_box") as HBoxContainer
+			if cbox != null and cbox.get_child_count() > 0 and cbox.get_child(0) is Button:
+				await _send_mouse_click((cbox.get_child(0) as Button).get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
+		else:
+			await _send_mouse_click(Vector2(640, 620), MOUSE_BUTTON_LEFT)
+		for _i: int in range(24):
+			await get_tree().process_frame
+		dguard += 1
+	assert(not bool(dbox.call("is_dialogue_open")) and GameManager.current_state == GameManager.GameState.EXPLORATION, "Left-click failed to advance/close DialogueBox!")
+	print("[QA16] Single Prompt & Exploration/Dialogue Left-Click OK (tavern_prompts=%d)" % vis_tavern)
+
+	# 4. Battle: Verify 0 prompt leaks + Lyra Turn Mouse (Magic -> Scroll -> Spell -> Right-click back -> Spell -> 3D Enemy Sprite Click)
+	var bm: Node = village.get_node("BattleManager")
+	var hud: BattleHUD = village.get_node("UILayer/BattleHUD") as BattleHUD
+	bm.call("start_battle")
+	while GameManager.current_state != GameManager.GameState.BATTLE:
+		await get_tree().process_frame
+	for _i: int in range(10):
+		await get_tree().process_frame
+	assert(_count_visible_prompt_labels(village) == 0, "PromptLabel leaked into Battle!")
+
+	var bm_heroes: Array = bm.get("heroes") as Array
+	var bm_enemies: Array = bm.get("enemies") as Array
+	var lyra_n: CombatantNode = bm_heroes[1] as CombatantNode
+	# Give Lyra extra spells so scroll list has >= 6 spells
+	for extra_sid: String in ["tempestade_arcana", "cura_total", "furia_glacial"]:
+		if not lyra_n.hero_data.learned_spell_ids.has(extra_sid):
+			lyra_n.hero_data.learned_spell_ids.append(extra_sid)
+
+	# Wait for Lyra's turn (other heroes Defend if their turn comes first)
+	var guard: int = 0
+	while guard < 600:
+		if bool(bm.get("_waiting_for_player_input")):
+			if bm.get("_pending_hero") == lyra_n:
+				break
+			bm.call("submit_qa_command", "defend")
+		await get_tree().process_frame
+		guard += 1
+	assert(bm.get("_pending_hero") == lyra_n, "Lyra never got her turn!")
+	for _i: int in range(4):
+		await get_tree().process_frame
+
+	# Click Magic button with mouse
+	await _send_mouse_click(hud.btn_magic.get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
+	for _i: int in range(6):
+		await get_tree().process_frame
+	assert(hud.is_in_submenu and hud.submenu_panel.visible, "Mouse click on Magia failed to open spell list!")
+	get_viewport().get_texture().get_image().save_png("res://tools/qa_screenshots/hotfix_v11_battle_lyra_spells.png")
+
+	# Click Thunder (or Fire) in scrollable list
+	var thunder_btn: Button = null
+	for c: Node in hud.submenu_buttons.get_children():
+		if c is Button and ("Trovão" in (c as Button).text or "Fogo" in (c as Button).text):
+			if not (c as Button).disabled:
+				thunder_btn = c as Button
+				break
+	assert(thunder_btn != null, "No enabled Thunder/Fire spell button found for Lyra!")
+	await _send_mouse_click(thunder_btn.get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
+	for _i: int in range(5):
+		await get_tree().process_frame
+	assert(int(hud.get("_menu_state")) == BattleHUD.MenuState.TARGET, "Spell click failed to open Target panel!")
+
+	# Test Right-Click returning cleanly from TARGET -> MAGIC
+	await _send_mouse_click(Vector2(640, 200), MOUSE_BUTTON_RIGHT)
+	for _i: int in range(5):
+		await get_tree().process_frame
+	assert(int(hud.get("_menu_state")) == BattleHUD.MenuState.MAGIC and hud.submenu_panel.visible, "Right-click failed to return from Target to Magic!")
+
+	# Click Thunder again -> then Left-Click DIRECTLY on the 3D enemy sprite!
+	thunder_btn = null
+	for c: Node in hud.submenu_buttons.get_children():
+		if c is Button and ("Trovão" in (c as Button).text or "Fogo" in (c as Button).text):
+			thunder_btn = c as Button
+			break
+	await _send_mouse_click(thunder_btn.get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
+	for _i: int in range(5):
+		await get_tree().process_frame
+	assert(int(hud.get("_menu_state")) == BattleHUD.MenuState.TARGET, "Second spell click failed!")
+
+	var target_e: CombatantNode = null
+	for ev: Variant in bm_enemies:
+		var en_c: CombatantNode = ev as CombatantNode
+		if en_c != null and not en_c.is_dead:
+			target_e = en_c
+			break
+	assert(target_e != null, "No living enemy target!")
+	var mp_before: int = lyra_n.current_mp
+	var hp_before: int = target_e.current_hp
+	var enemy_sp: Vector2 = hud.get_combatant_screen_center(target_e)
+	assert(enemy_sp != Vector2.ZERO, "Enemy 3D unproject center is zero!")
+	await _send_mouse_click(enemy_sp, MOUSE_BUTTON_LEFT)
+
+	# Wait for Lyra's spell execution
+	var exec_g: int = 0
+	while (bool(bm.get("_executing_action")) or not (bm.get("_action_queue") as Array).is_empty() or lyra_n.current_mp == mp_before) and exec_g < 180:
+		await get_tree().process_frame
+		exec_g += 1
+	for _i: int in range(10):
+		await get_tree().process_frame
+	assert(lyra_n.current_mp < mp_before, "Lyra MP did not decrease after 3D mouse spell cast!")
+	assert(target_e.current_hp < hp_before, "Enemy HP did not decrease after Lyra spell!")
+	get_viewport().get_texture().get_image().save_png("res://tools/qa_screenshots/hotfix_v11_battle_lyra_cast.png")
+	print("[QA16] Battle Lyra Mouse OK (MP %d->%d, Enemy HP %d->%d)" % [mp_before, lyra_n.current_mp, hp_before, target_e.current_hp])
+
+	# Finish battle via Limit Break and return cleanly
+	guard = 0
+	while GameManager.current_state == GameManager.GameState.BATTLE and guard < 700:
+		if bool(bm.get("_waiting_for_player_input")):
+			var t_en: Node = null
+			for ev2: Variant in bm_enemies:
+				var e2: Node = ev2 as Node
+				if e2 != null and not bool(e2.get("is_dead")):
+					t_en = e2
+					break
+			bm.call("fill_all_limits_qa")
+			bm.call("submit_qa_command", "limit", "limit_break", t_en)
+		await get_tree().process_frame
+		guard += 1
+	for _i: int in range(8):
+		await get_tree().process_frame
+	if GameManager.popup_open:
+		await _send_mouse_click(Vector2(640, 360), MOUSE_BUTTON_LEFT)
+		for _i: int in range(6):
+			await get_tree().process_frame
+	_close_any_popup()
+	while GameManager.current_state != GameManager.GameState.EXPLORATION:
+		await get_tree().process_frame
+	print("[QA16] Clean Battle Return OK | state=%s time_scale=%.2f" % [GameManager.state_to_string(), Engine.time_scale])
+	print("GATE 16 HOTFIX V1.1 COMPLETE.")
 	get_tree().quit(0)

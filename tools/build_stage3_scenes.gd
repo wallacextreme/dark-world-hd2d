@@ -27,10 +27,11 @@ func _make_panel_style(bg: Color, border: Color, border_w: int = 1, radius: int 
 
 func _build_hd2d_theme() -> Theme:
 	var t: Theme = Theme.new()
-	var panel_sb: StyleBoxFlat = _make_panel_style(Color(0.06, 0.07, 0.09, 0.86), Color("#c8bfa8"), 1, 2)
-	var btn_normal: StyleBoxFlat = _make_panel_style(Color(0.10, 0.11, 0.15, 0.82), Color(0.78, 0.75, 0.66, 0.45), 1, 2)
-	var btn_hover: StyleBoxFlat = _make_panel_style(Color(0.16, 0.18, 0.24, 0.92), Color("#e6c878"), 1, 2)
-	var btn_focus: StyleBoxFlat = _make_panel_style(Color(0.20, 0.19, 0.15, 0.94), Color("#e6c878"), 2, 2)
+	var panel_sb: StyleBoxFlat = _make_panel_style(Color(0.07, 0.08, 0.11, 0.90), Color("#cfc5ad"), 1, 2)
+	var btn_normal: StyleBoxFlat = _make_panel_style(Color(0.11, 0.12, 0.17, 0.88), Color(0.81, 0.77, 0.68, 0.55), 1, 2)
+	var btn_hover: StyleBoxFlat = _make_panel_style(Color(0.24, 0.21, 0.13, 0.95), Color("#f5d061"), 2, 2)
+	var btn_focus: StyleBoxFlat = _make_panel_style(Color(0.24, 0.21, 0.13, 0.95), Color("#f5d061"), 2, 2)
+	var btn_disabled: StyleBoxFlat = _make_panel_style(Color(0.07, 0.08, 0.11, 0.72), Color(0.45, 0.43, 0.39, 0.35), 1, 2)
 
 	t.set_stylebox("panel", "Panel", panel_sb)
 	t.set_stylebox("panel", "PanelContainer", panel_sb)
@@ -38,24 +39,28 @@ func _build_hd2d_theme() -> Theme:
 	t.set_stylebox("hover", "Button", btn_hover)
 	t.set_stylebox("focus", "Button", btn_focus)
 	t.set_stylebox("pressed", "Button", btn_focus)
+	t.set_stylebox("disabled", "Button", btn_disabled)
 
-	t.set_color("font_color", "Label", Color("#f2efe6"))
-	t.set_color("font_shadow_color", "Label", Color(0.0, 0.0, 0.0, 0.85))
+	t.set_color("font_color", "Label", Color(0.96, 0.95, 0.91, 1.0))
+	t.set_color("font_shadow_color", "Label", Color(0.0, 0.0, 0.0, 0.88))
 	t.set_constant("shadow_offset_x", "Label", 1)
 	t.set_constant("shadow_offset_y", "Label", 1)
 	t.set_font_size("font_size", "Label", 15)
 
-	t.set_color("font_color", "Button", Color("#ebe6da"))
-	t.set_color("font_focus_color", "Button", Color("#e6c878"))
-	t.set_color("font_hover_color", "Button", Color("#e6c878"))
+	t.set_color("font_color", "Button", Color(0.96, 0.95, 0.91, 1.0))
+	t.set_color("font_focus_color", "Button", Color("#f5d061"))
+	t.set_color("font_hover_color", "Button", Color("#f5d061"))
+	t.set_color("font_pressed_color", "Button", Color("#fff9e6"))
+	t.set_color("font_hover_pressed_color", "Button", Color("#fff9e6"))
+	t.set_color("font_disabled_color", "Button", Color(0.55, 0.54, 0.50, 0.85))
 	t.set_font_size("font_size", "Button", 15)
 
-	t.set_color("default_color", "RichTextLabel", Color("#f2efe6"))
-	t.set_color("font_shadow_color", "RichTextLabel", Color(0.0, 0.0, 0.0, 0.85))
+	t.set_color("default_color", "RichTextLabel", Color(0.96, 0.95, 0.91, 1.0))
+	t.set_color("font_shadow_color", "RichTextLabel", Color(0.0, 0.0, 0.0, 0.88))
 	t.set_font_size("normal_font_size", "RichTextLabel", 14)
 	t.set_font_size("bold_font_size", "RichTextLabel", 15)
 
-	var bar_bg: StyleBoxFlat = _make_panel_style(Color(0.04, 0.05, 0.07, 0.9), Color(0.5, 0.48, 0.42, 0.6), 1, 1)
+	var bar_bg: StyleBoxFlat = _make_panel_style(Color(0.04, 0.05, 0.07, 0.92), Color(0.55, 0.53, 0.47, 0.65), 1, 1)
 	var bar_fill: StyleBoxFlat = _make_panel_style(Color("#4ca86c"), Color("#7ce09c"), 0, 1)
 	t.set_stylebox("background", "ProgressBar", bar_bg)
 	t.set_stylebox("fill", "ProgressBar", bar_fill)
@@ -125,14 +130,17 @@ func _build_npc_scene() -> void:
 
 	var lbl: Label3D = Label3D.new()
 	lbl.name = "PromptLabel"
-	lbl.text = "[Enter] Falar"
+	lbl.text = "[Enter / Clique] Falar"
 	lbl.position = Vector3(0.0, 1.95, 0.0)
+	lbl.visible = false
 	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	lbl.font_size = 24
-	lbl.pixel_size = 0.01
-	lbl.modulate = Color("#e6c878")
+	lbl.pixel_size = 0.0085
+	lbl.modulate = Color("#f5d061")
 	lbl.outline_modulate = Color(0.04, 0.05, 0.08, 0.95)
 	lbl.outline_size = 6
+	lbl.no_depth_test = true
+	lbl.render_priority = 10
 	root.add_child(lbl)
 	lbl.owner = root
 
@@ -165,6 +173,7 @@ func _build_notification_popup(theme: Theme) -> void:
 	var dim: ColorRect = ColorRect.new()
 	dim.name = "Dimmer"
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	dim.color = Color(0.02, 0.03, 0.05, 0.45)
 	root.add_child(dim)
 	dim.owner = root
@@ -172,12 +181,14 @@ func _build_notification_popup(theme: Theme) -> void:
 	var cc: CenterContainer = CenterContainer.new()
 	cc.name = "CenterContainer"
 	cc.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(cc)
 	cc.owner = root
 
 	var panel: PanelContainer = PanelContainer.new()
 	panel.name = "Panel"
 	panel.custom_minimum_size = Vector2(480, 170)
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cc.add_child(panel)
 	panel.owner = root
 
@@ -220,8 +231,8 @@ func _build_notification_popup(theme: Theme) -> void:
 
 	var close_btn: Button = Button.new()
 	close_btn.name = "CloseButton"
-	close_btn.text = "Close"
-	close_btn.custom_minimum_size = Vector2(120, 34)
+	close_btn.text = "Fechar [Enter / Clique]"
+	close_btn.custom_minimum_size = Vector2(180, 34)
 	close_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	vbox.add_child(close_btn)
 	close_btn.owner = root
@@ -242,6 +253,7 @@ func _build_equipment_menu(theme: Theme) -> void:
 	var dim: ColorRect = ColorRect.new()
 	dim.name = "Backdrop"
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	dim.color = Color(0.02, 0.03, 0.05, 0.55)
 	root.add_child(dim)
 	dim.owner = root
@@ -378,9 +390,9 @@ func _build_equipment_menu(theme: Theme) -> void:
 
 	var footer: Label = Label.new()
 	footer.name = "FooterLabel"
-	footer.text = "[Setas] Navegar   |   [Enter] Equipar   |   [Esc / I] Fechar"
+	footer.text = "[Mouse / Setas] Navegar   |   [Clique Esq. / Enter] Equipar   |   [Clique Dir. / Esc / I] Fechar"
 	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	footer.add_theme_color_override("font_color", Color("#c8bfa8"))
+	footer.add_theme_color_override("font_color", Color(0.80, 0.78, 0.72, 1.0))
 	rvb.add_child(footer)
 	footer.owner = root
 

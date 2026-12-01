@@ -15,6 +15,7 @@ script = ExtResource("2_cvjko")
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
+mouse_filter = 2
 expand_mode = 1
 stretch_mode = 6
 
@@ -22,6 +23,7 @@ stretch_mode = 6
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
+mouse_filter = 2
 
 [node name="SidePanel" type="PanelContainer" parent="."]
 layout_mode = 0
@@ -80,6 +82,6 @@ offset_bottom = -10.0
 
 [node name="FooterLabel" type="Label" parent="FooterBar"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.784314, 0.74902, 0.658824, 1)
-text = "[Setas / Mouse] Selecionar Região   |   [Enter] Viagem Rápida   |   [Esc / M] Fechar Mapa-Múndi"
+theme_override_colors/font_color = Color(0.8, 0.78, 0.72, 1)
+text = "[Mouse / Setas] Selecionar Região   |   [Clique Esq. / Enter] Viagem Rápida   |   [Clique Dir. / Esc / M] Fechar"
 horizontal_alignment = 1

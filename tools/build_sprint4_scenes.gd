@@ -23,7 +23,7 @@ func _spawn_glb(parent: Node3D, owner_node: Node, path: String, node_name: Strin
 	inst.rotation_degrees = rot_deg
 	inst.scale = scale_vec
 	parent.add_child(inst)
-	_set_owner_recursive(inst, owner_node)
+	inst.owner = owner_node
 	return inst
 
 
@@ -82,10 +82,11 @@ func _make_prompt_label(txt: String, y: float = 1.65) -> Label3D:
 	lbl.name = "PromptLabel"
 	lbl.text = txt
 	lbl.position = Vector3(0.0, y, 0.0)
+	lbl.visible = false
 	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	lbl.font_size = 24
-	lbl.pixel_size = 0.01
-	lbl.modulate = Color("#e6c878")
+	lbl.pixel_size = 0.0085
+	lbl.modulate = Color("#f5d061")
 	lbl.outline_modulate = Color(0.04, 0.05, 0.08, 0.95)
 	lbl.outline_size = 6
 	lbl.no_depth_test = true
@@ -176,13 +177,13 @@ func _add_arena(parent: Node3D, owner_node: Node, arena_name: String, pos: Vecto
 	arena.owner = owner_node
 
 	var markers: Array[Array] = [
-		["HeroSlot0", Vector3(3.0, 0.0, -1.35) if is_boss_arena else Vector3(2.1, 0.0, -1.25)],
-		["HeroSlot1", Vector3(3.5, 0.0, -0.45) if is_boss_arena else Vector3(2.6, 0.0, -0.35)],
-		["HeroSlot2", Vector3(4.0, 0.0, 0.55) if is_boss_arena else Vector3(3.1, 0.0, 0.55)],
-		["HeroSlot3", Vector3(4.5, 0.0, 1.45) if is_boss_arena else Vector3(3.6, 0.0, 1.45)],
-		["EnemySlot0", Vector3(-2.2, 0.0, 0.0) if is_boss_arena else Vector3(-2.3, 0.0, -0.8)],
-		["EnemySlot1", Vector3(-2.7, 0.0, 0.85)],
-		["BattleCameraAnchor", Vector3(0.0, 4.8, 12.2) if is_boss_arena else Vector3(0.0, 4.1, 9.6)],
+		["HeroSlot0", Vector3(2.85, 0.0, -1.75) if is_boss_arena else Vector3(1.85, 0.0, -1.75)],
+		["HeroSlot1", Vector3(3.65, 0.0, -0.55) if is_boss_arena else Vector3(2.65, 0.0, -0.55)],
+		["HeroSlot2", Vector3(4.45, 0.0, 0.65) if is_boss_arena else Vector3(3.45, 0.0, 0.65)],
+		["HeroSlot3", Vector3(5.25, 0.0, 1.85) if is_boss_arena else Vector3(4.25, 0.0, 1.85)],
+		["EnemySlot0", Vector3(-2.35, 0.0, 0.0) if is_boss_arena else Vector3(-2.35, 0.0, -0.95)],
+		["EnemySlot1", Vector3(-2.85, 0.0, 0.95)],
+		["BattleCameraAnchor", Vector3(0.2, 4.9, 12.6) if is_boss_arena else Vector3(0.2, 4.3, 10.4)],
 	]
 	for pair: Array in markers:
 		if is_boss_arena and str(pair[0]) == "EnemySlot1":
@@ -202,6 +203,16 @@ func _add_arena(parent: Node3D, owner_node: Node, arena_name: String, pos: Vecto
 	akey.shadow_enabled = false
 	arena.add_child(akey)
 	akey.owner = owner_node
+
+	var enemy_fill: OmniLight3D = OmniLight3D.new()
+	enemy_fill.name = "ArenaEnemyFillLight"
+	enemy_fill.position = Vector3(-1.4, 2.3, 2.3)
+	enemy_fill.light_color = Color("#dceeff")
+	enemy_fill.light_energy = 1.55
+	enemy_fill.omni_range = 8.5
+	enemy_fill.shadow_enabled = false
+	arena.add_child(enemy_fill)
+	enemy_fill.owner = owner_node
 	return arena
 
 
@@ -446,16 +457,16 @@ func _build_magitek_ruins() -> void:
 	dp.position = Vector3(-7.15, 0.0, 15.2)
 	dp.set("target_scene", "res://scenes/world/OutskirtsRoad.tscn")
 	dp.set("target_spawn_id", "spawn_from_village")
-	dp.set("prompt_text", "[Enter] Sair para Estrada do Crepúsculo")
+	dp.set("prompt_text", "[Enter / Clique] Sair para Estrada do Crepúsculo")
 	inter.add_child(dp)
-	_set_owner_recursive(dp, root)
+	dp.owner = root
 	_add_omni(geo, root, "ExitMoonLight", Vector3(-6.8, 1.5, 15.2), Color("#7eb4ff"), 1.3, 4.5, false)
 
 	var tablet: Area3D = (load("res://scenes/dungeon/StoneTablet.tscn") as PackedScene).instantiate() as Area3D
 	tablet.name = "StoneTablet"
 	tablet.position = Vector3(2.4, 0.0, 13.6)
 	inter.add_child(tablet)
-	_set_owner_recursive(tablet, root)
+	tablet.owner = root
 
 	# 3 Levers (Order: West=1 -> East=2 -> Center=3)
 	var lev_w: Area3D = (load("res://scenes/dungeon/LeverSwitch.tscn") as PackedScene).instantiate() as Area3D
@@ -466,7 +477,7 @@ func _build_magitek_ruins() -> void:
 	lev_w.set("order_index", 1)
 	lev_w.set("conduit_paths", conduits_w)
 	inter.add_child(lev_w)
-	_set_owner_recursive(lev_w, root)
+	lev_w.owner = root
 
 	var lev_e: Area3D = (load("res://scenes/dungeon/LeverSwitch.tscn") as PackedScene).instantiate() as Area3D
 	lev_e.name = "LeverEast"
@@ -476,7 +487,7 @@ func _build_magitek_ruins() -> void:
 	lev_e.set("order_index", 2)
 	lev_e.set("conduit_paths", conduits_e)
 	inter.add_child(lev_e)
-	_set_owner_recursive(lev_e, root)
+	lev_e.owner = root
 
 	var lev_c: Area3D = (load("res://scenes/dungeon/LeverSwitch.tscn") as PackedScene).instantiate() as Area3D
 	lev_c.name = "LeverCenter"
@@ -486,7 +497,7 @@ func _build_magitek_ruins() -> void:
 	lev_c.set("order_index", 3)
 	lev_c.set("conduit_paths", conduits_c)
 	inter.add_child(lev_c)
-	_set_owner_recursive(lev_c, root)
+	lev_c.owner = root
 
 	# Legendary Chest using legendary_chest.glb + TreasureChest.gd
 	var l_chest: Area3D = Area3D.new()
@@ -518,14 +529,14 @@ func _build_magitek_ruins() -> void:
 	crystal.name = "HealingCrystal"
 	crystal.position = Vector3(0.0, 0.0, -9.2)
 	inter.add_child(crystal)
-	_set_owner_recursive(crystal, root)
+	crystal.owner = root
 
 	# Save Crystal beside Healing Crystal in Chamber 3
 	var save_crys_r: Area3D = (load("res://scenes/world/SaveCrystal.tscn") as PackedScene).instantiate() as Area3D
 	save_crys_r.name = "SaveCrystal"
 	save_crys_r.position = Vector3(2.8, 0.0, -9.2)
 	inter.add_child(save_crys_r)
-	_set_owner_recursive(save_crys_r, root)
+	save_crys_r.owner = root
 
 	# Boss Encounter Trigger on Reactor Dais
 	var boss_trig: Area3D = Area3D.new()
@@ -581,7 +592,7 @@ func _build_magitek_ruins() -> void:
 	player.name = "Player"
 	player.position = m_ent.position
 	root.add_child(player)
-	_set_owner_recursive(player, root)
+	player.owner = root
 
 	var p_fill: OmniLight3D = OmniLight3D.new()
 	p_fill.name = "PlayerFillLight"
@@ -608,6 +619,7 @@ func _build_magitek_ruins() -> void:
 
 	var ui_layer: CanvasLayer = CanvasLayer.new()
 	ui_layer.name = "UILayer"
+	ui_layer.layer = 1
 	root.add_child(ui_layer)
 	ui_layer.owner = root
 	for p: String in [
@@ -620,7 +632,7 @@ func _build_magitek_ruins() -> void:
 	]:
 		var ui_inst: Control = (load(p) as PackedScene).instantiate() as Control
 		ui_layer.add_child(ui_inst)
-		_set_owner_recursive(ui_inst, root)
+		ui_inst.owner = root
 
 	var packed: PackedScene = PackedScene.new()
 	packed.pack(root)

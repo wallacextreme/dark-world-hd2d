@@ -28,7 +28,7 @@ func _spawn_glb(parent: Node3D, owner_node: Node, path: String, node_name: Strin
 	inst.rotation_degrees = rot_deg
 	inst.scale = scale_vec
 	parent.add_child(inst)
-	_set_owner_recursive(inst, owner_node)
+	inst.owner = owner_node
 	return inst
 
 
@@ -86,12 +86,15 @@ func _make_prompt_label(txt: String, y: float = 1.65) -> Label3D:
 	lbl.name = "PromptLabel"
 	lbl.text = txt
 	lbl.position = Vector3(0.0, y, 0.0)
+	lbl.visible = false
 	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	lbl.font_size = 24
-	lbl.pixel_size = 0.01
-	lbl.modulate = Color("#e6c878")
+	lbl.pixel_size = 0.0085
+	lbl.modulate = Color("#f5d061")
 	lbl.outline_modulate = Color(0.04, 0.05, 0.08, 0.95)
 	lbl.outline_size = 6
+	lbl.no_depth_test = true
+	lbl.render_priority = 10
 	return lbl
 
 
@@ -136,9 +139,9 @@ func _build_treasure_chest() -> void:
 	var model: Node3D = (load("res://assets/models/interiors/treasure_chest.glb") as PackedScene).instantiate() as Node3D
 	model.name = "ChestModel"
 	root.add_child(model)
-	_set_owner_recursive(model, root)
+	model.owner = root
 
-	var lbl: Label3D = _make_prompt_label("[Enter] Abrir Baú", 1.35)
+	var lbl: Label3D = _make_prompt_label("[Enter / Clique] Abrir Baú", 1.35)
 	root.add_child(lbl)
 	lbl.owner = root
 
@@ -158,6 +161,7 @@ func _build_shop_menu(theme: Theme) -> void:
 	var dim: ColorRect = ColorRect.new()
 	dim.name = "Backdrop"
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	dim.color = Color(0.02, 0.03, 0.05, 0.58)
 	root.add_child(dim)
 	dim.owner = root
@@ -298,6 +302,7 @@ func _build_world_map(theme: Theme) -> void:
 	var canvas: TextureRect = TextureRect.new()
 	canvas.name = "MapCanvas"
 	canvas.set_anchors_preset(Control.PRESET_FULL_RECT)
+	canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	canvas.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	canvas.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	root.add_child(canvas)
@@ -306,6 +311,7 @@ func _build_world_map(theme: Theme) -> void:
 	var pins: Control = Control.new()
 	pins.name = "PinsLayer"
 	pins.set_anchors_preset(Control.PRESET_FULL_RECT)
+	pins.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	canvas.add_child(pins)
 	pins.owner = root
 
@@ -380,9 +386,10 @@ func _build_world_map(theme: Theme) -> void:
 
 	var fl: Label = Label.new()
 	fl.name = "FooterLabel"
-	fl.text = "[Setas / Mouse] Selecionar Região   |   [Enter] Viagem Rápida   |   [Esc / M] Fechar Mapa-Múndi"
+	fl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fl.text = "[Mouse / Setas] Selecionar Região   |   [Clique Esq. / Enter] Viagem Rápida   |   [Clique Dir. / Esc / M] Fechar"
 	fl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	fl.add_theme_color_override("font_color", Color("#c8bfa8"))
+	fl.add_theme_color_override("font_color", Color(0.80, 0.78, 0.72, 1.0))
 	footer_panel.add_child(fl)
 	fl.owner = root
 
@@ -542,7 +549,7 @@ func _make_interior_base(scene_name: String, w: float, d: float, wall_h: float, 
 	player.name = "Player"
 	player.position = m_door.position
 	root.add_child(player)
-	_set_owner_recursive(player, root)
+	player.owner = root
 
 	var p_fill: OmniLight3D = OmniLight3D.new()
 	p_fill.name = "PlayerFillLight"
@@ -572,6 +579,7 @@ func _make_interior_base(scene_name: String, w: float, d: float, wall_h: float, 
 
 	var ui_layer: CanvasLayer = CanvasLayer.new()
 	ui_layer.name = "UILayer"
+	ui_layer.layer = 1
 	root.add_child(ui_layer)
 	ui_layer.owner = root
 	for p: String in [
@@ -583,7 +591,7 @@ func _make_interior_base(scene_name: String, w: float, d: float, wall_h: float, 
 	]:
 		var ui_inst: Control = (load(p) as PackedScene).instantiate() as Control
 		ui_layer.add_child(ui_inst)
-		_set_owner_recursive(ui_inst, root)
+		ui_inst.owner = root
 
 	return {"root": root, "geo": geo, "npcs": npcs, "inter": inter}
 
@@ -650,7 +658,7 @@ func _add_door_portal(parent: Node3D, owner_node: Node, node_name: String, pos: 
 	dp.set("target_spawn_id", target_spawn)
 	dp.set("prompt_text", prompt)
 	parent.add_child(dp)
-	_set_owner_recursive(dp, owner_node)
+	dp.owner = owner_node
 
 
 func _add_exit_door(geo: Node3D, inter: Node3D, owner_node: Node, pos: Vector3, rot_y: float, target_spawn: String) -> void:
@@ -661,17 +669,12 @@ func _add_exit_door(geo: Node3D, inter: Node3D, owner_node: Node, pos: Vector3, 
 	dp.position = pos + inward * 0.35
 	dp.set("target_scene", "res://scenes/world/MainWorld.tscn")
 	dp.set("target_spawn_id", target_spawn)
-	dp.set("prompt_text", "[Enter] Sair para Valenfort")
+	dp.set("prompt_text", "[Enter / Clique] Sair para Valenfort")
 	dp.set("trigger_on_walk", true)
 	dp.set("entry_grace_time", 0.9)
 	dp.set("walk_exit_radius", 0.85)
-	var lbl: Label3D = dp.get_node_or_null("PromptLabel") as Label3D
-	if lbl != null:
-		lbl.position.y = 1.85
-		lbl.no_depth_test = true
-		lbl.render_priority = 10
 	inter.add_child(dp)
-	_set_owner_recursive(dp, owner_node)
+	dp.owner = owner_node
 
 	var moon: OmniLight3D = OmniLight3D.new()
 	moon.name = "ExitMoonLight"
@@ -694,7 +697,7 @@ func _add_chest(parent: Node3D, owner_node: Node, node_name: String, pos: Vector
 	ch.set("item_id", item_id)
 	ch.set("gold_reward", gold)
 	parent.add_child(ch)
-	_set_owner_recursive(ch, owner_node)
+	ch.owner = owner_node
 
 
 func _build_interior_inn() -> void:
@@ -755,7 +758,7 @@ func _build_interior_inn() -> void:
 	clara.set("interaction_type", "inn")
 	clara.set("inn_cost", 30)
 	npcs.add_child(clara)
-	_set_owner_recursive(clara, root)
+	clara.owner = root
 
 	_add_chest(inter, root, "Chest_Inn", Vector3(4.35, 0.0, -2.05), -90.0, "inn_chest_capa", "valenfort_village", "capa_bruma", 0)
 
@@ -819,7 +822,7 @@ func _build_interior_blacksmith() -> void:
 	var stock: Array[String] = ["lanca_tempestuosa", "espada_longa_magitek", "couraca_imperial", "amuleto_brasa"]
 	borin.set("shop_item_ids", stock)
 	npcs.add_child(borin)
-	_set_owner_recursive(borin, root)
+	borin.owner = root
 
 	var packed: PackedScene = PackedScene.new()
 	packed.pack(root)
@@ -890,7 +893,7 @@ func _build_interior_library() -> void:
 	orin.set("dialogue_text", "Nos pergaminhos antigos: acertar uma fraqueza elemental (Fogo, Gelo ou Raio) reduz o escudo inimigo. Ao zerar os escudos, o BREAK causa 2x de dano!")
 	orin.set("sprite_key", "npc_villager")
 	npcs.add_child(orin)
-	_set_owner_recursive(orin, root)
+	orin.owner = root
 
 	_add_chest(inter, root, "Chest_Library", Vector3(4.3, 0.0, 1.35), -90.0, "library_chest_broche", "valenfort_village", "broche_guardiao", 0)
 
@@ -1027,13 +1030,13 @@ func _build_outskirts_road() -> void:
 	root.add_child(arena)
 	arena.owner = root
 	var arena_markers: Array[Array] = [
-		["HeroSlot0", Vector3(2.1, 0.0, -1.25)],
-		["HeroSlot1", Vector3(2.6, 0.0, -0.35)],
-		["HeroSlot2", Vector3(3.1, 0.0, 0.55)],
-		["HeroSlot3", Vector3(3.6, 0.0, 1.45)],
-		["EnemySlot0", Vector3(-2.3, 0.0, -0.8)],
-		["EnemySlot1", Vector3(-2.7, 0.0, 0.85)],
-		["BattleCameraAnchor", Vector3(0.0, 4.1, 9.6)],
+		["HeroSlot0", Vector3(1.85, 0.0, -1.75)],
+		["HeroSlot1", Vector3(2.65, 0.0, -0.55)],
+		["HeroSlot2", Vector3(3.45, 0.0, 0.65)],
+		["HeroSlot3", Vector3(4.25, 0.0, 1.85)],
+		["EnemySlot0", Vector3(-2.35, 0.0, -0.95)],
+		["EnemySlot1", Vector3(-2.85, 0.0, 0.95)],
+		["BattleCameraAnchor", Vector3(0.2, 4.3, 10.4)],
 	]
 	for pair: Array in arena_markers:
 		var mk: Marker3D = Marker3D.new()
@@ -1050,6 +1053,16 @@ func _build_outskirts_road() -> void:
 	arena.add_child(akey)
 	akey.owner = root
 
+	var enemy_fill: OmniLight3D = OmniLight3D.new()
+	enemy_fill.name = "ArenaEnemyFillLight"
+	enemy_fill.position = Vector3(-1.4, 2.2, 2.2)
+	enemy_fill.light_color = Color("#dce8ff")
+	enemy_fill.light_energy = 1.55
+	enemy_fill.omni_range = 8.0
+	enemy_fill.shadow_enabled = false
+	arena.add_child(enemy_fill)
+	enemy_fill.owner = root
+
 	var bm: Node = Node.new()
 	bm.name = "BattleManager"
 	bm.set_script(load("res://scenes/battle/BattleManager.gd"))
@@ -1060,7 +1073,7 @@ func _build_outskirts_road() -> void:
 	player.name = "Player"
 	player.position = m_vil.position
 	root.add_child(player)
-	_set_owner_recursive(player, root)
+	player.owner = root
 
 	var p_fill: OmniLight3D = OmniLight3D.new()
 	p_fill.name = "PlayerFillLight"
@@ -1081,6 +1094,7 @@ func _build_outskirts_road() -> void:
 
 	var ui_layer: CanvasLayer = CanvasLayer.new()
 	ui_layer.name = "UILayer"
+	ui_layer.layer = 1
 	root.add_child(ui_layer)
 	ui_layer.owner = root
 	for p: String in [
@@ -1093,7 +1107,7 @@ func _build_outskirts_road() -> void:
 	]:
 		var ui_inst: Control = (load(p) as PackedScene).instantiate() as Control
 		ui_layer.add_child(ui_inst)
-		_set_owner_recursive(ui_inst, root)
+		ui_inst.owner = root
 
 	var packed: PackedScene = PackedScene.new()
 	packed.pack(root)
