@@ -1,0 +1,85 @@
+# TERRO: THE SCAR OF THE WORLD — ARQUITETURA TÉCNICA
+
+**Versão de Arquitetura:** Etapa 1 (`scripts/terro/`)  
+**Motor Alvo:** Godot `4.4.1` Forward+ (`--rendering-driver d3d12` na Intel UHD Graphics 630)  
+**Regra de Ouro:** Expansão 100% aditiva e nativa ao **Dark World HD-2D**, sem alterar ou duplicar os sistemas base de combate, mundo ou persistência existentes.
+
+---
+
+## 1. Estrutura de Arquivos (Etapa 1 e Roadmap)
+
+```text
+scripts/terro/
+├── TerroTypes.gd          # Enums (Structure, RoomKind, ObjectiveKind, EventKind, EnemyModifier, Direction) & matemática 1..150
+├── TerroRegionData.gd     # Resource tipado de região (identidade visual, kit 3D, áudio, inimigos, perigos/bênçãos, chefe)
+├── TerroSeed.gd           # Derivação determinística isolada (mix split-62bit sem uso do RNG global)
+├── TerroCatalog.gd        # Registro completo das 30 regiões (15 Fosso + 15 Torre), 300 andares e compatibilidade de objetivos
+├── TerroFloorData.gd      # Contrato do grafo de salas, validação BFS com chave-antes-tranca e serialização JSON
+└── TerroProgressState.gd  # Estado persistente independente para Fosso e Torre (recordes, checkpoints, expedição ativa)
+
+docs/
+├── TERRO_AUDIT.md         # Auditoria completa da Fase Zero + Baseline QA (10 gates)
+├── TERRO_ARCHITECTURE.md  # Este documento
+├── TERRO_PROGRESS.md      # Checklist vivo de execução por sessão (máx. 2 etapas/sessão)
+└── TERRO_ROLLBACK.md      # Procedimentos de restauração por etapa + backup externo
+
+tools/
+└── terro_qa_gate1.gd      # Suíte headless automatizada de validação da Etapa 1
+```
+
+---
+
+## 2. Fórmulas Centrais de Progressão (300 Níveis)
+
+- **Estruturas independentes:** `TerroTypes.Structure.FOSSO` e `TerroTypes.Structure.TORRE`
+- **Intervalo válido:** `1 .. 150` por estrutura (`300` IDs exclusivos: `fosso_001`..`fosso_150`, `torre_001`..`torre_150`)
+- **Região:** `floori((floor_num - 1) / 10) + 1` (`1 .. 15`)
+- **Nível interno na região:** `((floor_num - 1) % 10) + 1` (`1 .. 10`)
+- **Chefe regional:** `floor_num % 10 == 0` (`30` chefes únicos: `terro_boss_fosso_r01`..`terro_boss_torre_r15`)
+- **Chefes supremos:** `floor_num == 150` (*Malakor, Soberano do Abismo* e *Aurelion, Guardião do Ápice*)
+- **Checkpoints:** `floor_num % 5 == 0` (5, 10, 15, ..., 150)
+
+---
+
+## 3. Kits Modulares 3D (Blender 5.3 + Pipeline HD-2D)
+
+Para manter estética Triple-A HD-2D sem gargalo de memória/draw calls na **Intel UHD 630**:
+
+### O Fosso (5 Kits Modulares + Variações por Região)
+1. `fosso_kit_cavern` — Cavernas do Limiar (R1), Veias de Cristal (R8)
+2. `fosso_kit_fungal` — Bosque Fúngico (R2), Floresta Subterrânea (R6)
+3. `fosso_kit_forge` — Minas de Ferro Negro (R3), Cidade Anã Sepultada (R5), Mar de Cinzas (R7), Forja Sepulcral (R11)
+4. `fosso_kit_crypt` — Catacumbas Afogadas (R4), Necrópole dos Reis (R9), Ossuário dos Titãs (R12)
+5. `fosso_kit_abyss` — Abismo Corrompido (R10), Labirinto Vivo (R13), Coração da Cicatriz (R14), Trono do Abismo (R15)
+
+### A Torre (5 Kits Modulares + Variações por Região)
+1. `torre_kit_marble` — Portão de Bronze (R1), Salões de Mármore (R2)
+2. `torre_kit_library` — Biblioteca Suspensa (R3), Observatório das Nuvens (R7), Espelho Arcano (R10), Laboratório dos Arcanistas (R11)
+3. `torre_kit_clockwork` — Arsenal Astral (R5), Relógios Celestes (R6), Salões do Tempo (R13)
+4. `torre_kit_skybridge` — Jardins Celestes (R4), Pontes do Vento (R8), Jardim Invertido (R12)
+5. `torre_kit_celestial` — Catedral de Luz (R9), Coroa Celestial (R14), Ápice Eterno (R15)
+
+---
+
+## 4. Contrato de UI & Pós-Processamento (`HD2DPostGradeLayer`)
+
+`SceneTransition.gd` mantém `_post_grade_layer` estritamente em `CanvasLayer.layer = 0`. Portanto, **toda nova UI de Terro** (HUD de expedição, painel do Santuário, seletor de bênçãos da Torre, checkpoint e resumo de andar) deve ser montada em `CanvasLayer` com `layer >= 10` (`14` para HUD contínuo, `50` para menus modais) utilizando `res://ui/hd2d_theme.tres`.
+
+---
+
+## 5. Estratégia de Seeds & Validação de Grafo (`TerroSeed` + `TerroFloorData`)
+
+- `TerroSeed.derive_floor_seed(master_seed, expedition_id, structure, region_idx, floor_num, attempt)` produz seeds determinísticas de 62 bits positivos com mixer próprio, **sem tocar** no estado global de `randi()`/`seed()`.
+- `TerroFloorData.validate_graph()` executa BFS a partir de `entrance_room_id` coletando `unlock_keys` presentes em salas já alcançadas antes de liberar arestas `locked = true`, impedindo geração de chaves atrás de suas próprias portas ou saídas/objetivos/baús inalcançáveis.
+
+---
+
+## 6. Roadmap de Integração (Etapas 2–10)
+
+- **Etapa 2:** `TerroSanctuary.tscn` (Hub 3D + portais Fosso/Torre + NPCs + Cristal + Painel Status + `WorldMap.gd`).
+- **Etapa 3:** `TerroGenerator.gd` + módulos 3D com conectores compatíveis + `Scene` instanciador + fallback determinístico.
+- **Etapas 4 & 5:** Slices verticais jogáveis completos de Fosso R1 (níveis 1–10 + Guardião) e Torre R1 (níveis 1–10 + Bênçãos + Guardião).
+- **Etapa 6:** API aditiva `BattleManager.start_terro_encounter()` + `TerroDifficulty.gd` (sempre `duplicate(true)` nos `EnemyData`) + retorno ao andar.
+- **Etapa 7:** Expansão dos 300 andares, 30 chefes regionais + 2 supremos e equipamentos exclusivos.
+- **Etapa 8:** `SaveManager.gd` migração explícita `v1 -> v2`, gravação atômica, backups e retomada de expedição.
+- **Etapas 9 & 10:** Polimento HD-2D, áudio por bioma, presets Ultra/Leve na Intel UHD 630, QA completo e nova exportação `.exe`.
