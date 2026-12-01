@@ -1,0 +1,37 @@
+extends Node
+
+
+func _ready() -> void:
+	var target: String = "all"
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--build="):
+			target = arg.replace("--build=", "")
+
+	if target == "stage3" or target == "all":
+		var b3: Variant = load("res://tools/build_stage3_scenes.gd").new()
+		b3.call("run")
+	if target == "stage4" or target == "all_4":
+		var b4: Variant = load("res://tools/build_stage4_scenes.gd").new()
+		b4.call("run")
+	if target == "sprint3":
+		var bs3: Variant = load("res://tools/build_sprint3_scenes.gd").new()
+		bs3.call("run")
+	if target == "sprint4":
+		var b4s: Variant = load("res://tools/build_stage4_scenes.gd").new()
+		b4s.call("run")
+		var bs4: Variant = load("res://tools/build_sprint4_scenes.gd").new()
+		bs4.call("run")
+	if target == "ruins":
+		var bs4_only: Variant = load("res://tools/build_sprint4_scenes.gd").new()
+		bs4_only.call("run")
+	if target == "sprint6":
+		var bs6: Variant = load("res://tools/build_sprint6_scenes.gd").new()
+		bs6.call("run")
+	if target == "colosseum":
+		var bc: Variant = load("res://tools/build_colosseum_scene.gd").new()
+		bc.call("run")
+	if target == "main_world" or target == "all" or target == "all_4" or target == "sprint3":
+		var bw: Variant = load("res://tools/build_main_world.gd").new()
+		bw.call("run")
+
+	get_tree().quit(0)
