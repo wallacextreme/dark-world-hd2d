@@ -366,37 +366,46 @@ func _on_event_resolved(ev_id: String, _kind: int, reward_text: String) -> void:
 
 
 func _on_encounter_triggered(node: TerroEnemyNode) -> void:
-	if battle_manager == null or node == null:
+	if battle_manager == null or node == null or active_floor_data == null:
 		return
 	_pending_encounter_node = node
 	_pending_encounter_id = node.encounter_id
 	_pending_is_boss = node.is_boss
 
-	var enemy_list: Array[EnemyData] = []
-	for eid: String in node.enemy_ids:
-		var path: String = "res://resources/enemies/%s.tres" % eid
-		if ResourceLoader.exists(path):
-			var tmpl: EnemyData = load(path) as EnemyData
-			if tmpl != null:
-				enemy_list.append(tmpl.duplicate(true) as EnemyData)
-
+	var enc_seed: int = TerroSeed.derive_sub_seed(active_floor_data.floor_seed, node.encounter_id)
+	var enemy_list: Array[EnemyData] = TerroDifficulty.build_encounter_group(
+		active_floor_data.structure,
+		active_floor_data.floor_num,
+		enc_seed,
+		node.enemy_ids,
+		node.is_boss
+	)
 	if enemy_list.is_empty():
-		var fallback_path: String = "res://resources/enemies/soldado_imperial.tres"
-		if ResourceLoader.exists(fallback_path):
-			enemy_list.append((load(fallback_path) as EnemyData).duplicate(true) as EnemyData)
+		_pending_encounter_node = null
+		_pending_encounter_id = ""
+		_pending_is_boss = false
+		return
 
-	if _pending_is_boss and not enemy_list.is_empty():
-		battle_manager.start_boss_battle(enemy_list[0])
-	elif not enemy_list.is_empty():
-		battle_manager.encounter_formations = [enemy_list]
-		battle_manager.start_battle()
+	var exp_dict: Dictionary = _get_active_expedition()
+	var ctx: Dictionary = {
+		"encounter_id": node.encounter_id,
+		"floor_num": active_floor_data.floor_num,
+		"structure": int(active_floor_data.structure),
+		"region_id": active_floor_data.region_id,
+		"is_boss": node.is_boss,
+		"active_blessings": (exp_dict.get("active_blessings", []) as Array).duplicate(true),
+	}
+	battle_manager.start_terro_encounter(enemy_list, ctx)
 
 
 func _on_battle_finished(victory: bool) -> void:
+	var had_pending: bool = _pending_encounter_node != null or not _pending_encounter_id.is_empty()
 	if not victory or active_floor_data == null:
 		_pending_encounter_node = null
 		_pending_encounter_id = ""
 		_pending_is_boss = false
+		if not victory and had_pending and not _transitioning:
+			_on_retreat_requested()
 		return
 
 	var exp_dict: Dictionary = _get_active_expedition()

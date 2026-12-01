@@ -32,6 +32,11 @@ var _active_boss: CombatantNode = null
 var _boss_turn_counter: int = 0
 var _is_arena_battle: bool = false
 var _active_arena_tier: Dictionary = {}
+var _is_terro_battle: bool = false
+var _terro_context: Dictionary = {}
+var _terro_blessings: Dictionary = {"atk_mult": 1.0, "mag_mult": 1.0, "def_mult": 1.0, "extra_shield_break": 0}
+var _terro_retry_templates: Array[EnemyData] = []
+var _current_attacking_enemy: CombatantNode = null
 
 
 func _ready() -> void:
@@ -100,6 +105,10 @@ func start_battle() -> void:
 	_is_boss_battle = false
 	_is_arena_battle = false
 	_active_arena_tier = {}
+	_is_terro_battle = false
+	_terro_context = {}
+	_terro_blessings = {"atk_mult": 1.0, "mag_mult": 1.0, "def_mult": 1.0, "extra_shield_break": 0}
+	_terro_retry_templates.clear()
 	_arena = target_arena
 	_active_boss = null
 	_boss_turn_counter = 0
@@ -126,6 +135,10 @@ func start_boss_battle(custom_boss: EnemyData = null) -> void:
 	_is_boss_battle = true
 	_is_arena_battle = false
 	_active_arena_tier = {}
+	_is_terro_battle = false
+	_terro_context = {}
+	_terro_blessings = {"atk_mult": 1.0, "mag_mult": 1.0, "def_mult": 1.0, "extra_shield_break": 0}
+	_terro_retry_templates.clear()
 	_arena = target_arena
 	_boss_turn_counter = 0
 	AudioManager.play_sfx("boss_roar")
@@ -142,6 +155,7 @@ func start_arena_match(tier_data: Dictionary) -> void:
 	_is_boss_battle = true
 	_is_arena_battle = true
 	_active_arena_tier = tier_data
+	_reset_terro_state()
 	_arena = target_arena
 	_boss_turn_counter = 0
 	AudioManager.play_sfx("arena_horn")
@@ -159,6 +173,65 @@ func start_arena_match(tier_data: Dictionary) -> void:
 		return
 	EventBus.arena_match_started.emit(str(tier_data.get("tier_id", "")))
 	await _begin_battle_sequence(e_list, 36.0)
+
+
+func start_terro_encounter(enemy_list: Array[EnemyData], context: Dictionary = {}) -> void:
+	var target_arena: Node3D = _normal_arena if _normal_arena != null else _arena
+	if _battle_active or target_arena == null or enemy_list.is_empty():
+		return
+	_is_terro_battle = true
+	_is_arena_battle = false
+	_active_arena_tier = {}
+	_is_boss_battle = bool(context.get("is_boss", false))
+	_terro_context = context.duplicate(true)
+	_terro_blessings = TerroDifficulty.compute_blessing_bonuses(context.get("active_blessings", []) as Array)
+	_terro_retry_templates.clear()
+	var runtime_list: Array[EnemyData] = []
+	for ed: EnemyData in enemy_list:
+		if ed == null:
+			continue
+		var copy_a: EnemyData = ed.duplicate(true) as EnemyData
+		var copy_b: EnemyData = ed.duplicate(true) as EnemyData
+		if ed.has_meta("terro_modifiers"):
+			copy_a.set_meta("terro_modifiers", ed.get_meta("terro_modifiers"))
+			copy_b.set_meta("terro_modifiers", ed.get_meta("terro_modifiers"))
+		_terro_retry_templates.append(copy_a)
+		runtime_list.append(copy_b)
+	if runtime_list.is_empty():
+		_reset_terro_state()
+		return
+	_arena = target_arena
+	_boss_turn_counter = 0
+	var fov: float = 36.0 if _is_boss_battle else 33.0
+	await _begin_battle_sequence(runtime_list, fov)
+	if _is_boss_battle and _hud != null and _active_boss != null:
+		_hud.show_phase_banner(_active_boss.combatant_name.to_upper(), Color("#ffd870"))
+
+
+func _reset_terro_state() -> void:
+	_is_terro_battle = false
+	_terro_context = {}
+	_terro_blessings = {"atk_mult": 1.0, "mag_mult": 1.0, "def_mult": 1.0, "extra_shield_break": 0}
+	_terro_retry_templates.clear()
+	_current_attacking_enemy = null
+
+
+func _get_enemy_modifiers(enemy: CombatantNode) -> Array[int]:
+	var out: Array[int] = []
+	if enemy == null or enemy.enemy_data == null or not enemy.enemy_data.has_meta("terro_modifiers"):
+		return out
+	var raw_var: Variant = enemy.enemy_data.get_meta("terro_modifiers", [])
+	if raw_var is Array:
+		for m: Variant in (raw_var as Array):
+			out.append(int(m))
+	return out
+
+
+func _hero_effective_defense(target: CombatantNode) -> float:
+	var def_val: float = float(target.get_defense())
+	if _is_terro_battle:
+		def_val *= float(_terro_blessings.get("def_mult", 1.0))
+	return def_val
 
 
 func _begin_battle_sequence(enemy_list: Array[EnemyData], target_fov: float) -> void:
@@ -589,14 +662,24 @@ func _perform_defend(hero: CombatantNode) -> void:
 
 
 func _perform_enemy_attack(enemy: CombatantNode) -> void:
+	if _is_terro_battle and enemy != null and not enemy.is_dead:
+		var mods: Array[int] = _get_enemy_modifiers(enemy)
+		if mods.has(TerroTypes.EnemyModifier.REGENERATIVE) and enemy.current_hp < enemy.max_hp and not enemy.is_broken:
+			var regen: int = maxi(2, int(round(float(enemy.max_hp) * 0.05)))
+			enemy.current_hp = mini(enemy.max_hp, enemy.current_hp + regen)
+			_spawn_floating_number(regen, enemy.get_head_world_pos(), false, true, false)
+
+	_current_attacking_enemy = enemy
 	if enemy.is_boss:
 		await _perform_boss_turn(enemy)
+		_current_attacking_enemy = null
 		return
 
 	var eid: String = enemy.enemy_data.id if enemy.enemy_data != null else ""
 	if eid == "mago_sombrio":
 		var m_target: CombatantNode = _random_alive_hero()
 		if m_target == null:
+			_current_attacking_enemy = null
 			return
 		enemy.play_anim("cast")
 		if randi() % 2 == 0:
@@ -605,6 +688,7 @@ func _perform_enemy_attack(enemy: CombatantNode) -> void:
 			await SpellVFX.play_ice(_arena, m_target.get_center_world_pos())
 		await _apply_enemy_damage_to_hero(float(enemy.get_magic()) * 1.15, m_target, Color(1.0, 0.45, 0.25))
 		enemy.play_anim("idle")
+		_current_attacking_enemy = null
 		return
 
 	if eid == "espectro_eter":
@@ -619,10 +703,12 @@ func _perform_enemy_attack(enemy: CombatantNode) -> void:
 			GameManager.set_hero_mp(h.hero_data, h.current_mp)
 			await _apply_enemy_damage_to_hero(float(enemy.get_magic()) * 0.78, h, Color(0.45, 0.88, 1.0))
 		enemy.play_anim("idle")
+		_current_attacking_enemy = null
 		return
 
 	var target: CombatantNode = _random_alive_hero()
 	if target == null:
+		_current_attacking_enemy = null
 		return
 	await enemy.play_telegraph_flash(0.25)
 	enemy.play_anim("attack")
@@ -630,12 +716,24 @@ func _perform_enemy_attack(enemy: CombatantNode) -> void:
 	await _apply_enemy_damage_to_hero(float(enemy.get_attack()) * 1.15, target, Color(1.0, 0.25, 0.25))
 	await enemy.return_home()
 	enemy.play_anim("idle")
+	_current_attacking_enemy = null
 
 
 func _apply_enemy_damage_to_hero(raw_power: float, target: CombatantNode, flash_col: Color) -> void:
-	var raw: float = raw_power - float(target.get_defense()) * 0.5
+	var raw: float = raw_power - _hero_effective_defense(target) * 0.5
 	var mult_def: float = 0.5 if target.is_defending else 1.0
 	var dmg: int = maxi(1, int(raw * mult_def * randf_range(0.92, 1.08)))
+	if _is_terro_battle and _current_attacking_enemy != null:
+		var mods: Array[int] = _get_enemy_modifiers(_current_attacking_enemy)
+		if mods.has(TerroTypes.EnemyModifier.FRENZIED):
+			dmg = int(ceil(float(dmg) * 1.15))
+		if mods.has(TerroTypes.EnemyModifier.VAMPIRIC) and not _current_attacking_enemy.is_dead:
+			var leech: int = maxi(2, int(round(float(dmg) * 0.25)))
+			_current_attacking_enemy.current_hp = mini(_current_attacking_enemy.max_hp, _current_attacking_enemy.current_hp + leech)
+			_spawn_floating_number(leech, _current_attacking_enemy.get_head_world_pos(), false, true, false)
+		if mods.has(TerroTypes.EnemyModifier.CURSED) and target.current_mp > 0:
+			target.current_mp = maxi(0, target.current_mp - 2)
+			GameManager.set_hero_mp(target.hero_data, target.current_mp)
 	target.current_hp = maxi(0, target.current_hp - dmg)
 	GameManager.set_hero_hp(target.hero_data, target.current_hp)
 	AudioManager.play_sfx("hit_normal")
@@ -661,7 +759,7 @@ func _perform_boss_turn(boss: CombatantNode) -> void:
 		for h: CombatantNode in heroes:
 			if h.is_dead:
 				continue
-			var raw_aoe: float = float(boss.get_magic()) * 1.75 - float(h.get_defense()) * 0.45
+			var raw_aoe: float = float(boss.get_magic()) * 1.75 - _hero_effective_defense(h) * 0.45
 			var mult_def: float = 0.5 if h.is_defending else 1.0
 			var dmg_aoe: int = maxi(8, int(raw_aoe * mult_def * randf_range(0.95, 1.05)))
 			h.current_hp = maxi(0, h.current_hp - dmg_aoe)
@@ -694,7 +792,7 @@ func _perform_boss_turn(boss: CombatantNode) -> void:
 		await boss.play_telegraph_flash(0.25)
 		boss.play_anim("attack")
 		await boss.lunge_toward(target.global_position, 1.0)
-		var raw: float = float(boss.get_attack()) * 1.25 - float(target.get_defense()) * 0.5
+		var raw: float = float(boss.get_attack()) * 1.25 - _hero_effective_defense(target) * 0.5
 		var mult_def: float = 0.5 if target.is_defending else 1.0
 		var dmg: int = maxi(4, int(raw * mult_def * randf_range(0.92, 1.08)))
 		target.current_hp = maxi(0, target.current_hp - dmg)
@@ -719,7 +817,7 @@ func _perform_boss_turn(boss: CombatantNode) -> void:
 		for h: CombatantNode in heroes:
 			if h.is_dead:
 				continue
-			var raw_p: float = float(boss.get_magic()) * 0.92 - float(h.get_defense()) * 0.4
+			var raw_p: float = float(boss.get_magic()) * 0.92 - _hero_effective_defense(h) * 0.4
 			var mult_def: float = 0.5 if h.is_defending else 1.0
 			var dmg_p: int = maxi(4, int(raw_p * mult_def * randf_range(0.92, 1.08)))
 			h.current_hp = maxi(0, h.current_hp - dmg_p)
@@ -746,16 +844,25 @@ func _apply_damage_to_enemy(
 	var mult_fraqueza: float = 1.4 if is_weak else 1.0
 	var mult_break: float = 2.0 if enemy.is_broken else 1.0
 
+	var stat_effective: float = atk_or_mag
+	var shield_break_step: int = 1
+	if _is_terro_battle:
+		if elem == EquipmentData.Element.PHYSICAL:
+			stat_effective *= float(_terro_blessings.get("atk_mult", 1.0))
+		else:
+			stat_effective *= float(_terro_blessings.get("mag_mult", 1.0))
+		shield_break_step += int(_terro_blessings.get("extra_shield_break", 0))
+
 	var dmg: int = maxi(
 		1,
-		int((atk_or_mag * mult_skill - float(enemy.get_defense()) * 0.5) * mult_fraqueza * mult_break * randf_range(0.92, 1.08))
+		int((stat_effective * mult_skill - float(enemy.get_defense()) * 0.5) * mult_fraqueza * mult_break * randf_range(0.92, 1.08))
 	)
 	enemy.current_hp = maxi(0, enemy.current_hp - dmg)
 
 	var triggered_break: bool = false
 	var interrupted_charge: bool = false
 	if is_weak and not enemy.is_broken and enemy.shields > 0:
-		enemy.shields = maxi(0, enemy.shields - 1)
+		enemy.shields = maxi(0, enemy.shields - shield_break_step)
 		SpellVFX.play_weakness_sparks(_arena, enemy.get_center_world_pos())
 		if enemy.shields == 0:
 			triggered_break = true
@@ -980,7 +1087,7 @@ func _handle_defeat() -> void:
 	Engine.time_scale = 1.0
 	GameManager.set_state(GameManager.GameState.DEFEAT)
 	if _hud != null:
-		_hud.show_defeat_overlay(_is_arena_battle)
+		_hud.show_defeat_overlay(_is_arena_battle or _is_terro_battle)
 
 
 func _on_retry_requested() -> void:
@@ -988,8 +1095,19 @@ func _on_retry_requested() -> void:
 	_clear_combatants()
 	var was_boss: bool = _is_boss_battle
 	var was_arena: bool = _is_arena_battle
+	var was_terro: bool = _is_terro_battle
 	_battle_active = false
-	if was_arena and not _active_arena_tier.is_empty():
+	if was_terro and not _terro_retry_templates.is_empty():
+		if _world != null and _world.has_method("set_boss_overload_lighting"):
+			_world.call("set_boss_overload_lighting", false)
+		var retry_list: Array[EnemyData] = []
+		for tmpl: EnemyData in _terro_retry_templates:
+			var cp: EnemyData = tmpl.duplicate(true) as EnemyData
+			if tmpl.has_meta("terro_modifiers"):
+				cp.set_meta("terro_modifiers", tmpl.get_meta("terro_modifiers"))
+			retry_list.append(cp)
+		start_terro_encounter(retry_list, _terro_context)
+	elif was_arena and not _active_arena_tier.is_empty():
 		if _world != null and _world.has_method("set_boss_overload_lighting"):
 			_world.call("set_boss_overload_lighting", false)
 		start_arena_match(_active_arena_tier)
@@ -1005,6 +1123,7 @@ func _on_lobby_requested() -> void:
 	GameManager.restore_party_full()
 	_is_arena_battle = false
 	_active_arena_tier = {}
+	_reset_terro_state()
 	if _world != null and _world.has_method("set_boss_overload_lighting"):
 		_world.call("set_boss_overload_lighting", false)
 	await finish_battle_return(false)
@@ -1012,6 +1131,7 @@ func _on_lobby_requested() -> void:
 
 func finish_battle_return(victory: bool) -> void:
 	Engine.time_scale = 1.0
+	_reset_terro_state()
 	if _hud != null:
 		_hud.end_battle_ui()
 	_clear_combatants()
