@@ -24,11 +24,17 @@ scenes/terro/
 ├── TerroStatusObelisk.gd       # Obelisco de consulta global das 30 regiões e recordes
 ├── TerroRoomModule.gd          # Módulo 3D reutilizável (piso PBR, colisão, cutaway Sul 0.44m, portas/arcos simétricos, selos)
 ├── TerroExitPortal.gd          # Portal de avanço ao próximo andar / retorno ao Santuário
+├── TerroMechanism.gd           # Alavancas / cristais que destravam selos da saída (Etapa 4/5)
+├── TerroChest.gd               # Baús padrão e secretos com persistência por expedição
+├── TerroHazardZone.gd          # Perigos telegrafados (Pressão do Abismo no Fosso)
+├── TerroEventNode.gd           # Eventos procedurais (Altar de Bênçãos, Mercador Perdido, Aventureiro Ferido, Inscrições, Fontes)
+├── TerroEnemyNode.gd           # Encontros patrulha e Guardiões Regionais no mapa 3D
 └── TerroFloorScene.tscn/.gd    # Cena executora do andar procedural ativo (atmosfera regional, BattleArena, HUD layer=14)
 
 ui/
 ├── TerroSanctuaryMenu.tscn/.gd # Modal de seleção Fosso/Torre, checkpoints e catálogo das 30 regiões (CanvasLayer layer=50)
-└── TerroExpeditionHUD.tscn/.gd # HUD de expedição (estrutura, região, andar, objetivo, seed, retirada em CanvasLayer layer=14)
+├── TerroExpeditionHUD.tscn/.gd # HUD de expedição (estrutura, região, andar, objetivo, pressão/bênçãos, retirada em layer=14)
+└── TerroBlessingMenu.tscn/.gd  # Seletor da Ressonância Celestial na Torre em CanvasLayer layer=50
 
 assets/models/terro/            # 10 modelos .glb originais esculpidos no Blender 5.3 (tools/generate_terro_models.py)
 

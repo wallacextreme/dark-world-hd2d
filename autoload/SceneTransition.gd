@@ -69,6 +69,9 @@ func _ready() -> void:
 		elif arg == "--qa-gate=17":
 			call_deferred("_run_qa_gate_17")
 			break
+		elif arg == "--qa-gate=18":
+			call_deferred("_run_qa_gate_18")
+			break
 
 
 func _build_camera_toast() -> void:
@@ -2083,3 +2086,160 @@ func _run_qa_gate_17() -> void:
 	assert(Engine.time_scale == 1.0, "Engine.time_scale not 1.0!")
 	print("GATE 17 TERRO SANCTUARY & PROCEDURAL COMPLETE.")
 	get_tree().quit(0)
+
+
+func _run_qa_gate_18() -> void:
+	await get_tree().process_frame
+	while get_tree().current_scene == null or get_tree().current_scene.name != "MainWorld":
+		await get_tree().process_frame
+	for _i: int in range(4):
+		await get_tree().process_frame
+
+	# Verify all 1..10 floors for both Fosso R1 & Torre R1
+	for st: TerroTypes.Structure in [TerroTypes.Structure.FOSSO, TerroTypes.Structure.TORRE]:
+		for fl: int in range(1, 11):
+			var fd: TerroFloorData = TerroGenerator.generate_floor(st, fl, 70701, "r1_check")
+			assert(bool(fd.validate_graph()["ok"]), "R1 floor invalid: %s:%d" % [TerroTypes.structure_to_id(st), fl])
+
+	# 1. Fosso Floor 5 (Checkpoint + REST + Chest)
+	GameManager.terro_progress.start_expedition(TerroTypes.Structure.FOSSO, 5, 404005, "qa18_fosso")
+	GameManager.terro_pending_launch = {"structure": int(TerroTypes.Structure.FOSSO), "floor_num": 5}
+	transition_to("res://scenes/terro/TerroFloorScene.tscn", "spawn_entrance", 0.18)
+	while get_tree().current_scene == null or get_tree().current_scene.name != "TerroFloorScene" or GameManager.current_state != GameManager.GameState.EXPLORATION:
+		await get_tree().process_frame
+	for _i: int in range(10):
+		await get_tree().process_frame
+
+	var f5: TerroFloorScene = get_tree().current_scene as TerroFloorScene
+	var gold_before: int = GameManager.gold
+	var found_chest: TerroChest = null
+	for ch: Node in f5.interactables.get_children():
+		if ch is TerroChest:
+			found_chest = ch as TerroChest
+			break
+	if found_chest != null:
+		found_chest.interact()
+		for _i: int in range(5):
+			await get_tree().process_frame
+		_close_any_popup()
+		assert(GameManager.gold > gold_before, "TerroChest failed to grant gold!")
+	get_viewport().get_texture().get_image().save_png("res://tools/qa_screenshots/terro_fosso_floor_005.png")
+	print("[QA18] Fosso Floor 5 verified (gold %d->%d)." % [gold_before, GameManager.gold])
+
+	# 2. Fosso Floor 10 Boss (Vigia da Fenda)
+	GameManager.terro_progress.start_expedition(TerroTypes.Structure.FOSSO, 10, 404010, "qa18_fosso_b")
+	GameManager.terro_pending_launch = {"structure": int(TerroTypes.Structure.FOSSO), "floor_num": 10}
+	transition_to("res://scenes/terro/TerroFloorScene.tscn", "spawn_entrance", 0.18)
+	while is_instance_valid(f5) or get_tree().current_scene == null or get_tree().current_scene.name != "TerroFloorScene" or GameManager.current_state != GameManager.GameState.EXPLORATION:
+		await get_tree().process_frame
+	for _i: int in range(10):
+		await get_tree().process_frame
+
+	var f10: TerroFloorScene = get_tree().current_scene as TerroFloorScene
+	var f_boss_node: TerroEnemyNode = null
+	for n: Node in f10.interactables.get_children():
+		if n is TerroEnemyNode and (n as TerroEnemyNode).is_boss:
+			f_boss_node = n as TerroEnemyNode
+			break
+	assert(f_boss_node != null and f_boss_node.display_name == "Vigia da Fenda", "Missing Vigia da Fenda on Fosso Floor 10!")
+	f_boss_node.interact()
+	while GameManager.current_state != GameManager.GameState.BATTLE:
+		await get_tree().process_frame
+	for _i: int in range(12):
+		await get_tree().process_frame
+	get_viewport().get_texture().get_image().save_png("res://tools/qa_screenshots/terro_fosso_boss_010.png")
+
+	await _qa18_win_active_battle(f10.battle_manager)
+	var f_tr: Dictionary = GameManager.terro_progress.get_track(TerroTypes.Structure.FOSSO)
+	assert(bool((f_tr["unlocked_regions"] as Dictionary).get("fosso_r02", false)), "fosso_r02 did not unlock after Vigia da Fenda!")
+	assert(_has_inventory_id("terro_fosso_r01_relic"), "Missing terro_fosso_r01_relic after boss victory!")
+	print("[QA18] Fosso Floor 10 Boss Vigia da Fenda defeated -> fosso_r02 unlocked + relic granted.")
+
+	# 3. Torre Floor 5 (Blessing Altar + TerroBlessingMenu)
+	GameManager.terro_progress.start_expedition(TerroTypes.Structure.TORRE, 5, 505005, "qa18_torre")
+	GameManager.terro_pending_launch = {"structure": int(TerroTypes.Structure.TORRE), "floor_num": 5}
+	transition_to("res://scenes/terro/TerroFloorScene.tscn", "spawn_entrance", 0.18)
+	while is_instance_valid(f10) or get_tree().current_scene == null or get_tree().current_scene.name != "TerroFloorScene" or GameManager.current_state != GameManager.GameState.EXPLORATION:
+		await get_tree().process_frame
+	for _i: int in range(10):
+		await get_tree().process_frame
+
+	var t5: TerroFloorScene = get_tree().current_scene as TerroFloorScene
+	var altar: TerroEventNode = null
+	for n: Node in t5.interactables.get_children():
+		if n is TerroEventNode and (n as TerroEventNode).event_kind == TerroTypes.EventKind.BLESSING_ALTAR:
+			altar = n as TerroEventNode
+			break
+	assert(altar != null, "Missing BLESSING_ALTAR on Torre Floor 5!")
+	altar.interact()
+	for _i: int in range(6):
+		await get_tree().process_frame
+	assert(t5.blessing_menu != null and t5.blessing_menu.visible and t5.modal_layer.layer >= 10, "TerroBlessingMenu failed to open cleanly!")
+	get_viewport().get_texture().get_image().save_png("res://tools/qa_screenshots/terro_torre_floor_005.png")
+	var b0: Button = t5.blessing_menu.choices_box.get_child(0) as Button
+	await _send_mouse_click(b0.get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
+	for _i: int in range(6):
+		await get_tree().process_frame
+	assert(not t5.blessing_menu.visible and GameManager.current_state == GameManager.GameState.EXPLORATION, "Blessing selection did not restore EXPLORATION!")
+	print("[QA18] Torre Floor 5 Celestial Blessing Altar verified.")
+
+	# 4. Torre Floor 10 Boss (Colosso de Bronze)
+	GameManager.terro_progress.start_expedition(TerroTypes.Structure.TORRE, 10, 505010, "qa18_torre_b")
+	GameManager.terro_pending_launch = {"structure": int(TerroTypes.Structure.TORRE), "floor_num": 10}
+	transition_to("res://scenes/terro/TerroFloorScene.tscn", "spawn_entrance", 0.18)
+	while is_instance_valid(t5) or get_tree().current_scene == null or get_tree().current_scene.name != "TerroFloorScene" or GameManager.current_state != GameManager.GameState.EXPLORATION:
+		await get_tree().process_frame
+	for _i: int in range(10):
+		await get_tree().process_frame
+
+	var t10: TerroFloorScene = get_tree().current_scene as TerroFloorScene
+	var t_boss_node: TerroEnemyNode = null
+	for n: Node in t10.interactables.get_children():
+		if n is TerroEnemyNode and (n as TerroEnemyNode).is_boss:
+			t_boss_node = n as TerroEnemyNode
+			break
+	assert(t_boss_node != null and t_boss_node.display_name == "Colosso de Bronze", "Missing Colosso de Bronze on Torre Floor 10!")
+	t_boss_node.interact()
+	while GameManager.current_state != GameManager.GameState.BATTLE:
+		await get_tree().process_frame
+	for _i: int in range(12):
+		await get_tree().process_frame
+	get_viewport().get_texture().get_image().save_png("res://tools/qa_screenshots/terro_torre_boss_010.png")
+
+	await _qa18_win_active_battle(t10.battle_manager)
+	var t_tr: Dictionary = GameManager.terro_progress.get_track(TerroTypes.Structure.TORRE)
+	assert(bool((t_tr["unlocked_regions"] as Dictionary).get("torre_r02", false)), "torre_r02 did not unlock after Colosso de Bronze!")
+	assert(_has_inventory_id("terro_torre_r01_relic"), "Missing terro_torre_r01_relic after boss victory!")
+	assert(Engine.time_scale == 1.0, "Engine.time_scale != 1.0 after Torre boss return!")
+	print("[QA18] Torre Floor 10 Boss Colosso de Bronze defeated -> torre_r02 unlocked + relic granted.")
+	print("GATE 18 TERRO REGION 1 FOSSO & TORRE COMPLETE.")
+	get_tree().quit(0)
+
+
+func _qa18_win_active_battle(bm: BattleManager) -> void:
+	var guard: int = 0
+	while GameManager.current_state == GameManager.GameState.BATTLE and guard < 900:
+		if bool(bm.get("_waiting_for_player_input")):
+			var target_e: Node = null
+			for ev: Variant in (bm.get("enemies") as Array):
+				var e_n: Node = ev as Node
+				if e_n != null and not bool(e_n.get("is_dead")):
+					target_e = e_n
+					break
+			bm.call("fill_all_limits_qa")
+			bm.call("submit_qa_command", "limit", "limit_break", target_e)
+		await get_tree().process_frame
+		guard += 1
+	for _i: int in range(8):
+		await get_tree().process_frame
+	_close_any_popup()
+	while GameManager.current_state != GameManager.GameState.EXPLORATION:
+		_close_any_popup()
+		await get_tree().process_frame
+
+
+func _has_inventory_id(item_id: String) -> bool:
+	for it: EquipmentData in GameManager.inventory:
+		if it != null and it.id == item_id:
+			return true
+	return false

@@ -16,8 +16,8 @@ script = ExtResource("2_q30tj")
 layout_mode = 0
 offset_left = 16.0
 offset_top = 80.0
-offset_right = 470.0
-offset_bottom = 172.0
+offset_right = 510.0
+offset_bottom = 196.0
 mouse_filter = 2
 
 [node name="Margin" type="MarginContainer" parent="TopLeftPanel"]
@@ -48,6 +48,12 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 13
 theme_override_colors/font_color = Color(0.901961, 0.784314, 0.470588, 1)
 text = "Objetivo: Exploração  |  Salas: 5"
+
+[node name="FlavorLabel" type="Label" parent="TopLeftPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.721569, 0.831373, 0.909804, 1)
+text = "Pressão: Cavernas do Limiar"
 
 [node name="TopRightPanel" type="PanelContainer" parent="."]
 layout_mode = 0

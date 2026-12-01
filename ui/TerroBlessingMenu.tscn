@@ -1,0 +1,63 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Theme" path="res://ui/hd2d_theme.tres" id="1_fx0ox"]
+[ext_resource type="Script" path="res://ui/TerroBlessingMenu.gd" id="2_y2yid"]
+
+[node name="TerroBlessingMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("1_fx0ox")
+script = ExtResource("2_y2yid")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.02, 0.025, 0.045, 0.76)
+
+[node name="MainPanel" type="PanelContainer" parent="."]
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -360.0
+offset_top = -195.0
+offset_right = 360.0
+offset_bottom = 195.0
+
+[node name="Margin" type="MarginContainer" parent="MainPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 18
+
+[node name="VBox" type="VBoxContainer" parent="MainPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TitleLabel" type="Label" parent="MainPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.486275, 0.909804, 1, 1)
+text = "RESSONÂNCIA CELESTIAL"
+
+[node name="SubtitleLabel" type="Label" parent="MainPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.901961, 0.784314, 0.470588, 1)
+text = "Escolha uma Bênção da Torre:"
+
+[node name="ChoicesBox" type="VBoxContainer" parent="MainPanel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="BtnClose" type="Button" parent="MainPanel/Margin/VBox"]
+custom_minimum_size = Vector2(200, 34)
+layout_mode = 2
+text = "Deixar para Depois [Esc]"
