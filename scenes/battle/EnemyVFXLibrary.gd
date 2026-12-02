@@ -219,6 +219,8 @@ static func play_preset(
 			tw_ring.tween_property(ring, "modulate:a", 0.88, 0.09)
 			tw_ring.tween_property(ring, "modulate:a", 0.0, 0.14).set_delay(0.11)
 		await parent.get_tree().create_timer(0.12).timeout
+		if not is_instance_valid(parent) or not parent.is_inside_tree():
+			return
 
 	if camera != null and is_instance_valid(camera) and camera.has_method("add_trauma"):
 		camera.call("add_trauma", trauma)
@@ -227,6 +229,8 @@ static func play_preset(
 		Engine.time_scale = 0.25
 		await parent.get_tree().create_timer(0.08, true, false, true).timeout
 		Engine.time_scale = 1.0
+		if not is_instance_valid(parent) or not parent.is_inside_tree():
+			return
 
 	var derived_boost: int = clampi(boost_level if boost_level > 0 else (2 if power_mult >= 1.55 else 0), 0, 3)
 	var scale_opt: float = clampf(power_mult, 0.85, 1.35)

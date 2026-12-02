@@ -37,6 +37,7 @@ var _terro_context: Dictionary = {}
 var _terro_blessings: Dictionary = {"atk_mult": 1.0, "mag_mult": 1.0, "def_mult": 1.0, "extra_shield_break": 0}
 var _terro_retry_templates: Array[EnemyData] = []
 var _current_attacking_enemy: CombatantNode = null
+var _hitstop_watchdog_end_msec: int = 0
 
 
 func _ready() -> void:
@@ -352,6 +353,9 @@ func _clear_combatants() -> void:
 
 
 func _process(delta: float) -> void:
+	if _hitstop_watchdog_end_msec > 0 and Time.get_ticks_msec() >= _hitstop_watchdog_end_msec:
+		Engine.time_scale = 1.0
+		_hitstop_watchdog_end_msec = 0
 	if not _battle_active or GameManager.current_state != GameManager.GameState.BATTLE:
 		return
 
@@ -398,6 +402,9 @@ func _prompt_next_hero() -> void:
 		if not candidate.is_dead:
 			_pending_hero = candidate
 			_pending_hero.is_defending = false
+			_pending_hero.gain_turn_bp()
+			_pending_hero.selected_boost = 0
+			_pending_hero.set_boost_visual(0)
 			_waiting_for_player_input = true
 			if _hud != null:
 				_hud.show_command_for_hero(_pending_hero)
@@ -410,11 +417,19 @@ func _on_hud_command_selected(action_type: String, skill_id: String, target: Com
 	var hero_actor: CombatantNode = _pending_hero
 	_pending_hero = null
 	_waiting_for_player_input = false
+	var used_boost: int = 0
+	if action_type == "attack" or action_type == "magic":
+		used_boost = clampi(hero_actor.selected_boost, 0, mini(3, hero_actor.boost_points))
+		hero_actor.boost_points -= used_boost
+		hero_actor.spent_bp_last_turn = used_boost > 0
+	hero_actor.selected_boost = 0
+	hero_actor.set_boost_visual(0)
 	_action_queue.append({
 		"actor": hero_actor,
 		"type": action_type,
 		"skill": skill_id,
 		"target": target,
+		"boost": used_boost,
 	})
 
 
@@ -434,12 +449,13 @@ func _execute_action(act: Dictionary) -> void:
 	var act_type: String = str(act.get("type", ""))
 	var skill_id: String = str(act.get("skill", ""))
 	var target: CombatantNode = act.get("target") as CombatantNode
+	var boost_lv: int = clampi(int(act.get("boost", 0)), 0, 3)
 
 	var applied_buff: bool = false
 	if act_type == "attack":
-		await _perform_hero_attack(actor, target)
+		await _perform_hero_attack(actor, target, boost_lv)
 	elif act_type == "magic":
-		applied_buff = await _perform_hero_magic(actor, skill_id, target)
+		applied_buff = await _perform_hero_magic(actor, skill_id, target, boost_lv)
 	elif act_type == "limit":
 		await _perform_limit_break(actor)
 	elif act_type == "defend":
@@ -457,25 +473,35 @@ func _execute_action(act: Dictionary) -> void:
 	_executing_action = false
 
 
-func _perform_hero_attack(hero: CombatantNode, target: CombatantNode) -> void:
+func _perform_hero_attack(hero: CombatantNode, target: CombatantNode, boost_level: int = 0) -> void:
 	if target == null or target.is_dead:
 		target = _first_alive(enemies)
 	if target == null:
 		return
 	var elem: EquipmentData.Element = hero.hero_data.get_attack_element()
 	hero.play_anim("attack")
+	if boost_level >= 2 and _camera != null:
+		_camera.trigger_action_focus(target.global_position, 0.85 + 0.15 * float(boost_level), 0.52)
 	await hero.lunge_toward(target.global_position, 1.0)
-	SpellVFX.play_weapon_slash(_arena, target.get_center_world_pos(), elem)
-	await _apply_damage_to_enemy(hero, target, float(hero.get_attack()), 1.0, elem)
+	var total_hits: int = 1 + clampi(boost_level, 0, 3)
+	for hit_i: int in range(total_hits):
+		if target.is_dead:
+			break
+		SpellVFX.play_weapon_slash(_arena, target.get_center_world_pos(), elem, boost_level if hit_i == 0 else maxi(0, boost_level - 1))
+		await _apply_damage_to_enemy(hero, target, float(hero.get_attack()), 1.0, elem)
 	await hero.return_home()
 	hero.play_anim("idle")
 
 
-func _perform_hero_magic(hero: CombatantNode, skill_id: String, target: CombatantNode) -> bool:
+func _perform_hero_magic(hero: CombatantNode, skill_id: String, target: CombatantNode, boost_level: int = 0) -> bool:
 	var sp: SpellData = GameManager.get_spell(skill_id)
 	if sp == null or hero.current_mp < sp.mp_cost:
 		hero.play_anim("idle")
 		return false
+
+	var boost_mults: Array[float] = [1.0, 1.35, 1.75, 2.25]
+	var b_lv: int = clampi(boost_level, 0, 3)
+	var b_pow: float = boost_mults[b_lv]
 
 	hero.play_anim("cast")
 	hero.current_mp -= sp.mp_cost
@@ -490,14 +516,14 @@ func _perform_hero_magic(hero: CombatantNode, skill_id: String, target: Combatan
 					break
 		if ally_target == null:
 			ally_target = hero
-		await SpellVFX.play_revive(_arena, ally_target.get_center_world_pos())
+		await SpellVFX.play_revive(_arena, ally_target.get_center_world_pos(), b_lv)
 		var restored_hp: int = 0
 		if ally_target.is_dead:
-			restored_hp = ally_target.revive_with_ratio(sp.power_multiplier)
+			restored_hp = ally_target.revive_with_ratio(minf(1.0, sp.power_multiplier * b_pow))
 			if _hud != null:
 				_hud.show_phase_banner("%s RESSUSCITADO!" % ally_target.combatant_name.to_upper(), Color("#ffdf5a"))
 		else:
-			restored_hp = maxi(12, int(ceil(float(ally_target.max_hp) * 0.40)))
+			restored_hp = maxi(12, int(ceil(float(ally_target.max_hp) * 0.40 * b_pow)))
 			ally_target.current_hp = mini(ally_target.max_hp, ally_target.current_hp + restored_hp)
 			GameManager.set_hero_hp(ally_target.hero_data, ally_target.current_hp)
 		_spawn_floating_number(restored_hp, ally_target.get_head_world_pos(), false, true, false)
@@ -516,9 +542,9 @@ func _perform_hero_magic(hero: CombatantNode, skill_id: String, target: Combatan
 					heal_targets.append(h)
 		for h: CombatantNode in heal_targets:
 			pos_list.append(h.get_center_world_pos())
-		await SpellVFX.play_cure(_arena, pos_list)
+		await SpellVFX.play_cure(_arena, pos_list, b_lv)
 		for h: CombatantNode in heal_targets:
-			var heal_amt: int = int(hero.get_magic() * sp.power_multiplier + randf_range(8.0, 16.0))
+			var heal_amt: int = int(hero.get_magic() * sp.power_multiplier * b_pow + randf_range(8.0, 16.0))
 			h.current_hp = mini(h.max_hp, h.current_hp + heal_amt)
 			GameManager.set_hero_hp(h.hero_data, h.current_hp)
 			_spawn_floating_number(heal_amt, h.get_head_world_pos(), false, true, false)
@@ -528,16 +554,18 @@ func _perform_hero_magic(hero: CombatantNode, skill_id: String, target: Combatan
 
 	if sp.category == SpellData.Category.BUFF_DEF or sp.category == SpellData.Category.BUFF_ATK:
 		var bpos: Array[Vector3] = []
+		var buff_dur: int = 3 + b_lv
 		for h: CombatantNode in heroes:
 			if not h.is_dead:
 				bpos.append(h.get_center_world_pos())
 				if sp.category == SpellData.Category.BUFF_DEF:
-					h.def_buff_turns = 3
+					h.def_buff_turns = maxi(h.def_buff_turns, buff_dur)
 				else:
-					h.atk_buff_turns = 3
-		await SpellVFX.play_buff_shield(_arena, bpos)
+					h.atk_buff_turns = maxi(h.atk_buff_turns, buff_dur)
+		await SpellVFX.play_buff_shield(_arena, bpos, b_lv)
 		if _hud != null:
-			_hud.show_phase_banner("%s! (+35%% DEF por 3 turnos)" % sp.nome.to_upper(), Color("#ffdf5a"))
+			var b_label: String = "DEF +35%%" if sp.category == SpellData.Category.BUFF_DEF else "ATK +30%%"
+			_hud.show_phase_banner("%s! (%s por %d turnos)" % [sp.nome.to_upper(), b_label, buff_dur], Color("#ffdf5a"))
 		hero.play_anim("idle")
 		return true
 
@@ -561,40 +589,43 @@ func _perform_hero_magic(hero: CombatantNode, skill_id: String, target: Combatan
 	for en: CombatantNode in targets:
 		target_centers.append(en.get_center_world_pos())
 
+	if b_lv >= 2 and _camera != null:
+		_camera.trigger_action_focus(target_centers[0], 0.9 + 0.15 * float(b_lv), 0.56)
+
 	if sp.vfx_key == "fire":
-		await SpellVFX.play_fire(_arena, hero.get_center_world_pos(), target_centers[0])
+		await SpellVFX.play_fire(_arena, hero.get_center_world_pos(), target_centers[0], b_lv)
 	elif sp.vfx_key == "thunder":
-		await SpellVFX.play_thunder(_arena, target_centers[0])
+		await SpellVFX.play_thunder(_arena, target_centers[0], b_lv)
 	elif sp.vfx_key == "ice":
-		await SpellVFX.play_ice(_arena, target_centers[0])
+		await SpellVFX.play_ice(_arena, target_centers[0], b_lv)
 	elif sp.vfx_key == "fire_slash":
 		hero.play_anim("attack")
 		await hero.lunge_toward(targets[0].global_position, 1.0)
 		AudioManager.play_sfx(sp.sfx_name)
-		SpellVFX.play_weapon_slash(_arena, target_centers[0], EquipmentData.Element.FIRE)
+		SpellVFX.play_weapon_slash(_arena, target_centers[0], EquipmentData.Element.FIRE, b_lv)
 	elif sp.vfx_key == "arcane_storm":
-		await SpellVFX.play_arcane_storm(_arena, target_centers, _camera)
+		await SpellVFX.play_arcane_storm(_arena, target_centers, _camera, b_lv)
 	elif sp.vfx_key == "glacial_fury":
-		await SpellVFX.play_glacial_fury(_arena, target_centers, _camera)
+		await SpellVFX.play_glacial_fury(_arena, target_centers, _camera, b_lv)
 	elif sp.vfx_key == "meteor":
 		var avg: Vector3 = Vector3.ZERO
 		for tc: Vector3 in target_centers:
 			avg += tc
 		avg /= float(target_centers.size())
-		await SpellVFX.play_meteor(_arena, avg, target_centers, _camera)
+		await SpellVFX.play_meteor(_arena, avg, target_centers, _camera, b_lv)
 	elif sp.vfx_key == "dagger_rain":
-		await SpellVFX.play_dagger_rain(_arena, target_centers[0])
+		await SpellVFX.play_dagger_rain(_arena, target_centers[0], b_lv)
 	elif sp.vfx_key == "solar_judgment":
-		await SpellVFX.play_solar_judgment(_arena, target_centers, _camera)
+		await SpellVFX.play_solar_judgment(_arena, target_centers, _camera, b_lv)
 	elif sp.vfx_key == "phoenix_flame":
 		var h_centers: Array[Vector3] = []
 		for hc: CombatantNode in heroes:
 			if not hc.is_dead:
 				h_centers.append(hc.get_center_world_pos())
-		await SpellVFX.play_phoenix_flame(_arena, target_centers, h_centers, _camera)
+		await SpellVFX.play_phoenix_flame(_arena, target_centers, h_centers, _camera, b_lv)
 		for hc: CombatantNode in heroes:
 			if not hc.is_dead:
-				var p_heal: int = maxi(10, int(ceil(float(hc.max_hp) * 0.35)))
+				var p_heal: int = maxi(10, int(ceil(float(hc.max_hp) * 0.35 * b_pow)))
 				hc.current_hp = mini(hc.max_hp, hc.current_hp + p_heal)
 				GameManager.set_hero_hp(hc.hero_data, hc.current_hp)
 				_spawn_floating_number(p_heal, hc.get_head_world_pos(), false, true, false)
@@ -610,12 +641,12 @@ func _perform_hero_magic(hero: CombatantNode, skill_id: String, target: Combatan
 		for en: CombatantNode in targets:
 			if en.is_dead:
 				continue
-			await _apply_damage_to_enemy(hero, en, stat_val, sp.power_multiplier, sp.element)
+			await _apply_damage_to_enemy(hero, en, stat_val, sp.power_multiplier * b_pow, sp.element)
 
 	if sp.debuff_def_turns > 0:
 		for en: CombatantNode in targets:
 			if not en.is_dead:
-				en.def_debuff_turns = sp.debuff_def_turns
+				en.def_debuff_turns = sp.debuff_def_turns + b_lv
 				if _hud != null:
 					_hud.show_phase_banner("%s: DEF -25%%!" % en.combatant_name.to_upper(), Color("#88e4ff"))
 
@@ -1143,8 +1174,19 @@ func _apply_damage_to_enemy(
 
 	if interrupted_charge and _hud != null:
 		_hud.show_phase_banner("ATAQUE INTERROMPIDO! BREAK!", Color("#ffdf5a"))
+	elif triggered_break and _hud != null:
+		_hud.show_phase_banner("BREAK!", Color("#5ad8ff"))
 
 	if triggered_break:
+		var brk_pos: Vector3 = enemy.get_center_world_pos()
+		VFXController.play_effect(_arena, "break_shatter", brk_pos, brk_pos, 2, {
+			"sfx_id": "break_shatter_aaa",
+			"force_shadow": true,
+			"duration": 0.48,
+		})
+		if _camera != null:
+			_camera.trigger_action_focus(brk_pos, 1.15, 0.55)
+			_camera.trigger_screen_shake(0.32, 0.28)
 		await _trigger_break_hitstop()
 
 	await enemy.play_hit_flash(Color(1.0, 0.85, 0.28) if is_weak else Color(1.0, 0.25, 0.25))
@@ -1188,9 +1230,11 @@ func _check_boss_phase2_trigger(enemy: CombatantNode) -> void:
 func _trigger_break_hitstop() -> void:
 	AudioManager.play_sfx("shield_break")
 	if _camera != null:
-		_camera.add_trauma(0.65)
-	Engine.time_scale = 0.05
-	await get_tree().create_timer(0.15, true, false, true).timeout
+		_camera.add_trauma(0.55)
+	_hitstop_watchdog_end_msec = Time.get_ticks_msec() + 140
+	Engine.time_scale = 0.08
+	await get_tree().create_timer(0.09, true, false, true).timeout
+	_hitstop_watchdog_end_msec = 0
 	Engine.time_scale = 1.0
 
 
@@ -1347,6 +1391,7 @@ func _await_victory_popup_close() -> void:
 func _handle_defeat() -> void:
 	_battle_active = false
 	_waiting_for_player_input = false
+	_hitstop_watchdog_end_msec = 0
 	Engine.time_scale = 1.0
 	GameManager.set_state(GameManager.GameState.DEFEAT)
 	if _hud != null:
@@ -1393,6 +1438,7 @@ func _on_lobby_requested() -> void:
 
 
 func finish_battle_return(victory: bool) -> void:
+	_hitstop_watchdog_end_msec = 0
 	Engine.time_scale = 1.0
 	_reset_terro_state()
 	if _hud != null:

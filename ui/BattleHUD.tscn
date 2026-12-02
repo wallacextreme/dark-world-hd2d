@@ -144,8 +144,8 @@ layout_mode = 0
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 24.0
-offset_top = -246.0
-offset_right = 248.0
+offset_top = -278.0
+offset_right = 262.0
 offset_bottom = -46.0
 
 [node name="Margin" type="MarginContainer" parent="CommandPanel"]
@@ -189,9 +189,9 @@ alignment = 0
 layout_mode = 0
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 258.0
+offset_left = 272.0
 offset_top = -246.0
-offset_right = 602.0
+offset_right = 616.0
 offset_bottom = -46.0
 
 [node name="Margin" type="MarginContainer" parent="SubmenuPanel"]

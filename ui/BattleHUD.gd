@@ -56,6 +56,11 @@ var _rendered_boss_phase: int = -1
 
 var is_in_submenu: bool = false
 
+var _boost_row: HBoxContainer = null
+var _btn_boost_minus: Button = null
+var _btn_boost_plus: Button = null
+var _boost_value_label: Label = null
+
 
 func _resolve_submenu_buttons() -> VBoxContainer:
 	var in_scroll: VBoxContainer = get_node_or_null("SubmenuPanel/Margin/VBox/SubmenuScroll/SubmenuButtons") as VBoxContainer
@@ -87,7 +92,9 @@ func _ready() -> void:
 		br_panel.offset_left = -528
 	var footer_lbl: Label = get_node_or_null("FooterBar/FooterLabel") as Label
 	if footer_lbl != null:
-		footer_lbl.text = "[Mouse / Setas] Escolher  |  [Clique Esq. / Enter] Confirmar (ou clique no Alvo 3D)  |  [Clique Dir. / Esc] Voltar"
+		footer_lbl.text = "[Mouse / Setas] Escolher  |  [Q/E] Boost BP  |  [Clique Esq. / Enter] Confirmar  |  [Dir. / Esc] Voltar"
+
+	_build_boost_row()
 
 	for b: Button in [btn_attack, btn_magic, btn_limit, btn_defend, btn_submenu_back, btn_retry, btn_lobby]:
 		_wire_button_hover(b)
@@ -177,8 +184,7 @@ func show_command_for_hero(hero: CombatantNode) -> void:
 	command_panel.visible = true
 	active_hero_label.text = "%s — Turno" % hero.combatant_name
 
-	var elem_name: String = EquipmentData.element_to_name(hero.hero_data.get_attack_element())
-	btn_attack.text = "Atacar (%s)" % elem_name
+	_refresh_boost_row()
 	btn_attack.disabled = false
 	btn_magic.disabled = false
 	btn_defend.disabled = false
@@ -195,6 +201,89 @@ func show_command_for_hero(hero: CombatantNode) -> void:
 	_last_main_button = btn_attack
 	btn_attack.grab_focus()
 	call_deferred("_focus_control_safe", btn_attack)
+
+
+func _build_boost_row() -> void:
+	var cmd_vbox: VBoxContainer = get_node_or_null("CommandPanel/Margin/VBox") as VBoxContainer
+	if cmd_vbox == null or _boost_row != null:
+		return
+	_boost_row = HBoxContainer.new()
+	_boost_row.name = "BoostRow"
+	_boost_row.add_theme_constant_override("separation", 4)
+
+	_btn_boost_minus = Button.new()
+	_btn_boost_minus.name = "BtnBoostMinus"
+	_btn_boost_minus.text = "- BP [Q]"
+	_btn_boost_minus.custom_minimum_size = Vector2(64, 24)
+	_btn_boost_minus.add_theme_font_size_override("font_size", 11)
+	_wire_button_hover(_btn_boost_minus)
+	_btn_boost_minus.pressed.connect(func() -> void: _adjust_active_hero_boost(-1))
+	_boost_row.add_child(_btn_boost_minus)
+
+	_boost_value_label = Label.new()
+	_boost_value_label.name = "BoostValueLabel"
+	_boost_value_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_boost_value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_boost_value_label.add_theme_font_size_override("font_size", 12)
+	_boost_value_label.add_theme_color_override("font_color", Color("#f5d061"))
+	_boost_value_label.text = "BP 0/1"
+	_boost_row.add_child(_boost_value_label)
+
+	_btn_boost_plus = Button.new()
+	_btn_boost_plus.name = "BtnBoostPlus"
+	_btn_boost_plus.text = "+ BP [E]"
+	_btn_boost_plus.custom_minimum_size = Vector2(64, 24)
+	_btn_boost_plus.add_theme_font_size_override("font_size", 11)
+	_wire_button_hover(_btn_boost_plus)
+	_btn_boost_plus.pressed.connect(func() -> void: _adjust_active_hero_boost(1))
+	_boost_row.add_child(_btn_boost_plus)
+
+	cmd_vbox.add_child(_boost_row)
+	cmd_vbox.move_child(_boost_row, 1)
+
+
+func _adjust_active_hero_boost(delta: int) -> void:
+	if _active_hero == null:
+		return
+	_active_hero.adjust_selected_boost(delta)
+	_refresh_boost_row()
+
+
+func _refresh_boost_row() -> void:
+	if _active_hero == null:
+		return
+	var cur_b: int = _active_hero.selected_boost
+	var max_avail: int = mini(3, _active_hero.boost_points)
+	if _boost_value_label != null:
+		_boost_value_label.text = "Boost %d (BP %d)" % [cur_b, _active_hero.boost_points]
+		_boost_value_label.add_theme_color_override("font_color", Color("#ff9838") if cur_b >= 2 else (Color("#f5d061") if cur_b == 1 else Color("#f5f2e8")))
+	if _btn_boost_minus != null:
+		_btn_boost_minus.disabled = cur_b <= 0
+	if _btn_boost_plus != null:
+		_btn_boost_plus.disabled = cur_b >= max_avail
+	var elem_name: String = EquipmentData.element_to_name(_active_hero.hero_data.get_attack_element())
+	if cur_b > 0:
+		btn_attack.text = "Atacar (%s) [x%d]" % [elem_name, 1 + cur_b]
+	else:
+		btn_attack.text = "Atacar (%s)" % elem_name
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not visible or GameManager.current_state != GameManager.GameState.BATTLE or GameManager.popup_open:
+		return
+	if _active_hero == null or _menu_state != MenuState.MAIN:
+		return
+	if event.is_action_pressed("rotate_camera_left"):
+		_adjust_active_hero_boost(-1)
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("rotate_camera_right"):
+		_adjust_active_hero_boost(1)
+		get_viewport().set_input_as_handled()
+	elif event is InputEventKey:
+		var ek: InputEventKey = event as InputEventKey
+		if ek.pressed and not ek.echo and ek.keycode == KEY_R:
+			_adjust_active_hero_boost(1)
+			get_viewport().set_input_as_handled()
 
 
 func hide_command_menus() -> void:
@@ -635,11 +724,20 @@ func _update_party_cards() -> void:
 
 		var lv_str: String = "Nv.%d" % h.hero_data.level if h.hero_data != null else "Nv.1"
 		var dead_str: String = " [CAÍDO]" if h.is_dead else ""
-		var buff_str: String = " [DEF+]" if h.def_buff_turns > 0 else ""
-		name_lbl.text = "%s (%s)%s%s" % [h.combatant_name, lv_str, dead_str, buff_str]
-		var exp_cur: int = h.hero_data.current_exp if h.hero_data != null else 0
-		var exp_nxt: int = h.hero_data.get_exp_for_next_level() if h.hero_data != null else 100
-		stats_lbl.text = "HP %d/%d  MP %d/%d  EXP %d/%d" % [h.current_hp, h.max_hp, h.current_mp, h.max_mp, exp_cur, exp_nxt]
+		var status_str: String = ""
+		if h.def_buff_turns > 0:
+			status_str += " [DEF+]"
+		if h.atk_buff_turns > 0:
+			status_str += " [ATK+]"
+		if h.status_burn_turns > 0:
+			status_str += " [QUEIM]"
+		if h.status_poison_turns > 0:
+			status_str += " [VEN]"
+		if h.status_regen_turns > 0:
+			status_str += " [REG]"
+		name_lbl.text = "%s (%s)%s%s" % [h.combatant_name, lv_str, dead_str, status_str]
+		var bp_str: String = _format_bp_pips(h.boost_points)
+		stats_lbl.text = "HP %d/%d  MP %d/%d  BP %s" % [h.current_hp, h.max_hp, h.current_mp, h.max_mp, bp_str]
 		atb_bar.value = h.atb
 		lim_bar.value = h.limit_gauge
 		if h.is_dead:
@@ -836,3 +934,20 @@ func _make_fill_box(col: Color) -> StyleBoxFlat:
 	sb.bg_color = col
 	sb.set_corner_radius_all(1)
 	return sb
+
+
+func _format_bp_pips(bp: int) -> String:
+	var clamped: int = clampi(bp, 0, 5)
+	var out: String = ""
+	for i: int in range(5):
+		out += "◆" if i < clamped else "○"
+	return out
+
+
+func set_boost_selected_qa(boost_level: int) -> int:
+	if _active_hero == null:
+		return 0
+	_active_hero.selected_boost = 0
+	var applied: int = _active_hero.adjust_selected_boost(clampi(boost_level, 0, 3))
+	_refresh_boost_row()
+	return applied

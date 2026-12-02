@@ -32,6 +32,7 @@ var _battle_classic_pos: Vector3 = Vector3.ZERO
 var _battle_center: Vector3 = Vector3.ZERO
 var _battle_classic_fov: float = 34.0
 var _mode_tween: Tween = null
+var _action_focus_tween: Tween = null
 
 
 func _ready() -> void:
@@ -69,7 +70,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		AudioManager.play_sfx("ui_move")
 		GameManager.cycle_camera_mode()
 		get_viewport().set_input_as_handled()
-	elif GameManager.camera_mode == GameManager.CameraMode.ISOMETRIC:
+	elif GameManager.current_state == GameManager.GameState.EXPLORATION and GameManager.camera_mode == GameManager.CameraMode.ISOMETRIC:
 		if event.is_action_pressed("rotate_camera_left"):
 			AudioManager.play_sfx("ui_move")
 			GameManager.rotate_isometric_camera(-1)
@@ -252,6 +253,9 @@ func transition_to_battle(cam_pos: Vector3, look_target: Vector3, target_fov: fl
 
 func return_to_exploration(duration: float = 0.60) -> void:
 	_in_battle = false
+	if _action_focus_tween != null and _action_focus_tween.is_valid():
+		_action_focus_tween.kill()
+		_action_focus_tween = null
 	var p: Dictionary = _get_exploration_mode_params(GameManager.camera_mode)
 	follow_offset = p["offset"] as Vector3
 	base_rotation_deg = p["rot"] as Vector3
@@ -277,3 +281,41 @@ func zoom_to_point(focus_pos: Vector3, duration: float = 0.35) -> void:
 	tw.tween_property(self, "rotation_degrees", target_rot, duration)
 	tw.tween_property(self, "fov", 26.0, duration)
 	await tw.finished
+
+
+func trigger_screen_shake(strength: float, duration: float = 0.25) -> void:
+	add_trauma(clampf(strength * (0.25 / maxf(duration, 0.12)), 0.1, 0.95))
+
+
+func trigger_action_focus(target_pos: Vector3, intensity: float = 1.0, duration: float = 0.55) -> void:
+	if not _in_battle:
+		return
+	if _action_focus_tween != null and _action_focus_tween.is_valid():
+		_action_focus_tween.kill()
+	var bp: Dictionary = _get_battle_mode_params(GameManager.camera_mode)
+	var rest_pos: Vector3 = bp["pos"] as Vector3
+	var rest_rot: Vector3 = bp["rot"] as Vector3
+	var rest_fov: float = float(bp["fov"])
+
+	var clamped_i: float = clampf(intensity, 0.5, 1.5)
+	var orbit_deg: float = (8.0 * clamped_i) * (-1.0 if target_pos.x >= _battle_center.x else 1.0)
+	var dir_to_target: Vector3 = (target_pos - rest_pos).normalized()
+	var focus_pos: Vector3 = rest_pos + dir_to_target * (1.85 * clamped_i) + Vector3(orbit_deg * 0.08, -0.35 * clamped_i, 0.0)
+	var look_pt: Vector3 = _battle_center.lerp(target_pos + Vector3(0.0, 0.75, 0.0), 0.55)
+	var xf: Transform3D = Transform3D(Basis.IDENTITY, focus_pos).looking_at(look_pt, Vector3.UP)
+	var focus_rot: Vector3 = xf.basis.get_euler() * (180.0 / PI)
+	var focus_fov: float = clampf(rest_fov - 4.5 * clamped_i, 23.0, 34.0)
+
+	var in_dur: float = clampf(duration * 0.42, 0.14, 0.28)
+	var out_dur: float = clampf(duration * 0.58, 0.22, 0.42)
+	_anchor_pos = rest_pos
+
+	_action_focus_tween = create_tween().set_trans(Tween.TRANS_QUINT).set_ease(Tween.EASE_OUT)
+	_action_focus_tween.set_parallel(true)
+	_action_focus_tween.tween_property(self, "global_position", focus_pos, in_dur)
+	_action_focus_tween.tween_property(self, "rotation_degrees", focus_rot, in_dur)
+	_action_focus_tween.tween_property(self, "fov", focus_fov, in_dur)
+	_action_focus_tween.chain().set_parallel(true)
+	_action_focus_tween.tween_property(self, "global_position", rest_pos, out_dur).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	_action_focus_tween.tween_property(self, "rotation_degrees", rest_rot, out_dur).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	_action_focus_tween.tween_property(self, "fov", rest_fov, out_dur).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)

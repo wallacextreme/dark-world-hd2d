@@ -11,7 +11,7 @@ const SHADER_SHATTER: Shader = preload("res://shaders/vfx/vfx_break_shatter.gdsh
 const SHADER_STATUS: Shader = preload("res://shaders/vfx/vfx_status_aura.gdshader")
 
 const BOOST_SCALES: Array[float] = [1.0, 1.22, 1.48, 1.80]
-const BOOST_HDR: Array[float] = [1.6, 2.2, 2.9, 3.8]
+const BOOST_HDR: Array[float] = [1.45, 1.95, 2.50, 3.10]
 const BOOST_LIGHT: Array[float] = [2.4, 3.4, 4.6, 6.0]
 const BOOST_PARTICLE_MULT: Array[float] = [1.0, 1.35, 1.70, 2.10]
 
@@ -328,8 +328,8 @@ func _anim_step_progress(t: float) -> void:
 		elif kind == "shatter":
 			_core_mat.set_shader_parameter("shatter_progress", clampf(t, 0.0, 1.0))
 		else:
-			_core_mat.set_shader_parameter("erosion_progress", clampf(maxf(0.0, t - 0.25) / 0.75, 0.0, 1.0))
-			_core_mat.set_shader_parameter("opacity", clampf(1.0 - maxf(0.0, t - 0.70) / 0.30, 0.0, 0.92))
+			_core_mat.set_shader_parameter("erosion_progress", clampf(0.14 + t * 0.86, 0.0, 1.0))
+			_core_mat.set_shader_parameter("opacity", clampf(1.0 - maxf(0.0, t - 0.68) / 0.32, 0.0, 0.72))
 	if _sec_mat != null:
 		if _sec_mat.shader == SHADER_STATUS:
 			_sec_mat.set_shader_parameter("opacity", clampf((1.0 - t) * 0.62, 0.0, 0.62))

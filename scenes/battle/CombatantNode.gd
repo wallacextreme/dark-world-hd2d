@@ -29,6 +29,13 @@ var speed_multiplier: float = 1.0
 var def_buff_turns: int = 0
 var atk_buff_turns: int = 0
 var def_debuff_turns: int = 0
+var status_burn_turns: int = 0
+var status_poison_turns: int = 0
+var status_regen_turns: int = 0
+
+var boost_points: int = 1
+var selected_boost: int = 0
+var spent_bp_last_turn: bool = false
 
 var home_position: Vector3 = Vector3.ZERO
 
@@ -40,6 +47,8 @@ var _anim_frame: int = 0
 var _manual_override: bool = false
 var _base_flip_h: bool = false
 var _quad_height: float = 2.0
+var _boost_aura_mesh: MeshInstance3D = null
+var _boost_light: OmniLight3D = null
 
 
 func setup_hero(data: CharacterData, start_pos: Vector3) -> void:
@@ -51,6 +60,12 @@ func setup_hero(data: CharacterData, start_pos: Vector3) -> void:
 	def_buff_turns = 0
 	atk_buff_turns = 0
 	def_debuff_turns = 0
+	status_burn_turns = 0
+	status_poison_turns = 0
+	status_regen_turns = 0
+	boost_points = 1
+	selected_boost = 0
+	spent_bp_last_turn = false
 	active_weaknesses.clear()
 	hero_data = data
 	combatant_name = data.nome
@@ -77,6 +92,12 @@ func setup_enemy(data: EnemyData, start_pos: Vector3) -> void:
 	def_buff_turns = 0
 	atk_buff_turns = 0
 	def_debuff_turns = 0
+	status_burn_turns = 0
+	status_poison_turns = 0
+	status_regen_turns = 0
+	boost_points = 1
+	selected_boost = 0
+	spent_bp_last_turn = false
 	active_weaknesses = data.weaknesses.duplicate()
 	combatant_name = data.nome
 	max_hp = data.max_hp
@@ -265,6 +286,82 @@ func tick_buffs() -> void:
 		atk_buff_turns -= 1
 	if def_debuff_turns > 0:
 		def_debuff_turns -= 1
+	if status_burn_turns > 0:
+		status_burn_turns -= 1
+	if status_poison_turns > 0:
+		status_poison_turns -= 1
+	if status_regen_turns > 0:
+		status_regen_turns -= 1
+
+
+func gain_turn_bp() -> void:
+	if spent_bp_last_turn:
+		spent_bp_last_turn = false
+		return
+	boost_points = mini(5, boost_points + 1)
+
+
+func adjust_selected_boost(delta: int) -> int:
+	var max_spend: int = mini(3, boost_points)
+	var next_lv: int = clampi(selected_boost + delta, 0, max_spend)
+	if next_lv != selected_boost:
+		selected_boost = next_lv
+		set_boost_visual(selected_boost)
+	return selected_boost
+
+
+func set_boost_visual(level: int) -> void:
+	var lv: int = clampi(level, 0, 3)
+	if lv <= 0:
+		if _boost_aura_mesh != null and is_instance_valid(_boost_aura_mesh):
+			_boost_aura_mesh.visible = false
+		if _boost_light != null and is_instance_valid(_boost_light):
+			_boost_light.visible = false
+		if not is_charging_ultimate and limit_gauge < 100.0:
+			set_limit_aura(false)
+		return
+
+	if AudioManager != null:
+		AudioManager.play_sfx("boost_charge_%d" % lv)
+
+	if _boost_aura_mesh == null:
+		var shell_m: Mesh = VFXController.extract_mesh("vfx_aura_shell.glb")
+		if shell_m != null:
+			_boost_aura_mesh = MeshInstance3D.new()
+			_boost_aura_mesh.name = "BoostAuraMesh"
+			_boost_aura_mesh.mesh = shell_m
+			_boost_aura_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			var smat: ShaderMaterial = ShaderMaterial.new()
+			smat.shader = VFXController.SHADER_EROSION
+			smat.set_shader_parameter("erosion_progress", 0.25)
+			smat.set_shader_parameter("opacity", 0.65)
+			_boost_aura_mesh.material_override = smat
+			add_child(_boost_aura_mesh)
+
+	if _boost_light == null:
+		_boost_light = OmniLight3D.new()
+		_boost_light.name = "BoostAuraLight"
+		_boost_light.shadow_enabled = false
+		_boost_light.position = Vector3(0.0, 0.9, 0.35)
+		add_child(_boost_light)
+
+	var tier_col: Color = Color("#6ad8ff") if lv == 1 else (Color("#f5d061") if lv == 2 else Color("#ff7c2e"))
+	if _boost_aura_mesh != null and is_instance_valid(_boost_aura_mesh):
+		_boost_aura_mesh.visible = true
+		_boost_aura_mesh.scale = Vector3.ONE * (0.72 + 0.14 * float(lv))
+		var smat: ShaderMaterial = _boost_aura_mesh.material_override as ShaderMaterial
+		if smat != null:
+			smat.set_shader_parameter("core_color", tier_col.lightened(0.4))
+			smat.set_shader_parameter("edge_color", tier_col)
+			smat.set_shader_parameter("hdr_emission", 1.25 + 0.55 * float(lv))
+	if _boost_light != null and is_instance_valid(_boost_light):
+		_boost_light.visible = true
+		_boost_light.light_color = tier_col
+		_boost_light.light_energy = 0.8 + 0.75 * float(lv)
+		_boost_light.omni_range = 2.6 + 0.6 * float(lv)
+	if _shader_mat != null and limit_gauge < 100.0 and not is_charging_ultimate:
+		_shader_mat.set_shader_parameter("aura_color", tier_col)
+		_shader_mat.set_shader_parameter("aura_intensity", 0.75 + 0.25 * float(lv))
 
 
 func get_head_world_pos() -> Vector3:

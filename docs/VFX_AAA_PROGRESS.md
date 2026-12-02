@@ -12,9 +12,11 @@
 | :---: | :---: | :--- | :---: | :--- | :--- |
 | **Sessão 1** | **0** | Auditoria Técnica (`docs/VFX_AAA_AUDIT.md`) | ✅ Concluída | **Gate 0 APROVADO** (0 arquivos de produção alterados) | `644eafa` |
 | **Sessão 1** | **1** | Malhas 3D Blender (`10 .glb`), Shaders VFX (`4`) & `VFXController.tscn` | ✅ Concluída | **Gate 1 APROVADO** (`vfx_aaa_gate1.tscn` + `bestiary_qa_gate2.tscn` OK) | `da335ca` |
-| **Sessão 1** | **2** | Sombras Dinâmicas dos `Sprite3D` & Ciclo Dia/Noite (`T` + `TimeOfDayManager`) | ✅ Concluída | **Gate 2 APROVADO** (`vfx_aaa_gate2.tscn` + Dusk `0.0%` / Day `0.436%` blowout + Regressão `--qa-gate=6,10,16,21` OK) | HEAD (Fase 2) |
-| **Sessão 2** | **3** | Sistema Boost (`BP`), Câmera Cinematográfica & `BREAK` Shatter + Hitstop | ⏳ Próxima | Gate 3 | — |
-| **Sessão 2** | **4** | Poderes Latentes (`4` Heróis + Cut-In), Auras de Status & `BossSkillSequencer` | ⏳ Próxima | Gate 4 | — |
+| **Sessão 1** | **2** | Sombras Dinâmicas dos `Sprite3D` & Ciclo Dia/Noite (`T` + `TimeOfDayManager`) | ✅ Concluída | **Gate 2 APROVADO** (`vfx_aaa_gate2.tscn` + Dusk `0.0%` / Day `0.436%` blowout + Regressão `--qa-gate=6,10,16,21` OK) | `90ebf37` |
+| **Sessão 2** | **3** | Sistema Boost (`BP`), Câmera Cinematográfica & `BREAK` Shatter + Hitstop | ✅ Concluída | **Gate 3 APROVADO** (`vfx_aaa_gate3.tscn`: Boost Lv.3, BREAK 2 escudos, Hitstop 0 leaks) | HEAD (Fase 3) |
+| **Sessão 2** | **4** | Poderes Latentes (`4` Heróis + Cut-In), Auras de Status & `BossSkillSequencer` | ⏳ Em andamento | Gate 4 | — |
+| **Sessão 3** | **5** | Estúdio 3D do Bestiário como Laboratório VFX Triple-A | ⏳ Pendente | Gate 5 | — |
+| **Sessão 3** | **6** | QA Visual AAA (`--qa-gate=22`), Regressão Total (`6..22`) & Reexportação `.EXE` | ⏳ Pendente | Gate 6 | — |
 
 ---
 
@@ -36,8 +38,15 @@
 
 ---
 
-## Próximo Passo — Sessão 2 (Fases 3 e 4)
-1. **FASE 3:** Sistema de **Boost BP (0..5 acumulados, 0..3 gastos via `Q`/`E` + botões no `BattleHUD`)**, câmera cinematográfica dinâmica em `HD2DCamera.gd` (`trigger_action_focus`, `trigger_screen_shake`) e **BREAK Shatter 3D** (`vfx_break_shards.glb`) + **Hitstop seguro** (`Engine.time_scale` com *watchdog*). Aproveitar ajuste fino de transparência/erosão inicial no `vfx_nova_dome` em Boost Lv.3 para evitar núcleo branco excessivo no impacto.
-2. **FASE 4:** Upgrade em `sprite_flash.gdshader` (`hit_flash_*`, `rim_aura_*`), os **4 Poderes Latentes** com Cut-In em `CanvasLayer (layer = 25)`, `StatusAuraVisual.gd` e `BossSkillSequencer.tscn` via `AnimationPlayer` + Call Method Track.
-| **Sessão 3** | **5** | Estúdio 3D do Bestiário como Laboratório VFX Triple-A | ⏳ Pendente | Gate 5 | — |
-| **Sessão 3** | **6** | QA Visual AAA (`--qa-gate=22`), Regressão Total (`6..22`) & Reexportação `.EXE` | ⏳ Pendente | Gate 6 | — |
+## Detalhamento — Sessão 2 (Em Andamento — Fases 3 e 4)
+
+### FASE 3 — Boost BP (`0..3`), Câmera Cinematográfica & `BREAK` Shatter 3D
+- [x] Gerados SFX originais em `assets/audio/` (`boost_charge_1..3.wav`, `break_shatter_aaa.wav`) via `tools/generate_vfx_sfx.py` com crédito `CC0 1.0` em `ASSETS_CREDITS.md`.
+- [x] Ajustado `VFXController.gd` (`BOOST_HDR`, `erosion_progress >= 0.14`, opacidade controlada `<= 0.72`) para evitar núcleo branco estourado em Boost Lv.3.
+- [x] Implementado Boost `BP` em `CombatantNode.gd`, `BattleHUD.tscn/.gd` (`- BP [Q]` / `+ BP [E]` + teclas `Q`/`E`/`R`, rótulo `Atacar [xN]`, pips `BP ◆◆◆○○` e tags `[DEF+]/[ATK+]/[QUEIM]/[VEN]/[REG]`) e `BattleManager.gd` (multi-hit `1+boost`, escalonamento mágico/cura/buff e `VFXController`).
+- [x] Restrita rotação isométrica `Q`/`E` em `HD2DCamera.gd` apenas para `EXPLORATION`; adicionados `trigger_action_focus()` e `trigger_screen_shake()`.
+- [x] Adicionado shatter 3D `break_shatter` + *hitstop* com *watchdog* de segurança em `BattleManager.gd` e guardião de cena em `EnemyVFXLibrary.gd`.
+- [x] Validado `tools/vfx_aaa_gate3.tscn` sob `--rendering-driver d3d12`: **0 erros**, `vfx_aaa_boost_lv3_spell.png` e `vfx_aaa_break_shatter.png` inspecionados visualmente, `Engine.time_scale == 1.0` e `0` luzes/nós vazados.
+
+## Próximo Passo — Fase 4 (Sessão 2)
+1. **FASE 4:** Upgrade em `sprite_flash.gdshader` (`hit_flash_*`, `rim_aura_*`), os **4 Poderes Latentes** com Cut-In em `CanvasLayer (layer = 25)`, `StatusAuraVisual.gd` e `BossSkillSequencer.tscn` via `AnimationPlayer` + Call Method Track.
