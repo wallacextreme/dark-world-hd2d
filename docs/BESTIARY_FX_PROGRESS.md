@@ -13,8 +13,8 @@
 | **Sessão 1** | **0** | Auditoria do Inventário de Inimigos, Chefes, Folhas e VFX | ✅ Concluída | **Gate 0 APROVADO** (`docs/BESTIARY_FX_AUDIT.md`, `.gdignore` ativos, 0 arquivos de produção alterados) | `042b24b` |
 | **Sessão 1** | **1** | Cofre Visual Playwright (`scrape_hd2d_visual_vault.py`) + Bíblia Visual & Blueprints (`analyze_visual_vault.py`) | ✅ Concluída | **Gate 1 APROVADO** (`45/45` blueprints, `14` VFX presets, `18` packs OGA CC0/OGA-BY/CC-BY, 3 contact sheets) | `042b24b` |
 | **Sessão 2** | **2** | Motor de Ataques (`EnemyAttackData`), Folhas `7x4` e Biblioteca de 14 VFX em 4 Camadas | ✅ Concluída | **Gate 2 APROVADO** (`bestiary_qa_gate2.tscn` 0 erros + Regressão `--qa-gate=6,10,13,15,16,19,20` OK) | `0452f20` |
-| **Sessão 3** | **3** | Estúdio & Bestiário Interativo 3D Ao Vivo (`BestiaryMenu.tscn` + `BestiaryManager`) | ✅ Concluída | **Gate 3 APROVADO** (`bestiary_qa_gate3.tscn` 0 erros + Regressão `--qa-gate=10,16,20` OK + screenshot verificado) | HEAD (Sessão 3) |
-| **Sessão 4** | **4** | QA Visual Completo (`--qa-gate=21`), Auditoria Numérica & Regressão Total | ⏳ Próxima | Gate 4 | — |
+| **Sessão 3** | **3** | Estúdio & Bestiário Interativo 3D Ao Vivo (`BestiaryMenu.tscn` + `BestiaryManager`) | ✅ Concluída | **Gate 3 APROVADO** (`bestiary_qa_gate3.tscn` 0 erros + Regressão `--qa-gate=10,16,20` OK + screenshot verificado) | `cb08775` |
+| **Sessão 4** | **4** | QA Visual Completo (`--qa-gate=21`), Auditoria Numérica & Regressão Total | ✅ Concluída | **Gate 4 APROVADO** (`verify_bestiary_fx_audit.py` + `verify_sprint7_metrics.py` + Gates `2,3,6,10,13,15,16,19,20,21` OK) | HEAD (Sessão 4) |
 
 ---
 
@@ -67,7 +67,20 @@
 
 ---
 
-## Próximo Passo — Sessão 4 (Fase 4)
-Ao iniciar a Sessão 4:
-1. **FASE 4.1 (`--qa-gate=21`):** Implementar o gate automatizado completo de QA Visual do Bestiário, Fosso/Torre e Coliseu + validação de combate ao vivo com ataques exclusivos e FX em 4 camadas (`tools/qa_screenshots/`).
-2. **FASE 4.2 (Auditoria Numérica & Regressão Total):** Auditar todos os 45 `EnemyData`, 14 presets VFX, créditos (`ASSETS_CREDITS.md`), zero `.gdignore` quebrados, executar suíte completa de regressão (Gates `6..21`) e atualizar build/documentação final.
+## Detalhamento — Sessão 4 (Concluída — Fase 4)
+
+### FASE 4.1 — `--qa-gate=21` & Inspeção Visual E2E
+- [x] Implementado `_run_qa_gate_21()` em `autoload/SceneTransition.gd` e registrado `"--qa-gate=21"` em `scenes/ui/TitleScreen.gd`.
+- [x] Corrigido registro de abate em `_perform_limit_break()` no `BattleManager.gd` (`BestiaryManager.record_defeat`), detectado pelo `--qa-gate=21`.
+- [x] Validados combate real com banners/ataques individuais e VFX em 4 camadas, abertura pelo `PauseMenu`, dossiê mascarado/descoberto, showcase ao vivo da Fênix, Malakor e Aurelion (Fase 1/2 + preview VFX sem vazamentos) e *round-trip* completo de Save/Load v2 (`save_game` -> `reset_defaults` -> `load_game`).
+- [x] Inspecionadas todas as 5 screenshots geradas (`gate21_live_battle_v2.png`, `gate21_bestiary_discovered.png`, `gate21_studio_phoenix.png`, `gate21_studio_malakor.png`, `gate21_studio_aurelion.png`).
+
+### FASE 4.2 — Auditoria Numérica, Licenças & Regressão Total
+- [x] Criado e executado `tools/verify_bestiary_fx_audit.py`: `0` erros verificando `references/.gdignore`, `docs/.gdignore`, créditos em `ASSETS_CREDITS.md`, `45/45` `.tres`, `19` pares `*_sheet_v2.png`/`*_emissive_v2.png` com 7 linhas não vazias e `14` flipbooks VFX `576x96` + `telegraph_ring.png`.
+- [x] Suíte final completa executada após a última edição sob `--rendering-driver d3d12`: `verify_bestiary_fx_audit.py`, `verify_sprint7_metrics.py`, `bestiary_qa_gate2.tscn`, `bestiary_qa_gate3.tscn` e `--qa-gate=6, 10, 13, 15, 16, 19, 20, 21` — **100% aprovados com código de saída `0`**.
+- [x] Save original do usuário `slot_1.json` (`3265 bytes`) restaurado intacto no `%APPDATA%`.
+
+---
+
+## Status Final da Iniciativa
+**TODAS AS 4 FASES (0..4) CONCLUÍDAS E VALIDADAS COM ZERO REGRESSÕES.**

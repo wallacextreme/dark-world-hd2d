@@ -641,6 +641,8 @@ func _perform_limit_break(hero: CombatantNode) -> void:
 		EventBus.damage_dealt.emit(en, dmg, true, false)
 		en.play_hit_flash(Color(1.0, 0.88, 0.3))
 		if en.current_hp <= 0:
+			if BestiaryManager != null and en.enemy_data != null:
+				BestiaryManager.record_defeat(en.enemy_data.id)
 			if en.is_boss:
 				await en.play_boss_collapse()
 			else:

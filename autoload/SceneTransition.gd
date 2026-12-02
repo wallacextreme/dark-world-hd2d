@@ -79,6 +79,9 @@ func _ready() -> void:
 		elif arg == "--qa-gate=20":
 			call_deferred("_run_qa_gate_20")
 			break
+		elif arg == "--qa-gate=21":
+			call_deferred("_run_qa_gate_21")
+			break
 
 
 func _build_camera_toast() -> void:
@@ -2473,4 +2476,121 @@ func _run_qa_gate_20() -> void:
 	GameManager.ultra_graphics = true
 	print("[QA20] Presets UHD 630 -> Ultra=%.2f ms/frame | Leve=%.2f ms/frame" % [ultra_ms, leve_ms])
 	print("GATE 20 TERRO SAVE V2 & HD-2D POLISH COMPLETE.")
+	get_tree().quit(0)
+
+
+func _run_qa_gate_21() -> void:
+	await _ensure_main_world_ready()
+	GameManager.reset_for_new_game()
+	QuestManager.reset_for_new_game()
+	BestiaryManager.reset_defaults()
+	SaveManager.delete_slot(3)
+	for _i: int in range(10):
+		await get_tree().process_frame
+
+	# 1. Live Battle Discovery + EnemyVFXLibrary / EnemyAttackData execution
+	var world_scene: Node = get_tree().current_scene
+	var bm: BattleManager = world_scene.find_child("BattleManager", true, false) as BattleManager
+	assert(bm != null, "Gate 21: BattleManager not found in MainWorld!")
+	bm.call("start_battle")
+	while GameManager.current_state != GameManager.GameState.BATTLE:
+		await get_tree().process_frame
+	for _i: int in range(12):
+		await get_tree().process_frame
+
+	var disc_after_spawn: int = int(BestiaryManager.get_completion_stats().get("discovered", 0))
+	assert(disc_after_spawn >= 1, "Gate 21: Expected >= 1 discovered enemy on battle start!")
+
+	# Wait for 2 hero input prompts and defend so enemies act using 7x4 animations + EnemyVFXLibrary
+	var defend_turns: int = 0
+	var b_guard: int = 0
+	while GameManager.current_state == GameManager.GameState.BATTLE and defend_turns < 2 and b_guard < 420:
+		if bool(bm.get("_waiting_for_player_input")):
+			bm.call("submit_qa_command", "defend", "", null)
+			defend_turns += 1
+		await get_tree().process_frame
+		b_guard += 1
+	for _i: int in range(28):
+		await get_tree().process_frame
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://tools/qa_screenshots"))
+	get_viewport().get_texture().get_image().save_png("res://tools/qa_screenshots/gate21_live_battle_v2.png")
+
+	await _qa18_win_active_battle(bm)
+	assert(is_equal_approx(Engine.time_scale, 1.0), "Gate 21: time_scale != 1.0 after live battle!")
+	assert(GameManager.current_state == GameManager.GameState.EXPLORATION, "Gate 21: failed to return to EXPLORATION after battle!")
+	var post_battle_stats: Dictionary = BestiaryManager.get_completion_stats()
+	assert(int(post_battle_stats.get("total_kills", 0)) >= 2, "Gate 21: Expected >= 2 kills recorded in BestiaryManager!")
+	print("[QA21] Live Battle Bestiary stats -> discovered=%d kills=%d" % [
+		int(post_battle_stats.get("discovered", 0)),
+		int(post_battle_stats.get("total_kills", 0)),
+	])
+
+	# 2. PauseMenu -> BestiaryMenu entry, discovered dossier & 3D Studio showcase
+	var pm: Control = get_global_menu("PauseMenu")
+	var bm_ui: BestiaryMenu = get_global_menu("BestiaryMenu") as BestiaryMenu
+	assert(pm != null and bm_ui != null, "Gate 21: PauseMenu or BestiaryMenu missing!")
+	await pm.call("open_menu")
+	assert(pm.visible, "Gate 21: PauseMenu did not open!")
+	pm.call("_on_bestiary_pressed")
+	for _i: int in range(6):
+		await get_tree().process_frame
+	assert(bm_ui.visible, "Gate 21: BestiaryMenu did not open from PauseMenu!")
+	assert(bm_ui.get_viewport_update_mode() == SubViewport.UPDATE_ALWAYS, "Gate 21: SubViewport not UPDATE_ALWAYS while open!")
+
+	bm_ui.select_enemy("soldado_imperial")
+	for _i: int in range(6):
+		await get_tree().process_frame
+	get_viewport().get_texture().get_image().save_png("res://tools/qa_screenshots/gate21_bestiary_discovered.png")
+
+	bm_ui.set_studio_mode(true)
+	bm_ui.select_enemy("arena_b6_phoenix")
+	bm_ui.toggle_boss_phase()
+	await bm_ui.preview_attack(0)
+	for _i: int in range(4):
+		await get_tree().process_frame
+	get_viewport().get_texture().get_image().save_png("res://tools/qa_screenshots/gate21_studio_phoenix.png")
+
+	bm_ui.select_enemy("terro_boss_fosso_r15")
+	bm_ui.toggle_boss_phase()
+	await bm_ui.preview_attack(3)
+	for _i: int in range(4):
+		await get_tree().process_frame
+	get_viewport().get_texture().get_image().save_png("res://tools/qa_screenshots/gate21_studio_malakor.png")
+
+	bm_ui.select_enemy("terro_boss_torre_r15")
+	await bm_ui.preview_attack(3)
+	for _i: int in range(4):
+		await get_tree().process_frame
+	get_viewport().get_texture().get_image().save_png("res://tools/qa_screenshots/gate21_studio_aurelion.png")
+
+	assert(bm_ui.get_vfx_child_count() == 0, "Gate 21: Studio VFX nodes leaked!")
+	assert(is_equal_approx(Engine.time_scale, 1.0), "Gate 21: time_scale leaked in Studio!")
+
+	bm_ui.close_menu()
+	for _i: int in range(4):
+		await get_tree().process_frame
+	assert(not bm_ui.visible, "Gate 21: BestiaryMenu failed to close!")
+	assert(bm_ui.get_viewport_update_mode() == SubViewport.UPDATE_DISABLED, "Gate 21: SubViewport did not return to UPDATE_DISABLED!")
+	assert(pm.visible, "Gate 21: PauseMenu did not resume when BestiaryMenu closed!")
+	pm.call("close_menu")
+	for _i: int in range(3):
+		await get_tree().process_frame
+	assert(GameManager.current_state == GameManager.GameState.EXPLORATION, "Gate 21: Expected EXPLORATION after PauseMenu close!")
+
+	# 3. Full Save v2 Round-Trip after real combat
+	var kills_before: int = int(BestiaryManager.get_completion_stats().get("total_kills", 0))
+	assert(SaveManager.save_game(3), "Gate 21: SaveManager.save_game(3) failed!")
+	BestiaryManager.reset_defaults()
+	assert(int(BestiaryManager.get_completion_stats().get("discovered", 0)) == 0, "Gate 21: reset_defaults failed!")
+	assert(SaveManager.load_game(3), "Gate 21: SaveManager.load_game(3) failed!")
+	while get_tree().current_scene == null or get_tree().current_scene.name != "MainWorld" or GameManager.current_state != GameManager.GameState.EXPLORATION:
+		await get_tree().process_frame
+	for _i: int in range(8):
+		await get_tree().process_frame
+
+	var stats_restored: Dictionary = BestiaryManager.get_completion_stats()
+	assert(int(stats_restored.get("total_kills", 0)) == kills_before, "Gate 21: Restored kills mismatch (%d != %d)" % [int(stats_restored.get("total_kills", 0)), kills_before])
+	SaveManager.delete_slot(3)
+	print("[QA21] Studio showcase + Save v2 round-trip verified (restored kills=%d)." % int(stats_restored.get("total_kills", 0)))
+	print("GATE 21 BESTIARY STUDIO & VFX E2E COMPLETE.")
 	get_tree().quit(0)
