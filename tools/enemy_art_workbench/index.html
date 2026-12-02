@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dark World HD-2D — Bancada Visual de Criaturas (v3.0)</title>
+<style>
+  :root {
+    --bg: #0b0e17;
+    --panel: #121726;
+    --panel-alt: #181f33;
+    --border: #5c5649;
+    --gold: #f5d061;
+    --text: #f5f2e8;
+    --muted: #aab2c8;
+    --ok: #68e088;
+    --warn: #ffb04a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: "Segoe UI", system-ui, sans-serif;
+    background: var(--bg); color: var(--text);
+    display: flex; flex-direction: column; height: 100vh; overflow: hidden;
+  }
+  header {
+    background: #090c14; border-bottom: 2px solid var(--gold);
+    padding: 10px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  }
+  header h1 { margin: 0; font-size: 18px; color: var(--gold); letter-spacing: 0.5px; }
+  .stats-pill { background: var(--panel); border: 1px solid var(--border); padding: 4px 10px; border-radius: 4px; font-size: 12px; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; align-items: center; }
+  button, select {
+    background: var(--panel-alt); color: var(--text); border: 1px solid var(--border);
+    padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 12px;
+  }
+  button:hover, button.active { border-color: var(--gold); color: var(--gold); }
+  .layout { display: grid; grid-template-columns: 290px 1fr; flex: 1; min-height: 0; }
+  aside {
+    background: #0e1320; border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; min-height: 0;
+  }
+  .filter-bar { padding: 8px; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 4px; }
+  #roster { overflow-y: auto; flex: 1; padding: 6px; display: flex; flex-direction: column; gap: 4px; }
+  .enemy-item {
+    text-align: left; width: 100%; padding: 7px 9px; display: flex; justify-content: space-between; align-items: center;
+    background: var(--panel); border: 1px solid #2b3248; border-radius: 4px; color: var(--text);
+  }
+  .enemy-item.active { border-color: var(--gold); background: #1e2538; color: var(--gold); }
+  .badge { font-size: 10px; padding: 2px 5px; border-radius: 3px; background: #232a3e; color: var(--muted); }
+  .badge.ok { background: #183a26; color: var(--ok); }
+  .badge.boss { background: #3b1c22; color: #ff8e7a; }
+  main { overflow-y: auto; padding: 14px 18px; display: flex; flex-direction: column; gap: 14px; }
+  .creature-hdr {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    background: var(--panel); border: 1px solid var(--border); padding: 10px 14px; border-radius: 6px;
+  }
+  .creature-hdr h2 { margin: 0; font-size: 20px; color: var(--gold); }
+  .submeta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .compare-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 10px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .card h3 { margin: 0; font-size: 13px; color: var(--gold); text-transform: uppercase; letter-spacing: 0.4px; }
+  .viewport-box {
+    background: #070a12; border: 1px solid #2c334a; border-radius: 4px;
+    height: 270px; display: flex; align-items: center; justify-content: center; overflow: auto; position: relative;
+  }
+  .pixelated { image-rendering: pixelated; image-rendering: crisp-edges; }
+  .ref-img { max-width: 100%; max-height: 100%; object-fit: contain; transition: transform 0.15s ease; }
+  .inspector-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .sheet-box {
+    background: #070a12; border: 1px solid #2c334a; border-radius: 4px; padding: 8px;
+    overflow: auto; max-height: 360px; text-align: center;
+  }
+  .anim-controls { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+  .rubric-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .rubric-table th, .rubric-table td { border-bottom: 1px solid #262e42; padding: 4px 6px; text-align: left; }
+  .rubric-table th { color: var(--gold); }
+  a { color: #7ac8ff; }
+  .ab-hidden { display: none !important; }
+  .status-msg { font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>DARK WORLD HD-2D — BANCADA DE ARTE DE CRIATURAS (v3.0)</h1>
+  <span class="stats-pill" id="globalStats">Carregando catálogo...</span>
+  <div class="toolbar">
+    <span>Zoom:</span>
+    <button data-zoom="1" class="zoom-btn">1x</button>
+    <button data-zoom="2" class="zoom-btn active">2x</button>
+    <button data-zoom="3" class="zoom-btn">3x</button>
+    <button data-zoom="4" class="zoom-btn">4x</button>
+    <button id="btnToggleAB">Alternar Antes / Depois</button>
+    <a href="/docs/enemies/ENEMY_MASTER_CATALOG.md" target="_blank">Catálogo Mestre</a>
+    <a href="/docs/enemies/REFERENCE_RESEARCH.md" target="_blank">Pesquisa Visual</a>
+  </div>
+</header>
+
+<div class="layout">
+  <aside>
+    <div class="filter-bar">
+      <button class="cat-btn active" data-cat="ALL">Todos (45)</button>
+      <button class="cat-btn" data-cat="CAMPAIGN">Campanha</button>
+      <button class="cat-btn" data-cat="COLOSSEUM">Coliseu</button>
+      <button class="cat-btn" data-cat="FOSSO">Fosso</button>
+      <button class="cat-btn" data-cat="TORRE">Torre</button>
+      <button id="btnFilterBoss">Chefes</button>
+      <button id="btnFilterPending">Pendentes</button>
+      <select id="regionFilter"><option value="ALL">Todas as Regiões</option></select>
+    </div>
+    <div id="roster"></div>
+  </aside>
+
+  <main>
+    <div class="creature-hdr">
+      <div>
+        <h2 id="cName">—</h2>
+        <div class="submeta" id="cMeta">—</div>
+      </div>
+      <div>
+        <span class="badge" id="cStatusBadge">PENDING</span>
+        <span class="stats-pill" id="cScorePill">Nota: —</span>
+      </div>
+    </div>
+
+    <div class="compare-grid" id="compareGrid">
+      <div class="card">
+        <h3>1. Referência Real (OT2 / FF Resonance)</h3>
+        <div class="viewport-box"><img id="refImg" class="ref-img" alt="Referência real" /></div>
+        <div class="status-msg" id="refCaption"></div>
+        <div id="refLinks" style="font-size:12px;"></div>
+      </div>
+
+      <div class="card" id="colBaseline">
+        <h3>2. Estado Original (Baseline)</h3>
+        <div class="viewport-box"><canvas id="basePreviewCanvas" class="pixelated"></canvas></div>
+        <div class="status-msg" id="baseInfo"></div>
+      </div>
+
+      <div class="card" id="colRemaster">
+        <h3>3. Remaster Blender 5.3 → HD-2D</h3>
+        <div class="viewport-box"><canvas id="remasterPreviewCanvas" class="pixelated"></canvas></div>
+        <div class="status-msg" id="remasterInfo"></div>
+      </div>
+    </div>
+
+    <div class="inspector-grid">
+      <div class="card">
+        <h3>Inspetor de Animação 7×4</h3>
+        <div class="anim-controls">
+          <button id="btnAnimPlay">Pausar</button>
+          <select id="animStateSelect">
+            <option value="0">0: Idle</option>
+            <option value="1">1: Move</option>
+            <option value="2">2: Windup</option>
+            <option value="3">3: Attack Phys</option>
+            <option value="4">4: Attack Magic</option>
+            <option value="5">5: Hit</option>
+            <option value="6">6: Death</option>
+          </select>
+          <button id="btnPrevFrame">◀ Quadro</button>
+          <span id="frameLabel" style="font-size:12px;">Q 1/4</span>
+          <button id="btnNextFrame">Quadro ▶</button>
+          <button id="btnToggleEmissive">Ver Emissivo</button>
+        </div>
+        <div class="viewport-box" style="height:220px;"><canvas id="animCanvas" class="pixelated"></canvas></div>
+        <h3>Arena Real de Combate / Bestiário</h3>
+        <div class="viewport-box" style="height:220px;"><img id="arenaShotImg" class="ref-img" alt="Arena Showcase" /></div>
+      </div>
+
+      <div class="card">
+        <h3>Spritesheet Completa & Mapa Emissivo</h3>
+        <div class="sheet-box">
+          <div class="status-msg">Spritesheet (7 linhas × 4 colunas)</div>
+          <img id="fullSheetImg" class="pixelated" style="max-width:100%;" alt="Spritesheet" />
+          <hr style="border-color:#252c3f;" />
+          <div class="status-msg">Mapa Emissivo Sincronizado</div>
+          <img id="fullEmissiveImg" class="pixelated" style="max-width:100%;" alt="Emissive" />
+        </div>
+        <h3>Rubrica de Aprovação (100 Pontos)</h3>
+        <table class="rubric-table" id="rubricTable"></table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const STATE = {
+  catalog: [],
+  manifest: {},
+  scorecard: {},
+  filterCat: "ALL",
+  onlyBoss: false,
+  onlyPending: false,
+  region: "ALL",
+  selectedId: "",
+  zoom: 2,
+  abMode: 0, // 0=both, 1=remaster focus, 2=baseline focus
+  animRow: 0,
+  animCol: 0,
+  animPlaying: true,
+  showEmissive: false,
+  activeRemasterImg: null,
+  activeBaseImg: null,
+  activeEmissiveImg: null,
+};
+
+function parseCSV(text) {
+  const lines = text.trim().split(/\r?\n/);
+  const hdr = lines[0].split(",");
+  const map = {};
+  for (let i = 1; i < lines.length; i++) {
+    const cols = [];
+    let cur = "", inQ = false;
+    for (const ch of lines[i]) {
+      if (ch === '"') inQ = !inQ;
+      else if (ch === ',' && !inQ) { cols.push(cur); cur = ""; }
+      else cur += ch;
+    }
+    cols.push(cur);
+    const obj = {};
+    hdr.forEach((h, idx) => obj[h] = cols[idx] || "");
+    map[obj.id] = obj;
+  }
+  return map;
+}
+
+async function boot() {
+  const [catRes, manRes, scRes] = await Promise.all([
+    fetch("/docs/enemies/enemy_master_catalog.json"),
+    fetch("/references/enemy_visual_research/SOURCE_MANIFEST.json"),
+    fetch("/docs/enemies/ENEMY_VISUAL_SCORECARD.csv")
+  ]);
+  const catJson = await catRes.json();
+  STATE.catalog = catJson.enemies || [];
+  const manJson = await manRes.json();
+  (manJson.references || []).forEach(r => { STATE.manifest[r.id] = r; });
+  STATE.manifestMapping = manJson.dark_world_45_mapping || {};
+  STATE.scorecard = parseCSV(await scRes.text());
+
+  const regSel = document.getElementById("regionFilter");
+  const regions = [...new Set(STATE.catalog.map(c => c.regiao_habitat).filter(Boolean))].sort();
+  regions.forEach(r => {
+    const opt = document.createElement("option");
+    opt.value = r; opt.textContent = r;
+    regSel.appendChild(opt);
+  });
+
+  if (STATE.catalog.length > 0) STATE.selectedId = STATE.catalog[0].id;
+  wireControls();
+  renderRoster();
+  selectCreature(STATE.selectedId);
+  setInterval(tickAnim, 240);
+}
+
+function wireControls() {
+  document.querySelectorAll(".cat-btn").forEach(btn => {
+    btn.onclick = () => {
+      STATE.filterCat = btn.dataset.cat;
+      document.querySelectorAll(".cat-btn").forEach(b => b.classList.toggle("active", b === btn));
+      renderRoster();
+    };
+  });
+  document.getElementById("btnFilterBoss").onclick = (e) => {
+    STATE.onlyBoss = !STATE.onlyBoss;
+    e.target.classList.toggle("active", STATE.onlyBoss);
+    renderRoster();
+  };
+  document.getElementById("btnFilterPending").onclick = (e) => {
+    STATE.onlyPending = !STATE.onlyPending;
+    e.target.classList.toggle("active", STATE.onlyPending);
+    renderRoster();
+  };
+  document.getElementById("regionFilter").onchange = (e) => {
+    STATE.region = e.target.value;
+    renderRoster();
+  };
+  document.querySelectorAll(".zoom-btn").forEach(btn => {
+    btn.onclick = () => {
+      STATE.zoom = parseInt(btn.dataset.zoom, 10);
+      document.querySelectorAll(".zoom-btn").forEach(b => b.classList.toggle("active", b === btn));
+      drawPreviews();
+    };
+  });
+  document.getElementById("btnToggleAB").onclick = () => {
+    STATE.abMode = (STATE.abMode + 1) % 3;
+    document.getElementById("colBaseline").classList.toggle("ab-hidden", STATE.abMode === 1);
+    document.getElementById("colRemaster").classList.toggle("ab-hidden", STATE.abMode === 2);
+  };
+  document.getElementById("btnAnimPlay").onclick = (e) => {
+    STATE.animPlaying = !STATE.animPlaying;
+    e.target.textContent = STATE.animPlaying ? "Pausar" : "Play";
+  };
+  document.getElementById("animStateSelect").onchange = (e) => {
+    STATE.animRow = parseInt(e.target.value, 10);
+    STATE.animCol = 0;
+    drawAnimFrame();
+  };
+  document.getElementById("btnPrevFrame").onclick = () => {
+    STATE.animPlaying = false;
+    document.getElementById("btnAnimPlay").textContent = "Play";
+    STATE.animCol = (STATE.animCol + 3) % 4;
+    drawAnimFrame();
+  };
+  document.getElementById("btnNextFrame").onclick = () => {
+    STATE.animPlaying = false;
+    document.getElementById("btnAnimPlay").textContent = "Play";
+    STATE.animCol = (STATE.animCol + 1) % 4;
+    drawAnimFrame();
+  };
+  document.getElementById("btnToggleEmissive").onclick = (e) => {
+    STATE.showEmissive = !STATE.showEmissive;
+    e.target.classList.toggle("active", STATE.showEmissive);
+    drawAnimFrame();
+  };
+}
+
+function getFiltered() {
+  return STATE.catalog.filter(c => {
+    if (STATE.filterCat !== "ALL" && c.categoria !== STATE.filterCat) return false;
+    if (STATE.onlyBoss && !c.is_boss) return false;
+    const sc = STATE.scorecard[c.id] || {};
+    const st = sc.status || c.estado_producao || "PENDING";
+    if (STATE.onlyPending && st === "APPROVED") return false;
+    if (STATE.region !== "ALL" && c.regiao_habitat !== STATE.region) return false;
+    return true;
+  });
+}
+
+function renderRoster() {
+  const list = getFiltered();
+  const approvedCount = STATE.catalog.filter(c => (STATE.scorecard[c.id]?.status === "APPROVED")).length;
+  document.getElementById("globalStats").textContent =
+    `Catálogo: ${STATE.catalog.length}/45 | Exibindo: ${list.length} | Aprovadas: ${approvedCount}/45`;
+
+  const box = document.getElementById("roster");
+  box.innerHTML = "";
+  list.forEach(c => {
+    const sc = STATE.scorecard[c.id] || {};
+    const st = sc.status || "PENDING";
+    const btn = document.createElement("button");
+    btn.className = "enemy-item" + (c.id === STATE.selectedId ? " active" : "");
+    btn.dataset.enemyId = c.id;
+    const bCls = st === "APPROVED" ? "badge ok" : (c.is_boss ? "badge boss" : "badge");
+    const bTxt = st === "APPROVED" ? `✓ ${sc.total_score}` : (c.is_boss ? "CHEFE" : "COMUM");
+    btn.innerHTML = `<span>${c.nome}</span><span class="${bCls}">${bTxt}</span>`;
+    btn.onclick = () => selectCreature(c.id);
+    box.appendChild(btn);
+  });
+}
+
+function loadImg(url) {
+  return new Promise(res => {
+    const im = new Image();
+    im.onload = () => res(im);
+    im.onerror = () => res(null);
+    im.src = url;
+  });
+}
+
+async function selectCreature(eid) {
+  STATE.selectedId = eid;
+  document.querySelectorAll(".enemy-item").forEach(el => el.classList.toggle("active", el.dataset.enemyId === eid));
+  const c = STATE.catalog.find(x => x.id === eid);
+  if (!c) return;
+  const sc = STATE.scorecard[eid] || {};
+  const st = sc.status || "PENDING";
+
+  document.getElementById("cName").textContent = `${c.nome} (${c.id})`;
+  document.getElementById("cMeta").textContent = `${c.categoria} • ${c.regiao_habitat} • ${c.tipo_criatura} • Res: ${c.resolucao_alvo}`;
+  const badge = document.getElementById("cStatusBadge");
+  badge.textContent = st;
+  badge.className = "badge" + (st === "APPROVED" ? " ok" : "");
+  document.getElementById("cScorePill").textContent =
+    `Baseline: ${sc.baseline_score || c.qualidade_estimada_baseline} | Remaster: ${sc.total_score || 0}/${sc.min_required || (c.is_boss ? 95 : 90)}`;
+
+  // 1. Real Reference
+  const refIds = STATE.manifestMapping[eid] || [];
+  const primaryRef = STATE.manifest[refIds[0]] || Object.values(STATE.manifest)[0];
+  if (primaryRef) {
+    document.getElementById("refImg").src = "/" + primaryRef.local_path;
+    document.getElementById("refCaption").textContent = `${primaryRef.game_name} — ${primaryRef.creature_name} (${primaryRef.width}x${primaryRef.height})`;
+    const linksHtml = refIds.slice(0, 3).map(rid => {
+      const r = STATE.manifest[rid];
+      return r ? `<div><a href="${r.page_url}" target="_blank">${r.source_site}: ${r.creature_name}</a></div>` : "";
+    }).join("");
+    document.getElementById("refLinks").innerHTML = linksHtml;
+  }
+
+  // 2. Baseline Sprite
+  const baseKey = c.sprite_key_atual || eid;
+  const baseUrl = `/tools/enemy_art_workbench/baseline_sprites/${baseKey}_sheet_v2.png`;
+  STATE.activeBaseImg = await loadImg(baseUrl);
+  document.getElementById("baseInfo").textContent = `sprite_key_atual: ${baseKey} (${c.resolucao_frame})${c.reutilizacao_sprite?.compartilhado ? " [Compartilhado]" : ""}`;
+
+  // 3. Remastered / Live Sprite & Emissive
+  const liveKey = c.estado_producao === "APPROVED" || c.estado_producao === "REMASTERED" ? (c.sprite_key_alvo || eid) : baseKey;
+  const remUrl = `/assets/sprites/${liveKey}_sheet_v2.png?v=${Date.now()}`;
+  const emUrl = `/assets/sprites/${liveKey}_emissive_v2.png?v=${Date.now()}`;
+  STATE.activeRemasterImg = await loadImg(remUrl);
+  STATE.activeEmissiveImg = await loadImg(emUrl);
+
+  const hasBlend = (c.estado_producao === "APPROVED" || c.estado_producao === "REMASTERED");
+  document.getElementById("remasterInfo").textContent = hasBlend
+    ? `Blender 5.3 (.blend/.glb) -> ${liveKey}_sheet_v2.png (${c.resolucao_alvo})`
+    : `Aguardando produção Blender 5.3 (exibindo folha atual '${liveKey}')`;
+
+  document.getElementById("fullSheetImg").src = remUrl;
+  document.getElementById("fullEmissiveImg").src = emUrl;
+
+  // Arena preview fallback matching creature/boss
+  let arenaShot = "/tools/qa_screenshots/vfx_aaa_boost_lv3_spell.png";
+  if (c.remaster_arena_shot) arenaShot = "/" + c.remaster_arena_shot;
+  else if (eid === "colosso_magitek") arenaShot = "/tools/qa_screenshots/vfx_aaa_boss_choreography.png";
+  else if (eid === "arena_b6_phoenix") arenaShot = "/tools/qa_screenshots/gate21_studio_phoenix.png";
+  else if (eid === "terro_boss_fosso_r15") arenaShot = "/tools/qa_screenshots/gate21_studio_malakor.png";
+  else if (eid === "terro_boss_torre_r15") arenaShot = "/tools/qa_screenshots/gate21_studio_aurelion.png";
+  document.getElementById("arenaShotImg").src = arenaShot;
+
+  renderRubric(sc);
+  drawPreviews();
+  drawAnimFrame();
+}
+
+function drawCell(canvas, img, row, col, scale) {
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  if (!img) {
+    canvas.width = 160; canvas.height = 120;
+    ctx.clearRect(0, 0, 160, 120);
+    return;
+  }
+  const fw = Math.floor(img.width / 4);
+  const fh = Math.floor(img.height / 7);
+  canvas.width = fw * scale;
+  canvas.height = fh * scale;
+  ctx.imageSmoothingEnabled = false;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(img, col * fw, row * fh, fw, fh, 0, 0, canvas.width, canvas.height);
+}
+
+function drawPreviews() {
+  document.getElementById("refImg").style.transform = `scale(${STATE.zoom > 1 ? (1 + (STATE.zoom - 1) * 0.25) : 1})`;
+  drawCell(document.getElementById("basePreviewCanvas"), STATE.activeBaseImg, 0, 0, STATE.zoom);
+  drawCell(document.getElementById("remasterPreviewCanvas"), STATE.activeRemasterImg, 0, 0, STATE.zoom);
+  drawAnimFrame();
+}
+
+function drawAnimFrame() {
+  const c = STATE.activeRemasterImg;
+  const em = STATE.activeEmissiveImg;
+  const cvs = document.getElementById("animCanvas");
+  drawCell(cvs, STATE.showEmissive ? em : c, STATE.animRow, STATE.animCol, Math.max(2, STATE.zoom));
+  document.getElementById("frameLabel").textContent = `Q ${STATE.animCol + 1}/4`;
+}
+
+function tickAnim() {
+  if (!STATE.animPlaying) return;
+  STATE.animCol = (STATE.animCol + 1) % 4;
+  drawAnimFrame();
+}
+
+function renderRubric(sc) {
+  const rows = [
+    ["Silhueta e identidade visual (15)", sc.silhouette_15 || 0],
+    ["Anatomia e proporções (10)", sc.anatomy_10 || 0],
+    ["Modelagem 3D e acabamento (15)", sc.modeling_15 || 0],
+    ["Materiais e texturas (10)", sc.materials_10 || 0],
+    ["Qualidade Pixel Art (15)", sc.pixelart_15 || 0],
+    ["Animações 7×4 (10)", sc.animations_10 || 0],
+    ["Emissivos e iluminação (5)", sc.emissives_5 || 0],
+    ["Integração combate HD-2D (10)", sc.godot_10 || 0],
+    ["Desempenho e otimização (5)", sc.perf_5 || 0],
+    ["Originalidade do design (5)", sc.originality_5 || 0],
+  ];
+  const tbl = document.getElementById("rubricTable");
+  tbl.innerHTML = "<tr><th>Critério</th><th>Nota</th></tr>" +
+    rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("") +
+    `<tr><th>Total (${sc.status || "PENDING"})</th><th>${sc.total_score || 0} / 100 (Mín: ${sc.min_required || 90})</th></tr>`;
+}
+
+boot();
+</script>
+</body>
+</html>

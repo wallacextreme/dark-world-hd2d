@@ -1,0 +1,3289 @@
+{
+  "summary": {
+    "total_enemy_tres": 45,
+    "total_bosses": 37,
+    "total_common": 8,
+    "unique_sprite_keys_baseline": 19,
+    "shared_terro_entries": 35,
+    "manifest_keys_total": 25,
+    "manifest_hero_npc_keys": [
+      "kael",
+      "lyra",
+      "npc_guard",
+      "npc_villager",
+      "sera",
+      "vael"
+    ]
+  },
+  "enemies": [
+    {
+      "id": "arena_b1_behemoth",
+      "nome": "Gorgon Behemoth",
+      "categoria": "COLOSSEUM",
+      "regiao_habitat": "Coliseu dos Campeões",
+      "tipo_criatura": "Beast / Armored Obsidian Behemoth",
+      "is_boss": true,
+      "boss_title": "Besta Blindada das Galerias",
+      "possui_fases": true,
+      "phase2_shields": 8,
+      "sprite_key_atual": "arena_behemoth",
+      "sprite_key_alvo": "arena_b1_behemoth",
+      "reutilizacao_sprite": {
+        "compartilhado": true,
+        "qtd_compartilhando_mesma_key": 4,
+        "outros_ids": [
+          "terro_boss_fosso_r03",
+          "terro_boss_fosso_r13",
+          "terro_boss_torre_r05"
+        ],
+        "justificativa": "Variante"
+      },
+      "spritesheet_atual": "res://assets/sprites/arena_behemoth_sheet_v2.png",
+      "mapa_emissivo_atual": "res://assets/sprites/arena_behemoth_emissive_v2.png",
+      "resolucao_frame": "128x128",
+      "resolucao_alvo": "128x128",
+      "animacoes_disponiveis": [
+        "attack",
+        "attack_magic",
+        "attack_phys",
+        "cast",
+        "charge",
+        "death",
+        "hit",
+        "idle",
+        "move",
+        "walk",
+        "windup"
+      ],
+      "arquivos_tres": [
+        "resources/enemies/arena_b1_behemoth.tres"
+      ],
+      "cenas_e_scripts_uso": [
+        "autoload/BestiaryManager.gd",
+        "scripts/data/ArenaRegistry.gd",
+        "scripts/terro/TerroCatalog.gd"
+      ],
+      "uso_coliseu_terro": "Coliseu",
+      "estado_visual_atual": "MASTERPIECE",
+      "qualidade_estimada_baseline": 48,
+      "problemas_identificados": [
+        "Shares sprite_key 'arena_behemoth' with 3 other enemy(s): terro_boss_fosso_r03, terro_boss_fosso_r13, terro_boss_torre_r05",
+        "Generated via 2D procedural Python/LPC pixel assembly; lacks dedicated Blender 5.3 3D mesh/rig/animations"
+      ],
+      "referencia_visual_pesquisada": "Wind Temple Boss 08 — Boss Creature Anatomy [ff_resonance_wind_temple_boss_08]; OT2 Screenshot 34 — Boss Confrontation [octopath_traveller_ii_screenshot_34]",
+      "prioridade_remaster": "COLOSSEUM_BOSS",
+      "estado_producao": "PENDING_BASELINE",
+      "ataques": [
+        "Golpe Soberano de Gorgon Behemoth",
+        "Maré Elemental — Gorgon Behemoth",
+        "Ruptura Tática de Gorgon Behemoth",
+        "Juízo Final: Gorgon Behemoth"
+      ],
+      "fraquezas": [
+        "Ice",
+        "Lightning"
+      ],
+      "referencia_links": [
+        "https://press.fr.square-enix.com/FINAL-FANTASY-RESONANCE",
+        "https://press.es.square-enix.com/Octopath-Traveller-II/Focus/Octopath-Traveller-II-screenshots"
+      ],
+      "referencia_local_paths": [
+        "references/enemy_visual_research/bosses/ff_resonance_wind_temple_boss_08.png",
+        "references/enemy_visual_research/bosses/octopath_traveller_ii_screenshot_34.png"
+      ]
+    },
+    {
+      "id": "arena_b2_flora",
+      "nome": "Flora Devoradora",
+      "categoria": "COLOSSEUM",
+      "regiao_habitat": "Coliseu dos Campeões",
+      "tipo_criatura": "Flora / Carnivorous Queen Plant",
+      "is_boss": true,
+      "boss_title": "Rainha Carnívora",
+      "possui_fases": true,
+      "phase2_shields": 10,
+      "sprite_key_atual": "arena_flora",
+      "sprite_key_alvo": "arena_b2_flora",
+      "reutilizacao_sprite": {
+        "compartilhado": true,
+        "qtd_compartilhando_mesma_key": 3,
+        "outros_ids": [
+          "terro_boss_fosso_r02",
+          "terro_boss_fosso_r06"
+        ],
+        "justificativa": "Variante"
+      },
+      "spritesheet_atual": "res://assets/sprites/arena_flora_sheet_v2.png",
+      "mapa_emissivo_atual": "res://assets/sprites/arena_flora_emissive_v2.png",
+      "resolucao_frame": "128x128",
+      "resolucao_alvo": "128x128",
+      "animacoes_disponiveis": [
+        "attack",
+        "attack_magic",
+        "attack_phys",
+        "cast",
+        "charge",
+        "death",
+        "hit",
+        "idle",
+        "move",
+        "walk",
+        "windup"
+      ],
+      "arquivos_tres": [
+        "resources/enemies/arena_b2_flora.tres"
+      ],
+      "cenas_e_scripts_uso": [
+        "autoload/BestiaryManager.gd",
+        "scripts/data/ArenaRegistry.gd",
+        "scripts/terro/TerroCatalog.gd"
+      ],
+      "uso_coliseu_terro": "Coliseu",
+      "estado_visual_atual": "MASTERPIECE",
+      "qualidade_estimada_baseline": 48,
+      "problemas_identificados": [
+        "Shares sprite_key 'arena_flora' with 2 other enemy(s): terro_boss_fosso_r02, terro_boss_fosso_r06",
+        "Generated via 2D procedural Python/LPC pixel assembly; lacks dedicated Blender 5.3 3D mesh/rig/animations"
+      ],
+      "referencia_visual_pesquisada": "Wind Temple Boss 26 — Boss Finisher Framing [ff_resonance_wind_temple_boss_26]; Material Studies (Armor, Bronze, Chitin & Organic) [material_study_board]",
+      "prioridade_remaster": "COLOSSEUM_BOSS",
+      "estado_producao": "PENDING_BASELINE",
+      "ataques": [
+        "Golpe Soberano de Flora Devoradora",
+        "Maré Elemental — Flora Devoradora",
+        "Ruptura Tática de Flora Devoradora",
+        "Juízo Final: Flora Devoradora"
+      ],
+      "fraquezas": [
+        "Fire",
+        "Ice",
+        "Physical"
+      ],
+      "referencia_links": [
+        "https://press.fr.square-enix.com/FINAL-FANTASY-RESONANCE",
+        "https://press.es.square-enix.com/Octopath-Traveller-II/Focus/Octopath-Traveller-II-screenshots"
+      ],
+      "referencia_local_paths": [
+        "references/enemy_visual_research/final_fantasy_resonance/ff_resonance_wind_temple_boss_26.png",
+        "references/enemy_visual_research/material_studies/material_study_board.png"
+      ]
+    },
+    {
+      "id": "arena_b3_drake",
+      "nome": "Tiranodraco das Cinzas",
+      "categoria": "COLOSSEUM",
+      "regiao_habitat": "Coliseu dos Campeões",
+      "tipo_criatura": "Dragon / Volcanic Ash Wyvern",
+      "is_boss": true,
+      "boss_title": "Soberano Alado de Magma",
+      "possui_fases": true,
+      "phase2_shields": 12,
+      "sprite_key_atual": "arena_drake",
+      "sprite_key_alvo": "arena_b3_drake",
+      "reutilizacao_sprite": {
+        "compartilhado": true,
+        "qtd_compartilhando_mesma_key": 5,
+        "outros_ids": [
+          "terro_boss_fosso_r07",
+          "terro_boss_fosso_r12",
+          "terro_boss_torre_r06",
+          "terro_boss_torre_r10"
+        ],
+        "justificativa": "Variante"
+      },
+      "spritesheet_atual": "res://assets/sprites/arena_drake_sheet_v2.png",
+      "mapa_emissivo_atual": "res://assets/sprites/arena_drake_emissive_v2.png",
+      "resolucao_frame": "128x128",
+      "resolucao_alvo": "128x128",
+      "animacoes_disponiveis": [
+        "attack",
+        "attack_magic",
+        "attack_phys",
+        "cast",
+        "charge",
+        "death",
+        "hit",
+        "idle",
+        "move",
+        "walk",
+        "windup"
+      ],
+      "arquivos_tres": [
+        "resources/enemies/arena_b3_drake.tres"
+      ],
+      "cenas_e_scripts_uso": [
+        "autoload/BestiaryManager.gd",
+        "scripts/data/ArenaRegistry.gd",
+        "scripts/terro/TerroCatalog.gd"
+      ],
+      "uso_coliseu_terro": "Coliseu",
+      "estado_visual_atual": "MASTERPIECE",
+      "qualidade_estimada_baseline": 48,
+      "problemas_identificados": [
+        "Shares sprite_key 'arena_drake' with 4 other enemy(s): terro_boss_fosso_r07, terro_boss_fosso_r12, terro_boss_torre_r06, terro_boss_torre_r10",
+        "Generated via 2D procedural Python/LPC pixel assembly; lacks dedicated Blender 5.3 3D mesh/rig/animations"
+      ],
+      "referencia_visual_pesquisada": "Obsidian Crystal Dragon (Official Key Visual) [ffr_key_art_dragon]; OT2 Screenshot 24 — Giant Creature Silhouette [octopath_traveller_ii_screenshot_24]",
+      "prioridade_remaster": "COLOSSEUM_BOSS",
+      "estado_producao": "PENDING_BASELINE",
+      "ataques": [
+        "Golpe Soberano de Tiranodraco das Cinzas",
+        "Maré Elemental — Tiranodraco das Cinzas",
+        "Ruptura Tática de Tiranodraco das Cinzas",
+        "Juízo Final: Tiranodraco das Cinzas"
+      ],
+      "fraquezas": [
+        "Ice",
+        "Lightning"
+      ],
+      "referencia_links": [
+        "https://press.fr.square-enix.com/FINAL-FANTASY-RESONANCE",
+        "https://press.es.square-enix.com/Octopath-Traveller-II/Focus/Octopath-Traveller-II-screenshots"
+      ],
+      "referencia_local_paths": [
+        "references/enemy_visual_research/final_fantasy_resonance/ffr_key_art_dragon.png",
+        "references/enemy_visual_research/bosses/octopath_traveller_ii_screenshot_24.png"
+      ]
+    },
+    {
+      "id": "arena_b4_sandlion",
+      "nome": "Leão-Formiga Abissal",
+      "categoria": "COLOSSEUM",
+      "regiao_habitat": "Coliseu dos Campeões",
+      "tipo_criatura": "Insectoid / Armored Sand Antlion",
+      "is_boss": true,
+      "boss_title": "Predador Couraçado das Dunas",
+      "possui_fases": true,
+      "phase2_shields": 14,
+      "sprite_key_atual": "arena_sandlion",
+      "sprite_key_alvo": "arena_b4_sandlion",
+      "reutilizacao_sprite": {
+        "compartilhado": true,
+        "qtd_compartilhando_mesma_key": 4,
+        "outros_ids": [
+          "terro_boss_fosso_r10",
+          "terro_boss_torre_r02",
+          "terro_boss_torre_r11"
+        ],
+        "justificativa": "Variante"
+      },
+      "spritesheet_atual": "res://assets/sprites/arena_sandlion_sheet_v2.png",
+      "mapa_emissivo_atual": "res://assets/sprites/arena_sandlion_emissive_v2.png",
+      "resolucao_frame": "128x128",
+      "resolucao_alvo": "128x128",
+      "animacoes_disponiveis": [
+        "attack",
+        "attack_magic",
+        "attack_phys",
+        "cast",
+        "charge",
+        "death",
+        "hit",
+        "idle",
+        "move",
+        "walk",
+        "windup"
+      ],
+      "arquivos_tres": [
+        "resources/enemies/arena_b4_sandlion.tres"
+      ],
+      "cenas_e_scripts_uso": [
+        "autoload/BestiaryManager.gd",
+        "scripts/data/ArenaRegistry.gd",
+        "scripts/terro/TerroCatalog.gd"
+      ],
+      "uso_coliseu_terro": "Coliseu",
+      "estado_visual_atual": "MASTERPIECE",
+      "qualidade_estimada_baseline": 48,
+      "problemas_identificados": [
+        "Shares sprite_key 'arena_sandlion' with 3 other enemy(s): terro_boss_fosso_r10, terro_boss_torre_r02, terro_boss_torre_r11",
+        "Generated via 2D procedural Python/LPC pixel assembly; lacks dedicated Blender 5.3 3D mesh/rig/animations"
+      ],
+      "referencia_visual_pesquisada": "Wind Temple Boss 09 — Boss Wing/Maw Readability [ff_resonance_wind_temple_boss_09]; Material Studies (Armor, Bronze, Chitin & Organic) [material_study_board]",
+      "prioridade_remaster": "COLOSSEUM_BOSS",
+      "estado_producao": "PENDING_BASELINE",
+      "ataques": [
+        "Golpe Soberano de Leão-Formiga Abissal",
+        "Maré Elemental — Leão-Formiga Abissal",
+        "Ruptura Tática de Leão-Formiga Abissal",
+        "Juízo Final: Leão-Formiga Abissal"
+      ],
+      "fraquezas": [
+        "Fire",
+        "Ice",
+        "Physical"
+      ],
+      "referencia_links": [
+        "https://press.fr.square-enix.com/FINAL-FANTASY-RESONANCE",
+        "https://press.es.square-enix.com/Octopath-Traveller-II/Focus/Octopath-Traveller-II-screenshots"
+      ],
+      "referencia_local_paths": [
+        "references/enemy_visual_research/bosses/ff_resonance_wind_temple_boss_09.png",
+        "references/enemy_visual_research/material_studies/material_study_board.png"
+      ]
+    },
+    {
+      "id": "arena_b5_leviathan",
+      "nome": "Tubarão Abissal Cicatrizado",
+      "categoria": "COLOSSEUM",
+      "regiao_habitat": "Coliseu dos Campeões",
+      "tipo_criatura": "Aquatic / Scarred Abyssal Shark-Serpent",
+      "is_boss": true,
+      "boss_title": "Terror dos Mares Profundos",
+      "possui_fases": true,
+      "phase2_shields": 16,
+      "sprite_key_atual": "arena_leviathan",
+      "sprite_key_alvo": "arena_b5_leviathan",
+      "reutilizacao_sprite": {
+        "compartilhado": true,
+        "qtd_compartilhando_mesma_key": 5,
+        "outros_ids": [
+          "terro_boss_fosso_r04",
+          "terro_boss_fosso_r09",
+          "terro_boss_fosso_r14",
+          "terro_boss_torre_r12"
+        ],
+        "justificativa": "Variante"
+      },
+      "spritesheet_atual": "res://assets/sprites/arena_leviathan_sheet_v2.png",
+      "mapa_emissivo_atual": "res://assets/sprites/arena_leviathan_emissive_v2.png",
+      "resolucao_frame": "128x128",
+      "resolucao_alvo": "128x128",
+      "animacoes_disponiveis": [
+        "attack",
+        "attack_magic",
+        "attack_phys",
+        "cast",
+        "charge",
+        "death",
+        "hit",
+        "idle",
+        "move",
+        "walk",
+        "windup"
+      ],
+      "arquivos_tres": [
+        "resources/enemies/arena_b5_leviathan.tres"
+      ],
+      "cenas_e_scripts_uso": [
+        "autoload/BestiaryManager.gd",
+        "scripts/data/ArenaRegistry.gd",
+        "scripts/terro/TerroCatalog.gd"
+      ],
+      "uso_coliseu_terro": "Coliseu",
+      "estado_visual_atual": "MASTERPIECE",
+      "qualidade_estimada_baseline": 48,
+      "problemas_identificados": [
+        "Shares sprite_key 'arena_leviathan' with 4 other enemy(s): terro_boss_fosso_r04, terro_boss_fosso_r09, terro_boss_fosso_r14, terro_boss_torre_r12",
+        "Generated via 2D procedural Python/LPC pixel assembly; lacks dedicated Blender 5.3 3D mesh/rig/animations"
+      ],
+      "referencia_visual_pesquisada": "Wind Temple Boss 20 — Monster Damage Reaction [ff_resonance_wind_temple_boss_20]; OT2 Screenshot 24 — Giant Creature Silhouette [octopath_traveller_ii_screenshot_24]",
+      "prioridade_remaster": "COLOSSEUM_BOSS",
+      "estado_producao": "PENDING_BASELINE",
+      "ataques": [
+        "Golpe Soberano de Tubarão Abissal Cicatrizado",
+        "Maré Elemental — Tubarão Abissal Cicatrizado",
+        "Ruptura Tática de Tubarão Abissal Cicatrizado",
+        "Juízo Final: Tubarão Abissal Cicatrizado"
+      ],
+      "fraquezas": [
+        "Lightning",
+        "Fire"
+      ],
+      "referencia_links": [
+        "https://press.fr.square-enix.com/FINAL-FANTASY-RESONANCE",
+        "https://press.es.square-enix.com/Octopath-Traveller-II/Focus/Octopath-Traveller-II-screenshots"
+      ],
+      "referencia_local_paths": [
+        "references/enemy_visual_research/final_fantasy_resonance/ff_resonance_wind_temple_boss_20.png",
+        "references/enemy_visual_research/bosses/octopath_traveller_ii_screenshot_24.png"
+      ]
+    },
+    {
+      "id": "arena_b6_phoenix",
+      "nome": "Soltravi, A Fênix Eterna",
+      "categoria": "COLOSSEUM",
+      "regiao_habitat": "Coliseu dos Campeões",
+      "tipo_criatura": "Avian / Solar Eternal Phoenix",
+      "is_boss": true,
+      "boss_title": "Campeã Solar Imortal",
+      "possui_fases": true,
+      "phase2_shields": 18,
+      "sprite_key_atual": "arena_phoenix",
+      "sprite_key_alvo": "arena_b6_phoenix",
+      "reutilizacao_sprite": {
+        "compartilhado": true,
+        "qtd_compartilhando_mesma_key": 4,
+        "outros_ids": [
+          "terro_boss_torre_r03",
+          "terro_boss_torre_r08",
+          "terro_boss_torre_r13"
+        ],
+        "justificativa": "Variante"
+      },
+      "spritesheet_atual": "res://assets/sprites/arena_phoenix_sheet_v2.png",
+      "mapa_emissivo_atual": "res://assets/sprites/arena_phoenix_emissive_v2.png",
+      "resolucao_frame": "128x128",
+      "resolucao_alvo": "128x128",
+      "animacoes_disponiveis": [
+        "attack",
+        "attack_magic",
+        "attack_phys",
+        "cast",
+        "charge",
+        "death",
+        "hit",
+        "idle",
+        "move",
+        "walk",
+        "windup"
+      ],
+      "arquivos_tres": [
+        "resources/enemies/arena_b6_phoenix.tres"
+      ],
+      "cenas_e_scripts_uso": [
+        "autoload/BestiaryManager.gd",
+        "autoload/SceneTransition.gd",
+        "scripts/data/ArenaRegistry.gd",
+        "scripts/terro/TerroCatalog.gd"
+      ],
+      "uso_coliseu_terro": "Coliseu",
+      "estado_visual_atual": "MASTERPIECE",
+      "qualidade_estimada_baseline": 48,
+      "problemas_identificados": [
+        "Shares sprite_key 'arena_phoenix' with 3 other enemy(s): terro_boss_torre_r03, terro_boss_torre_r08, terro_boss_torre_r13",
+        "Generated via 2D procedural Python/LPC pixel assembly; lacks dedicated Blender 5.3 3D mesh/rig/animations"
+      ],
+      "referencia_visual_pesquisada": "Wind Temple Boss 11 — Wind Slash & Posture [ff_resonance_wind_temple_boss_11]; Silhouette Studies (Bosses & Beasts) [silhouette_study_board]",
+      "prioridade_remaster": "PILOT",
+      "estado_producao": "PENDING_BASELINE",
+      "ataques": [
+        "Golpe Soberano de Soltravi",
+        "Maré Elemental — Soltravi",
+        "Ruptura Tática de Soltravi",
+        "Juízo Final: Soltravi"
+      ],
+      "fraquezas": [
+        "Ice",
+        "Lightning"
+      ],
+      "referencia_links": [
+        "https://press.fr.square-enix.com/FINAL-FANTASY-RESONANCE",
+        "https://press.es.square-enix.com/Octopath-Traveller-II/Focus/Octopath-Traveller-II-screenshots"
+      ],
+      "referencia_local_paths": [
+        "references/enemy_visual_research/final_fantasy_resonance/ff_resonance_wind_temple_boss_11.png",
+        "references/enemy_visual_research/silhouette_studies/silhouette_study_board.png"
+      ]
+    },
+    {
+      "id": "arena_spore",
+      "nome": "Esporo Venenoso",
+      "categoria": "COLOSSEUM",
+      "regiao_habitat": "Coliseu / O Fosso (Bosque Fúngico)",
+      "tipo_criatura": "Flora / Toxic Floating Spore",
+      "is_boss": false,
+      "boss_title": "",
+      "possui_fases": false,
+      "phase2_shields": 8,
+      "sprite_key_atual": "arena_spore",
+      "sprite_key_alvo": "arena_spore",
+      "reutilizacao_sprite": {
+        "compartilhado": false,
+        "qtd_compartilhando_mesma_key": 1,
+        "outros_ids": [],
+        "justificativa": "Unico"
+      },
+      "spritesheet_atual": "res://assets/sprites/arena_spore_sheet_v2.png",
+      "mapa_emissivo_atual": "res://assets/sprites/arena_spore_emissive_v2.png",
+      "resolucao_frame": "64x64",
+      "resolucao_alvo": "64x64",
+      "animacoes_disponiveis": [
+        "attack",
+        "attack_magic",
+        "attack_phys",
+        "cast",
+        "charge",
+        "death",
+        "hit",
+        "idle",
+        "move",
+        "walk",
+        "windup"
+      ],
+      "arquivos_tres": [
+        "resources/enemies/arena_spore.tres"
+      ],
+      "cenas_e_scripts_uso": [
+        "autoload/BestiaryManager.gd",
+        "scripts/data/ArenaRegistry.gd",
+        "scripts/terro/TerroCatalog.gd"
+      ],
+      "uso_coliseu_terro": "Coliseu",
+      "estado_visual_atual": "ENHANCED",
+      "qualidade_estimada_baseline": 74,
+      "problemas_identificados": [
+        "Generated via 2D procedural Python/LPC pixel assembly; lacks dedicated Blender 5.3 3D mesh/rig/animations"
+      ],
+      "referencia_visual_pesquisada": "OT2 Screenshot 20 — Monster Battle Stage [octopath_traveller_ii_screenshot_20]",
+      "prioridade_remaster": "COLOSSEUM_COMMON",
+      "estado_producao": "PENDING_BASELINE",
+      "ataques": [
+        "Nuvem de Esporos",
+        "Raiz Ácida"
+      ],
+      "fraquezas": [
+        "Fire",
+        "Ice"
+      ],
+      "referencia_links": [
+        "https://press.es.square-enix.com/Octopath-Traveller-II/Focus/Octopath-Traveller-II-screenshots"
+      ],
+      "referencia_local_paths": [
+        "references/enemy_visual_research/creature_archetypes/octopath_traveller_ii_screenshot_20.png"
+      ]
+    },
+    {
+      "id": "arqueiro_imperial",
+      "nome": "Arqueiro Imperial",
+      "categoria": "CAMPAIGN",
+      "regiao_habitat": "Valenfort / Estrada do Crepúsculo / Ruínas",
+      "tipo_criatura": "Humanoid / Imperial Marksman",
+      "is_boss": false,
+      "boss_title": "",
+      "possui_fases": false,
+      "phase2_shields": 8,
+      "sprite_key_atual": "arqueiro_imperial",
+      "sprite_key_alvo": "arqueiro_imperial",
+      "reutilizacao_sprite": {
+        "compartilhado": false,
+        "qtd_compartilhando_mesma_key": 1,
+        "outros_ids": [],
+        "justificativa": "Unico"
+      },
+      "spritesheet_atual": "res://assets/sprites/arqueiro_imperial_sheet_v2.png",
+      "mapa_emissivo_atual": "res://assets/sprites/arqueiro_imperial_emissive_v2.png",
+      "resolucao_frame": "64x64",
+      "resolucao_alvo": "64x64",
+      "animacoes_disponiveis": [
+        "attack",
+        "attack_magic",
+        "attack_phys",
+        "cast",
+        "charge",
+        "death",
+        "hit",
+        "idle",
+        "move",
+        "walk",
+        "windup"
+      ],
+      "arquivos_tres": [
+        "resources/enemies/arqueiro_imperial.tres"
+      ],
+      "cenas_e_scripts_uso": [
+        "autoload/BestiaryManager.gd",
+        "scenes/world/ArenaCrowd.gd",
+        "scenes/world/MainWorld.gd",
+        "scenes/world/OutskirtsRoad.gd",
+        "scripts/terro/TerroCatalog.gd"
+      ],
+      "uso_coliseu_terro": "Campanha / Encontros / Hub",
+      "estado_visual_atual": "ENHANCED",
+      "qualidade_estimada_baseline": 74,
+      "problemas_identificados": [
+        "Generated via 2D procedural Python/LPC pixel assembly; lacks dedicated Blender 5.3 3D mesh/rig/animations"
+      ],
+      "referencia_visual_pesquisada": "OT2 Screenshot 03 — Combat & Enemy Cluster [octopath_traveller_ii_screenshot_03]",
+      "prioridade_remaster": "CAMPAIGN_COMMON",
+      "estado_producao": "PENDING_BASELINE",
+      "ataques": [
+        "Disparo Perfurante",
+        "Saraivada Imperial"
+      ],
+      "fraquezas": [
+        "Fire",
+        "Ice"
+      ],
+      "referencia_links": [
+        "https://press.es.square-enix.com/Octopath-Traveller-II/Focus/Octopath-Traveller-II-screenshots"
+      ],
+      "referencia_local_paths": [
+        "references/enemy_visual_research/octopath_traveler_ii/octopath_traveller_ii_screenshot_03.png"
+      ]
+    },
+    {
+      "id": "automato_bronze",
+      "nome": "Autômato de Bronze",
+      "categoria": "CAMPAIGN",
+      "regiao_habitat": "Valenfort / Estrada do Crepúsculo / Ruínas",
+      "tipo_criatura": "Construct / Heavy Bronze Automaton",
+      "is_boss": false,
+      "boss_title": "",
+      "possui_fases": false,
+      "phase2_shields": 8,
+      "sprite_key_atual": "automato_bronze",
+      "sprite_key_alvo": "automato_bronze",
+      "reutilizacao_sprite": {
+        "compartilhado": false,
+        "qtd_compartilhando_mesma_key": 1,
+        "outros_ids": [],
+        "justificativa": "Unico"
+      },
+      "spritesheet_atual": "res://assets/sprites/automato_bronze_sheet_v2.png",
+      "mapa_emissivo_atual": "res://assets/sprites/automato_bronze_emissive_v2.png",
+      "resolucao_frame": "64x64",
+      "resolucao_alvo": "64x64",
+      "animacoes_disponiveis": [
+        "attack",
+        "attack_magic",
+        "attack_phys",
+        "cast",
+        "charge",
+        "death",
+        "hit",
+        "idle",
+        "move",
+        "walk",
+        "windup"
+      ],
+      "arquivos_tres": [
+        "resources/enemies/automato_bronze.tres"
+      ],
+      "cenas_e_scripts_uso": [
+        "autoload/BestiaryManager.gd",
+        "scenes/world/MagitekRuins.gd",
+        "scripts/terro/TerroCatalog.gd"
+      ],
+      "uso_coliseu_terro": "Campanha / Encontros / Hub",
+      "estado_visual_atual": "ENHANCED",
+      "qualidade_estimada_baseline": 74,
+      "problemas_identificados": [
+        "Generated via 2D procedural Python/LPC pixel assembly; lacks dedicated Blender 5.3 3D mesh/rig/animations"
+      ],
+      "referencia_visual_pesquisada": "Wind Temple Boss 14 — Heavy Impact Stance [ff_resonance_wind_temple_boss_14]; OT2 Screenshot 28 — Armored & Bronze Enemy [octopath_traveller_ii_screenshot_28]; Material Studies (Armor, Bronze, Chitin & Organic) [material_study_board]",
+      "prioridade_remaster": "CAMPAIGN_COMMON",
+      "estado_producao": "PENDING_BASELINE",
+      "ataques": [
+        "Esmagamento Hidráulico",
+        "Descarga de Vapor Ígneo"
+      ],
+      "fraquezas": [
+        "Lightning",
+        "Fire"
+      ],
+      "referencia_links": [
+        "https://press.fr.square-enix.com/FINAL-FANTASY-RESONANCE",
+        "https://press.es.square-enix.com/Octopath-Traveller-II/Focus/Octopath-Traveller-II-screenshots",
+        "https://press.es.square-enix.com/Octopath-Traveller-II/Focus/Octopath-Traveller-II-screenshots"
+      ],
+      "referencia_local_paths": [
+        "references/enemy_visual_research/final_fantasy_resonance/ff_resonance_wind_temple_boss_14.png",
+        "references/enemy_visual_research/creature_archetypes/octopath_traveller_ii_screenshot_28.png",
+        "references/enemy_visual_research/material_studies/material_study_board.png"
+      ]
+    },
+    {
+      "id": "colosso_magitek",
+      "nome": "Colosso Magitek MK-IV",
+      "categoria": "CAMPAIGN",
+      "regiao_habitat": "Ruínas Magitek",
+      "tipo_criatura": "Colossus / Heavy Magitek Mech",
+      "is_boss": true,
+      "boss_title": "Guardião do Reator Antigo",
+      "possui_fases": true,
+      "phase2_shields": 8,
+      "sprite_key_atual": "colosso_magitek",
+      "sprite_key_alvo": "colosso_magitek",
+      "reutilizacao_sprite": {
+        "compartilhado": true,
+        "qtd_compartilhando_mesma_key": 6,
+        "outros_ids": [
+          "terro_boss_fosso_r05",
+          "terro_boss_fosso_r11",
+          "terro_boss_torre_r04",
+          "terro_boss_torre_r09",
+          "terro_boss_torre_r14"
+        ],
+        "justificativa": "Variante"
+      },
+      "spritesheet_atual": "res://assets/sprites/colosso_magitek_sheet_v2.png",
+      "mapa_emissivo_atual": "res://assets/sprites/colosso_magitek_emissive_v2.png",
+      "resolucao_frame": "128x128",
+      "resolucao_alvo": "128x128",
+      "animacoes_disponiveis": [
+        "attack",
+        "attack_magic",
+        "attack_phys",
+        "cast",
+        "charge",
+        "death",
+        "hit",
+        "idle",
+        "move",
+        "walk",
+        "windup"
+      ],
+      "arquivos_tres": [
+        "resources/enemies/colosso_magitek.tres"
+      ],
+      "cenas_e_scripts_uso": [
+        "autoload/BestiaryManager.gd",
+        "autoload/GameManager.gd",
+        "autoload/QuestManager.gd",
+        "autoload/SaveManager.gd",
+        "autoload/SceneTransition.gd",
+        "scenes/battle/BattleManager.gd",
+        "scenes/characters/NPC.gd",
+        "scenes/dungeon/BossEncounterTrigger.gd",
+        "scenes/world/MagitekRuins.gd",
+        "scripts/terro/TerroCatalog.gd"
+      ],
+      "uso_coliseu_terro": "Campanha / Encontros / Hub",
+      "estado_visual_atual": "MASTERPIECE",
+      "qualidade_estimada_baseline": 48,
+      "problemas_identificados": [
+        "Shares sprite_key 'colosso_magitek' with 5 other enemy(s): terro_boss_fosso_r05, terro_boss_fosso_r11, terro_boss_torre_r04, terro_boss_torre_r09...",
+        "Generated via 2D procedural Python/LPC pixel assembly; lacks dedicated Blender 5.3 3D mesh/rig/animations"
+      ],
+      "referencia_visual_pesquisada": "Wind Temple Boss 01 — Stage & Tornado VFX [ff_resonance_wind_temple_boss_01]; OT2 Screenshot 24 — Giant Creature Silhouette [octopath_traveller_ii_screenshot_24]; Silhouette Studies (Bosses & Beasts) [silhouette_study_board]",
+      "prioridade_remaster": "PILOT",
+      "estado_producao": "PENDING_BASELINE",
+      "ataques": [
+        "Golpe Soberano de Colosso Magitek MK-IV",
+        "Maré Elemental — Colosso Magitek MK-IV",
+        "Ruptura Tática de Colosso Magitek MK-IV",
+        "Juízo Final: Colosso Magitek MK-IV"
+      ],
+      "fraquezas": [
+        "Lightning",
+        "Ice",
+        "Fire"
+      ],
+      "referencia_links": [
+        "https://press.fr.square-enix.com/FINAL-FANTASY-RESONANCE",
+        "https://press.es.square-enix.com/Octopath-Traveller-II/Focus/Octopath-Traveller-II-screenshots",
+        "https://press.es.square-enix.com/Octopath-Traveller-II/Focus/Octopath-Traveller-II-screenshots"
+      ],
+      "referencia_local_paths": [
+        "references/enemy_visual_research/bosses/ff_resonance_wind_temple_boss_01.png",
+        "references/enemy_visual_research/bosses/octopath_traveller_ii_screenshot_24.png",
+        "references/enemy_visual_research/silhouette_studies/silhouette_study_board.png"
+      ]
+    },
+    {
+      "id": "espectro_eter",
+      "nome": "Espectro do Éter",
+      "categoria": "CAMPAIGN",
+      "regiao_habitat": "Valenfort / Estrada do Crepúsculo / Ruínas",
+      "tipo_criatura": "Undead / Spectral Wraith",
+      "is_boss": false,
+      "boss_title": "",
+      "possui_fases": false,
+      "phase2_shields": 8,
+      "sprite_key_atual": "espectro_eter",
+      "sprite_key_alvo": "espectro_eter",
+      "reutilizacao_sprite": {
+        "compartilhado": false,
+        "qtd_compartilhando_mesma_key": 1,
+        "outros_ids": [],
+        "justificativa": "Unico"
+      },
+      "spritesheet_atual": "res://assets/sprites/espectro_eter_sheet_v2.png",
+      "mapa_emissivo_atual": "res://assets/sprites/espectro_eter_emissive_v2.png",
+      "resolucao_frame": "64x64",
+      "resolucao_alvo": "64x64",
+      "animacoes_disponiveis": [
+        "attack",
+        "attack_magic",
+        "attack_phys",
+        "cast",
+        "charge",
+        "death",
+        "hit",
+        "idle",
+        "move",
+        "walk",
+        "windup"
+      ],
+      "arquivos_tres": [
+        "resources/enemies/espectro_eter.tres"
+      ],
+      "cenas_e_scripts_uso": [
+        "autoload/BestiaryManager.gd",
+        "scenes/battle/BattleManager.gd",
+        "scenes/world/MagitekRuins.gd",
+        "scenes/world/OutskirtsRoad.gd",
+        "scripts/terro/TerroCatalog.gd"
+      ],
+      "uso_coliseu_terro": "Campanha / Encontros / Hub",
+      "estado_visual_atual": "ENHANCED",
+      "qualidade_estimada_baseline": 74,
+      "problemas_identificados": [
+        "Generated via 2D procedural Python/LPC pixel assembly; lacks dedicated Blender 5.3 3D mesh/rig/animations"
+      ],
+      "referencia_visual_pesquisada": "FFR Combat Lighting & Shadow Calibration [ff_resonance_gimme_ether_01]; OT2 Screenshot 16 — Nocturnal Shadow & Glow [octopath_traveller_ii_screenshot_16]; Lighting Studies (HD-2D Emissives & Rim Light) [lighting_study_board]",
+      "prioridade_remaster": "CAMPAIGN_COMMON",
+      "estado_producao": "PENDING_BASELINE",
+      "ataques": [
+        "Sifão de Éter",
+        "Maldicão Translúcida"
+      ],
+      "fraquezas": [
+        "Fire",
+        "Ice"
+      ],
+      "referencia_links": [
+        "https://press.fr.square-enix.com/FINAL-FANTASY-RESONANCE",
+        "https://press.es.square-enix.com/Octopath-Traveller-II/Focus/Octopath-Traveller-II-screenshots",
+        "https://press.es.square-enix.com/Octopath-Traveller-II/Focus/Octopath-Traveller-II-screenshots"
+      ],
+      "referencia_local_paths": [
+        "references/enemy_visual_research/bestiary/ff_resonance_gimme_ether_01.png",
+        "references/enemy_visual_research/octopath_traveler_ii/octopath_traveller_ii_screenshot_16.png",
+        "references/enemy_visual_research/lighting_studies/lighting_study_board.png"
+      ]
+    },
+    {
+      "id": "lobo_magitek",
+      "nome": "Lobo Mecânico Magitek",
+      "categoria": "CAMPAIGN",
+      "regiao_habitat": "Valenfort / Estrada do Crepúsculo / Ruínas",
+      "tipo_criatura": "Beast / Quadruped Magitek Hound",
+      "is_boss": false,
+      "boss_title": "",
+      "possui_fases": false,
+      "phase2_shields": 8,
+      "sprite_key_atual": "lobo_magitek",
+      "sprite_key_alvo": "lobo_magitek",
+      "reutilizacao_sprite": {
+        "compartilhado": false,
+        "qtd_compartilhando_mesma_key": 1,
+        "outros_ids": [],
+        "justificativa": "Unico"
+      },
+      "spritesheet_atual": "res://assets/sprites/lobo_magitek_sheet_v2.png",
+      "mapa_emissivo_atual": "res://assets/sprites/lobo_magitek_emissive_v2.png",
+      "resolucao_frame": "64x64",
+      "resolucao_alvo": "64x64",
+      "animacoes_disponiveis": [
+        "attack",
+        "attack_magic",
+        "attack_phys",
+        "cast",
+        "charge",
+        "death",
+        "hit",
+        "idle",
+        "move",
+        "walk",
+        "windup"
+      ],
+      "arquivos_tres": [
+        "resources/enemies/lobo_magitek.tres"
+      ],
+      "cenas_e_scripts_uso": [
+        "autoload/BestiaryManager.gd",
+        "autoload/GameManager.gd",
+        "scenes/battle/CombatantNode.gd",
+        "scenes/world/MainWorld.gd",
+        "scenes/world/OutskirtsRoad.gd",
+        "scripts/terro/TerroCatalog.gd"
+      ],
+      "uso_coliseu_terro": "Campanha / Encontros / Hub",
+      "estado_visual_atual": "ENHANCED",
+      "qualidade_estimada_baseline": 74,
+      "problemas_identificados": [
+        "Generated via 2D procedural Python/LPC pixel assembly; lacks dedicated Blender 5.3 3D mesh/rig/animations"
+      ],
+      "referencia_visual_pesquisada": "OT2 Screenshot 05 — Dusk Atmosphere & Sprites [octopath_traveller_ii_screenshot_05]; Silhouette Studies (Bosses & Beasts) [silhouette_study_board]",
+      "prioridade_remaster": "PILOT",
+      "estado_producao": "PENDING_BASELINE",
+      "ataques": [
+        "Mordida Voltaica",
+        "Uivo de Sobrecarga"
+      ],
+      "fraquezas": [
+        "Lightning",
+        "Ice"
+      ],
+      "referencia_links": [
+        "https://press.es.square-enix.com/Octopath-Traveller-II/Focus/Octopath-Traveller-II-screenshots",
+        "https://press.es.square-enix.com/Octopath-Traveller-II/Focus/Octopath-Traveller-II-screenshots"
+      ],
+      "referencia_local_paths": [
+        "references/enemy_visual_research/octopath_traveler_ii/octopath_traveller_ii_screenshot_05.png",
+        "references/enemy_visual_research/silhouette_studies/silhouette_study_board.png"
+      ]
+    },
+    {
+      "id": "mago_sombrio",
+      "nome": "Mago Sombrio da Bruma",
+      "categoria": "CAMPAIGN",
+      "regiao_habitat": "Valenfort / Estrada do Crepúsculo / Ruínas",
+      "tipo_criatura": "Humanoid / Shadow Caster",
+      "is_boss": false,
+      "boss_title": "",
+      "possui_fases": false,
+      "phase2_shields": 8,
+      "sprite_key_atual": "mago_sombrio",
+      "sprite_key_alvo": "mago_sombrio",
+      "reutilizacao_sprite": {
+        "compartilhado": false,
+        "qtd_compartilhando_mesma_key": 1,
+        "outros_ids": [],
+        "justificativa": "Unico"
+      },
+      "spritesheet_atual": "res://assets/sprites/mago_sombrio_sheet_v2.png",
+      "mapa_emissivo_atual": "res://assets/sprites/mago_sombrio_emissive_v2.png",
+      "resolucao_frame": "64x64",
+      "resolucao_alvo": "64x64",
+      "animacoes_disponiveis": [
+        "attack",
+        "attack_magic",
+        "attack_phys",
+        "cast",
+        "charge",
+        "death",
+        "hit",
+        "idle",
+        "move",
+        "walk",
+        "windup"
+      ],
+      "arquivos_tres": [
+        "resources/enemies/mago_sombrio.tres"
+      ],
+      "cenas_e_scripts_uso": [
+        "autoload/BestiaryManager.gd",
+        "autoload/SceneTransition.gd",
+        "scenes/battle/BattleManager.gd",
+        "scenes/world/MagitekRuins.gd",
+        "scenes/world/OutskirtsRoad.gd",
+        "scripts/terro/TerroCatalog.gd"
+      ],
+      "uso_coliseu_terro": "Campanha / Encontros / Hub",
+      "estado_visual_atual": "ENHANCED",
+      "qualidade_estimada_baseline": 74,
+      "problemas_identificados": [
+        "Generated via 2D procedural Python/LPC pixel assembly; lacks dedicated Blender 5.3 3D mesh/rig/animations"
+      ],
+      "referencia_visual_pesquisada": "FFR Combat Lighting & Shadow Calibration [ff_resonance_gimme_ether_01]; OT2 Screenshot 05 — Dusk Atmosphere & Sprites [octopath_traveller_ii_screenshot_05]; Lighting Studies (HD-2D Emissives & Rim Light) [lighting_study_board]",
+      "prioridade_remaster": "CAMPAIGN_COMMON",
+      "estado_producao": "PENDING_BASELINE",
+      "ataques": [
+        "Chama da Bruma",
+        "Lança Glacial",
+        "Selo da Penumbra"
+      ],
+      "fraquezas": [
+        "Physical",
+        "Lightning"
+      ],
+      "referencia_links": [
+        "https://press.fr.square-enix.com/FINAL-FANTASY-RESONANCE",
+        "https://press.es.square-enix.com/Octopath-Traveller-II/Focus/Octopath-Traveller-II-screenshots",
+        "https://press.es.square-enix.com/Octopath-Traveller-II/Focus/Octopath-Traveller-II-screenshots"
+      ],
+      "referencia_local_paths": [
+        "references/enemy_visual_research/bestiary/ff_resonance_gimme_ether_01.png",
+        "references/enemy_visual_research/octopath_traveler_ii/octopath_traveller_ii_screenshot_05.png",
+        "references/enemy_visual_research/lighting_studies/lighting_study_board.png"
+      ]
+    },
+    {
+      "id": "sentinela_magitek",
+      "nome": "Sentinela Magitek",
+      "categoria": "CAMPAIGN",
+      "regiao_habitat": "Valenfort / Estrada do Crepúsculo / Ruínas",
+      "tipo_criatura": "Humanoid / Magitek Halberdier",
+      "is_boss": false,
+      "boss_title": "",
+      "possui_fases": false,
+      "phase2_shields": 8,
+      "sprite_key_atual": "sentinela_magitek",
+      "sprite_key_alvo": "sentinela_magitek",
+      "reutilizacao_sprite": {
+        "compartilhado": false,
+        "qtd_compartilhando_mesma_key": 1,
+        "outros_ids": [],
+        "justificativa": "Unico"
+      },
+      "spritesheet_atual": "res://assets/sprites/sentinela_magitek_sheet_v2.png",
+      "mapa_emissivo_atual": "res://assets/sprites/sentinela_magitek_emissive_v2.png",
+      "resolucao_frame": "64x64",
+      "resolucao_alvo": "64x64",
+      "animacoes_disponiveis": [
+        "attack",
+        "attack_magic",
+        "attack_phys",
+        "cast",
+        "charge",
+        "death",
+        "hit",
+        "idle",
+        "move",
+        "walk",
+        "windup"
+      ],
+      "arquivos_tres": [
+        "resources/enemies/sentinela_magitek.tres"
+      ],
+      "cenas_e_scripts_uso": [
+        "autoload/BestiaryManager.gd",
+        "scenes/world/OutskirtsRoad.gd"
+      ],
+      "uso_coliseu_terro": "Campanha / Encontros / Hub",
+      "estado_visual_atual": "ENHANCED",
+      "qualidade_estimada_baseline": 74,
+      "problemas_identificados": [
+        "Generated via 2D procedural Python/LPC pixel assembly; lacks dedicated Blender 5.3 3D mesh/rig/animations"
+      ],
+      "referencia_visual_pesquisada": "OT2 Screenshot 03 — Combat & Enemy Cluster [octopath_traveller_ii_screenshot_03]",
+      "prioridade_remaster": "CAMPAIGN_COMMON",
+      "estado_producao": "PENDING_BASELINE",
+      "ataques": [
+        "Estocada Rúnica",
+        "Pulso de Contenção"
+      ],
+      "fraquezas": [
+        "Lightning",
+        "Ice"
+      ],
+      "referencia_links": [
+        "https://press.es.square-enix.com/Octopath-Traveller-II/Focus/Octopath-Traveller-II-screenshots"
+      ],
+      "referencia_local_paths": [
+        "references/enemy_visual_research/octopath_traveler_ii/octopath_traveller_ii_screenshot_03.png"
+      ]
+    },
+    {
+      "id": "soldado_imperial",
+      "nome": "Soldado Imperial",
+      "categoria": "CAMPAIGN",
+      "regiao_habitat": "Valenfort / Estrada do Crepúsculo / Ruínas",
+      "tipo_criatura": "Humanoid / Imperial Heavy Infantry",
+      "is_boss": false,
+      "boss_title": "",
+      "possui_fases": false,
+      "phase2_shields": 8,
+      "sprite_key_atual": "soldado_imperial",
+      "sprite_key_alvo": "soldado_imperial",
+      "reutilizacao_sprite": {
+        "compartilhado": false,
+        "qtd_compartilhando_mesma_key": 1,
+        "outros_ids": [],
+        "justificativa": "Unico"
+      },
+      "spritesheet_atual": "res://assets/sprites/soldado_imperial_sheet_v2.png",
+      "mapa_emissivo_atual": "res://assets/sprites/soldado_imperial_emissive_v2.png",
+      "resolucao_frame": "64x64",
+      "resolucao_alvo": "64x64",
+      "animacoes_disponiveis": [
+        "attack",
+        "attack_magic",
+        "attack_phys",
+        "cast",
+        "charge",
+        "death",
+        "hit",
+        "idle",
+        "move",
+        "walk",
+        "windup"
+      ],
+      "arquivos_tres": [
+        "resources/enemies/soldado_imperial.tres"
+      ],
+      "cenas_e_scripts_uso": [
+        "autoload/BestiaryManager.gd",
+        "autoload/GameManager.gd",
+        "autoload/SceneTransition.gd",
+        "scenes/terro/TerroEnemyNode.gd",
+        "scenes/world/ArenaCrowd.gd",
+        "scenes/world/MainWorld.gd",
+        "scripts/data/EnemyData.gd",
+        "scripts/terro/TerroCatalog.gd",
+        "scripts/terro/TerroDifficulty.gd",
+        "scripts/terro/TerroGenerator.gd"
+      ],
+      "uso_coliseu_terro": "Campanha / Encontros / Hub",
+      "estado_visual_atual": "ENHANCED",
+      "qualidade_estimada_baseline": 74,
+      "problemas_identificados": [
+        "Generated via 2D procedural Python/LPC pixel assembly; lacks dedicated Blender 5.3 3D mesh/rig/animations"
+      ],
+      "referencia_visual_pesquisada": "FFR Combat Lighting & Shadow Calibration [ff_resonance_gimme_ether_01]; OT2 Screenshot 03 — Combat & Enemy Cluster [octopath_traveller_ii_screenshot_03]",
+      "prioridade_remaster": "CAMPAIGN_COMMON",
+      "estado_producao": "PENDING_BASELINE",
+      "ataques": [
+        "Talho de Alabarda",
+        "Impacto de Escudo"
+      ],
+      "fraquezas": [
+        "Fire",
+        "Lightning"
+      ],
+      "referencia_links": [
+        "https://press.fr.square-enix.com/FINAL-FANTASY-RESONANCE",
+        "https://press.es.square-enix.com/Octopath-Traveller-II/Focus/Octopath-Traveller-II-screenshots"
+      ],
+      "referencia_local_paths": [
+        "references/enemy_visual_research/bestiary/ff_resonance_gimme_ether_01.png",
+        "references/enemy_visual_research/octopath_traveler_ii/octopath_traveller_ii_screenshot_03.png"
+      ]
+    },
+    {
+      "id": "terro_boss_fosso_r01",
+      "nome": "Vigia da Fenda",
+      "categoria": "FOSSO",
+      "regiao_habitat": "O Fosso — Região 1",
+      "tipo_criatura": "Abyssal Sentinel / Lithophage Guardian",
+      "is_boss": true,
+      "boss_title": "Sentinela Litofágica do Limiar",
+      "possui_fases": true,
+      "phase2_shields": 8,
+      "sprite_key_atual": "terro_boss_fosso_r01",
+      "sprite_key_alvo": "terro_boss_fosso_r01",
+      "reutilizacao_sprite": {
+        "compartilhado": true,
+        "qtd_compartilhando_mesma_key": 2,
+        "outros_ids": [
+          "terro_boss_fosso_r08"
+        ],
+        "justificativa": "Placeholder por limitação do pipeline anterior"
+      },
+      "spritesheet_atual": "res://assets/sprites/terro_boss_fosso_r01_sheet_v2.png",
+      "mapa_emissivo_atual": "res://assets/sprites/terro_boss_fosso_r01_emissive_v2.png",
+      "resolucao_frame": "128x128",
+      "resolucao_alvo": "128x128",
+      "animacoes_disponiveis": [
+        "attack",
+        "attack_magic",
+        "attack_phys",
+        "cast",
+        "charge",
+        "death",
+        "hit",
+        "idle",
+        "move",
+        "walk",
+        "windup"
+      ],
+      "arquivos_tres": [
+        "resources/enemies/terro_boss_fosso_r01.tres"
+      ],
+      "cenas_e_scripts_uso": [
+        "scripts/terro/TerroDifficulty.gd"
+      ],
+      "uso_coliseu_terro": "TERRO (O Fosso)",
+      "estado_visual_atual": "MASTERPIECE",
+      "qualidade_estimada_baseline": 48,
+      "problemas_identificados": [
+        "Shares sprite_key 'terro_boss_fosso_r01' with 1 other enemy(s): terro_boss_fosso_r08",
+        "Generated via 2D procedural Python/LPC pixel assembly; lacks dedicated Blender 5.3 3D mesh/rig/animations"
+      ],
+      "referencia_visual_pesquisada": "OT2 Screenshot 12 — Dungeon Enemy Framing [octopath_traveller_ii_screenshot_12]; Silhouette Studies (Bosses & Beasts) [silhouette_study_board]",
+      "prioridade_remaster": "PILOT",
+      "estado_producao": "PENDING_BASELINE",
+      "ataques": [
+        "Golpe Soberano de Vigia da Fenda",
+        "Maré Elemental — Vigia da Fenda",
+        "Ruptura Tática de Vigia da Fenda",
+        "Juízo Final: Vigia da Fenda"
+      ],
+      "fraquezas": [
+        "Ice",
+        "Lightning",
+        "Physical"
+      ],
+      "referencia_links": [
+        "https://press.es.square-enix.com/Octopath-Traveller-II/Focus/Octopath-Traveller-II-screenshots",
+        "https://press.es.square-enix.com/Octopath-Traveller-II/Focus/Octopath-Traveller-II-screenshots"
+      ],
+      "referencia_local_paths": [
+        "references/enemy_visual_research/bestiary/octopath_traveller_ii_screenshot_12.png",
+        "references/enemy_visual_research/silhouette_studies/silhouette_study_board.png"
+      ]
+    },
+    {
+      "id": "terro_boss_fosso_r02",
+      "nome": "Micélio Soberano",
+      "categoria": "FOSSO",
+      "regiao_habitat": "O Fosso — Região 2",
+      "tipo_criatura": "Flora / Sovereign Mycelium Patriarch",
+      "is_boss": true,
+      "boss_title": "Patriarca dos Esporos Abissais",
+      "possui_fases": true,
+      "phase2_shields": 8,
+      "sprite_key_atual": "arena_flora",
+      "sprite_key_alvo": "terro_boss_fosso_r02",
+      "reutilizacao_sprite": {
+        "compartilhado": true,
+        "qtd_compartilhando_mesma_key": 3,
+        "outros_ids": [
+          "arena_b2_flora",
+          "terro_boss_fosso_r06"
+        ],
+        "justificativa": "Placeholder por limitação do pipeline anterior"
+      },
+      "spritesheet_atual": "res://assets/sprites/arena_flora_sheet_v2.png",
+      "mapa_emissivo_atual": "res://assets/sprites/arena_flora_emissive_v2.png",
+      "resolucao_frame": "128x128",
+      "resolucao_alvo": "128x128",
+      "animacoes_disponiveis": [
+        "attack",
+        "attack_magic",
+        "attack_phys",
+        "cast",
+        "charge",
+        "death",
+        "hit",
+        "idle",
+        "move",
+        "walk",
+        "windup"
+      ],
+      "arquivos_tres": [
+        "resources/enemies/terro_boss_fosso_r02.tres"
+      ],
+      "cenas_e_scripts_uso": [],
+      "uso_coliseu_terro": "TERRO (O Fosso)",
+      "estado_visual_atual": "ENHANCED",
+      "qualidade_estimada_baseline": 48,
+      "problemas_identificados": [
+        "Shares sprite_key 'arena_flora' with 2 other enemy(s): arena_b2_flora, terro_boss_fosso_r06",
+        "Generated via 2D procedural Python/LPC pixel assembly; lacks dedicated Blender 5.3 3D mesh/rig/animations"
+      ],
+      "referencia_visual_pesquisada": "OT2 Screenshot 20 — Monster Battle Stage [octopath_traveller_ii_screenshot_20]",
+      "prioridade_remaster": "TERRO_FOSSO",
+      "estado_producao": "PENDING_BASELINE",
+      "ataques": [
+        "Golpe Soberano de Micélio Soberano",
+        "Maré Elemental — Micélio Soberano",
+        "Ruptura Tática de Micélio Soberano",
+        "Juízo Final: Micélio Soberano"
+      ],
+      "fraquezas": [
+        "Lightning",
+        "Physical",
+        "Fire"
+      ],
+      "referencia_links": [
+        "https://press.es.square-enix.com/Octopath-Traveller-II/Focus/Octopath-Traveller-II-screenshots"
+      ],
+      "referencia_local_paths": [
+        "references/enemy_visual_research/creature_archetypes/octopath_traveller_ii_screenshot_20.png"
+      ]
+    },
+    {
+      "id": "terro_boss_fosso_r03",
+      "nome": "Escavador Ferro-Negro",
+      "categoria": "FOSSO",
+      "regiao_habitat": "O Fosso — Região 3",
+      "tipo_criatura": "Construct / Iron-Black Drill Juggernaut",
+      "is_boss": true,
+      "boss_title": "Colosso Perfurador da Terceira Veia",
+      "possui_fases": true,
+      "phase2_shields": 9,
+      "sprite_key_atual": "arena_behemoth",
+      "sprite_key_alvo": "terro_boss_fosso_r03",
+      "reutilizacao_sprite": {
+        "compartilhado": true,
+        "qtd_compartilhando_mesma_key": 4,
+        "outros_ids": [
+          "arena_b1_behemoth",
+          "terro_boss_fosso_r13",
+          "terro_boss_torre_r05"
+        ],
+        "justificativa": "Placeholder por limitação do pipeline anterior"
+      },
+      "spritesheet_atual": "res://assets/sprites/arena_behemoth_sheet_v2.png",
+      "mapa_emissivo_atual": "res://assets/sprites/arena_behemoth_emissive_v2.png",
+      "resolucao_frame": "128x128",
+      "resolucao_alvo": "128x128",
+      "animacoes_disponiveis": [
+        "attack",
+        "attack_magic",
+        "attack_phys",
+        "cast",
+        "charge",
+        "death",
+        "hit",
+        "idle",
+        "move",
+        "walk",
+        "windup"
+      ],
+      "arquivos_tres": [
+        "resources/enemies/terro_boss_fosso_r03.tres"
+      ],
+      "cenas_e_scripts_uso": [],
+      "uso_coliseu_terro": "TERRO (O Fosso)",
+      "estado_visual_atual": "ENHANCED",
+      "qualidade_estimada_baseline": 48,
+      "problemas_identificados": [
+        "Shares sprite_key 'arena_behemoth' with 3 other enemy(s): arena_b1_behemoth, terro_boss_fosso_r13, terro_boss_torre_r05",
+        "Generated via 2D procedural Python/LPC pixel assembly; lacks dedicated Blender 5.3 3D mesh/rig/animations"
+      ],
+      "referencia_visual_pesquisada": "Wind Temple Boss 08 — Boss Creature Anatomy [ff_resonance_wind_temple_boss_08]",
+      "prioridade_remaster": "TERRO_FOSSO",
+      "estado_producao": "PENDING_BASELINE",
+      "ataques": [
+        "Golpe Soberano de Escavador Ferro-Negro",
+        "Maré Elemental — Escavador Ferro-Negro",
+        "Ruptura Tática de Escavador Ferro-Negro",
+        "Juízo Final: Escavador Ferro-Negro"
+      ],
+      "fraquezas": [
+        "Physical",
+        "Fire",
+        "Ice"
+      ],
+      "referencia_links": [
+        "https://press.fr.square-enix.com/FINAL-FANTASY-RESONANCE"
+      ],
+      "referencia_local_paths": [
+        "references/enemy_visual_research/bosses/ff_resonance_wind_temple_boss_08.png"
+      ]
+    },
+    {
+      "id": "terro_boss_fosso_r04",
+      "nome": "Hidra das Eclusas",
+      "categoria": "FOSSO",
+      "regiao_habitat": "O Fosso — Região 4",
+      "tipo_criatura": "Aquatic / Multi-Headed Lock Hydra",
+      "is_boss": true,
+      "boss_title": "Terror Submerso das Catacumbas",
+      "possui_fases": true,
+      "phase2_shields": 9,
+      "sprite_key_atual": "arena_leviathan",
+      "sprite_key_alvo": "terro_boss_fosso_r04",
+      "reutilizacao_sprite": {
+        "compartilhado": true,
+        "qtd_compartilhando_mesma_key": 5,
+        "outros_ids": [
+          "arena_b5_leviathan",
+          "terro_boss_fosso_r09",
+          "terro_boss_fosso_r14",
+          "terro_boss_torre_r12"
+        ],
+        "justificativa": "Placeholder por limitação do pipeline anterior"
+      },
+      "spritesheet_atual": "res://assets/sprites/arena_leviathan_sheet_v2.png",
+      "mapa_emissivo_atual": "res://assets/sprites/arena_leviathan_emissive_v2.png",
+      "resolucao_frame": "128x128",
+      "resolucao_alvo": "128x128",
+      "animacoes_disponiveis": [
+        "attack",
+        "attack_magic",
+        "attack_phys",
+        "cast",
+        "charge",
+        "death",
+        "hit",
+        "idle",
+        "move",
+        "walk",
+        "windup"
+      ],
+      "arquivos_tres": [
+        "resources/enemies/terro_boss_fosso_r04.tres"
+      ],
+      "cenas_e_scripts_uso": [],
+      "uso_coliseu_terro": "TERRO (O Fosso)",
+      "estado_visual_atual": "ENHANCED",
+      "qualidade_estimada_baseline": 48,
+      "problemas_identificados": [
+        "Shares sprite_key 'arena_leviathan' with 4 other enemy(s): arena_b5_leviathan, terro_boss_fosso_r09, terro_boss_fosso_r14, terro_boss_torre_r12",
+        "Generated via 2D procedural Python/LPC pixel assembly; lacks dedicated Blender 5.3 3D mesh/rig/animations"
+      ],
+      "referencia_visual_pesquisada": "Wind Temple Boss 20 — Monster Damage Reaction [ff_resonance_wind_temple_boss_20]",
+      "prioridade_remaster": "TERRO_FOSSO",
+      "estado_producao": "PENDING_BASELINE",
+      "ataques": [
+        "Golpe Soberano de Hidra das Eclusas",
+        "Maré Elemental — Hidra das Eclusas",
+        "Ruptura Tática de Hidra das Eclusas",
+        "Juízo Final: Hidra das Eclusas"
+      ],
+      "fraquezas": [
+        "Fire",
+        "Ice",
+        "Lightning"
+      ],
+      "referencia_links": [
+        "https://press.fr.square-enix.com/FINAL-FANTASY-RESONANCE"
+      ],
+      "referencia_local_paths": [
+        "references/enemy_visual_research/final_fantasy_resonance/ff_resonance_wind_temple_boss_20.png"
+      ]
+    },
+    {
+      "id": "terro_boss_fosso_r05",
+      "nome": "Thane Autômato Khazad",
+      "categoria": "FOSSO",
+      "regiao_habitat": "O Fosso — Região 5",
+      "tipo_criatura": "Construct / Armored Khazad Steam Thane",
+      "is_boss": true,
+      "boss_title": "Guardião da Cidadela Sepultada",
+      "possui_fases": true,
+      "phase2_shields": 9,
+      "sprite_key_atual": "colosso_magitek",
+      "sprite_key_alvo": "terro_boss_fosso_r05",
+      "reutilizacao_sprite": {
+        "compartilhado": true,
+        "qtd_compartilhando_mesma_key": 6,
+        "outros_ids": [
+          "colosso_magitek",
+          "terro_boss_fosso_r11",
+          "terro_boss_torre_r04",
+          "terro_boss_torre_r09",
+          "terro_boss_torre_r14"
+        ],
+        "justificativa": "Placeholder por limitação do pipeline anterior"
+      },
+      "spritesheet_atual": "res://assets/sprites/colosso_magitek_sheet_v2.png",
+      "mapa_emissivo_atual": "res://assets/sprites/colosso_magitek_emissive_v2.png",
+      "resolucao_frame": "128x128",
+      "resolucao_alvo": "128x128",
+      "animacoes_disponiveis": [
+        "attack",
+        "attack_magic",
+        "attack_phys",
+        "cast",
+        "charge",
+        "death",
+        "hit",
+        "idle",
+        "move",
+        "walk",
+        "windup"
+      ],
+      "arquivos_tres": [
+        "resources/enemies/terro_boss_fosso_r05.tres"
+      ],
+      "cenas_e_scripts_uso": [],
+      "uso_coliseu_terro": "TERRO (O Fosso)",
+      "estado_visual_atual": "ENHANCED",
+      "qualidade_estimada_baseline": 48,
+      "problemas_identificados": [
+        "Shares sprite_key 'colosso_magitek' with 5 other enemy(s): colosso_magitek, terro_boss_fosso_r11, terro_boss_torre_r04, terro_boss_torre_r09...",
+        "Generated via 2D procedural Python/LPC pixel assembly; lacks dedicated Blender 5.3 3D mesh/rig/animations"
+      ],
+      "referencia_visual_pesquisada": "Wind Temple Boss 08 — Boss Creature Anatomy [ff_resonance_wind_temple_boss_08]",
+      "prioridade_remaster": "TERRO_FOSSO",
+      "estado_producao": "PENDING_BASELINE",
+      "ataques": [
+        "Golpe Soberano de Thane Autômato Khazad",
+        "Maré Elemental — Thane Autômato Khazad",
+        "Ruptura Tática de Thane Autômato Khazad",
+        "Juízo Final: Thane Autômato Khazad"
+      ],
+      "fraquezas": [
+        "Ice",
+        "Lightning",
+        "Physical"
+      ],
+      "referencia_links": [
+        "https://press.fr.square-enix.com/FINAL-FANTASY-RESONANCE"
+      ],
+      "referencia_local_paths": [
+        "references/enemy_visual_research/bosses/ff_resonance_wind_temple_boss_08.png"
+      ]
+    },
+    {
+      "id": "terro_boss_fosso_r06",
+      "nome": "Arbórea Ancestral",
+      "categoria": "FOSSO",
+      "regiao_habitat": "O Fosso — Região 6",
+      "tipo_criatura": "Flora / Ancient Twisted Ent",
+      "is_boss": true,
+      "boss_title": "Mãe das Raízes Subterrâneas",
+      "possui_fases": true,
+      "phase2_shields": 10,
+      "sprite_key_atual": "arena_flora",
+      "sprite_key_alvo": "terro_boss_fosso_r06",
+      "reutilizacao_sprite": {
+        "compartilhado": true,
+        "qtd_compartilhando_mesma_key": 3,
+        "outros_ids": [
+          "arena_b2_flora",
+          "terro_boss_fosso_r02"
+        ],
+        "justificativa": "Placeholder por limitação do pipeline anterior"
+      },
+      "spritesheet_atual": "res://assets/sprites/arena_flora_sheet_v2.png",
+      "mapa_emissivo_atual": "res://assets/sprites/arena_flora_emissive_v2.png",
+      "resolucao_frame": "128x128",
+      "resolucao_alvo": "128x128",
+      "animacoes_disponiveis": [
+        "attack",
+        "attack_magic",
+        "attack_phys",
+        "cast",
+        "charge",
+        "death",
+        "hit",
+        "idle",
+        "move",
+        "walk",
+        "windup"
+      ],
+      "arquivos_tres": [
+        "resources/enemies/terro_boss_fosso_r06.tres"
+      ],
+      "cenas_e_scripts_uso": [],
+      "uso_coliseu_terro": "TERRO (O Fosso)",
+      "estado_visual_atual": "ENHANCED",
+      "qualidade_estimada_baseline": 48,
+      "problemas_identificados": [
+        "Shares sprite_key 'arena_flora' with 2 other enemy(s): arena_b2_flora, terro_boss_fosso_r02",
+        "Generated via 2D procedural Python/LPC pixel assembly; lacks dedicated Blender 5.3 3D mesh/rig/animations"
+      ],
+      "referencia_visual_pesquisada": "Wind Temple Boss 26 — Boss Finisher Framing [ff_resonance_wind_temple_boss_26]",
+      "prioridade_remaster": "TERRO_FOSSO",
+      "estado_producao": "PENDING_BASELINE",
+      "ataques": [
+        "Golpe Soberano de Arbórea Ancestral",
+        "Maré Elemental — Arbórea Ancestral",
+        "Ruptura Tática de Arbórea Ancestral",
+        "Juízo Final: Arbórea Ancestral"
+      ],
+      "fraquezas": [
+        "Lightning",
+        "Physical",
+        "Fire"
+      ],
+      "referencia_links": [
+        "https://press.fr.square-enix.com/FINAL-FANTASY-RESONANCE"
+      ],
+      "referencia_local_paths": [
+        "references/enemy_visual_research/final_fantasy_resonance/ff_resonance_wind_temple_boss_26.png"
+      ]
+    },
+    {
+      "id": "terro_boss_fosso_r07",
+      "nome": "Ignisaur Cinzento",
+      "categoria": "FOSSO",
+      "regiao_habitat": "O Fosso — Região 7",
+      "tipo_criatura": "Dragon / Ashen Ignisaur Wyrm",
+      "is_boss": true,
+      "boss_title": "Soberano do Mar de Cinzas",
+      "possui_fases": true,
+      "phase2_shields": 10,
+      "sprite_key_atual": "arena_drake",
+      "sprite_key_alvo": "terro_boss_fosso_r07",
+      "reutilizacao_sprite": {
+        "compartilhado": true,
+        "qtd_compartilhando_mesma_key": 5,
+        "outros_ids": [
+          "arena_b3_drake",
+          "terro_boss_fosso_r12",
+          "terro_boss_torre_r06",
+          "terro_boss_torre_r10"
+        ],
+        "justificativa": "Placeholder por limitação do pipeline anterior"
+      },
+      "spritesheet_atual": "res://assets/sprites/arena_drake_sheet_v2.png",
+      "mapa_emissivo_atual": "res://assets/sprites/arena_drake_emissive_v2.png",
+      "resolucao_frame": "128x128",
+      "resolucao_alvo": "128x128",
+      "animacoes_disponiveis": [
+        "attack",
+        "attack_magic",
+        "attack_phys",
+        "cast",
+        "charge",
+        "death",
+        "hit",
+        "idle",
+        "move",
+        "walk",
+        "windup"
+      ],
+      "arquivos_tres": [
+        "resources/enemies/terro_boss_fosso_r07.tres"
+      ],
+      "cenas_e_scripts_uso": [],
+      "uso_coliseu_terro": "TERRO (O Fosso)",
+      "estado_visual_atual": "ENHANCED",
+      "qualidade_estimada_baseline": 48,
+      "problemas_identificados": [
+        "Shares sprite_key 'arena_drake' with 4 other enemy(s): arena_b3_drake, terro_boss_fosso_r12, terro_boss_torre_r06, terro_boss_torre_r10",
+        "Generated via 2D procedural Python/LPC pixel assembly; lacks dedicated Blender 5.3 3D mesh/rig/animations"
+      ],
+      "referencia_visual_pesquisada": "Obsidian Crystal Dragon (Official Key Visual) [ffr_key_art_dragon]",
+      "prioridade_remaster": "TERRO_FOSSO",
+      "estado_producao": "PENDING_BASELINE",
+      "ataques": [
+        "Golpe Soberano de Ignisaur Cinzento",
+        "Maré Elemental — Ignisaur Cinzento",
+        "Ruptura Tática de Ignisaur Cinzento",
+        "Juízo Final: Ignisaur Cinzento"
+      ],
+      "fraquezas": [
+        "Physical",
+        "Fire",
+        "Ice"
+      ],
+      "referencia_links": [
+        "https://press.fr.square-enix.com/FINAL-FANTASY-RESONANCE"
+      ],
+      "referencia_local_paths": [
+        "references/enemy_visual_research/final_fantasy_resonance/ffr_key_art_dragon.png"
+      ]
+    },
+    {
+      "id": "terro_boss_fosso_r08",
+      "nome": "Monólito Prismático",
+      "categoria": "FOSSO",
+      "regiao_habitat": "O Fosso — Região 8",
+      "tipo_criatura": "Elemental / Floating Prismatic Monolith",
+      "is_boss": true,
+      "boss_title": "Núcleo Ressonante das Veias",
+      "possui_fases": true,
+      "phase2_shields": 10,
+      "sprite_key_atual": "terro_boss_fosso_r01",
+      "sprite_key_alvo": "terro_boss_fosso_r08",
+      "reutilizacao_sprite": {
+        "compartilhado": true,
+        "qtd_compartilhando_mesma_key": 2,
+        "outros_ids": [
+          "terro_boss_fosso_r01"
+        ],
+        "justificativa": "Placeholder por limitação do pipeline anterior"
+      },
+      "spritesheet_atual": "res://assets/sprites/terro_boss_fosso_r01_sheet_v2.png",
+      "mapa_emissivo_atual": "res://assets/sprites/terro_boss_fosso_r01_emissive_v2.png",
+      "resolucao_frame": "128x128",
+      "resolucao_alvo": "128x128",
+      "animacoes_disponiveis": [
+        "attack",
+        "attack_magic",
+        "attack_phys",
+        "cast",
+        "charge",
+        "death",
+        "hit",
+        "idle",
+        "move",
+        "walk",
+        "windup"
+      ],
+      "arquivos_tres": [
+        "resources/enemies/terro_boss_fosso_r08.tres"
+      ],
+      "cenas_e_scripts_uso": [],
+      "uso_coliseu_terro": "TERRO (O Fosso)",
+      "estado_visual_atual": "ENHANCED",
+      "qualidade_estimada_baseline": 48,
+      "problemas_identificados": [
+        "Shares sprite_key 'terro_boss_fosso_r01' with 1 other enemy(s): terro_boss_fosso_r01",
+        "Generated via 2D procedural Python/LPC pixel assembly; lacks dedicated Blender 5.3 3D mesh/rig/animations"
+      ],
+      "referencia_visual_pesquisada": "Wind Temple Boss 22 — Abyssal Rift & Chimera Lighting [ff_resonance_wind_temple_boss_22]",
+      "prioridade_remaster": "TERRO_FOSSO",
+      "estado_producao": "PENDING_BASELINE",
+      "ataques": [
+        "Golpe Soberano de Monólito Prismático",
+        "Maré Elemental — Monólito Prismático",
+        "Ruptura Tática de Monólito Prismático",
+        "Juízo Final: Monólito Prismático"
+      ],
+      "fraquezas": [
+        "Fire",
+        "Ice",
+        "Lightning"
+      ],
+      "referencia_links": [
+        "https://press.fr.square-enix.com/FINAL-FANTASY-RESONANCE"
+      ],
+      "referencia_local_paths": [
+        "references/enemy_visual_research/bosses/ff_resonance_wind_temple_boss_22.png"
+      ]
+    },
+    {
+      "id": "terro_boss_fosso_r09",
+      "nome": "Rei Espectral Vorath",
+      "categoria": "FOSSO",
+      "regiao_habitat": "O Fosso — Região 9",
+      "tipo_criatura": "Undead / Crowned Spectral King",
+      "is_boss": true,
+      "boss_title": "Monarca Imortal da Primeira Era",
+      "possui_fases": true,
+      "phase2_shields": 11,
+      "sprite_key_atual": "arena_leviathan",
+      "sprite_key_alvo": "terro_boss_fosso_r09",
+      "reutilizacao_sprite": {
+        "compartilhado": true,
+        "qtd_compartilhando_mesma_key": 5,
+        "outros_ids": [
+          "arena_b5_leviathan",
+          "terro_boss_fosso_r04",
+          "terro_boss_fosso_r14",
+          "terro_boss_torre_r12"
+        ],
+        "justificativa": "Placeholder por limitação do pipeline anterior"
+      },
+      "spritesheet_atual": "res://assets/sprites/arena_leviathan_sheet_v2.png",
+      "mapa_emissivo_atual": "res://assets/sprites/arena_leviathan_emissive_v2.png",
+      "resolucao_frame": "128x128",
+      "resolucao_alvo": "128x128",
+      "animacoes_disponiveis": [
+        "attack",
+        "attack_magic",
+        "attack_phys",
+        "cast",
+        "charge",
+        "death",
+        "hit",
+        "idle",
+        "move",
+        "walk",
+        "windup"
+      ],
+      "arquivos_tres": [
+        "resources/enemies/terro_boss_fosso_r09.tres"
+      ],
+      "cenas_e_scripts_uso": [],
+      "uso_coliseu_terro": "TERRO (O Fosso)",
+      "estado_visual_atual": "ENHANCED",
+      "qualidade_estimada_baseline": 48,
+      "problemas_identificados": [
+        "Shares sprite_key 'arena_leviathan' with 4 other enemy(s): arena_b5_leviathan, terro_boss_fosso_r04, terro_boss_fosso_r14, terro_boss_torre_r12",
+        "Generated via 2D procedural Python/LPC pixel assembly; lacks dedicated Blender 5.3 3D mesh/rig/animations"
+      ],
+      "referencia_visual_pesquisada": "OT2 Screenshot 12 — Dungeon Enemy Framing [octopath_traveller_ii_screenshot_12]",
+      "prioridade_remaster": "TERRO_FOSSO",
+      "estado_producao": "PENDING_BASELINE",
+      "ataques": [
+        "Golpe Soberano de Rei Espectral Vorath",
+        "Maré Elemental — Rei Espectral Vorath",
+        "Ruptura Tática de Rei Espectral Vorath",
+        "Juízo Final: Rei Espectral Vorath"
+      ],
+      "fraquezas": [
+        "Ice",
+        "Lightning",
+        "Physical"
+      ],
+      "referencia_links": [
+        "https://press.es.square-enix.com/Octopath-Traveller-II/Focus/Octopath-Traveller-II-screenshots"
+      ],
+      "referencia_local_paths": [
+        "references/enemy_visual_research/bestiary/octopath_traveller_ii_screenshot_12.png"
+      ]
+    },
+    {
+      "id": "terro_boss_fosso_r10",
+      "nome": "Arauto da Fenda",
+      "categoria": "FOSSO",
+      "regiao_habitat": "O Fosso — Região 10",
+      "tipo_criatura": "Insectoid / Winged Rift Herald",
+      "is_boss": true,
+      "boss_title": "Quimera do Abismo Corrompido",
+      "possui_fases": true,
+      "phase2_shields": 11,
+      "sprite_key_atual": "arena_sandlion",
+      "sprite_key_alvo": "terro_boss_fosso_r10",
+      "reutilizacao_sprite": {
+        "compartilhado": true,
+        "qtd_compartilhando_mesma_key": 4,
+        "outros_ids": [
+          "arena_b4_sandlion",
+          "terro_boss_torre_r02",
+          "terro_boss_torre_r11"
+        ],
+        "justificativa": "Placeholder por limitação do pipeline anterior"
+      },
+      "spritesheet_atual": "res://assets/sprites/arena_sandlion_sheet_v2.png",
+      "mapa_emissivo_atual": "res://assets/sprites/arena_sandlion_emissive_v2.png",
+      "resolucao_frame": "128x128",
+      "resolucao_alvo": "128x128",
+      "animacoes_disponiveis": [
+        "attack",
+        "attack_magic",
+        "attack_phys",
+        "cast",
+        "charge",
+        "death",
+        "hit",
+        "idle",
+        "move",
+        "walk",
+        "windup"
+      ],
+      "arquivos_tres": [
+        "resources/enemies/terro_boss_fosso_r10.tres"
+      ],
+      "cenas_e_scripts_uso": [],
+      "uso_coliseu_terro": "TERRO (O Fosso)",
+      "estado_visual_atual": "ENHANCED",
+      "qualidade_estimada_baseline": 48,
+      "problemas_identificados": [
+        "Shares sprite_key 'arena_sandlion' with 3 other enemy(s): arena_b4_sandlion, terro_boss_torre_r02, terro_boss_torre_r11",
+        "Generated via 2D procedural Python/LPC pixel assembly; lacks dedicated Blender 5.3 3D mesh/rig/animations"
+      ],
+      "referencia_visual_pesquisada": "Wind Temple Boss 09 — Boss Wing/Maw Readability [ff_resonance_wind_temple_boss_09]",
+      "prioridade_remaster": "TERRO_FOSSO",
+      "estado_producao": "PENDING_BASELINE",
+      "ataques": [
+        "Golpe Soberano de Arauto da Fenda",
+        "Maré Elemental — Arauto da Fenda",
+        "Ruptura Tática de Arauto da Fenda",
+        "Juízo Final: Arauto da Fenda"
+      ],
+      "fraquezas": [
+        "Lightning",
+        "Physical",
+        "Fire"
+      ],
+      "referencia_links": [
+        "https://press.fr.square-enix.com/FINAL-FANTASY-RESONANCE"
+      ],
+      "referencia_local_paths": [
+        "references/enemy_visual_research/bosses/ff_resonance_wind_temple_boss_09.png"
+      ]
+    },
+    {
+      "id": "terro_boss_fosso_r11",
+      "nome": "Ferreiro de Cinzas",
+      "categoria": "FOSSO",
+      "regiao_habitat": "O Fosso — Região 11",
+      "tipo_criatura": "Humanoid-Colossus / Ashen Molten Forgemaster",
+      "is_boss": true,
+      "boss_title": "Mestre da Forja Sepulcral",
+      "possui_fases": true,
+      "phase2_shields": 11,
+      "sprite_key_atual": "colosso_magitek",
+      "sprite_key_alvo": "terro_boss_fosso_r11",
+      "reutilizacao_sprite": {
+        "compartilhado": true,
+        "qtd_compartilhando_mesma_key": 6,
+        "outros_ids": [
+          "colosso_magitek",
+          "terro_boss_fosso_r05",
+          "terro_boss_torre_r04",
+          "terro_boss_torre_r09",
+          "terro_boss_torre_r14"
+        ],
+        "justificativa": "Placeholder por limitação do pipeline anterior"
+      },
+      "spritesheet_atual": "res://assets/sprites/colosso_magitek_sheet_v2.png",
+      "mapa_emissivo_atual": "res://assets/sprites/colosso_magitek_emissive_v2.png",
+      "resolucao_frame": "128x128",
+      "resolucao_alvo": "128x128",
+      "animacoes_disponiveis": [
+        "attack",
+        "attack_magic",
+        "attack_phys",
+        "cast",
+        "charge",
+        "death",
+        "hit",
+        "idle",
+        "move",
+        "walk",
+        "windup"
+      ],
+      "arquivos_tres": [
+        "resources/enemies/terro_boss_fosso_r11.tres"
+      ],
+      "cenas_e_scripts_uso": [],
+      "uso_coliseu_terro": "TERRO (O Fosso)",
+      "estado_visual_atual": "ENHANCED",
+      "qualidade_estimada_baseline": 48,
+      "problemas_identificados": [
+        "Shares sprite_key 'colosso_magitek' with 5 other enemy(s): colosso_magitek, terro_boss_fosso_r05, terro_boss_torre_r04, terro_boss_torre_r09...",
+        "Generated via 2D procedural Python/LPC pixel assembly; lacks dedicated Blender 5.3 3D mesh/rig/animations"
+      ],
+      "referencia_visual_pesquisada": "Wind Temple Boss 14 — Heavy Impact Stance [ff_resonance_wind_temple_boss_14]",
+      "prioridade_remaster": "TERRO_FOSSO",
+      "estado_producao": "PENDING_BASELINE",
+      "ataques": [
+        "Golpe Soberano de Ferreiro de Cinzas",
+        "Maré Elemental — Ferreiro de Cinzas",
+        "Ruptura Tática de Ferreiro de Cinzas",
+        "Juízo Final: Ferreiro de Cinzas"
+      ],
+      "fraquezas": [
+        "Physical",
+        "Fire",
+        "Ice"
+      ],
+      "referencia_links": [
+        "https://press.fr.square-enix.com/FINAL-FANTASY-RESONANCE"
+      ],
+      "referencia_local_paths": [
+        "references/enemy_visual_research/final_fantasy_resonance/ff_resonance_wind_temple_boss_14.png"
+      ]
+    },
+    {
+      "id": "terro_boss_fosso_r12",
+      "nome": "Goliath Ossificado",
+      "categoria": "FOSSO",
+      "regiao_habitat": "O Fosso — Região 12",
+      "tipo_criatura": "Undead-Giant / Ossified Bone Goliath",
+      "is_boss": true,
+      "boss_title": "Resto Desperto dos Antigos Titãs",
+      "possui_fases": true,
+      "phase2_shields": 12,
+      "sprite_key_atual": "arena_drake",
+      "sprite_key_alvo": "terro_boss_fosso_r12",
+      "reutilizacao_sprite": {
+        "compartilhado": true,
+        "qtd_compartilhando_mesma_key": 5,
+        "outros_ids": [
+          "arena_b3_drake",
+          "terro_boss_fosso_r07",
+          "terro_boss_torre_r06",
+          "terro_boss_torre_r10"
+        ],
+        "justificativa": "Placeholder por limitação do pipeline anterior"
+      },
+      "spritesheet_atual": "res://assets/sprites/arena_drake_sheet_v2.png",
+      "mapa_emissivo_atual": "res://assets/sprites/arena_drake_emissive_v2.png",
+      "resolucao_frame": "128x128",
+      "resolucao_alvo": "128x128",
+      "animacoes_disponiveis": [
+        "attack",
+        "attack_magic",
+        "attack_phys",
+        "cast",
+        "charge",
+        "death",
+        "hit",
+        "idle",
+        "move",
+        "walk",
+        "windup"
+      ],
+      "arquivos_tres": [
+        "resources/enemies/terro_boss_fosso_r12.tres"
+      ],
+      "cenas_e_scripts_uso": [],
+      "uso_coliseu_terro": "TERRO (O Fosso)",
+      "estado_visual_atual": "ENHANCED",
+      "qualidade_estimada_baseline": 48,
+      "problemas_identificados": [
+        "Shares sprite_key 'arena_drake' with 4 other enemy(s): arena_b3_drake, terro_boss_fosso_r07, terro_boss_torre_r06, terro_boss_torre_r10",
+        "Generated via 2D procedural Python/LPC pixel assembly; lacks dedicated Blender 5.3 3D mesh/rig/animations"
+      ],
+      "referencia_visual_pesquisada": "Wind Temple Boss 20 — Monster Damage Reaction [ff_resonance_wind_temple_boss_20]; Material Studies (Armor, Bronze, Chitin & Organic) [material_study_board]",
+      "prioridade_remaster": "TERRO_FOSSO",
+      "estado_producao": "PENDING_BASELINE",
+      "ataques": [
+        "Golpe Soberano de Goliath Ossificado",
+        "Maré Elemental — Goliath Ossificado",
+        "Ruptura Tática de Goliath Ossificado",
+        "Juízo Final: Goliath Ossificado"
+      ],
+      "fraquezas": [
+        "Fire",
+        "Ice",
+        "Lightning"
+      ],
+      "referencia_links": [
+        "https://press.fr.square-enix.com/FINAL-FANTASY-RESONANCE",
+        "https://press.es.square-enix.com/Octopath-Traveller-II/Focus/Octopath-Traveller-II-screenshots"
+      ],
+      "referencia_local_paths": [
+        "references/enemy_visual_research/final_fantasy_resonance/ff_resonance_wind_temple_boss_20.png",
+        "references/enemy_visual_research/material_studies/material_study_board.png"
+      ]
+    },
+    {
+      "id": "terro_boss_fosso_r13",
+      "nome": "Núcleo Quimérico",
+      "categoria": "FOSSO",
+      "regiao_habitat": "O Fosso — Região 13",
+      "tipo_criatura": "Chimera / Fused Magitek Core Beast",
+      "is_boss": true,
+      "boss_title": "Cérebro Visceral do Labirinto Vivo",
+      "possui_fases": true,
+      "phase2_shields": 12,
+      "sprite_key_atual": "arena_behemoth",
+      "sprite_key_alvo": "terro_boss_fosso_r13",
+      "reutilizacao_sprite": {
+        "compartilhado": true,
+        "qtd_compartilhando_mesma_key": 4,
+        "outros_ids": [
+          "arena_b1_behemoth",
+          "terro_boss_fosso_r03",
+          "terro_boss_torre_r05"
+        ],
+        "justificativa": "Placeholder por limitação do pipeline anterior"
+      },
+      "spritesheet_atual": "res://assets/sprites/arena_behemoth_sheet_v2.png",
+      "mapa_emissivo_atual": "res://assets/sprites/arena_behemoth_emissive_v2.png",
+      "resolucao_frame": "128x128",
+      "resolucao_alvo": "128x128",
+      "animacoes_disponiveis": [
+        "attack",
+        "attack_magic",
+        "attack_phys",
+        "cast",
+        "charge",
+        "death",
+        "hit",
+        "idle",
+        "move",
+        "walk",
+        "windup"
+      ],
+      "arquivos_tres": [
+        "resources/enemies/terro_boss_fosso_r13.tres"
+      ],
+      "cenas_e_scripts_uso": [],
+      "uso_coliseu_terro": "TERRO (O Fosso)",
+      "estado_visual_atual": "ENHANCED",
+      "qualidade_estimada_baseline": 48,
+      "problemas_identificados": [
+        "Shares sprite_key 'arena_behemoth' with 3 other enemy(s): arena_b1_behemoth, terro_boss_fosso_r03, terro_boss_torre_r05",
+        "Generated via 2D procedural Python/LPC pixel assembly; lacks dedicated Blender 5.3 3D mesh/rig/animations"
+      ],
+      "referencia_visual_pesquisada": "Wind Temple Boss 22 — Abyssal Rift & Chimera Lighting [ff_resonance_wind_temple_boss_22]; OT2 Screenshot 34 — Boss Confrontation [octopath_traveller_ii_screenshot_34]",
+      "prioridade_remaster": "TERRO_FOSSO",
+      "estado_producao": "PENDING_BASELINE",
+      "ataques": [
+        "Golpe Soberano de Núcleo Quimérico",
+        "Maré Elemental — Núcleo Quimérico",
+        "Ruptura Tática de Núcleo Quimérico",
+        "Juízo Final: Núcleo Quimérico"
+      ],
+      "fraquezas": [
+        "Ice",
+        "Lightning",
+        "Physical"
+      ],
+      "referencia_links": [
+        "https://press.fr.square-enix.com/FINAL-FANTASY-RESONANCE",
+        "https://press.es.square-enix.com/Octopath-Traveller-II/Focus/Octopath-Traveller-II-screenshots"
+      ],
+      "referencia_local_paths": [
+        "references/enemy_visual_research/bosses/ff_resonance_wind_temple_boss_22.png",
+        "references/enemy_visual_research/bosses/octopath_traveller_ii_screenshot_34.png"
+      ]
+    },
+    {
+      "id": "terro_boss_fosso_r14",
+      "nome": "Avatar da Cicatriz",
+      "categoria": "FOSSO",
+      "regiao_habitat": "O Fosso — Região 14",
+      "tipo_criatura": "Aberration / Living Scar Avatar",
+      "is_boss": true,
+      "boss_title": "Manifestação Pura do Trauma do Mundo",
+      "possui_fases": true,
+      "phase2_shields": 12,
+      "sprite_key_atual": "arena_leviathan",
+      "sprite_key_alvo": "terro_boss_fosso_r14",
+      "reutilizacao_sprite": {
+        "compartilhado": true,
+        "qtd_compartilhando_mesma_key": 5,
+        "outros_ids": [
+          "arena_b5_leviathan",
+          "terro_boss_fosso_r04",
+          "terro_boss_fosso_r09",
+          "terro_boss_torre_r12"
+        ],
+        "justificativa": "Placeholder por limitação do pipeline anterior"
+      },
+      "spritesheet_atual": "res://assets/sprites/arena_leviathan_sheet_v2.png",
+      "mapa_emissivo_atual": "res://assets/sprites/arena_leviathan_emissive_v2.png",
+      "resolucao_frame": "128x128",
+      "resolucao_alvo": "128x128",
+      "animacoes_disponiveis": [
+        "attack",
+        "attack_magic",
+        "attack_phys",
+        "cast",
+        "charge",
+        "death",
+        "hit",
+        "idle",
+        "move",
+        "walk",
+        "windup"
+      ],
+      "arquivos_tres": [
+        "resources/enemies/terro_boss_fosso_r14.tres"
+      ],
+      "cenas_e_scripts_uso": [],
+      "uso_coliseu_terro": "TERRO (O Fosso)",
+      "estado_visual_atual": "ENHANCED",
+      "qualidade_estimada_baseline": 48,
+      "problemas_identificados": [
+        "Shares sprite_key 'arena_leviathan' with 4 other enemy(s): arena_b5_leviathan, terro_boss_fosso_r04, terro_boss_fosso_r09, terro_boss_torre_r12",
+        "Generated via 2D procedural Python/LPC pixel assembly; lacks dedicated Blender 5.3 3D mesh/rig/animations"
+      ],
+      "referencia_visual_pesquisada": "Obsidian Crystal Dragon (Official Key Visual) [ffr_key_art_dragon]",
+      "prioridade_remaster": "TERRO_FOSSO",
+      "estado_producao": "PENDING_BASELINE",
+      "ataques": [
+        "Golpe Soberano de Avatar da Cicatriz",
+        "Maré Elemental — Avatar da Cicatriz",
+        "Ruptura Tática de Avatar da Cicatriz",
+        "Juízo Final: Avatar da Cicatriz"
+      ],
+      "fraquezas": [
+        "Lightning",
+        "Physical",
+        "Fire"
+      ],
+      "referencia_links": [
+        "https://press.fr.square-enix.com/FINAL-FANTASY-RESONANCE"
+      ],
+      "referencia_local_paths": [
+        "references/enemy_visual_research/final_fantasy_resonance/ffr_key_art_dragon.png"
+      ]
+    },
+    {
+      "id": "terro_boss_fosso_r15",
+      "nome": "Malakor, Soberano do Abismo",
+      "categoria": "FOSSO",
+      "regiao_habitat": "O Fosso — Região 15",
+      "tipo_criatura": "Supreme Boss / Malakor, Sovereign of the Abyss",
+      "is_boss": true,
+      "boss_title": "Chefe Supremo das Profundezas de Terro",
+      "possui_fases": true,
+      "phase2_shields": 13,
+      "sprite_key_atual": "terro_boss_fosso_r15",
+      "sprite_key_alvo": "terro_boss_fosso_r15",
+      "reutilizacao_sprite": {
+        "compartilhado": false,
+        "qtd_compartilhando_mesma_key": 1,
+        "outros_ids": [],
+        "justificativa": "Unico"
+      },
+      "spritesheet_atual": "res://assets/sprites/terro_boss_fosso_r15_sheet_v2.png",
+      "mapa_emissivo_atual": "res://assets/sprites/terro_boss_fosso_r15_emissive_v2.png",
+      "resolucao_frame": "128x128",
+      "resolucao_alvo": "128x128",
+      "animacoes_disponiveis": [
+        "attack",
+        "attack_magic",
+        "attack_phys",
+        "cast",
+        "charge",
+        "death",
+        "hit",
+        "idle",
+        "move",
+        "walk",
+        "windup"
+      ],
+      "arquivos_tres": [
+        "resources/enemies/terro_boss_fosso_r15.tres"
+      ],
+      "cenas_e_scripts_uso": [
+        "autoload/SceneTransition.gd"
+      ],
+      "uso_coliseu_terro": "TERRO (O Fosso)",
+      "estado_visual_atual": "MASTERPIECE",
+      "qualidade_estimada_baseline": 74,
+      "problemas_identificados": [
+        "Generated via 2D procedural Python/LPC pixel assembly; lacks dedicated Blender 5.3 3D mesh/rig/animations",
+        "Supreme Boss deserves signature multi-layer Blender 3D sculpt & dramatic emissives"
+      ],
+      "referencia_visual_pesquisada": "Obsidian Crystal Dragon (Official Key Visual) [ffr_key_art_dragon]; Wind Temple Boss 22 — Abyssal Rift & Chimera Lighting [ff_resonance_wind_temple_boss_22]; Lighting Studies (HD-2D Emissives & Rim Light) [lighting_study_board]",
+      "prioridade_remaster": "SUPREME_BOSS",
+      "estado_producao": "PENDING_BASELINE",
+      "ataques": [
+        "Golpe Soberano de Malakor",
+        "Maré Elemental — Malakor",
+        "Ruptura Tática de Malakor",
+        "Juízo Final: Malakor"
+      ],
+      "fraquezas": [
+        "Physical",
+        "Fire",
+        "Ice"
+      ],
+      "referencia_links": [
+        "https://press.fr.square-enix.com/FINAL-FANTASY-RESONANCE",
+        "https://press.fr.square-enix.com/FINAL-FANTASY-RESONANCE",
+        "https://press.es.square-enix.com/Octopath-Traveller-II/Focus/Octopath-Traveller-II-screenshots"
+      ],
+      "referencia_local_paths": [
+        "references/enemy_visual_research/final_fantasy_resonance/ffr_key_art_dragon.png",
+        "references/enemy_visual_research/bosses/ff_resonance_wind_temple_boss_22.png",
+        "references/enemy_visual_research/lighting_studies/lighting_study_board.png"
+      ]
+    },
+    {
+      "id": "terro_boss_torre_r01",
+      "nome": "Colosso de Bronze",
+      "categoria": "TORRE",
+      "regiao_habitat": "A Torre — Região 1",
+      "tipo_criatura": "Construct / Living Bronze Bell Colossus",
+      "is_boss": true,
+      "boss_title": "Porteiro Ancestral do Primeiro Degrau",
+      "possui_fases": true,
+      "phase2_shields": 8,
+      "sprite_key_atual": "terro_boss_torre_r01",
+      "sprite_key_alvo": "terro_boss_torre_r01",
+      "reutilizacao_sprite": {
+        "compartilhado": true,
+        "qtd_compartilhando_mesma_key": 2,
+        "outros_ids": [
+          "terro_boss_torre_r07"
+        ],
+        "justificativa": "Placeholder por limitação do pipeline anterior"
+      },
+      "spritesheet_atual": "res://assets/sprites/terro_boss_torre_r01_sheet_v2.png",
+      "mapa_emissivo_atual": "res://assets/sprites/terro_boss_torre_r01_emissive_v2.png",
+      "resolucao_frame": "128x128",
+      "resolucao_alvo": "128x128",
+      "animacoes_disponiveis": [
+        "attack",
+        "attack_magic",
+        "attack_phys",
+        "cast",
+        "charge",
+        "death",
+        "hit",
+        "idle",
+        "move",
+        "walk",
+        "windup"
+      ],
+      "arquivos_tres": [
+        "resources/enemies/terro_boss_torre_r01.tres"
+      ],
+      "cenas_e_scripts_uso": [],
+      "uso_coliseu_terro": "TERRO (A Torre)",
+      "estado_visual_atual": "MASTERPIECE",
+      "qualidade_estimada_baseline": 48,
+      "problemas_identificados": [
+        "Shares sprite_key 'terro_boss_torre_r01' with 1 other enemy(s): terro_boss_torre_r07",
+        "Generated via 2D procedural Python/LPC pixel assembly; lacks dedicated Blender 5.3 3D mesh/rig/animations"
+      ],
+      "referencia_visual_pesquisada": "Wind Temple Boss 14 — Heavy Impact Stance [ff_resonance_wind_temple_boss_14]; OT2 Screenshot 28 — Armored & Bronze Enemy [octopath_traveller_ii_screenshot_28]",
+      "prioridade_remaster": "TERRO_TORRE",
+      "estado_producao": "PENDING_BASELINE",
+      "ataques": [
+        "Golpe Soberano de Colosso de Bronze",
+        "Maré Elemental — Colosso de Bronze",
+        "Ruptura Tática de Colosso de Bronze",
+        "Juízo Final: Colosso de Bronze"
+      ],
+      "fraquezas": [
+        "Ice",
+        "Lightning",
+        "Physical"
+      ],
+      "referencia_links": [
+        "https://press.fr.square-enix.com/FINAL-FANTASY-RESONANCE",
+        "https://press.es.square-enix.com/Octopath-Traveller-II/Focus/Octopath-Traveller-II-screenshots"
+      ],
+      "referencia_local_paths": [
+        "references/enemy_visual_research/final_fantasy_resonance/ff_resonance_wind_temple_boss_14.png",
+        "references/enemy_visual_research/creature_archetypes/octopath_traveller_ii_screenshot_28.png"
+      ]
+    },
+    {
+      "id": "terro_boss_torre_r02",
+      "nome": "Arconte de Alabastro",
+      "categoria": "TORRE",
+      "regiao_habitat": "A Torre — Região 2",
+      "tipo_criatura": "Celestial-Construct / Alabaster Winged Archon",
+      "is_boss": true,
+      "boss_title": "Juiz dos Salões de Mármore",
+      "possui_fases": true,
+      "phase2_shields": 8,
+      "sprite_key_atual": "arena_sandlion",
+      "sprite_key_alvo": "terro_boss_torre_r02",
+      "reutilizacao_sprite": {
+        "compartilhado": true,
+        "qtd_compartilhando_mesma_key": 4,
+        "outros_ids": [
+          "arena_b4_sandlion",
+          "terro_boss_fosso_r10",
+          "terro_boss_torre_r11"
+        ],
+        "justificativa": "Placeholder por limitação do pipeline anterior"
+      },
+      "spritesheet_atual": "res://assets/sprites/arena_sandlion_sheet_v2.png",
+      "mapa_emissivo_atual": "res://assets/sprites/arena_sandlion_emissive_v2.png",
+      "resolucao_frame": "128x128",
+      "resolucao_alvo": "128x128",
+      "animacoes_disponiveis": [
+        "attack",
+        "attack_magic",
+        "attack_phys",
+        "cast",
+        "charge",
+        "death",
+        "hit",
+        "idle",
+        "move",
+        "walk",
+        "windup"
+      ],
+      "arquivos_tres": [
+        "resources/enemies/terro_boss_torre_r02.tres"
+      ],
+      "cenas_e_scripts_uso": [],
+      "uso_coliseu_terro": "TERRO (A Torre)",
+      "estado_visual_atual": "ENHANCED",
+      "qualidade_estimada_baseline": 48,
+      "problemas_identificados": [
+        "Shares sprite_key 'arena_sandlion' with 3 other enemy(s): arena_b4_sandlion, terro_boss_fosso_r10, terro_boss_torre_r11",
+        "Generated via 2D procedural Python/LPC pixel assembly; lacks dedicated Blender 5.3 3D mesh/rig/animations"
+      ],
+      "referencia_visual_pesquisada": "Wind Temple Boss 10 — Emissive & Rune Glow [ff_resonance_wind_temple_boss_10]",
+      "prioridade_remaster": "TERRO_TORRE",
+      "estado_producao": "PENDING_BASELINE",
+      "ataques": [
+        "Golpe Soberano de Arconte de Alabastro",
+        "Maré Elemental — Arconte de Alabastro",
+        "Ruptura Tática de Arconte de Alabastro",
+        "Juízo Final: Arconte de Alabastro"
+      ],
+      "fraquezas": [
+        "Lightning",
+        "Physical",
+        "Fire"
+      ],
+      "referencia_links": [
+        "https://press.fr.square-enix.com/FINAL-FANTASY-RESONANCE"
+      ],
+      "referencia_local_paths": [
+        "references/enemy_visual_research/final_fantasy_resonance/ff_resonance_wind_temple_boss_10.png"
+      ]
+    },
+    {
+      "id": "terro_boss_torre_r03",
+      "nome": "Bibliotecário Eterno",
+      "categoria": "TORRE",
+      "regiao_habitat": "A Torre — Região 3",
+      "tipo_criatura": "Arcane / Eternal Librarian with Orbiting Tomes",
+      "is_boss": true,
+      "boss_title": "Guardião dos Tomos Proibidos",
+      "possui_fases": true,
+      "phase2_shields": 9,
+      "sprite_key_atual": "arena_phoenix",
+      "sprite_key_alvo": "terro_boss_torre_r03",
+      "reutilizacao_sprite": {
+        "compartilhado": true,
+        "qtd_compartilhando_mesma_key": 4,
+        "outros_ids": [
+          "arena_b6_phoenix",
+          "terro_boss_torre_r08",
+          "terro_boss_torre_r13"
+        ],
+        "justificativa": "Placeholder por limitação do pipeline anterior"
+      },
+      "spritesheet_atual": "res://assets/sprites/arena_phoenix_sheet_v2.png",
+      "mapa_emissivo_atual": "res://assets/sprites/arena_phoenix_emissive_v2.png",
+      "resolucao_frame": "128x128",
+      "resolucao_alvo": "128x128",
+      "animacoes_disponiveis": [
+        "attack",
+        "attack_magic",
+        "attack_phys",
+        "cast",
+        "charge",
+        "death",
+        "hit",
+        "idle",
+        "move",
+        "walk",
+        "windup"
+      ],
+      "arquivos_tres": [
+        "resources/enemies/terro_boss_torre_r03.tres"
+      ],
+      "cenas_e_scripts_uso": [],
+      "uso_coliseu_terro": "TERRO (A Torre)",
+      "estado_visual_atual": "ENHANCED",
+      "qualidade_estimada_baseline": 48,
+      "problemas_identificados": [
+        "Shares sprite_key 'arena_phoenix' with 3 other enemy(s): arena_b6_phoenix, terro_boss_torre_r08, terro_boss_torre_r13",
+        "Generated via 2D procedural Python/LPC pixel assembly; lacks dedicated Blender 5.3 3D mesh/rig/animations"
+      ],
+      "referencia_visual_pesquisada": "Wind Temple Boss 16 — Celestial Energy Release [ff_resonance_wind_temple_boss_16]",
+      "prioridade_remaster": "TERRO_TORRE",
+      "estado_producao": "PENDING_BASELINE",
+      "ataques": [
+        "Golpe Soberano de Bibliotecário Eterno",
+        "Maré Elemental — Bibliotecário Eterno",
+        "Ruptura Tática de Bibliotecário Eterno",
+        "Juízo Final: Bibliotecário Eterno"
+      ],
+      "fraquezas": [
+        "Physical",
+        "Fire",
+        "Ice"
+      ],
+      "referencia_links": [
+        "https://press.fr.square-enix.com/FINAL-FANTASY-RESONANCE"
+      ],
+      "referencia_local_paths": [
+        "references/enemy_visual_research/bosses/ff_resonance_wind_temple_boss_16.png"
+      ]
+    },
+    {
+      "id": "terro_boss_torre_r04",
+      "nome": "Serafim das Flores",
+      "categoria": "TORRE",
+      "regiao_habitat": "A Torre — Região 4",
+      "tipo_criatura": "Celestial-Flora / Blossoming Glass Seraph",
+      "is_boss": true,
+      "boss_title": "Zeladora dos Jardins Celestes",
+      "possui_fases": true,
+      "phase2_shields": 9,
+      "sprite_key_atual": "colosso_magitek",
+      "sprite_key_alvo": "terro_boss_torre_r04",
+      "reutilizacao_sprite": {
+        "compartilhado": true,
+        "qtd_compartilhando_mesma_key": 6,
+        "outros_ids": [
+          "colosso_magitek",
+          "terro_boss_fosso_r05",
+          "terro_boss_fosso_r11",
+          "terro_boss_torre_r09",
+          "terro_boss_torre_r14"
+        ],
+        "justificativa": "Placeholder por limitação do pipeline anterior"
+      },
+      "spritesheet_atual": "res://assets/sprites/colosso_magitek_sheet_v2.png",
+      "mapa_emissivo_atual": "res://assets/sprites/colosso_magitek_emissive_v2.png",
+      "resolucao_frame": "128x128",
+      "resolucao_alvo": "128x128",
+      "animacoes_disponiveis": [
+        "attack",
+        "attack_magic",
+        "attack_phys",
+        "cast",
+        "charge",
+        "death",
+        "hit",
+        "idle",
+        "move",
+        "walk",
+        "windup"
+      ],
+      "arquivos_tres": [
+        "resources/enemies/terro_boss_torre_r04.tres"
+      ],
+      "cenas_e_scripts_uso": [],
+      "uso_coliseu_terro": "TERRO (A Torre)",
+      "estado_visual_atual": "ENHANCED",
+      "qualidade_estimada_baseline": 48,
+      "problemas_identificados": [
+        "Shares sprite_key 'colosso_magitek' with 5 other enemy(s): colosso_magitek, terro_boss_fosso_r05, terro_boss_fosso_r11, terro_boss_torre_r09...",
+        "Generated via 2D procedural Python/LPC pixel assembly; lacks dedicated Blender 5.3 3D mesh/rig/animations"
+      ],
+      "referencia_visual_pesquisada": "Wind Temple Boss 26 — Boss Finisher Framing [ff_resonance_wind_temple_boss_26]",
+      "prioridade_remaster": "TERRO_TORRE",
+      "estado_producao": "PENDING_BASELINE",
+      "ataques": [
+        "Golpe Soberano de Serafim das Flores",
+        "Maré Elemental — Serafim das Flores",
+        "Ruptura Tática de Serafim das Flores",
+        "Juízo Final: Serafim das Flores"
+      ],
+      "fraquezas": [
+        "Fire",
+        "Ice",
+        "Lightning"
+      ],
+      "referencia_links": [
+        "https://press.fr.square-enix.com/FINAL-FANTASY-RESONANCE"
+      ],
+      "referencia_local_paths": [
+        "references/enemy_visual_research/final_fantasy_resonance/ff_resonance_wind_temple_boss_26.png"
+      ]
+    },
+    {
+      "id": "terro_boss_torre_r05",
+      "nome": "Campeão Forjado nas Estrelas",
+      "categoria": "TORRE",
+      "regiao_habitat": "A Torre — Região 5",
+      "tipo_criatura": "Knight / Star-Forged Astral Champion",
+      "is_boss": true,
+      "boss_title": "Armadura Soberana do Arsenal",
+      "possui_fases": true,
+      "phase2_shields": 9,
+      "sprite_key_atual": "arena_behemoth",
+      "sprite_key_alvo": "terro_boss_torre_r05",
+      "reutilizacao_sprite": {
+        "compartilhado": true,
+        "qtd_compartilhando_mesma_key": 4,
+        "outros_ids": [
+          "arena_b1_behemoth",
+          "terro_boss_fosso_r03",
+          "terro_boss_fosso_r13"
+        ],
+        "justificativa": "Placeholder por limitação do pipeline anterior"
+      },
+      "spritesheet_atual": "res://assets/sprites/arena_behemoth_sheet_v2.png",
+      "mapa_emissivo_atual": "res://assets/sprites/arena_behemoth_emissive_v2.png",
+      "resolucao_frame": "128x128",
+      "resolucao_alvo": "128x128",
+      "animacoes_disponiveis": [
+        "attack",
+        "attack_magic",
+        "attack_phys",
+        "cast",
+        "charge",
+        "death",
+        "hit",
+        "idle",
+        "move",
+        "walk",
+        "windup"
+      ],
+      "arquivos_tres": [
+        "resources/enemies/terro_boss_torre_r05.tres"
+      ],
+      "cenas_e_scripts_uso": [],
+      "uso_coliseu_terro": "TERRO (A Torre)",
+      "estado_visual_atual": "ENHANCED",
+      "qualidade_estimada_baseline": 48,
+      "problemas_identificados": [
+        "Shares sprite_key 'arena_behemoth' with 3 other enemy(s): arena_b1_behemoth, terro_boss_fosso_r03, terro_boss_fosso_r13",
+        "Generated via 2D procedural Python/LPC pixel assembly; lacks dedicated Blender 5.3 3D mesh/rig/animations"
+      ],
+      "referencia_visual_pesquisada": "OT2 Screenshot 38 — Arcane & Radiant Encounter [octopath_traveller_ii_screenshot_38]",
+      "prioridade_remaster": "TERRO_TORRE",
+      "estado_producao": "PENDING_BASELINE",
+      "ataques": [
+        "Golpe Soberano de Campeão Forjado nas Estrelas",
+        "Maré Elemental — Campeão Forjado nas Estrelas",
+        "Ruptura Tática de Campeão Forjado nas Estrelas",
+        "Juízo Final: Campeão Forjado nas Estrelas"
+      ],
+      "fraquezas": [
+        "Ice",
+        "Lightning",
+        "Physical"
+      ],
+      "referencia_links": [
+        "https://press.es.square-enix.com/Octopath-Traveller-II/Focus/Octopath-Traveller-II-screenshots"
+      ],
+      "referencia_local_paths": [
+        "references/enemy_visual_research/octopath_traveler_ii/octopath_traveller_ii_screenshot_38.png"
+      ]
+    },
+    {
+      "id": "terro_boss_torre_r06",
+      "nome": "Cronometra Primordial",
+      "categoria": "TORRE",
+      "regiao_habitat": "A Torre — Região 6",
+      "tipo_criatura": "Arcane-Construct / Primordial Chronometer",
+      "is_boss": true,
+      "boss_title": "Autômato Mestre dos Pêndulos",
+      "possui_fases": true,
+      "phase2_shields": 10,
+      "sprite_key_atual": "arena_drake",
+      "sprite_key_alvo": "terro_boss_torre_r06",
+      "reutilizacao_sprite": {
+        "compartilhado": true,
+        "qtd_compartilhando_mesma_key": 5,
+        "outros_ids": [
+          "arena_b3_drake",
+          "terro_boss_fosso_r07",
+          "terro_boss_fosso_r12",
+          "terro_boss_torre_r10"
+        ],
+        "justificativa": "Placeholder por limitação do pipeline anterior"
+      },
+      "spritesheet_atual": "res://assets/sprites/arena_drake_sheet_v2.png",
+      "mapa_emissivo_atual": "res://assets/sprites/arena_drake_emissive_v2.png",
+      "resolucao_frame": "128x128",
+      "resolucao_alvo": "128x128",
+      "animacoes_disponiveis": [
+        "attack",
+        "attack_magic",
+        "attack_phys",
+        "cast",
+        "charge",
+        "death",
+        "hit",
+        "idle",
+        "move",
+        "walk",
+        "windup"
+      ],
+      "arquivos_tres": [
+        "resources/enemies/terro_boss_torre_r06.tres"
+      ],
+      "cenas_e_scripts_uso": [],
+      "uso_coliseu_terro": "TERRO (A Torre)",
+      "estado_visual_atual": "ENHANCED",
+      "qualidade_estimada_baseline": 48,
+      "problemas_identificados": [
+        "Shares sprite_key 'arena_drake' with 4 other enemy(s): arena_b3_drake, terro_boss_fosso_r07, terro_boss_fosso_r12, terro_boss_torre_r10",
+        "Generated via 2D procedural Python/LPC pixel assembly; lacks dedicated Blender 5.3 3D mesh/rig/animations"
+      ],
+      "referencia_visual_pesquisada": "Wind Temple Boss 01 — Stage & Tornado VFX [ff_resonance_wind_temple_boss_01]",
+      "prioridade_remaster": "TERRO_TORRE",
+      "estado_producao": "PENDING_BASELINE",
+      "ataques": [
+        "Golpe Soberano de Cronometra Primordial",
+        "Maré Elemental — Cronometra Primordial",
+        "Ruptura Tática de Cronometra Primordial",
+        "Juízo Final: Cronometra Primordial"
+      ],
+      "fraquezas": [
+        "Lightning",
+        "Physical",
+        "Fire"
+      ],
+      "referencia_links": [
+        "https://press.fr.square-enix.com/FINAL-FANTASY-RESONANCE"
+      ],
+      "referencia_local_paths": [
+        "references/enemy_visual_research/bosses/ff_resonance_wind_temple_boss_01.png"
+      ]
+    },
+    {
+      "id": "terro_boss_torre_r07",
+      "nome": "Astrônomo Cego",
+      "categoria": "TORRE",
+      "regiao_habitat": "A Torre — Região 7",
+      "tipo_criatura": "Mystic / Blind Astrolabe Astronomer",
+      "is_boss": true,
+      "boss_title": "Oráculo do Observatório Celeste",
+      "possui_fases": true,
+      "phase2_shields": 10,
+      "sprite_key_atual": "terro_boss_torre_r01",
+      "sprite_key_alvo": "terro_boss_torre_r07",
+      "reutilizacao_sprite": {
+        "compartilhado": true,
+        "qtd_compartilhando_mesma_key": 2,
+        "outros_ids": [
+          "terro_boss_torre_r01"
+        ],
+        "justificativa": "Placeholder por limitação do pipeline anterior"
+      },
+      "spritesheet_atual": "res://assets/sprites/terro_boss_torre_r01_sheet_v2.png",
+      "mapa_emissivo_atual": "res://assets/sprites/terro_boss_torre_r01_emissive_v2.png",
+      "resolucao_frame": "128x128",
+      "resolucao_alvo": "128x128",
+      "animacoes_disponiveis": [
+        "attack",
+        "attack_magic",
+        "attack_phys",
+        "cast",
+        "charge",
+        "death",
+        "hit",
+        "idle",
+        "move",
+        "walk",
+        "windup"
+      ],
+      "arquivos_tres": [
+        "resources/enemies/terro_boss_torre_r07.tres"
+      ],
+      "cenas_e_scripts_uso": [],
+      "uso_coliseu_terro": "TERRO (A Torre)",
+      "estado_visual_atual": "ENHANCED",
+      "qualidade_estimada_baseline": 48,
+      "problemas_identificados": [
+        "Shares sprite_key 'terro_boss_torre_r01' with 1 other enemy(s): terro_boss_torre_r01",
+        "Generated via 2D procedural Python/LPC pixel assembly; lacks dedicated Blender 5.3 3D mesh/rig/animations"
+      ],
+      "referencia_visual_pesquisada": "OT2 Screenshot 38 — Arcane & Radiant Encounter [octopath_traveller_ii_screenshot_38]",
+      "prioridade_remaster": "TERRO_TORRE",
+      "estado_producao": "PENDING_BASELINE",
+      "ataques": [
+        "Golpe Soberano de Astrônomo Cego",
+        "Maré Elemental — Astrônomo Cego",
+        "Ruptura Tática de Astrônomo Cego",
+        "Juízo Final: Astrônomo Cego"
+      ],
+      "fraquezas": [
+        "Physical",
+        "Fire",
+        "Ice"
+      ],
+      "referencia_links": [
+        "https://press.es.square-enix.com/Octopath-Traveller-II/Focus/Octopath-Traveller-II-screenshots"
+      ],
+      "referencia_local_paths": [
+        "references/enemy_visual_research/octopath_traveler_ii/octopath_traveller_ii_screenshot_38.png"
+      ]
+    },
+    {
+      "id": "terro_boss_torre_r08",
+      "nome": "Grifo Tempestuoso",
+      "categoria": "TORRE",
+      "regiao_habitat": "A Torre — Região 8",
+      "tipo_criatura": "Avian-Beast / Storm-Winged Tempest Griffin",
+      "is_boss": true,
+      "boss_title": "Senhor das Pontes do Vento",
+      "possui_fases": true,
+      "phase2_shields": 10,
+      "sprite_key_atual": "arena_phoenix",
+      "sprite_key_alvo": "terro_boss_torre_r08",
+      "reutilizacao_sprite": {
+        "compartilhado": true,
+        "qtd_compartilhando_mesma_key": 4,
+        "outros_ids": [
+          "arena_b6_phoenix",
+          "terro_boss_torre_r03",
+          "terro_boss_torre_r13"
+        ],
+        "justificativa": "Placeholder por limitação do pipeline anterior"
+      },
+      "spritesheet_atual": "res://assets/sprites/arena_phoenix_sheet_v2.png",
+      "mapa_emissivo_atual": "res://assets/sprites/arena_phoenix_emissive_v2.png",
+      "resolucao_frame": "128x128",
+      "resolucao_alvo": "128x128",
+      "animacoes_disponiveis": [
+        "attack",
+        "attack_magic",
+        "attack_phys",
+        "cast",
+        "charge",
+        "death",
+        "hit",
+        "idle",
+        "move",
+        "walk",
+        "windup"
+      ],
+      "arquivos_tres": [
+        "resources/enemies/terro_boss_torre_r08.tres"
+      ],
+      "cenas_e_scripts_uso": [],
+      "uso_coliseu_terro": "TERRO (A Torre)",
+      "estado_visual_atual": "ENHANCED",
+      "qualidade_estimada_baseline": 48,
+      "problemas_identificados": [
+        "Shares sprite_key 'arena_phoenix' with 3 other enemy(s): arena_b6_phoenix, terro_boss_torre_r03, terro_boss_torre_r13",
+        "Generated via 2D procedural Python/LPC pixel assembly; lacks dedicated Blender 5.3 3D mesh/rig/animations"
+      ],
+      "referencia_visual_pesquisada": "Wind Temple Boss 09 — Boss Wing/Maw Readability [ff_resonance_wind_temple_boss_09]",
+      "prioridade_remaster": "TERRO_TORRE",
+      "estado_producao": "PENDING_BASELINE",
+      "ataques": [
+        "Golpe Soberano de Grifo Tempestuoso",
+        "Maré Elemental — Grifo Tempestuoso",
+        "Ruptura Tática de Grifo Tempestuoso",
+        "Juízo Final: Grifo Tempestuoso"
+      ],
+      "fraquezas": [
+        "Fire",
+        "Ice",
+        "Lightning"
+      ],
+      "referencia_links": [
+        "https://press.fr.square-enix.com/FINAL-FANTASY-RESONANCE"
+      ],
+      "referencia_local_paths": [
+        "references/enemy_visual_research/bosses/ff_resonance_wind_temple_boss_09.png"
+      ]
+    },
+    {
+      "id": "terro_boss_torre_r09",
+      "nome": "Querubim Luminar",
+      "categoria": "TORRE",
+      "regiao_habitat": "A Torre — Região 9",
+      "tipo_criatura": "Celestial / Radiant Halo Cherub",
+      "is_boss": true,
+      "boss_title": "Paladino Alado da Catedral de Luz",
+      "possui_fases": true,
+      "phase2_shields": 11,
+      "sprite_key_atual": "colosso_magitek",
+      "sprite_key_alvo": "terro_boss_torre_r09",
+      "reutilizacao_sprite": {
+        "compartilhado": true,
+        "qtd_compartilhando_mesma_key": 6,
+        "outros_ids": [
+          "colosso_magitek",
+          "terro_boss_fosso_r05",
+          "terro_boss_fosso_r11",
+          "terro_boss_torre_r04",
+          "terro_boss_torre_r14"
+        ],
+        "justificativa": "Placeholder por limitação do pipeline anterior"
+      },
+      "spritesheet_atual": "res://assets/sprites/colosso_magitek_sheet_v2.png",
+      "mapa_emissivo_atual": "res://assets/sprites/colosso_magitek_emissive_v2.png",
+      "resolucao_frame": "128x128",
+      "resolucao_alvo": "128x128",
+      "animacoes_disponiveis": [
+        "attack",
+        "attack_magic",
+        "attack_phys",
+        "cast",
+        "charge",
+        "death",
+        "hit",
+        "idle",
+        "move",
+        "walk",
+        "windup"
+      ],
+      "arquivos_tres": [
+        "resources/enemies/terro_boss_torre_r09.tres"
+      ],
+      "cenas_e_scripts_uso": [],
+      "uso_coliseu_terro": "TERRO (A Torre)",
+      "estado_visual_atual": "ENHANCED",
+      "qualidade_estimada_baseline": 48,
+      "problemas_identificados": [
+        "Shares sprite_key 'colosso_magitek' with 5 other enemy(s): colosso_magitek, terro_boss_fosso_r05, terro_boss_fosso_r11, terro_boss_torre_r04...",
+        "Generated via 2D procedural Python/LPC pixel assembly; lacks dedicated Blender 5.3 3D mesh/rig/animations"
+      ],
+      "referencia_visual_pesquisada": "Wind Temple Boss 10 — Emissive & Rune Glow [ff_resonance_wind_temple_boss_10]",
+      "prioridade_remaster": "TERRO_TORRE",
+      "estado_producao": "PENDING_BASELINE",
+      "ataques": [
+        "Golpe Soberano de Querubim Luminar",
+        "Maré Elemental — Querubim Luminar",
+        "Ruptura Tática de Querubim Luminar",
+        "Juízo Final: Querubim Luminar"
+      ],
+      "fraquezas": [
+        "Ice",
+        "Lightning",
+        "Physical"
+      ],
+      "referencia_links": [
+        "https://press.fr.square-enix.com/FINAL-FANTASY-RESONANCE"
+      ],
+      "referencia_local_paths": [
+        "references/enemy_visual_research/final_fantasy_resonance/ff_resonance_wind_temple_boss_10.png"
+      ]
+    },
+    {
+      "id": "terro_boss_torre_r10",
+      "nome": "Doppelgänger Rúnico",
+      "categoria": "TORRE",
+      "regiao_habitat": "A Torre — Região 10",
+      "tipo_criatura": "Shadow-Construct / Runic Mirror Doppelganger",
+      "is_boss": true,
+      "boss_title": "Reflexo Soberano do Espelho Arcano",
+      "possui_fases": true,
+      "phase2_shields": 11,
+      "sprite_key_atual": "arena_drake",
+      "sprite_key_alvo": "terro_boss_torre_r10",
+      "reutilizacao_sprite": {
+        "compartilhado": true,
+        "qtd_compartilhando_mesma_key": 5,
+        "outros_ids": [
+          "arena_b3_drake",
+          "terro_boss_fosso_r07",
+          "terro_boss_fosso_r12",
+          "terro_boss_torre_r06"
+        ],
+        "justificativa": "Placeholder por limitação do pipeline anterior"
+      },
+      "spritesheet_atual": "res://assets/sprites/arena_drake_sheet_v2.png",
+      "mapa_emissivo_atual": "res://assets/sprites/arena_drake_emissive_v2.png",
+      "resolucao_frame": "128x128",
+      "resolucao_alvo": "128x128",
+      "animacoes_disponiveis": [
+        "attack",
+        "attack_magic",
+        "attack_phys",
+        "cast",
+        "charge",
+        "death",
+        "hit",
+        "idle",
+        "move",
+        "walk",
+        "windup"
+      ],
+      "arquivos_tres": [
+        "resources/enemies/terro_boss_torre_r10.tres"
+      ],
+      "cenas_e_scripts_uso": [],
+      "uso_coliseu_terro": "TERRO (A Torre)",
+      "estado_visual_atual": "ENHANCED",
+      "qualidade_estimada_baseline": 48,
+      "problemas_identificados": [
+        "Shares sprite_key 'arena_drake' with 4 other enemy(s): arena_b3_drake, terro_boss_fosso_r07, terro_boss_fosso_r12, terro_boss_torre_r06",
+        "Generated via 2D procedural Python/LPC pixel assembly; lacks dedicated Blender 5.3 3D mesh/rig/animations"
+      ],
+      "referencia_visual_pesquisada": "OT2 Screenshot 16 — Nocturnal Shadow & Glow [octopath_traveller_ii_screenshot_16]",
+      "prioridade_remaster": "TERRO_TORRE",
+      "estado_producao": "PENDING_BASELINE",
+      "ataques": [
+        "Golpe Soberano de Doppelgänger Rúnico",
+        "Maré Elemental — Doppelgänger Rúnico",
+        "Ruptura Tática de Doppelgänger Rúnico",
+        "Juízo Final: Doppelgänger Rúnico"
+      ],
+      "fraquezas": [
+        "Lightning",
+        "Physical",
+        "Fire"
+      ],
+      "referencia_links": [
+        "https://press.es.square-enix.com/Octopath-Traveller-II/Focus/Octopath-Traveller-II-screenshots"
+      ],
+      "referencia_local_paths": [
+        "references/enemy_visual_research/octopath_traveler_ii/octopath_traveller_ii_screenshot_16.png"
+      ]
+    },
+    {
+      "id": "terro_boss_torre_r11",
+      "nome": "Arquimago Sintético",
+      "categoria": "TORRE",
+      "regiao_habitat": "A Torre — Região 11",
+      "tipo_criatura": "Mage-Construct / Synthetic Prism Archmage",
+      "is_boss": true,
+      "boss_title": "Mestre Experimento do 11º Círculo",
+      "possui_fases": true,
+      "phase2_shields": 11,
+      "sprite_key_atual": "arena_sandlion",
+      "sprite_key_alvo": "terro_boss_torre_r11",
+      "reutilizacao_sprite": {
+        "compartilhado": true,
+        "qtd_compartilhando_mesma_key": 4,
+        "outros_ids": [
+          "arena_b4_sandlion",
+          "terro_boss_fosso_r10",
+          "terro_boss_torre_r02"
+        ],
+        "justificativa": "Placeholder por limitação do pipeline anterior"
+      },
+      "spritesheet_atual": "res://assets/sprites/arena_sandlion_sheet_v2.png",
+      "mapa_emissivo_atual": "res://assets/sprites/arena_sandlion_emissive_v2.png",
+      "resolucao_frame": "128x128",
+      "resolucao_alvo": "128x128",
+      "animacoes_disponiveis": [
+        "attack",
+        "attack_magic",
+        "attack_phys",
+        "cast",
+        "charge",
+        "death",
+        "hit",
+        "idle",
+        "move",
+        "walk",
+        "windup"
+      ],
+      "arquivos_tres": [
+        "resources/enemies/terro_boss_torre_r11.tres"
+      ],
+      "cenas_e_scripts_uso": [],
+      "uso_coliseu_terro": "TERRO (A Torre)",
+      "estado_visual_atual": "ENHANCED",
+      "qualidade_estimada_baseline": 48,
+      "problemas_identificados": [
+        "Shares sprite_key 'arena_sandlion' with 3 other enemy(s): arena_b4_sandlion, terro_boss_fosso_r10, terro_boss_torre_r02",
+        "Generated via 2D procedural Python/LPC pixel assembly; lacks dedicated Blender 5.3 3D mesh/rig/animations"
+      ],
+      "referencia_visual_pesquisada": "Wind Temple Boss 16 — Celestial Energy Release [ff_resonance_wind_temple_boss_16]",
+      "prioridade_remaster": "TERRO_TORRE",
+      "estado_producao": "PENDING_BASELINE",
+      "ataques": [
+        "Golpe Soberano de Arquimago Sintético",
+        "Maré Elemental — Arquimago Sintético",
+        "Ruptura Tática de Arquimago Sintético",
+        "Juízo Final: Arquimago Sintético"
+      ],
+      "fraquezas": [
+        "Physical",
+        "Fire",
+        "Ice"
+      ],
+      "referencia_links": [
+        "https://press.fr.square-enix.com/FINAL-FANTASY-RESONANCE"
+      ],
+      "referencia_local_paths": [
+        "references/enemy_visual_research/bosses/ff_resonance_wind_temple_boss_16.png"
+      ]
+    },
+    {
+      "id": "terro_boss_torre_r12",
+      "nome": "Titã da Antigravidade",
+      "categoria": "TORRE",
+      "regiao_habitat": "A Torre — Região 12",
+      "tipo_criatura": "Colossus / Antigravity Floating Core Titan",
+      "is_boss": true,
+      "boss_title": "Colosso Suspenso do Jardim Invertido",
+      "possui_fases": true,
+      "phase2_shields": 12,
+      "sprite_key_atual": "arena_leviathan",
+      "sprite_key_alvo": "terro_boss_torre_r12",
+      "reutilizacao_sprite": {
+        "compartilhado": true,
+        "qtd_compartilhando_mesma_key": 5,
+        "outros_ids": [
+          "arena_b5_leviathan",
+          "terro_boss_fosso_r04",
+          "terro_boss_fosso_r09",
+          "terro_boss_fosso_r14"
+        ],
+        "justificativa": "Placeholder por limitação do pipeline anterior"
+      },
+      "spritesheet_atual": "res://assets/sprites/arena_leviathan_sheet_v2.png",
+      "mapa_emissivo_atual": "res://assets/sprites/arena_leviathan_emissive_v2.png",
+      "resolucao_frame": "128x128",
+      "resolucao_alvo": "128x128",
+      "animacoes_disponiveis": [
+        "attack",
+        "attack_magic",
+        "attack_phys",
+        "cast",
+        "charge",
+        "death",
+        "hit",
+        "idle",
+        "move",
+        "walk",
+        "windup"
+      ],
+      "arquivos_tres": [
+        "resources/enemies/terro_boss_torre_r12.tres"
+      ],
+      "cenas_e_scripts_uso": [],
+      "uso_coliseu_terro": "TERRO (A Torre)",
+      "estado_visual_atual": "ENHANCED",
+      "qualidade_estimada_baseline": 48,
+      "problemas_identificados": [
+        "Shares sprite_key 'arena_leviathan' with 4 other enemy(s): arena_b5_leviathan, terro_boss_fosso_r04, terro_boss_fosso_r09, terro_boss_fosso_r14",
+        "Generated via 2D procedural Python/LPC pixel assembly; lacks dedicated Blender 5.3 3D mesh/rig/animations"
+      ],
+      "referencia_visual_pesquisada": "Wind Temple Boss 01 — Stage & Tornado VFX [ff_resonance_wind_temple_boss_01]",
+      "prioridade_remaster": "TERRO_TORRE",
+      "estado_producao": "PENDING_BASELINE",
+      "ataques": [
+        "Golpe Soberano de Titã da Antigravidade",
+        "Maré Elemental — Titã da Antigravidade",
+        "Ruptura Tática de Titã da Antigravidade",
+        "Juízo Final: Titã da Antigravidade"
+      ],
+      "fraquezas": [
+        "Fire",
+        "Ice",
+        "Lightning"
+      ],
+      "referencia_links": [
+        "https://press.fr.square-enix.com/FINAL-FANTASY-RESONANCE"
+      ],
+      "referencia_local_paths": [
+        "references/enemy_visual_research/bosses/ff_resonance_wind_temple_boss_01.png"
+      ]
+    },
+    {
+      "id": "terro_boss_torre_r13",
+      "nome": "Paradoxo Dourado",
+      "categoria": "TORRE",
+      "regiao_habitat": "A Torre — Região 13",
+      "tipo_criatura": "Temporal-Avian / Golden Paradox Twin-Wing",
+      "is_boss": true,
+      "boss_title": "Sentinela Temporal dos Salões",
+      "possui_fases": true,
+      "phase2_shields": 12,
+      "sprite_key_atual": "arena_phoenix",
+      "sprite_key_alvo": "terro_boss_torre_r13",
+      "reutilizacao_sprite": {
+        "compartilhado": true,
+        "qtd_compartilhando_mesma_key": 4,
+        "outros_ids": [
+          "arena_b6_phoenix",
+          "terro_boss_torre_r03",
+          "terro_boss_torre_r08"
+        ],
+        "justificativa": "Placeholder por limitação do pipeline anterior"
+      },
+      "spritesheet_atual": "res://assets/sprites/arena_phoenix_sheet_v2.png",
+      "mapa_emissivo_atual": "res://assets/sprites/arena_phoenix_emissive_v2.png",
+      "resolucao_frame": "128x128",
+      "resolucao_alvo": "128x128",
+      "animacoes_disponiveis": [
+        "attack",
+        "attack_magic",
+        "attack_phys",
+        "cast",
+        "charge",
+        "death",
+        "hit",
+        "idle",
+        "move",
+        "walk",
+        "windup"
+      ],
+      "arquivos_tres": [
+        "resources/enemies/terro_boss_torre_r13.tres"
+      ],
+      "cenas_e_scripts_uso": [],
+      "uso_coliseu_terro": "TERRO (A Torre)",
+      "estado_visual_atual": "ENHANCED",
+      "qualidade_estimada_baseline": 48,
+      "problemas_identificados": [
+        "Shares sprite_key 'arena_phoenix' with 3 other enemy(s): arena_b6_phoenix, terro_boss_torre_r03, terro_boss_torre_r08",
+        "Generated via 2D procedural Python/LPC pixel assembly; lacks dedicated Blender 5.3 3D mesh/rig/animations"
+      ],
+      "referencia_visual_pesquisada": "Wind Temple Boss 11 — Wind Slash & Posture [ff_resonance_wind_temple_boss_11]",
+      "prioridade_remaster": "TERRO_TORRE",
+      "estado_producao": "PENDING_BASELINE",
+      "ataques": [
+        "Golpe Soberano de Paradoxo Dourado",
+        "Maré Elemental — Paradoxo Dourado",
+        "Ruptura Tática de Paradoxo Dourado",
+        "Juízo Final: Paradoxo Dourado"
+      ],
+      "fraquezas": [
+        "Ice",
+        "Lightning",
+        "Physical"
+      ],
+      "referencia_links": [
+        "https://press.fr.square-enix.com/FINAL-FANTASY-RESONANCE"
+      ],
+      "referencia_local_paths": [
+        "references/enemy_visual_research/final_fantasy_resonance/ff_resonance_wind_temple_boss_11.png"
+      ]
+    },
+    {
+      "id": "terro_boss_torre_r14",
+      "nome": "Regente da Coroa",
+      "categoria": "TORRE",
+      "regiao_habitat": "A Torre — Região 14",
+      "tipo_criatura": "Royal-Celestial / Crowned Regent of the Spire",
+      "is_boss": true,
+      "boss_title": "Arconte Supremo da Antesala Divina",
+      "possui_fases": true,
+      "phase2_shields": 12,
+      "sprite_key_atual": "colosso_magitek",
+      "sprite_key_alvo": "terro_boss_torre_r14",
+      "reutilizacao_sprite": {
+        "compartilhado": true,
+        "qtd_compartilhando_mesma_key": 6,
+        "outros_ids": [
+          "colosso_magitek",
+          "terro_boss_fosso_r05",
+          "terro_boss_fosso_r11",
+          "terro_boss_torre_r04",
+          "terro_boss_torre_r09"
+        ],
+        "justificativa": "Placeholder por limitação do pipeline anterior"
+      },
+      "spritesheet_atual": "res://assets/sprites/colosso_magitek_sheet_v2.png",
+      "mapa_emissivo_atual": "res://assets/sprites/colosso_magitek_emissive_v2.png",
+      "resolucao_frame": "128x128",
+      "resolucao_alvo": "128x128",
+      "animacoes_disponiveis": [
+        "attack",
+        "attack_magic",
+        "attack_phys",
+        "cast",
+        "charge",
+        "death",
+        "hit",
+        "idle",
+        "move",
+        "walk",
+        "windup"
+      ],
+      "arquivos_tres": [
+        "resources/enemies/terro_boss_torre_r14.tres"
+      ],
+      "cenas_e_scripts_uso": [],
+      "uso_coliseu_terro": "TERRO (A Torre)",
+      "estado_visual_atual": "ENHANCED",
+      "qualidade_estimada_baseline": 48,
+      "problemas_identificados": [
+        "Shares sprite_key 'colosso_magitek' with 5 other enemy(s): colosso_magitek, terro_boss_fosso_r05, terro_boss_fosso_r11, terro_boss_torre_r04...",
+        "Generated via 2D procedural Python/LPC pixel assembly; lacks dedicated Blender 5.3 3D mesh/rig/animations"
+      ],
+      "referencia_visual_pesquisada": "Wind Temple Boss 16 — Celestial Energy Release [ff_resonance_wind_temple_boss_16]",
+      "prioridade_remaster": "TERRO_TORRE",
+      "estado_producao": "PENDING_BASELINE",
+      "ataques": [
+        "Golpe Soberano de Regente da Coroa",
+        "Maré Elemental — Regente da Coroa",
+        "Ruptura Tática de Regente da Coroa",
+        "Juízo Final: Regente da Coroa"
+      ],
+      "fraquezas": [
+        "Lightning",
+        "Physical",
+        "Fire"
+      ],
+      "referencia_links": [
+        "https://press.fr.square-enix.com/FINAL-FANTASY-RESONANCE"
+      ],
+      "referencia_local_paths": [
+        "references/enemy_visual_research/bosses/ff_resonance_wind_temple_boss_16.png"
+      ]
+    },
+    {
+      "id": "terro_boss_torre_r15",
+      "nome": "Aurelion, Guardião do Ápice",
+      "categoria": "TORRE",
+      "regiao_habitat": "A Torre — Região 15",
+      "tipo_criatura": "Supreme Boss / Aurelion, Guardian of the Apex",
+      "is_boss": true,
+      "boss_title": "Guardião Supremo da Torre Eterna",
+      "possui_fases": true,
+      "phase2_shields": 13,
+      "sprite_key_atual": "terro_boss_torre_r15",
+      "sprite_key_alvo": "terro_boss_torre_r15",
+      "reutilizacao_sprite": {
+        "compartilhado": false,
+        "qtd_compartilhando_mesma_key": 1,
+        "outros_ids": [],
+        "justificativa": "Unico"
+      },
+      "spritesheet_atual": "res://assets/sprites/terro_boss_torre_r15_sheet_v2.png",
+      "mapa_emissivo_atual": "res://assets/sprites/terro_boss_torre_r15_emissive_v2.png",
+      "resolucao_frame": "128x128",
+      "resolucao_alvo": "128x128",
+      "animacoes_disponiveis": [
+        "attack",
+        "attack_magic",
+        "attack_phys",
+        "cast",
+        "charge",
+        "death",
+        "hit",
+        "idle",
+        "move",
+        "walk",
+        "windup"
+      ],
+      "arquivos_tres": [
+        "resources/enemies/terro_boss_torre_r15.tres"
+      ],
+      "cenas_e_scripts_uso": [
+        "autoload/SceneTransition.gd"
+      ],
+      "uso_coliseu_terro": "TERRO (A Torre)",
+      "estado_visual_atual": "MASTERPIECE",
+      "qualidade_estimada_baseline": 74,
+      "problemas_identificados": [
+        "Generated via 2D procedural Python/LPC pixel assembly; lacks dedicated Blender 5.3 3D mesh/rig/animations",
+        "Supreme Boss deserves signature multi-layer Blender 3D sculpt & dramatic emissives"
+      ],
+      "referencia_visual_pesquisada": "Wind Temple Boss 10 — Emissive & Rune Glow [ff_resonance_wind_temple_boss_10]; OT2 Screenshot 38 — Arcane & Radiant Encounter [octopath_traveller_ii_screenshot_38]; Lighting Studies (HD-2D Emissives & Rim Light) [lighting_study_board]",
+      "prioridade_remaster": "SUPREME_BOSS",
+      "estado_producao": "PENDING_BASELINE",
+      "ataques": [
+        "Golpe Soberano de Aurelion",
+        "Maré Elemental — Aurelion",
+        "Ruptura Tática de Aurelion",
+        "Juízo Final: Aurelion"
+      ],
+      "fraquezas": [
+        "Physical",
+        "Fire",
+        "Ice"
+      ],
+      "referencia_links": [
+        "https://press.fr.square-enix.com/FINAL-FANTASY-RESONANCE",
+        "https://press.es.square-enix.com/Octopath-Traveller-II/Focus/Octopath-Traveller-II-screenshots",
+        "https://press.es.square-enix.com/Octopath-Traveller-II/Focus/Octopath-Traveller-II-screenshots"
+      ],
+      "referencia_local_paths": [
+        "references/enemy_visual_research/final_fantasy_resonance/ff_resonance_wind_temple_boss_10.png",
+        "references/enemy_visual_research/octopath_traveler_ii/octopath_traveller_ii_screenshot_38.png",
+        "references/enemy_visual_research/lighting_studies/lighting_study_board.png"
+      ]
+    }
+  ]
+}

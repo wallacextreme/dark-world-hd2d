@@ -1,0 +1,459 @@
+{
+  "asset_manifest": {
+    "path": "assets/asset_manifest.json",
+    "sha256": "d7e858bc2412efe4f94080f9dfd61dd1e905f0342014d0b8cb25c886e9ea45c6",
+    "bytes": 11833
+  },
+  "enemy_v2_png_count": 38,
+  "enemy_v2_pngs": {
+    "assets/sprites/arena_behemoth_emissive_v2.png": {
+      "sha256": "e6cb80d64f241c88217f4fd0b9b01ea0d260f6eb53a02bcd222aac83c37180be",
+      "bytes": 7019,
+      "width": 512,
+      "height": 896,
+      "mode": "RGBA"
+    },
+    "assets/sprites/arena_behemoth_sheet_v2.png": {
+      "sha256": "7fe485269aaae2a230d87428b571fa173edf281819274e7ae2850ed9c6fc2f49",
+      "bytes": 106976,
+      "width": 512,
+      "height": 896,
+      "mode": "RGBA"
+    },
+    "assets/sprites/arena_drake_emissive_v2.png": {
+      "sha256": "b8554d1ea3348fc937b58a9423921c8231f072b8a442986fd15bb93b2040d4eb",
+      "bytes": 5178,
+      "width": 512,
+      "height": 896,
+      "mode": "RGBA"
+    },
+    "assets/sprites/arena_drake_sheet_v2.png": {
+      "sha256": "2c8657c59e5ec9c7e6755018a7c6ab12c11b3f4f5ee07e5883a1a4493e56f96e",
+      "bytes": 102160,
+      "width": 512,
+      "height": 896,
+      "mode": "RGBA"
+    },
+    "assets/sprites/arena_flora_emissive_v2.png": {
+      "sha256": "d0c7931e083f9c2311eacda14dc0ae1fb74645d00d0dea7e7ce4e0476213dca0",
+      "bytes": 5832,
+      "width": 512,
+      "height": 896,
+      "mode": "RGBA"
+    },
+    "assets/sprites/arena_flora_sheet_v2.png": {
+      "sha256": "821441b19ecc5df5067dc7b0a0c48c494105fe638077d54c92afb0a527d069ea",
+      "bytes": 96037,
+      "width": 512,
+      "height": 896,
+      "mode": "RGBA"
+    },
+    "assets/sprites/arena_leviathan_emissive_v2.png": {
+      "sha256": "b7c9daa7ab7842586585a76481424ba552e668c87ba2cf6c3ade538049ac310b",
+      "bytes": 8511,
+      "width": 512,
+      "height": 896,
+      "mode": "RGBA"
+    },
+    "assets/sprites/arena_leviathan_sheet_v2.png": {
+      "sha256": "b8dde8642ac97f2186f23cbefc3f6e7c9bf8a7e6b467b6b7865a5f6675651aae",
+      "bytes": 81291,
+      "width": 512,
+      "height": 896,
+      "mode": "RGBA"
+    },
+    "assets/sprites/arena_phoenix_emissive_v2.png": {
+      "sha256": "5f17522b53dbc0919a6e19db0e7c2687fd4e5ef816c86b3692ed881a0145b730",
+      "bytes": 46496,
+      "width": 512,
+      "height": 896,
+      "mode": "RGBA"
+    },
+    "assets/sprites/arena_phoenix_sheet_v2.png": {
+      "sha256": "8fbfb0d9ce600012ac51a91fe3c0ca67de73542f209ae911723ab62327451263",
+      "bytes": 101204,
+      "width": 512,
+      "height": 896,
+      "mode": "RGBA"
+    },
+    "assets/sprites/arena_sandlion_emissive_v2.png": {
+      "sha256": "0835e55675ca754127c1aa9049e2561572b4171a48f7acaa985b59f8336b4828",
+      "bytes": 5836,
+      "width": 512,
+      "height": 896,
+      "mode": "RGBA"
+    },
+    "assets/sprites/arena_sandlion_sheet_v2.png": {
+      "sha256": "b376ebf004a546e8abe74e7e045eeac1680462e1b4b3d7ce4acfc2bdee06455f",
+      "bytes": 77705,
+      "width": 512,
+      "height": 896,
+      "mode": "RGBA"
+    },
+    "assets/sprites/arena_spore_emissive_v2.png": {
+      "sha256": "006d3f3873b0ae28c0c0d7d5770d3860818b5e92df2bb3b99ea9b1208a685a21",
+      "bytes": 3828,
+      "width": 256,
+      "height": 448,
+      "mode": "RGBA"
+    },
+    "assets/sprites/arena_spore_sheet_v2.png": {
+      "sha256": "a52b8ad44a10fa3941ddac277d179ca33486dd934e60ff974f00b4db3062a7f2",
+      "bytes": 19366,
+      "width": 256,
+      "height": 448,
+      "mode": "RGBA"
+    },
+    "assets/sprites/arqueiro_imperial_emissive_v2.png": {
+      "sha256": "ab2b42e0606081b228cf8fe78475d9fe18e95e22bf2d2c0b018e4b14090e0de5",
+      "bytes": 3062,
+      "width": 256,
+      "height": 448,
+      "mode": "RGBA"
+    },
+    "assets/sprites/arqueiro_imperial_sheet_v2.png": {
+      "sha256": "9f55b81771c2051ed5372ee136bc5a6e831c0bb2bc9fa9a3910162cf6cb0aaaf",
+      "bytes": 26318,
+      "width": 256,
+      "height": 448,
+      "mode": "RGBA"
+    },
+    "assets/sprites/automato_bronze_emissive_v2.png": {
+      "sha256": "09565642f0ad257a55eb35c4bcfe0aadbf90ea5bf569da96db66af1100205db3",
+      "bytes": 4947,
+      "width": 256,
+      "height": 448,
+      "mode": "RGBA"
+    },
+    "assets/sprites/automato_bronze_sheet_v2.png": {
+      "sha256": "b9e0afb7402ee63afc60f33b05eb340ece0be8107c605369dfda51a01c6c3148",
+      "bytes": 23297,
+      "width": 256,
+      "height": 448,
+      "mode": "RGBA"
+    },
+    "assets/sprites/colosso_magitek_emissive_v2.png": {
+      "sha256": "011992575627c0b01c1086401b326760c748041fd7e702bca71dd1216009d5f5",
+      "bytes": 12901,
+      "width": 512,
+      "height": 896,
+      "mode": "RGBA"
+    },
+    "assets/sprites/colosso_magitek_sheet_v2.png": {
+      "sha256": "2d9498955e9db574a677d45c5896e5e913d9439480c3889f840df2b39711a266",
+      "bytes": 91036,
+      "width": 512,
+      "height": 896,
+      "mode": "RGBA"
+    },
+    "assets/sprites/espectro_eter_emissive_v2.png": {
+      "sha256": "be827ef252c08cff90bd72cc5b62789184dd4d120923eaa769532469dbf91e90",
+      "bytes": 2539,
+      "width": 256,
+      "height": 448,
+      "mode": "RGBA"
+    },
+    "assets/sprites/espectro_eter_sheet_v2.png": {
+      "sha256": "20d02bb4a0c49140fa6f3849af08519f9b4ad57f5a57e19202ec1be2faaa962c",
+      "bytes": 22390,
+      "width": 256,
+      "height": 448,
+      "mode": "RGBA"
+    },
+    "assets/sprites/lobo_magitek_emissive_v2.png": {
+      "sha256": "47f90f4c8fecc03352662a5703e2eb293a11c1d8e4f80a66a8ed977409f0c907",
+      "bytes": 2107,
+      "width": 256,
+      "height": 448,
+      "mode": "RGBA"
+    },
+    "assets/sprites/lobo_magitek_sheet_v2.png": {
+      "sha256": "812a75e5b4b722b4733b4b513826e31f612a627b8f78265605da4f2aafdf1359",
+      "bytes": 25540,
+      "width": 256,
+      "height": 448,
+      "mode": "RGBA"
+    },
+    "assets/sprites/mago_sombrio_emissive_v2.png": {
+      "sha256": "19019f58d1802298e032eb14477de5a422fbd95c49e58e6c5a69f15328c4dc3b",
+      "bytes": 2898,
+      "width": 256,
+      "height": 448,
+      "mode": "RGBA"
+    },
+    "assets/sprites/mago_sombrio_sheet_v2.png": {
+      "sha256": "c167440e0933f01b925779a0593c7a9aae5d8a3899c59648363bcd534d78e877",
+      "bytes": 25297,
+      "width": 256,
+      "height": 448,
+      "mode": "RGBA"
+    },
+    "assets/sprites/sentinela_magitek_emissive_v2.png": {
+      "sha256": "f8888ccfc8d8ee7e7c0d24be11e05f06cc58726eed49e4ffa20fdf2d30ddd0d7",
+      "bytes": 4231,
+      "width": 256,
+      "height": 448,
+      "mode": "RGBA"
+    },
+    "assets/sprites/sentinela_magitek_sheet_v2.png": {
+      "sha256": "71475b0d382f2a37045d659d2447cf539d992d3c2c6eeb4679a3087db7656d5c",
+      "bytes": 17731,
+      "width": 256,
+      "height": 448,
+      "mode": "RGBA"
+    },
+    "assets/sprites/soldado_imperial_emissive_v2.png": {
+      "sha256": "0f62b36a5b49c29411c7fb8302668ac2fcc5f4d12e74d0616d6e525902bc0760",
+      "bytes": 3615,
+      "width": 256,
+      "height": 448,
+      "mode": "RGBA"
+    },
+    "assets/sprites/soldado_imperial_sheet_v2.png": {
+      "sha256": "3c626e239388d75007e1a5b2e6cfa51f19382a7b184c0decf9fc26ed7241cd2f",
+      "bytes": 23570,
+      "width": 256,
+      "height": 448,
+      "mode": "RGBA"
+    },
+    "assets/sprites/terro_boss_fosso_r01_emissive_v2.png": {
+      "sha256": "f09561b8d41ca47a99171e2c1751f2c86c9e7558242891f971e6bb1e8f382ed1",
+      "bytes": 16982,
+      "width": 512,
+      "height": 896,
+      "mode": "RGBA"
+    },
+    "assets/sprites/terro_boss_fosso_r01_sheet_v2.png": {
+      "sha256": "1154de3ecde8138af69dbdccee363c66959617ccead2d0e1b611f7f30d4ff332",
+      "bytes": 74906,
+      "width": 512,
+      "height": 896,
+      "mode": "RGBA"
+    },
+    "assets/sprites/terro_boss_fosso_r15_emissive_v2.png": {
+      "sha256": "584a17ab31fdc9c41bb035291630e50202f07d1948e4721120b1c988e042bad3",
+      "bytes": 16668,
+      "width": 512,
+      "height": 896,
+      "mode": "RGBA"
+    },
+    "assets/sprites/terro_boss_fosso_r15_sheet_v2.png": {
+      "sha256": "0b38f85e25e3e008e77bd655525990b6d45afc4dc8b8b05b3498650366dd018f",
+      "bytes": 93122,
+      "width": 512,
+      "height": 896,
+      "mode": "RGBA"
+    },
+    "assets/sprites/terro_boss_torre_r01_emissive_v2.png": {
+      "sha256": "8d4ff77bc1a9969c1ff21db7c6ffdc6997ff0859cf6491947f372bfa6acd371b",
+      "bytes": 20775,
+      "width": 512,
+      "height": 896,
+      "mode": "RGBA"
+    },
+    "assets/sprites/terro_boss_torre_r01_sheet_v2.png": {
+      "sha256": "971e4d428d3cc24514df7a496665372b22f2b3e23c6911799fbdd46baa0683c3",
+      "bytes": 81113,
+      "width": 512,
+      "height": 896,
+      "mode": "RGBA"
+    },
+    "assets/sprites/terro_boss_torre_r15_emissive_v2.png": {
+      "sha256": "447f64ca5bcfc289864377ebd5ea5abfe468222ad1275dc4b546487c0d1d3032",
+      "bytes": 44658,
+      "width": 512,
+      "height": 896,
+      "mode": "RGBA"
+    },
+    "assets/sprites/terro_boss_torre_r15_sheet_v2.png": {
+      "sha256": "401657a4e901f63f16fd2fea051917ac4e2430bcbdea57a32100fc96612e6257",
+      "bytes": 77676,
+      "width": 512,
+      "height": 896,
+      "mode": "RGBA"
+    }
+  },
+  "enemy_tres_count": 45,
+  "enemy_tres": {
+    "resources/enemies/arena_b1_behemoth.tres": {
+      "sha256": "a5b026c93791785f918398a04a4b9bc583a5e7f5d6fcb69eee289f359e2994c6",
+      "bytes": 3468
+    },
+    "resources/enemies/arena_b2_flora.tres": {
+      "sha256": "a11ea2e85d3e951d918fd01e78c95744ec0aa30c7ac8987c18a8f7e59e5fa278",
+      "bytes": 3435
+    },
+    "resources/enemies/arena_b3_drake.tres": {
+      "sha256": "533abb568d0bc95e7f012f02e1689d9d8d5245740f8869493786436a9dc135bc",
+      "bytes": 3493
+    },
+    "resources/enemies/arena_b4_sandlion.tres": {
+      "sha256": "dd27c1b8fa6f4a8eee07240ffa8886592d207915c56330255394a780472b18ab",
+      "bytes": 3518
+    },
+    "resources/enemies/arena_b5_leviathan.tres": {
+      "sha256": "3e15ba10a490a1391aba789219dc0c2fdc22c01a4fed495edc22b212b698ffa1",
+      "bytes": 3583
+    },
+    "resources/enemies/arena_b6_phoenix.tres": {
+      "sha256": "b31817b96f838e993c63241630a29989f46677fe99ed4e77c3b1740dd3a2d545",
+      "bytes": 3490
+    },
+    "resources/enemies/arena_spore.tres": {
+      "sha256": "042b95204317dd5ffb2b457b614446e2b7e790b7e26e6b34410f5b04cf297ac5",
+      "bytes": 2127
+    },
+    "resources/enemies/arqueiro_imperial.tres": {
+      "sha256": "8b7830724cd71628d2a7d45dd3b4e322e350a2bd419d4bb3fa87b0853cbf781a",
+      "bytes": 2174
+    },
+    "resources/enemies/automato_bronze.tres": {
+      "sha256": "f0ce5d14e2809091c7582ff034b51241aa1cb40b249b91d0df2a3b4a7ac82df5",
+      "bytes": 2189
+    },
+    "resources/enemies/colosso_magitek.tres": {
+      "sha256": "00c831cd72652a9d1617fb901e9e5da8769a9d4dc303c145d6d53b273494f339",
+      "bytes": 3642
+    },
+    "resources/enemies/espectro_eter.tres": {
+      "sha256": "51bf8a127c5a9e6a64377fe0a5ae89ab51ea27e7817d530d103ee8dc1c461a5d",
+      "bytes": 2185
+    },
+    "resources/enemies/lobo_magitek.tres": {
+      "sha256": "2e47d5b0c764db6a63d758bdb6673d5e4660644159b90d181892de0b47ffb0b9",
+      "bytes": 2196
+    },
+    "resources/enemies/mago_sombrio.tres": {
+      "sha256": "e9a097410e384c182f8effd69f1a19dca439702209893fe4c49cf14112fcdba4",
+      "bytes": 2664
+    },
+    "resources/enemies/sentinela_magitek.tres": {
+      "sha256": "72fe7969807e3883159d33aa8c9198a5025b27e9daff33e339a60230f0c83b5f",
+      "bytes": 2188
+    },
+    "resources/enemies/soldado_imperial.tres": {
+      "sha256": "13f4fdd04e4381ab9894b698bd9b0e5458bbc3910590d78d507f026a24ebee54",
+      "bytes": 2176
+    },
+    "resources/enemies/terro_boss_fosso_r01.tres": {
+      "sha256": "d9b337be7f6a7825aab60e99e7ddb43f174fead012b25badefa32443ac5cf462",
+      "bytes": 3488
+    },
+    "resources/enemies/terro_boss_fosso_r02.tres": {
+      "sha256": "9ab4a4bdbf9e97a0ebf64622bae7b208164e9c20ffc0d72a619d419f6fbe5de1",
+      "bytes": 3497
+    },
+    "resources/enemies/terro_boss_fosso_r03.tres": {
+      "sha256": "5cf44d90705549d41d878ca206bf580df41f326f01f0cc80064a83c4aecba486",
+      "bytes": 3568
+    },
+    "resources/enemies/terro_boss_fosso_r04.tres": {
+      "sha256": "85403890a4d4e628a5da9c4346eab2c83ff07bc3e325060b6d62d2971db9adca",
+      "bytes": 3510
+    },
+    "resources/enemies/terro_boss_fosso_r05.tres": {
+      "sha256": "1e88fe7e9341cf0c51ca53b0318cd8a3aaa6713c2d9761d0fe593d080d67f2fc",
+      "bytes": 3573
+    },
+    "resources/enemies/terro_boss_fosso_r06.tres": {
+      "sha256": "1b9b4a90699ea4e1aecee1efab94b774b5eeab4a51507dd22e3477e7d6ecaf40",
+      "bytes": 3516
+    },
+    "resources/enemies/terro_boss_fosso_r07.tres": {
+      "sha256": "eeb87f797776f9efb5c2d6331a0d81214b0a7e468c99cc60c6e8821b07b38bf0",
+      "bytes": 3489
+    },
+    "resources/enemies/terro_boss_fosso_r08.tres": {
+      "sha256": "19293733e4f0fc94d2213582f5bbe7642356379cf859b54138be8ee2445dac52",
+      "bytes": 3548
+    },
+    "resources/enemies/terro_boss_fosso_r09.tres": {
+      "sha256": "8625e29386bb5941777868067d673b0960719ad2a15e6dc7b72276e221bb58a9",
+      "bytes": 3552
+    },
+    "resources/enemies/terro_boss_fosso_r10.tres": {
+      "sha256": "8efabab5540217d1b419d068182edf9e2acf8f2ba4d4c032edd94d097fcb6e0b",
+      "bytes": 3488
+    },
+    "resources/enemies/terro_boss_fosso_r11.tres": {
+      "sha256": "483c49409ef3573d42e399eacea32792780e1f24874a57d968408a827cdc857d",
+      "bytes": 3516
+    },
+    "resources/enemies/terro_boss_fosso_r12.tres": {
+      "sha256": "350355601e1049283c8cb3d13d096d7e676eead77a86370bdc3f94580ae13aa2",
+      "bytes": 3531
+    },
+    "resources/enemies/terro_boss_fosso_r13.tres": {
+      "sha256": "cd1a10314169d0b2d0c61e0b742571bb207a2ea5c58bcfd0c57e61324a130806",
+      "bytes": 3527
+    },
+    "resources/enemies/terro_boss_fosso_r14.tres": {
+      "sha256": "ef84d8fcca4b6e9ea3956822f3363403d1f31344ff4a72247e5e9e84ee9b0e67",
+      "bytes": 3545
+    },
+    "resources/enemies/terro_boss_fosso_r15.tres": {
+      "sha256": "6032bdcd5f65e5f22161b6ef6ed6d0629ae66052237c7368a99044386867e44d",
+      "bytes": 3560
+    },
+    "resources/enemies/terro_boss_torre_r01.tres": {
+      "sha256": "308b4e5277c142b4e79e09bf73867dd70eb324e8ef79a26a035948aeecbae991",
+      "bytes": 3534
+    },
+    "resources/enemies/terro_boss_torre_r02.tres": {
+      "sha256": "5174a1e9cb014dd0b3de6193a90e0368f63cc422a3d3a9aa402c96929be37856",
+      "bytes": 3543
+    },
+    "resources/enemies/terro_boss_torre_r03.tres": {
+      "sha256": "07ae33bd4151fd2163936b6745d886ed9627573c37730e6801ebdba80475dbde",
+      "bytes": 3555
+    },
+    "resources/enemies/terro_boss_torre_r04.tres": {
+      "sha256": "c1e73a160cb1072d4cf10117dc85009ba1c59ebf4b0f616442f4b6cad92051a8",
+      "bytes": 3510
+    },
+    "resources/enemies/terro_boss_torre_r05.tres": {
+      "sha256": "1daaabb72b2ed538d087cc100387df1ddfb424131d7706d56bbabb2435b68104",
+      "bytes": 3629
+    },
+    "resources/enemies/terro_boss_torre_r06.tres": {
+      "sha256": "d1ca060f5b1fa3fa6b707bb46f476a5326d2bcf9170f0603b3cf9cce11209a1a",
+      "bytes": 3555
+    },
+    "resources/enemies/terro_boss_torre_r07.tres": {
+      "sha256": "cfb116af469e4e55cc6f9e5cdf136775cd9f4aa839d923c8bfec37cb7306da09",
+      "bytes": 3518
+    },
+    "resources/enemies/terro_boss_torre_r08.tres": {
+      "sha256": "b84541cd9296d882b048458ea92c6e09f59744dc92badc1a0e12de22fa2bdd19",
+      "bytes": 3492
+    },
+    "resources/enemies/terro_boss_torre_r09.tres": {
+      "sha256": "33e89f28c2071f270922e75549394d7a1014b5578318b5682dca193ad0b58da4",
+      "bytes": 3514
+    },
+    "resources/enemies/terro_boss_torre_r10.tres": {
+      "sha256": "863da8a4c4fd28a39afa1e3efc31f2785db802bc8551e81de0953478b0b9d155",
+      "bytes": 3570
+    },
+    "resources/enemies/terro_boss_torre_r11.tres": {
+      "sha256": "f86812d287eb47ee936044c848344c8cafb448b667fe0bec907cceff24602f1e",
+      "bytes": 3578
+    },
+    "resources/enemies/terro_boss_torre_r12.tres": {
+      "sha256": "aa8d62006f6cbe0d33cc7d74c38c9350cbd4220190f5368aeb2b87f7d033dc99",
+      "bytes": 3575
+    },
+    "resources/enemies/terro_boss_torre_r13.tres": {
+      "sha256": "1f8b3b225f8134079f67f7033bd872560c726d8db0dbb401774c50133b2f4bdd",
+      "bytes": 3505
+    },
+    "resources/enemies/terro_boss_torre_r14.tres": {
+      "sha256": "f62b7681595bab7a75230fea102ea6d779a88ba4d9a4beb29a4a5c18b8f773ce",
+      "bytes": 3519
+    },
+    "resources/enemies/terro_boss_torre_r15.tres": {
+      "sha256": "ba6c5e53e957a5f96f854108c08c9da7933bfdce870d691f66f93e68451033f6",
+      "bytes": 3575
+    }
+  }
+}
