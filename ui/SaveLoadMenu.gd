@@ -125,9 +125,11 @@ func _rebuild_slots() -> void:
 			var pt_str: String = SaveManager.format_playtime(float(meta.get("playtime_seconds", 0.0)))
 			var bosses: int = int(meta.get("bosses_defeated_count", 0))
 			var boss_badge: String = "   |   ★ Chefe" if bosses > 0 else ""
+			var terro_sum: String = str(meta.get("terro_summary", ""))
+			var terro_badge: String = ("   |   Terro: %s" % terro_sum) if not terro_sum.is_empty() else ""
 			var ts_str: String = str(meta.get("timestamp_str", ""))
-			btn.text = "SLOT %d  —  %s   (%s)\n%s   |   Ouro: %d G   |   Tempo: %s%s" % [
-				slot_idx, reg_name, ts_str, summary, gold_amt, pt_str, boss_badge
+			btn.text = "SLOT %d  —  %s   (%s)\n%s   |   Ouro: %d G   |   Tempo: %s%s%s" % [
+				slot_idx, reg_name, ts_str, summary, gold_amt, pt_str, boss_badge, terro_badge
 			]
 			btn.disabled = false
 		else:

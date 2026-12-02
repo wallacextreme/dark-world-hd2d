@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tools/terro_qa_gate8.gd" id="1_qg8"]
+
+[node name="TerroQAGate8" type="Node"]
+script = ExtResource("1_qg8")

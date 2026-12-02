@@ -1,6 +1,7 @@
 extends Node
 
-const SAVE_VERSION: int = 1
+const SAVE_VERSION: int = 2
+const MIN_SUPPORTED_VERSION: int = 1
 const MAX_SLOTS: int = 3
 const SAVE_DIR: String = "user://saves"
 
@@ -11,6 +12,45 @@ func _ready() -> void:
 
 func get_slot_path(slot: int) -> String:
 	return "%s/slot_%d.json" % [SAVE_DIR, clampi(slot, 1, MAX_SLOTS)]
+
+
+func get_backup_path(slot: int) -> String:
+	return "%s/slot_%d.json.bak" % [SAVE_DIR, clampi(slot, 1, MAX_SLOTS)]
+
+
+func get_temp_path(slot: int) -> String:
+	return "%s/slot_%d.json.tmp" % [SAVE_DIR, clampi(slot, 1, MAX_SLOTS)]
+
+
+static func migrate_save_dict(raw: Dictionary) -> Dictionary:
+	if raw.is_empty():
+		return {}
+	var ver: int = int(raw.get("save_version", 0))
+	if ver < MIN_SUPPORTED_VERSION or ver > SAVE_VERSION:
+		return {}
+	if not (raw.get("world", null) is Dictionary) or not (raw.get("party", null) is Array):
+		return {}
+
+	var d: Dictionary = raw.duplicate(true)
+	var world: Dictionary = (d.get("world", {}) as Dictionary).duplicate(true)
+	var unlocked: Dictionary = (world.get("unlocked_regions", {}) as Dictionary).duplicate(true)
+	unlocked["terro_sanctuary"] = true
+	world["unlocked_regions"] = unlocked
+	if not (world.get("terro_runtime", null) is Dictionary):
+		world["terro_runtime"] = {"in_terro_floor": false}
+	d["world"] = world
+
+	var meta: Dictionary = (d.get("meta", {}) as Dictionary).duplicate(true)
+	if not meta.has("terro_summary"):
+		meta["terro_summary"] = ""
+	d["meta"] = meta
+
+	if not (d.get("terro_progress", null) is Dictionary) or (d["terro_progress"] as Dictionary).is_empty():
+		var fresh_terro: TerroProgressState = TerroProgressState.new()
+		d["terro_progress"] = fresh_terro.serialize()
+
+	d["save_version"] = SAVE_VERSION
+	return d
 
 
 func save_game(slot: int) -> bool:
@@ -71,6 +111,29 @@ func save_game(slot: int) -> bool:
 		if bool(b_val):
 			bosses_count += 1
 
+	var f_sum: Dictionary = GameManager.terro_progress.get_summary(TerroTypes.Structure.FOSSO)
+	var t_sum: Dictionary = GameManager.terro_progress.get_summary(TerroTypes.Structure.TORRE)
+	var f_hi: int = int(f_sum.get("highest_floor", 0))
+	var t_hi: int = int(t_sum.get("highest_floor", 0))
+	var terro_sum_str: String = ("Fosso %d/150 • Torre %d/150" % [f_hi, t_hi]) if (f_hi > 0 or t_hi > 0) else ""
+
+	var region_display: String = GameManager.get_region_display_name(GameManager.current_region_id)
+	var terro_runtime: Dictionary = {"in_terro_floor": false}
+	var floor_scene: TerroFloorScene = scene as TerroFloorScene
+	if floor_scene != null and floor_scene.active_floor_data != null:
+		var fd: TerroFloorData = floor_scene.active_floor_data
+		terro_runtime = {
+			"in_terro_floor": true,
+			"structure": int(fd.structure),
+			"floor_num": fd.floor_num,
+			"floor_seed": fd.floor_seed,
+			"region_id": fd.region_id,
+		}
+		var rname: String = floor_scene.active_region.nome if floor_scene.active_region != null else fd.region_id
+		region_display = "%s — Andar %d (%s)" % [
+			TerroTypes.structure_display_name(fd.structure), fd.floor_num, rname
+		]
+
 	var data: Dictionary = {
 		"save_version": SAVE_VERSION,
 		"meta": {
@@ -79,10 +142,11 @@ func save_game(slot: int) -> bool:
 			"timestamp_unix": ts_unix,
 			"playtime_seconds": GameManager.playtime_seconds,
 			"region_id": GameManager.current_region_id,
-			"region_name": GameManager.get_region_display_name(GameManager.current_region_id),
+			"region_name": region_display,
 			"party_summary": "  •  ".join(summary_parts),
 			"gold": GameManager.gold,
 			"bosses_defeated_count": bosses_count,
+			"terro_summary": terro_sum_str,
 		},
 		"world": {
 			"scene_path": scene_path,
@@ -98,6 +162,7 @@ func save_game(slot: int) -> bool:
 			"arena_cleared_tiers": GameManager.arena_cleared_tiers.duplicate(true),
 			"arena_claimed_rewards": GameManager.arena_claimed_rewards.duplicate(true),
 			"arena_rank_title": GameManager.arena_rank_title,
+			"terro_runtime": terro_runtime,
 		},
 		"economy": {
 			"gold": GameManager.gold,
@@ -106,14 +171,42 @@ func save_game(slot: int) -> bool:
 		},
 		"party": party_arr,
 		"quests": QuestManager.serialize(),
+		"terro_progress": GameManager.terro_progress.serialize(),
 	}
 
-	var f: FileAccess = FileAccess.open(get_slot_path(slot), FileAccess.WRITE)
-	if f == null:
-		push_warning("SaveManager: failed to write slot %d" % slot)
+	var json_text: String = JSON.stringify(data, "\t")
+	if not (JSON.parse_string(json_text) is Dictionary):
+		push_warning("SaveManager: serialized JSON verification failed for slot %d" % slot)
 		return false
-	f.store_string(JSON.stringify(data, "\t"))
+
+	var dst_path: String = get_slot_path(slot)
+	var bak_path: String = get_backup_path(slot)
+	var tmp_path: String = get_temp_path(slot)
+	var dst_abs: String = ProjectSettings.globalize_path(dst_path)
+	var bak_abs: String = ProjectSettings.globalize_path(bak_path)
+	var tmp_abs: String = ProjectSettings.globalize_path(tmp_path)
+
+	var f: FileAccess = FileAccess.open(tmp_path, FileAccess.WRITE)
+	if f == null:
+		push_warning("SaveManager: failed to open temp file for slot %d" % slot)
+		return false
+	f.store_string(json_text)
+	f.flush()
 	f.close()
+
+	if FileAccess.file_exists(dst_path):
+		var bak_err: Error = DirAccess.copy_absolute(dst_abs, bak_abs)
+		if bak_err != OK:
+			push_warning("SaveManager: backup copy failed for slot %d (err %d)" % [slot, int(bak_err)])
+		DirAccess.remove_absolute(dst_abs)
+
+	var ren_err: Error = DirAccess.rename_absolute(tmp_abs, dst_abs)
+	if ren_err != OK:
+		push_warning("SaveManager: atomic rename failed for slot %d (err %d)" % [slot, int(ren_err)])
+		if FileAccess.file_exists(bak_path):
+			DirAccess.copy_absolute(bak_abs, dst_abs)
+		return false
+
 	AudioManager.play_sfx("crystal_heal")
 	return true
 
@@ -151,11 +244,16 @@ func load_game(slot: int) -> bool:
 		"outskirts_road": true,
 		"magitek_ruins": true,
 		"colosseum_arena": true,
+		"terro_sanctuary": true,
 	}) as Dictionary).duplicate(true)
 	GameManager.unlocked_regions["colosseum_arena"] = true
+	GameManager.unlocked_regions["terro_sanctuary"] = true
 	GameManager.arena_cleared_tiers = (world.get("arena_cleared_tiers", {}) as Dictionary).duplicate(true)
 	GameManager.arena_claimed_rewards = (world.get("arena_claimed_rewards", {}) as Dictionary).duplicate(true)
 	GameManager.update_arena_rank()
+
+	GameManager.terro_progress.deserialize(raw.get("terro_progress", {}) as Dictionary)
+	GameManager.terro_pending_launch.clear()
 
 	for raw_hero: Variant in party_data:
 		if not (raw_hero is Dictionary):
@@ -194,6 +292,18 @@ func load_game(slot: int) -> bool:
 	var target_scene: String = str(world.get("scene_path", "res://scenes/world/MainWorld.tscn"))
 	if not ResourceLoader.exists(target_scene):
 		target_scene = "res://scenes/world/MainWorld.tscn"
+	if target_scene == "res://scenes/terro/TerroFloorScene.tscn":
+		var trt: Dictionary = world.get("terro_runtime", {}) as Dictionary
+		var st_int: int = int(trt.get("structure", 0))
+		var fl_num: int = int(trt.get("floor_num", 1))
+		if bool(trt.get("in_terro_floor", false)) and TerroTypes.is_valid_floor(fl_num):
+			GameManager.terro_pending_launch = {
+				"structure": st_int,
+				"floor_num": fl_num,
+				"restore_saved_pos": true,
+			}
+		else:
+			target_scene = "res://scenes/terro/TerroSanctuary.tscn"
 	GameManager.current_region_id = str(world.get("region_id", "valenfort_village"))
 
 	QuestManager.deserialize(raw.get("quests", {}) as Dictionary)
@@ -227,10 +337,12 @@ func get_most_recent_slot() -> int:
 
 
 func delete_slot(slot: int) -> bool:
-	var path: String = get_slot_path(slot)
-	if not FileAccess.file_exists(path):
-		return false
-	return DirAccess.remove_absolute(ProjectSettings.globalize_path(path)) == OK
+	var deleted_any: bool = false
+	for p: String in [get_slot_path(slot), get_backup_path(slot), get_temp_path(slot)]:
+		if FileAccess.file_exists(p):
+			if DirAccess.remove_absolute(ProjectSettings.globalize_path(p)) == OK:
+				deleted_any = true
+	return deleted_any
 
 
 func start_new_game() -> void:
@@ -249,17 +361,26 @@ func format_playtime(sec: float) -> String:
 	return "%02d:%02d:%02d" % [hrs, mins, secs]
 
 
-func _read_raw_slot(slot: int) -> Dictionary:
-	var path: String = get_slot_path(slot)
+func _parse_save_file(path: String) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		return {}
 	var txt: String = FileAccess.get_file_as_string(path)
 	if txt.is_empty():
 		return {}
-	var parsed: Variant = JSON.parse_string(txt)
-	if not (parsed is Dictionary):
+	var parser: JSON = JSON.new()
+	if parser.parse(txt) != OK or not (parser.data is Dictionary):
 		return {}
-	var d: Dictionary = parsed as Dictionary
-	if int(d.get("save_version", 0)) != SAVE_VERSION or not d.has("world") or not d.has("party"):
-		return {}
-	return d
+	return migrate_save_dict(parser.data as Dictionary)
+
+
+func _read_raw_slot(slot: int) -> Dictionary:
+	var primary: Dictionary = _parse_save_file(get_slot_path(slot))
+	if not primary.is_empty():
+		return primary
+	var bak_path: String = get_backup_path(slot)
+	if FileAccess.file_exists(bak_path):
+		var recovered: Dictionary = _parse_save_file(bak_path)
+		if not recovered.is_empty():
+			push_warning("SaveManager: slot %d primary missing/corrupt; recovered cleanly from .bak" % slot)
+			return recovered
+	return {}
