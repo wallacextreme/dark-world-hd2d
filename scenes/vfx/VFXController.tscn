@@ -1,0 +1,35 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/vfx/VFXController.gd" id="1_ctrl"]
+
+[node name="VFXController" type="Node3D"]
+script = ExtResource("1_ctrl")
+
+[node name="CoreMesh" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+
+[node name="SecondaryMesh" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+
+[node name="PixelFlipbook" type="Sprite3D" parent="."]
+billboard = 1
+shaded = false
+double_sided = true
+texture_filter = 0
+
+[node name="BurstParticles" type="GPUParticles3D" parent="."]
+emitting = false
+one_shot = true
+
+[node name="ResidualSmoke" type="GPUParticles3D" parent="."]
+emitting = false
+one_shot = true
+
+[node name="DynamicLight" type="OmniLight3D" parent="."]
+light_energy = 2.4
+omni_range = 6.0
+
+[node name="VFXAnimator" type="AnimationPlayer" parent="."]
+
+[node name="VFXAudio" type="AudioStreamPlayer3D" parent="."]
+bus = &"SFX"

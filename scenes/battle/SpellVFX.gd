@@ -2,11 +2,7 @@ class_name SpellVFX
 extends Node3D
 
 
-static func play_weapon_slash(parent: Node3D, target: Vector3, elem: EquipmentData.Element) -> void:
-	var vfx_root: Node3D = Node3D.new()
-	vfx_root.position = target
-	parent.add_child(vfx_root)
-
+static func play_weapon_slash(parent: Node3D, target: Vector3, elem: EquipmentData.Element, boost_level: int = 0) -> void:
 	var col: Color = Color(0.96, 0.96, 1.0)
 	match elem:
 		EquipmentData.Element.FIRE:
@@ -15,143 +11,45 @@ static func play_weapon_slash(parent: Node3D, target: Vector3, elem: EquipmentDa
 			col = Color(0.45, 0.88, 1.0)
 		EquipmentData.Element.THUNDER:
 			col = Color(1.0, 0.90, 0.25)
-
-	var slash: MeshInstance3D = MeshInstance3D.new()
-	var box: BoxMesh = BoxMesh.new()
-	box.size = Vector3(1.55, 0.08, 0.08)
-	slash.mesh = box
-	slash.rotation_degrees = Vector3(0.0, 0.0, 38.0)
-	var smat: StandardMaterial3D = StandardMaterial3D.new()
-	smat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	smat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	smat.albedo_color = col
-	smat.emission_enabled = true
-	smat.emission = col
-	smat.emission_energy_multiplier = 4.5
-	slash.material_override = smat
-	vfx_root.add_child(slash)
-
-	var light: OmniLight3D = OmniLight3D.new()
-	light.light_color = col
-	light.light_energy = 4.2
-	light.omni_range = 4.5
-	vfx_root.add_child(light)
-
-	var parts: GPUParticles3D = _make_burst_particles(col, 32, 0.35, 3.2)
-	parts.one_shot = true
-	vfx_root.add_child(parts)
-	parts.emitting = true
-
-	var tw: Tween = vfx_root.create_tween().set_parallel(true)
-	tw.tween_property(slash, "scale", Vector3(1.25, 0.15, 0.15), 0.20)
-	tw.tween_property(light, "light_energy", 0.0, 0.24)
-	await tw.finished
-	vfx_root.queue_free()
+	await VFXController.play_effect(parent, "spell_slash", target, target, boost_level, {
+		"color": col,
+		"play_sfx": false,
+		"duration": 0.26,
+	})
 
 
-static func play_fire(parent: Node3D, origin: Vector3, target: Vector3) -> void:
-	AudioManager.play_sfx("magic_fire")
-	var vfx_root: Node3D = Node3D.new()
-	vfx_root.position = origin
-	parent.add_child(vfx_root)
-
-	var light: OmniLight3D = OmniLight3D.new()
-	light.light_color = Color("#ff6618")
-	light.light_energy = 6.5
-	light.omni_range = 7.5
-	vfx_root.add_child(light)
-
-	var orb: GPUParticles3D = _make_burst_particles(Color(1.0, 0.45, 0.12), 45, 0.45, 1.8)
-	vfx_root.add_child(orb)
-
-	var tw: Tween = vfx_root.create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tw.tween_property(vfx_root, "position", target, 0.30)
-	await tw.finished
-
-	light.light_energy = 9.0
-	var burst: GPUParticles3D = _make_burst_particles(Color(1.0, 0.62, 0.16), 70, 0.5, 3.8)
-	burst.one_shot = true
-	vfx_root.add_child(burst)
-	burst.emitting = true
-
-	var tw_fade: Tween = vfx_root.create_tween()
-	tw_fade.tween_property(light, "light_energy", 0.0, 0.32)
-	await tw_fade.finished
-	vfx_root.queue_free()
+static func play_fire(parent: Node3D, origin: Vector3, target: Vector3, boost_level: int = 0) -> void:
+	await VFXController.play_effect(parent, "spell_fire", origin, target, boost_level)
 
 
-static func play_thunder(parent: Node3D, target: Vector3) -> void:
-	AudioManager.play_sfx("magic_thunder")
-	var vfx_root: Node3D = Node3D.new()
-	vfx_root.position = target
-	parent.add_child(vfx_root)
-
-	var bolt_mesh: MeshInstance3D = MeshInstance3D.new()
-	var cyl: CylinderMesh = CylinderMesh.new()
-	cyl.top_radius = 0.09
-	cyl.bottom_radius = 0.18
-	cyl.height = 7.5
-	bolt_mesh.mesh = cyl
-	bolt_mesh.position = Vector3(0.0, 3.4, 0.0)
-	var bmat: StandardMaterial3D = StandardMaterial3D.new()
-	bmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	bmat.albedo_color = Color(0.75, 0.96, 1.0)
-	bmat.emission_enabled = true
-	bmat.emission = Color(0.55, 0.88, 1.0)
-	bmat.emission_energy_multiplier = 5.5
-	bolt_mesh.material_override = bmat
-	vfx_root.add_child(bolt_mesh)
-
-	var light: OmniLight3D = OmniLight3D.new()
-	light.light_color = Color("#88e4ff")
-	light.light_energy = 9.5
-	light.omni_range = 9.0
-	light.position = Vector3(0.0, 1.0, 0.0)
-	vfx_root.add_child(light)
-
-	var sparks: GPUParticles3D = _make_burst_particles(Color(0.65, 0.92, 1.0), 60, 0.45, 4.2)
-	sparks.one_shot = true
-	vfx_root.add_child(sparks)
-	sparks.emitting = true
-
-	var tw: Tween = vfx_root.create_tween().set_parallel(true)
-	tw.tween_property(bolt_mesh, "scale:x", 0.05, 0.30)
-	tw.tween_property(bolt_mesh, "scale:z", 0.05, 0.30)
-	tw.tween_property(light, "light_energy", 0.0, 0.32)
-	await tw.finished
-	vfx_root.queue_free()
+static func play_thunder(parent: Node3D, target: Vector3, boost_level: int = 0) -> void:
+	await VFXController.play_effect(parent, "spell_thunder", target, target, boost_level)
 
 
-static func play_cure(parent: Node3D, targets: Array[Vector3]) -> void:
-	AudioManager.play_sfx("magic_heal")
-	var nodes: Array[Node3D] = []
-	for t: Vector3 in targets:
-		var r: Node3D = Node3D.new()
-		r.position = t
-		parent.add_child(r)
-		var light: OmniLight3D = OmniLight3D.new()
-		light.light_color = Color("#58f08a")
-		light.light_energy = 4.5
-		light.omni_range = 4.5
-		r.add_child(light)
-		var p: GPUParticles3D = _make_burst_particles(Color(0.45, 1.0, 0.62), 45, 0.65, 2.2)
-		p.one_shot = true
-		r.add_child(p)
-		p.emitting = true
-		nodes.append(r)
-	await parent.get_tree().create_timer(0.55).timeout
-	for r: Node3D in nodes:
-		if is_instance_valid(r):
-			r.queue_free()
+static func play_cure(parent: Node3D, targets: Array[Vector3], boost_level: int = 0) -> void:
+	if targets.is_empty():
+		return
+	for i: int in range(1, targets.size()):
+		VFXController.play_effect(parent, "spell_cure", targets[i], targets[i], boost_level, {
+			"play_sfx": false,
+			"force_shadow": false,
+			"duration": 0.36,
+		})
+	await VFXController.play_effect(parent, "spell_cure", targets[0], targets[0], boost_level, {
+		"duration": 0.44,
+	})
 
 
 static func play_weakness_sparks(parent: Node3D, target: Vector3) -> void:
-	var p: GPUParticles3D = _make_burst_particles(Color(1.0, 0.86, 0.32), 40, 0.4, 3.6)
+	if parent == null or not is_instance_valid(parent):
+		return
+	var ultra: bool = GameManager.ultra_graphics if GameManager != null else true
+	var p: GPUParticles3D = _make_burst_particles(Color(1.0, 0.86, 0.32), 28 if ultra else 14, 0.38, 3.6)
 	p.position = target
 	p.one_shot = true
 	parent.add_child(p)
 	p.emitting = true
-	await parent.get_tree().create_timer(0.55).timeout
+	await parent.get_tree().create_timer(0.42).timeout
 	if is_instance_valid(p):
 		p.queue_free()
 
@@ -164,436 +62,167 @@ static func play_limit_break(parent: Node3D, caster: CombatantNode, center_pos: 
 	if cam != null:
 		await cam.zoom_to_point(caster.global_position, 0.32)
 
-	var vfx_root: Node3D = Node3D.new()
-	vfx_root.position = center_pos + Vector3(0.0, 0.8, 0.0)
-	parent.add_child(vfx_root)
-
-	var blast_light: OmniLight3D = OmniLight3D.new()
-	blast_light.light_color = Color("#ffcf56")
-	blast_light.light_energy = 12.0
-	blast_light.omni_range = 12.5
-	vfx_root.add_child(blast_light)
-
-	var p1: GPUParticles3D = _make_burst_particles(Color(1.0, 0.86, 0.28), 110, 0.75, 5.5)
-	p1.one_shot = true
-	vfx_root.add_child(p1)
-	p1.emitting = true
-
 	if cam != null:
 		cam.add_trauma(0.75)
 
-	var tw: Tween = vfx_root.create_tween()
-	tw.tween_property(blast_light, "light_energy", 0.0, 0.55)
-	await tw.finished
+	var lid: String = "latent_%s" % (caster.hero_data.id if caster != null and caster.hero_data != null else "vael")
+	await VFXController.play_effect(parent, lid, caster.global_position, center_pos, 3, {
+		"play_sfx": false,
+		"force_shadow": true,
+		"duration": 0.54,
+	})
 
 	caster.set_limit_aura(false)
 	if world != null and world.has_method("set_moonlight_dim"):
 		world.call("set_moonlight_dim", false)
-	vfx_root.queue_free()
 
 
 static func play_boss_plasma(parent: Node3D, origin: Vector3, target: Vector3) -> void:
-	AudioManager.play_sfx("boss_charge")
-	var vfx_root: Node3D = Node3D.new()
-	vfx_root.position = origin
-	parent.add_child(vfx_root)
-
-	var light: OmniLight3D = OmniLight3D.new()
-	light.light_color = Color("#46d8ff")
-	light.light_energy = 7.0
-	light.omni_range = 8.5
-	vfx_root.add_child(light)
-
-	var trail: GPUParticles3D = _make_burst_particles(Color(0.32, 0.88, 1.0), 45, 0.4, 2.0)
-	vfx_root.add_child(trail)
-
-	var tw: Tween = vfx_root.create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tw.tween_property(vfx_root, "position", target, 0.28)
-	await tw.finished
-
-	AudioManager.play_sfx("magic_thunder")
-	var burst: GPUParticles3D = _make_burst_particles(Color(0.45, 0.92, 1.0), 75, 0.48, 4.2)
-	burst.one_shot = true
-	vfx_root.add_child(burst)
-	burst.emitting = true
-
-	var tw2: Tween = vfx_root.create_tween()
-	tw2.tween_property(light, "light_energy", 0.0, 0.28)
-	await tw2.finished
-	vfx_root.queue_free()
+	await VFXController.play_effect(parent, "fx_volt_chain", origin, target, 1, {
+		"sfx_id": "boss_charge",
+		"duration": 0.40,
+	})
 
 
 static func play_boss_aether_cannon(parent: Node3D, origin: Vector3, targets: Array[Vector3], cam: HD2DCamera) -> void:
-	AudioManager.play_sfx("boss_ultimate")
-	var vfx_root: Node3D = Node3D.new()
-	vfx_root.position = origin
-	parent.add_child(vfx_root)
-
 	var avg_target: Vector3 = origin + Vector3(5.0, 0.0, 0.0)
 	if not targets.is_empty():
 		var sum: Vector3 = Vector3.ZERO
 		for t: Vector3 in targets:
 			sum += t
 		avg_target = sum / float(targets.size())
-
-	var beam: MeshInstance3D = MeshInstance3D.new()
-	var cyl: CylinderMesh = CylinderMesh.new()
-	cyl.top_radius = 0.52
-	cyl.bottom_radius = 0.28
-	cyl.height = 8.0
-	beam.mesh = cyl
-	var dir: Vector3 = (avg_target - origin).normalized()
-	beam.position = dir * 3.8
-	beam.rotation_degrees = Vector3(0.0, 0.0, 90.0)
-	var bmat: StandardMaterial3D = StandardMaterial3D.new()
-	bmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	bmat.albedo_color = Color(1.0, 0.42, 0.28)
-	bmat.emission_enabled = true
-	bmat.emission = Color(1.0, 0.30, 0.22)
-	bmat.emission_energy_multiplier = 6.0
-	beam.material_override = bmat
-	vfx_root.add_child(beam)
-
-	var blast_light: OmniLight3D = OmniLight3D.new()
-	blast_light.light_color = Color("#ff4634")
-	blast_light.light_energy = 14.0
-	blast_light.omni_range = 14.0
-	blast_light.position = avg_target - origin
-	vfx_root.add_child(blast_light)
-
-	for t: Vector3 in targets:
-		var burst: GPUParticles3D = _make_burst_particles(Color(1.0, 0.36, 0.24), 70, 0.65, 5.2)
-		burst.position = t - origin
-		burst.one_shot = true
-		vfx_root.add_child(burst)
-		burst.emitting = true
-
-	if cam != null:
-		cam.add_trauma(0.90)
-
-	var tw: Tween = vfx_root.create_tween().set_parallel(true)
-	tw.tween_property(beam, "scale", Vector3(0.08, 1.0, 0.08), 0.55)
-	tw.tween_property(blast_light, "light_energy", 0.0, 0.60)
-	await tw.finished
-	vfx_root.queue_free()
-
-
-static func play_ice(parent: Node3D, target: Vector3) -> void:
-	AudioManager.play_sfx("magic_ice")
-	var vfx_root: Node3D = Node3D.new()
-	vfx_root.position = target
-	parent.add_child(vfx_root)
-
-	var light: OmniLight3D = OmniLight3D.new()
-	light.light_color = Color("#7ae8ff")
-	light.light_energy = 7.5
-	light.omni_range = 7.0
-	vfx_root.add_child(light)
-
-	var spikes: Array[MeshInstance3D] = []
-	for i: int in range(3):
-		var sp: MeshInstance3D = MeshInstance3D.new()
-		var cone: CylinderMesh = CylinderMesh.new()
-		cone.top_radius = 0.02
-		cone.bottom_radius = 0.22
-		cone.height = 1.6
-		sp.mesh = cone
-		sp.position = Vector3((float(i) - 1.0) * 0.35, -0.4, (float(i % 2) - 0.5) * 0.25)
-		sp.rotation_degrees = Vector3((float(i) - 1.0) * 14.0, 0.0, (1.0 - float(i)) * 12.0)
-		var smat: StandardMaterial3D = StandardMaterial3D.new()
-		smat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		smat.albedo_color = Color(0.62, 0.94, 1.0)
-		smat.emission_enabled = true
-		smat.emission = Color(0.42, 0.88, 1.0)
-		smat.emission_energy_multiplier = 3.8
-		sp.material_override = smat
-		vfx_root.add_child(sp)
-		spikes.append(sp)
-
-	var frost: GPUParticles3D = _make_burst_particles(Color(0.55, 0.92, 1.0), 55, 0.5, 3.6)
-	frost.one_shot = true
-	vfx_root.add_child(frost)
-	frost.emitting = true
-
-	var tw: Tween = vfx_root.create_tween().set_parallel(true)
-	for sp: MeshInstance3D in spikes:
-		tw.tween_property(sp, "position:y", 0.55, 0.16)
-	tw.tween_property(light, "light_energy", 0.0, 0.42)
-	await tw.finished
-	vfx_root.queue_free()
-
-
-static func play_buff_shield(parent: Node3D, targets: Array[Vector3]) -> void:
-	AudioManager.play_sfx("magic_buff")
-	var roots: Array[Node3D] = []
-	for t: Vector3 in targets:
-		var r: Node3D = Node3D.new()
-		r.position = t
-		parent.add_child(r)
-
-		var light: OmniLight3D = OmniLight3D.new()
-		light.light_color = Color("#ffd868")
-		light.light_energy = 5.0
-		light.omni_range = 5.0
-		r.add_child(light)
-
-		var ring: MeshInstance3D = MeshInstance3D.new()
-		var torus: TorusMesh = TorusMesh.new()
-		torus.inner_radius = 0.65
-		torus.outer_radius = 0.82
-		ring.mesh = torus
-		var rmat: StandardMaterial3D = StandardMaterial3D.new()
-		rmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		rmat.albedo_color = Color(1.0, 0.86, 0.36)
-		rmat.emission_enabled = true
-		rmat.emission = Color(1.0, 0.78, 0.25)
-		rmat.emission_energy_multiplier = 3.6
-		ring.material_override = rmat
-		r.add_child(ring)
-
-		var p: GPUParticles3D = _make_burst_particles(Color(1.0, 0.86, 0.38), 35, 0.55, 2.2)
-		p.one_shot = true
-		r.add_child(p)
-		p.emitting = true
-
-		var tw: Tween = r.create_tween().set_parallel(true)
-		tw.tween_property(ring, "rotation_degrees:y", 360.0, 0.50)
-		tw.tween_property(ring, "scale", Vector3(1.25, 1.25, 1.25), 0.50)
-		tw.tween_property(light, "light_energy", 0.0, 0.52)
-		roots.append(r)
-
-	await parent.get_tree().create_timer(0.55).timeout
-	for r: Node3D in roots:
-		if is_instance_valid(r):
-			r.queue_free()
-
-
-static func play_arcane_storm(parent: Node3D, targets: Array[Vector3], cam: HD2DCamera) -> void:
-	for t: Vector3 in targets:
-		play_thunder(parent, t)
-	if cam != null:
-		cam.add_trauma(0.55)
-	await parent.get_tree().create_timer(0.38).timeout
-
-
-static func play_glacial_fury(parent: Node3D, targets: Array[Vector3], cam: HD2DCamera) -> void:
-	for t: Vector3 in targets:
-		play_ice(parent, t)
-	if cam != null:
-		cam.add_trauma(0.45)
-	await parent.get_tree().create_timer(0.45).timeout
-
-
-static func play_meteor(parent: Node3D, center_pos: Vector3, targets: Array[Vector3], cam: HD2DCamera) -> void:
-	AudioManager.play_sfx("magic_meteor")
-	var vfx_root: Node3D = Node3D.new()
-	vfx_root.position = center_pos + Vector3(0.0, 8.0, 0.0)
-	parent.add_child(vfx_root)
-
-	var orb: MeshInstance3D = MeshInstance3D.new()
-	var sph: SphereMesh = SphereMesh.new()
-	sph.radius = 0.72
-	orb.mesh = sph
-	var omat: StandardMaterial3D = StandardMaterial3D.new()
-	omat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	omat.albedo_color = Color(1.0, 0.52, 0.16)
-	omat.emission_enabled = true
-	omat.emission = Color(1.0, 0.36, 0.10)
-	omat.emission_energy_multiplier = 5.5
-	orb.material_override = omat
-	vfx_root.add_child(orb)
-
-	var light: OmniLight3D = OmniLight3D.new()
-	light.light_color = Color("#ff5a1f")
-	light.light_energy = 11.0
-	light.omni_range = 14.0
-	vfx_root.add_child(light)
-
-	var tw: Tween = vfx_root.create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tw.tween_property(vfx_root, "position", center_pos + Vector3(0.0, 0.6, 0.0), 0.38)
-	await tw.finished
-
 	if cam != null:
 		cam.add_trauma(0.85)
-	for t: Vector3 in targets:
-		var burst: GPUParticles3D = _make_burst_particles(Color(1.0, 0.45, 0.12), 75, 0.65, 5.5)
-		burst.position = t - vfx_root.position
-		burst.one_shot = true
-		vfx_root.add_child(burst)
-		burst.emitting = true
-
-	var tw2: Tween = vfx_root.create_tween().set_parallel(true)
-	tw2.tween_property(orb, "scale", Vector3(2.8, 2.8, 2.8), 0.32)
-	tw2.tween_property(light, "light_energy", 0.0, 0.45)
-	await tw2.finished
-	vfx_root.queue_free()
+	await VFXController.play_effect(parent, "fx_aether_beam", origin, avg_target, 3, {
+		"sfx_id": "boss_ultimate",
+		"force_shadow": true,
+		"duration": 0.56,
+	})
 
 
-static func play_phoenix_flame(parent: Node3D, targets: Array[Vector3], heroes: Array[Vector3], cam: Node = null) -> void:
-	AudioManager.play_sfx("phoenix_cry")
-	var vfx_root: Node3D = Node3D.new()
-	parent.add_child(vfx_root)
+static func play_ice(parent: Node3D, target: Vector3, boost_level: int = 0) -> void:
+	await VFXController.play_effect(parent, "spell_ice", target, target, boost_level)
+
+
+static func play_buff_shield(parent: Node3D, targets: Array[Vector3], boost_level: int = 0) -> void:
+	if targets.is_empty():
+		return
+	for i: int in range(1, targets.size()):
+		VFXController.play_effect(parent, "spell_buff", targets[i], targets[i], boost_level, {
+			"play_sfx": false,
+			"force_shadow": false,
+			"duration": 0.36,
+		})
+	await VFXController.play_effect(parent, "spell_buff", targets[0], targets[0], boost_level, {
+		"duration": 0.44,
+	})
+
+
+static func play_arcane_storm(parent: Node3D, targets: Array[Vector3], cam: HD2DCamera, boost_level: int = 0) -> void:
+	if cam != null:
+		cam.add_trauma(0.55)
+	if targets.is_empty():
+		return
+	for i: int in range(1, targets.size()):
+		VFXController.play_effect(parent, "spell_arcane_storm", targets[i], targets[i], boost_level, {
+			"play_sfx": false,
+			"force_shadow": false,
+			"duration": 0.38,
+		})
+	await VFXController.play_effect(parent, "spell_arcane_storm", targets[0], targets[0], boost_level, {
+		"duration": 0.48,
+	})
+
+
+static func play_glacial_fury(parent: Node3D, targets: Array[Vector3], cam: HD2DCamera, boost_level: int = 0) -> void:
+	if cam != null:
+		cam.add_trauma(0.45)
+	if targets.is_empty():
+		return
+	for i: int in range(1, targets.size()):
+		VFXController.play_effect(parent, "spell_ice", targets[i], targets[i], boost_level, {
+			"play_sfx": false,
+			"force_shadow": false,
+			"duration": 0.36,
+		})
+	await VFXController.play_effect(parent, "spell_ice", targets[0], targets[0], boost_level, {
+		"duration": 0.46,
+	})
+
+
+static func play_meteor(parent: Node3D, center_pos: Vector3, targets: Array[Vector3], cam: HD2DCamera, boost_level: int = 0) -> void:
+	if cam != null:
+		cam.add_trauma(0.85)
+	for i: int in range(mini(targets.size(), 3)):
+		VFXController.play_effect(parent, "spell_fire", center_pos + Vector3(0.0, 4.0, 0.0), targets[i], maxi(0, boost_level - 1), {
+			"play_sfx": false,
+			"force_shadow": false,
+			"duration": 0.38,
+		})
+	await VFXController.play_effect(parent, "spell_meteor", center_pos + Vector3(0.0, 6.0, 0.0), center_pos, maxi(1, boost_level), {
+		"force_shadow": true,
+		"duration": 0.56,
+	})
+
+
+static func play_phoenix_flame(parent: Node3D, targets: Array[Vector3], heroes: Array[Vector3], cam: Node = null, boost_level: int = 0) -> void:
 	var avg: Vector3 = Vector3.ZERO
 	if not targets.is_empty():
 		for t: Vector3 in targets:
 			avg += t
 		avg /= float(targets.size())
-
-	var sun: OmniLight3D = OmniLight3D.new()
-	sun.light_color = Color("#ff8830")
-	sun.light_energy = 11.0
-	sun.omni_range = 16.0
-	sun.position = avg + Vector3(0.0, 2.2, 0.0)
-	vfx_root.add_child(sun)
-
-	for t: Vector3 in targets:
-		var fire_b: GPUParticles3D = _make_burst_particles(Color(1.0, 0.45, 0.12), 75, 0.65, 5.2)
-		fire_b.position = t
-		fire_b.one_shot = true
-		vfx_root.add_child(fire_b)
-		fire_b.emitting = true
-		var gold_b: GPUParticles3D = _make_burst_particles(Color(1.0, 0.88, 0.35), 40, 0.55, 4.0)
-		gold_b.position = t
-		gold_b.one_shot = true
-		vfx_root.add_child(gold_b)
-		gold_b.emitting = true
-
+	if cam != null and cam.has_method("add_trauma"):
+		cam.call("add_trauma", 0.85)
 	for hpos: Vector3 in heroes:
-		var heal_b: GPUParticles3D = _make_burst_particles(Color(0.35, 1.0, 0.62), 30, 0.55, 2.4)
-		heal_b.position = hpos
-		heal_b.one_shot = true
-		vfx_root.add_child(heal_b)
-		heal_b.emitting = true
-
-	if cam != null:
-		cam.add_trauma(0.85)
-	var tw: Tween = vfx_root.create_tween()
-	tw.tween_property(sun, "light_energy", 0.0, 0.60)
-	await tw.finished
-	vfx_root.queue_free()
+		VFXController.play_effect(parent, "spell_cure", hpos, hpos, 0, {
+			"play_sfx": false,
+			"force_shadow": false,
+			"duration": 0.36,
+		})
+	await VFXController.play_effect(parent, "spell_phoenix", avg, avg, maxi(1, boost_level), {
+		"force_shadow": true,
+		"duration": 0.56,
+	})
 
 
-static func play_dagger_rain(parent: Node3D, target: Vector3) -> void:
-	var vfx_root: Node3D = Node3D.new()
-	vfx_root.position = target
-	parent.add_child(vfx_root)
-	var light: OmniLight3D = OmniLight3D.new()
-	light.light_color = Color("#9fb6ff")
-	light.light_energy = 5.5
-	light.omni_range = 6.0
-	vfx_root.add_child(light)
-
-	for i: int in range(3):
-		AudioManager.play_sfx("hit_weakness", 1.1 + float(i) * 0.14)
-		var blade: MeshInstance3D = MeshInstance3D.new()
-		var box: BoxMesh = BoxMesh.new()
-		box.size = Vector3(1.15, 0.06, 0.06)
-		blade.mesh = box
-		blade.position = Vector3((float(i) - 1.0) * 0.28, (1.0 - float(i)) * 0.22, 0.08)
-		blade.rotation_degrees = Vector3(0.0, 0.0, -35.0 + float(i) * 28.0)
-		var bmat: StandardMaterial3D = StandardMaterial3D.new()
-		bmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		bmat.albedo_color = Color(0.82, 0.90, 1.0)
-		bmat.emission_enabled = true
-		bmat.emission = Color(0.55, 0.72, 1.0)
-		bmat.emission_energy_multiplier = 4.2
-		blade.material_override = bmat
-		vfx_root.add_child(blade)
-		var burst: GPUParticles3D = _make_burst_particles(Color(0.70, 0.85, 1.0), 28, 0.35, 3.4)
-		burst.one_shot = true
-		vfx_root.add_child(burst)
-		burst.emitting = true
-		await parent.get_tree().create_timer(0.09).timeout
-		if is_instance_valid(blade):
-			blade.visible = false
-
-	var tw: Tween = vfx_root.create_tween()
-	tw.tween_property(light, "light_energy", 0.0, 0.22)
-	await tw.finished
-	vfx_root.queue_free()
+static func play_dagger_rain(parent: Node3D, target: Vector3, boost_level: int = 0) -> void:
+	for i: int in range(2):
+		VFXController.play_effect(parent, "spell_slash", target, target, boost_level, {
+			"slash_roll": -35.0 + float(i) * 58.0,
+			"sfx_id": "hit_weakness",
+			"force_shadow": false,
+			"duration": 0.24,
+		})
+	await VFXController.play_effect(parent, "spell_dagger_rain", target, target, boost_level, {
+		"duration": 0.42,
+	})
 
 
-static func play_revive(parent: Node3D, target: Vector3) -> void:
-	AudioManager.play_sfx("crystal_heal")
-	var vfx_root: Node3D = Node3D.new()
-	vfx_root.position = target
-	parent.add_child(vfx_root)
-
-	var col_mesh: MeshInstance3D = MeshInstance3D.new()
-	var cyl: CylinderMesh = CylinderMesh.new()
-	cyl.top_radius = 0.42
-	cyl.bottom_radius = 0.55
-	cyl.height = 5.2
-	col_mesh.mesh = cyl
-	col_mesh.position = Vector3(0.0, 2.2, 0.0)
-	var cmat: StandardMaterial3D = StandardMaterial3D.new()
-	cmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	cmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	cmat.albedo_color = Color(1.0, 0.92, 0.55, 0.75)
-	cmat.emission_enabled = true
-	cmat.emission = Color(1.0, 0.86, 0.38)
-	cmat.emission_energy_multiplier = 4.5
-	col_mesh.material_override = cmat
-	vfx_root.add_child(col_mesh)
-
-	var light: OmniLight3D = OmniLight3D.new()
-	light.light_color = Color("#ffdf72")
-	light.light_energy = 7.5
-	light.omni_range = 7.5
-	vfx_root.add_child(light)
-
-	var sparks: GPUParticles3D = _make_burst_particles(Color(1.0, 0.92, 0.45), 65, 0.75, 3.0)
-	sparks.one_shot = true
-	vfx_root.add_child(sparks)
-	sparks.emitting = true
-
-	var tw: Tween = vfx_root.create_tween().set_parallel(true)
-	tw.tween_property(col_mesh, "scale", Vector3(0.15, 1.35, 0.15), 0.55)
-	tw.tween_property(light, "light_energy", 0.0, 0.58)
-	await tw.finished
-	vfx_root.queue_free()
+static func play_revive(parent: Node3D, target: Vector3, boost_level: int = 0) -> void:
+	await VFXController.play_effect(parent, "spell_revive", target, target, boost_level)
 
 
-static func play_solar_judgment(parent: Node3D, targets: Array[Vector3], cam: HD2DCamera = null) -> void:
-	AudioManager.play_sfx("magic_thunder")
-	var vfx_root: Node3D = Node3D.new()
-	parent.add_child(vfx_root)
-	for t: Vector3 in targets:
-		var pillar: MeshInstance3D = MeshInstance3D.new()
-		var cyl: CylinderMesh = CylinderMesh.new()
-		cyl.top_radius = 0.25
-		cyl.bottom_radius = 0.48
-		cyl.height = 7.5
-		pillar.mesh = cyl
-		pillar.position = t + Vector3(0.0, 3.4, 0.0)
-		var pmat: StandardMaterial3D = StandardMaterial3D.new()
-		pmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		pmat.albedo_color = Color(1.0, 0.88, 0.42)
-		pmat.emission_enabled = true
-		pmat.emission = Color(1.0, 0.78, 0.22)
-		pmat.emission_energy_multiplier = 5.5
-		pillar.material_override = pmat
-		vfx_root.add_child(pillar)
-		var burst: GPUParticles3D = _make_burst_particles(Color(1.0, 0.86, 0.35), 55, 0.55, 4.4)
-		burst.position = t
-		burst.one_shot = true
-		vfx_root.add_child(burst)
-		burst.emitting = true
-		var l: OmniLight3D = OmniLight3D.new()
-		l.light_color = Color("#ffd458")
-		l.light_energy = 7.5
-		l.omni_range = 8.0
-		l.position = t + Vector3(0.0, 1.0, 0.0)
-		vfx_root.add_child(l)
+static func play_solar_judgment(parent: Node3D, targets: Array[Vector3], cam: HD2DCamera = null, boost_level: int = 0) -> void:
 	if cam != null:
 		cam.add_trauma(0.55)
-	await parent.get_tree().create_timer(0.45).timeout
-	vfx_root.queue_free()
+	if targets.is_empty():
+		return
+	for i: int in range(1, targets.size()):
+		VFXController.play_effect(parent, "spell_solar_judgment", targets[i], targets[i], boost_level, {
+			"play_sfx": false,
+			"force_shadow": false,
+			"duration": 0.40,
+		})
+	await VFXController.play_effect(parent, "spell_solar_judgment", targets[0], targets[0], boost_level, {
+		"duration": 0.54,
+	})
 
 
 static func _make_burst_particles(col: Color, amount: int, lifetime: float, speed: float) -> GPUParticles3D:
+	var ultra: bool = GameManager.ultra_graphics if GameManager != null else true
+	var clamped_amt: int = clampi(amount if ultra else maxi(4, amount / 2), 4, 64)
 	var gpu: GPUParticles3D = GPUParticles3D.new()
-	gpu.amount = amount
+	gpu.amount = clamped_amt
 	gpu.lifetime = lifetime
 	gpu.explosiveness = 0.85
 
@@ -615,7 +244,7 @@ static func _make_burst_particles(col: Color, amount: int, lifetime: float, spee
 	mat.albedo_color = col
 	mat.emission_enabled = true
 	mat.emission = col
-	mat.emission_energy_multiplier = 3.2
+	mat.emission_energy_multiplier = 3.0
 	mesh.material = mat
 	gpu.draw_pass_1 = mesh
 	return gpu

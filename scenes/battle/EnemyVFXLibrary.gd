@@ -168,7 +168,8 @@ static func play_preset(
 	targets: Array[Vector3],
 	camera: Node = null,
 	sfx_id: String = "",
-	power_mult: float = 1.0
+	power_mult: float = 1.0,
+	boost_level: int = 0
 ) -> void:
 	if parent == null or not is_instance_valid(parent) or parent.get_tree() == null:
 		return
@@ -176,23 +177,14 @@ static func play_preset(
 	var resolved_id: String = preset_id if PRESETS.has(preset_id) else "fx_claw_rend"
 	var meta: Dictionary = get_preset_meta(resolved_id)
 	var col: Color = meta.get("color", Color("#ff5b4d"))
-	var sec: Color = meta.get("secondary", Color("#ffcf87"))
-	var is_projectile: bool = bool(meta.get("is_projectile", false))
 	var is_aoe: bool = bool(meta.get("aoe", false))
 	var trauma: float = float(meta.get("trauma", 0.28)) * clampf(power_mult, 0.75, 1.55)
-	var light_energy: float = float(meta.get("light_energy", 5.0))
 
 	var resolved_targets: Array[Vector3] = targets.duplicate()
 	if resolved_targets.is_empty():
 		resolved_targets.append(origin + Vector3(1.5, 0.0, 0.0))
 
 	var sfx_to_play: String = sfx_id if not sfx_id.is_empty() else String(meta.get("default_sfx", "hit_normal"))
-	if AudioManager != null and not sfx_to_play.is_empty():
-		AudioManager.play_sfx(sfx_to_play)
-
-	var vfx_root: Node3D = Node3D.new()
-	vfx_root.name = "EnemyVFX_%s" % resolved_id
-	parent.add_child(vfx_root)
 
 	# Centroid for shared AoE effects / lighting
 	var centroid: Vector3 = Vector3.ZERO
@@ -201,9 +193,12 @@ static func play_preset(
 	centroid /= float(resolved_targets.size())
 
 	# Layer 1: Flat XZ ground telegraph rings at target locations
+	var vfx_root: Node3D = Node3D.new()
+	vfx_root.name = "EnemyTelegraph_%s" % resolved_id
+	parent.add_child(vfx_root)
 	var ring_tex: Texture2D = _load_texture(TELEGRAPH_RING_PATH)
-	var rings: Array[Sprite3D] = []
 	if ring_tex != null:
+		var rings: Array[Sprite3D] = []
 		for t_pos: Vector3 in resolved_targets:
 			var ring: Sprite3D = Sprite3D.new()
 			ring.texture = ring_tex
@@ -220,107 +215,38 @@ static func play_preset(
 
 		var tw_ring: Tween = vfx_root.create_tween().set_parallel(true)
 		for ring: Sprite3D in rings:
-			tw_ring.tween_property(ring, "scale", Vector3(1.18, 1.18, 1.18), 0.12)
-			tw_ring.tween_property(ring, "modulate:a", 0.86, 0.12)
-		await tw_ring.finished
+			tw_ring.tween_property(ring, "scale", Vector3(1.22, 1.22, 1.22), 0.11)
+			tw_ring.tween_property(ring, "modulate:a", 0.88, 0.09)
+			tw_ring.tween_property(ring, "modulate:a", 0.0, 0.14).set_delay(0.11)
+		await parent.get_tree().create_timer(0.12).timeout
 
-	if not is_instance_valid(vfx_root):
-		return
-
-	# Layer 2: 6-frame pixel-art flipbook sprites
-	var flip_path: String = "%s/%s.png" % [VFX_DIR, resolved_id]
-	var flip_tex: Texture2D = _load_texture(flip_path)
-	var flip_sprites: Array[Sprite3D] = []
-	var single_projectile: bool = is_projectile and resolved_targets.size() == 1
-
-	if flip_tex != null:
-		if single_projectile:
-			var proj: Sprite3D = _create_flipbook_sprite(flip_tex, origin + Vector3(0.0, 0.25, 0.0), is_aoe)
-			vfx_root.add_child(proj)
-			flip_sprites.append(proj)
-		else:
-			var spawn_positions: Array[Vector3] = []
-			if is_aoe and resolved_targets.size() > 1 and (resolved_id == "fx_abyss_tidal" or resolved_id == "fx_sand_vortex" or resolved_id == "fx_venom_spores"):
-				spawn_positions.append(centroid)
-				for idx: int in range(mini(resolved_targets.size(), 3)):
-					spawn_positions.append(resolved_targets[idx])
-			else:
-				spawn_positions = resolved_targets
-			for s_pos: Vector3 in spawn_positions:
-				var sp: Sprite3D = _create_flipbook_sprite(flip_tex, s_pos + Vector3(0.0, 0.25, 0.0), is_aoe)
-				vfx_root.add_child(sp)
-				flip_sprites.append(sp)
-
-	# Projectile flight phase (frames 0..2 from origin to target)
-	if single_projectile and not flip_sprites.is_empty():
-		var proj_sp: Sprite3D = flip_sprites[0]
-		var tw_flight: Tween = vfx_root.create_tween().set_parallel(true)
-		tw_flight.tween_property(proj_sp, "position", resolved_targets[0] + Vector3(0.0, 0.25, 0.0), 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		tw_flight.tween_method(
-			func(val: float) -> void:
-				if is_instance_valid(proj_sp):
-					proj_sp.frame = clampi(int(round(val)), 0, 2),
-			0.0,
-			2.0,
-			0.18
-		)
-		await tw_flight.finished
-
-	if not is_instance_valid(vfx_root):
-		return
-
-	# Layer 3: Dynamic OmniLight3D + CPUParticles3D bursts at impact
-	var impact_pos: Vector3 = resolved_targets[0] if resolved_targets.size() == 1 else centroid
-	var light: OmniLight3D = OmniLight3D.new()
-	light.position = impact_pos + Vector3(0.0, 0.75, 0.0)
-	light.light_color = col
-	light.light_energy = light_energy
-	light.omni_range = 6.5 if is_aoe else 4.5
-	light.shadow_enabled = false
-	vfx_root.add_child(light)
-
-	var ultra: bool = GameManager.ultra_graphics if GameManager != null else true
-	var p_count: int = 24 if ultra else 8
-	var particle_targets: Array[Vector3] = []
-	if resolved_targets.size() > 2:
-		particle_targets.append(centroid)
-	else:
-		particle_targets.assign(resolved_targets)
-	for p_pos: Vector3 in particle_targets:
-		var burst: CPUParticles3D = _create_burst_particles(sec, p_count, p_pos + Vector3(0.0, 0.25, 0.0))
-		vfx_root.add_child(burst)
-		burst.emitting = true
-
-	# Layer 4: Camera trauma + optional impact hit-stop on heavy attacks
 	if camera != null and is_instance_valid(camera) and camera.has_method("add_trauma"):
 		camera.call("add_trauma", trauma)
 
-	var tw_impact: Tween = vfx_root.create_tween().set_parallel(true)
-	tw_impact.tween_property(light, "light_energy", 0.0, 0.36)
-	for ring: Sprite3D in rings:
-		tw_impact.tween_property(ring, "modulate:a", 0.0, 0.28)
-
-	var start_frame: float = 3.0 if single_projectile else 0.0
-	var anim_dur: float = 0.22 if single_projectile else 0.36
-	for sp: Sprite3D in flip_sprites:
-		var target_sp: Sprite3D = sp
-		tw_impact.tween_method(
-			func(val: float) -> void:
-				if is_instance_valid(target_sp):
-					target_sp.frame = clampi(int(round(val)), 0, 5),
-			start_frame,
-			5.0,
-			anim_dur
-		)
-		tw_impact.tween_property(target_sp, "modulate:a", 0.0, 0.10).set_delay(maxf(0.05, anim_dur - 0.10))
-
-	if power_mult >= 1.6 and vfx_root.get_tree() != null:
+	if power_mult >= 1.6 and parent.get_tree() != null:
 		Engine.time_scale = 0.25
-		await vfx_root.get_tree().create_timer(0.09, true, false, true).timeout
+		await parent.get_tree().create_timer(0.08, true, false, true).timeout
 		Engine.time_scale = 1.0
 
-	if is_instance_valid(tw_impact) and tw_impact.is_running():
-		await tw_impact.finished
+	var derived_boost: int = clampi(boost_level if boost_level > 0 else (2 if power_mult >= 1.55 else 0), 0, 3)
+	var scale_opt: float = clampf(power_mult, 0.85, 1.35)
+	var impact_pos: Vector3 = resolved_targets[0] if resolved_targets.size() == 1 else centroid
+
+	# Spawn secondary shorter hits on extra targets so they finish cleanly inside primary await
+	if resolved_targets.size() > 1:
+		for i: int in range(mini(resolved_targets.size(), 3)):
+			VFXController.play_effect(parent, resolved_id, origin, resolved_targets[i], maxi(0, derived_boost - 1), {
+				"play_sfx": false,
+				"force_shadow": false,
+				"duration": 0.30,
+				"scale_mult": scale_opt * 0.85,
+			})
+
+	await VFXController.play_effect(parent, resolved_id, origin, impact_pos, derived_boost, {
+		"sfx_id": sfx_to_play,
+		"scale_mult": scale_opt,
+		"duration": 0.44,
+	})
 
 	Engine.time_scale = 1.0
 	if is_instance_valid(vfx_root):

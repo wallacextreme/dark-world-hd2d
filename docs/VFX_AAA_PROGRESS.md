@@ -10,9 +10,9 @@
 
 | Sessão | Fase | Título | Status | Gate | Commit |
 | :---: | :---: | :--- | :---: | :--- | :--- |
-| **Sessão 1** | **0** | Auditoria Técnica (`docs/VFX_AAA_AUDIT.md`) | ✅ Concluída | **Gate 0 APROVADO** (0 arquivos de produção alterados) | HEAD (Fase 0) |
-| **Sessão 1** | **1** | Malhas 3D Blender (`10 .glb`), Shaders VFX (`4`) & `VFXController.tscn` | ⏳ Em andamento | Gate 1 | — |
-| **Sessão 1** | **2** | Sombras Dinâmicas dos `Sprite3D` & Ciclo Dia/Noite (`T` + `TimeOfDayManager`) | ⏳ Pendente | Gate 2 | — |
+| **Sessão 1** | **0** | Auditoria Técnica (`docs/VFX_AAA_AUDIT.md`) | ✅ Concluída | **Gate 0 APROVADO** (0 arquivos de produção alterados) | `644eafa` |
+| **Sessão 1** | **1** | Malhas 3D Blender (`10 .glb`), Shaders VFX (`4`) & `VFXController.tscn` | ✅ Concluída | **Gate 1 APROVADO** (`vfx_aaa_gate1.tscn` + `bestiary_qa_gate2.tscn` OK) | HEAD (Fase 1) |
+| **Sessão 1** | **2** | Sombras Dinâmicas dos `Sprite3D` & Ciclo Dia/Noite (`T` + `TimeOfDayManager`) | ⏳ Em andamento | Gate 2 | — |
 | **Sessão 2** | **3** | Sistema Boost (`BP`), Câmera Cinematográfica & `BREAK` Shatter + Hitstop | ⏳ Pendente | Gate 3 | — |
 | **Sessão 2** | **4** | Poderes Latentes (`4` Heróis + Cut-In), Auras de Status & `BossSkillSequencer` | ⏳ Pendente | Gate 4 | — |
 | **Sessão 3** | **5** | Estúdio 3D do Bestiário como Laboratório VFX Triple-A | ⏳ Pendente | Gate 5 | — |
