@@ -102,4 +102,4 @@ gold_reward = 480
 enemy_attacks = Array[ExtResource("1_mjurv")]([SubResource("Resource_qr5hr"), SubResource("Resource_x4400"), SubResource("Resource_dmi7k"), SubResource("Resource_jfch4")])
 lore_entry = "Colosso de Bronze — Porteiro Ancestral do Primeiro Degrau. Criatura catalogada em A Torre — Região 1 (Arquétipo Visual: celestial_gold)."
 habitat_region = "A Torre — Região 1"
-visual_treatment_status = "MASTERPIECE"
+visual_treatment_status = "REMASTERED_3D"

@@ -2351,7 +2351,7 @@
       ],
       "referencia_visual_pesquisada": "Wind Temple Boss 14 — Heavy Impact Stance [ff_resonance_wind_temple_boss_14]; OT2 Screenshot 28 — Armored & Bronze Enemy [octopath_traveller_ii_screenshot_28]",
       "prioridade_remaster": "TERRO_TORRE",
-      "estado_producao": "PENDING_BASELINE",
+      "estado_producao": "APPROVED",
       "ataques": [
         "Golpe Soberano de Colosso de Bronze",
         "Maré Elemental — Colosso de Bronze",
@@ -2370,7 +2370,10 @@
       "referencia_local_paths": [
         "references/enemy_visual_research/final_fantasy_resonance/ff_resonance_wind_temple_boss_14.png",
         "references/enemy_visual_research/creature_archetypes/octopath_traveller_ii_screenshot_28.png"
-      ]
+      ],
+      "sprite_key_baseline": "terro_boss_torre_r01",
+      "blender_blend": "assets/models/enemies_blend/terro_boss_torre_r01/terro_boss_torre_r01.blend",
+      "godot_glb": "assets/models/enemies/terro_boss_torre_r01/terro_boss_torre_r01.glb"
     },
     {
       "id": "terro_boss_torre_r02",
@@ -2382,7 +2385,7 @@
       "boss_title": "Juiz dos Salões de Mármore",
       "possui_fases": true,
       "phase2_shields": 8,
-      "sprite_key_atual": "arena_sandlion",
+      "sprite_key_atual": "terro_boss_torre_r02",
       "sprite_key_alvo": "terro_boss_torre_r02",
       "reutilizacao_sprite": {
         "compartilhado": true,
@@ -2424,7 +2427,7 @@
       ],
       "referencia_visual_pesquisada": "Wind Temple Boss 10 — Emissive & Rune Glow [ff_resonance_wind_temple_boss_10]",
       "prioridade_remaster": "TERRO_TORRE",
-      "estado_producao": "PENDING_BASELINE",
+      "estado_producao": "APPROVED",
       "ataques": [
         "Golpe Soberano de Arconte de Alabastro",
         "Maré Elemental — Arconte de Alabastro",
@@ -2441,7 +2444,10 @@
       ],
       "referencia_local_paths": [
         "references/enemy_visual_research/final_fantasy_resonance/ff_resonance_wind_temple_boss_10.png"
-      ]
+      ],
+      "sprite_key_baseline": "arena_sandlion",
+      "blender_blend": "assets/models/enemies_blend/terro_boss_torre_r02/terro_boss_torre_r02.blend",
+      "godot_glb": "assets/models/enemies/terro_boss_torre_r02/terro_boss_torre_r02.glb"
     },
     {
       "id": "terro_boss_torre_r03",
@@ -2453,7 +2459,7 @@
       "boss_title": "Guardião dos Tomos Proibidos",
       "possui_fases": true,
       "phase2_shields": 9,
-      "sprite_key_atual": "arena_phoenix",
+      "sprite_key_atual": "terro_boss_torre_r03",
       "sprite_key_alvo": "terro_boss_torre_r03",
       "reutilizacao_sprite": {
         "compartilhado": true,
@@ -2495,7 +2501,7 @@
       ],
       "referencia_visual_pesquisada": "Wind Temple Boss 16 — Celestial Energy Release [ff_resonance_wind_temple_boss_16]",
       "prioridade_remaster": "TERRO_TORRE",
-      "estado_producao": "PENDING_BASELINE",
+      "estado_producao": "APPROVED",
       "ataques": [
         "Golpe Soberano de Bibliotecário Eterno",
         "Maré Elemental — Bibliotecário Eterno",
@@ -2512,7 +2518,10 @@
       ],
       "referencia_local_paths": [
         "references/enemy_visual_research/bosses/ff_resonance_wind_temple_boss_16.png"
-      ]
+      ],
+      "sprite_key_baseline": "arena_phoenix",
+      "blender_blend": "assets/models/enemies_blend/terro_boss_torre_r03/terro_boss_torre_r03.blend",
+      "godot_glb": "assets/models/enemies/terro_boss_torre_r03/terro_boss_torre_r03.glb"
     },
     {
       "id": "terro_boss_torre_r04",
@@ -2524,7 +2533,7 @@
       "boss_title": "Zeladora dos Jardins Celestes",
       "possui_fases": true,
       "phase2_shields": 9,
-      "sprite_key_atual": "colosso_magitek",
+      "sprite_key_atual": "terro_boss_torre_r04",
       "sprite_key_alvo": "terro_boss_torre_r04",
       "reutilizacao_sprite": {
         "compartilhado": true,
@@ -2568,7 +2577,7 @@
       ],
       "referencia_visual_pesquisada": "Wind Temple Boss 26 — Boss Finisher Framing [ff_resonance_wind_temple_boss_26]",
       "prioridade_remaster": "TERRO_TORRE",
-      "estado_producao": "PENDING_BASELINE",
+      "estado_producao": "APPROVED",
       "ataques": [
         "Golpe Soberano de Serafim das Flores",
         "Maré Elemental — Serafim das Flores",
@@ -2585,7 +2594,10 @@
       ],
       "referencia_local_paths": [
         "references/enemy_visual_research/final_fantasy_resonance/ff_resonance_wind_temple_boss_26.png"
-      ]
+      ],
+      "sprite_key_baseline": "colosso_magitek",
+      "blender_blend": "assets/models/enemies_blend/terro_boss_torre_r04/terro_boss_torre_r04.blend",
+      "godot_glb": "assets/models/enemies/terro_boss_torre_r04/terro_boss_torre_r04.glb"
     },
     {
       "id": "terro_boss_torre_r05",
@@ -2597,7 +2609,7 @@
       "boss_title": "Armadura Soberana do Arsenal",
       "possui_fases": true,
       "phase2_shields": 9,
-      "sprite_key_atual": "arena_behemoth",
+      "sprite_key_atual": "terro_boss_torre_r05",
       "sprite_key_alvo": "terro_boss_torre_r05",
       "reutilizacao_sprite": {
         "compartilhado": true,
@@ -2639,7 +2651,7 @@
       ],
       "referencia_visual_pesquisada": "OT2 Screenshot 38 — Arcane & Radiant Encounter [octopath_traveller_ii_screenshot_38]",
       "prioridade_remaster": "TERRO_TORRE",
-      "estado_producao": "PENDING_BASELINE",
+      "estado_producao": "APPROVED",
       "ataques": [
         "Golpe Soberano de Campeão Forjado nas Estrelas",
         "Maré Elemental — Campeão Forjado nas Estrelas",
@@ -2656,7 +2668,10 @@
       ],
       "referencia_local_paths": [
         "references/enemy_visual_research/octopath_traveler_ii/octopath_traveller_ii_screenshot_38.png"
-      ]
+      ],
+      "sprite_key_baseline": "arena_behemoth",
+      "blender_blend": "assets/models/enemies_blend/terro_boss_torre_r05/terro_boss_torre_r05.blend",
+      "godot_glb": "assets/models/enemies/terro_boss_torre_r05/terro_boss_torre_r05.glb"
     },
     {
       "id": "terro_boss_torre_r06",
@@ -2668,7 +2683,7 @@
       "boss_title": "Autômato Mestre dos Pêndulos",
       "possui_fases": true,
       "phase2_shields": 10,
-      "sprite_key_atual": "arena_drake",
+      "sprite_key_atual": "terro_boss_torre_r06",
       "sprite_key_alvo": "terro_boss_torre_r06",
       "reutilizacao_sprite": {
         "compartilhado": true,
@@ -2711,7 +2726,7 @@
       ],
       "referencia_visual_pesquisada": "Wind Temple Boss 01 — Stage & Tornado VFX [ff_resonance_wind_temple_boss_01]",
       "prioridade_remaster": "TERRO_TORRE",
-      "estado_producao": "PENDING_BASELINE",
+      "estado_producao": "APPROVED",
       "ataques": [
         "Golpe Soberano de Cronometra Primordial",
         "Maré Elemental — Cronometra Primordial",
@@ -2728,7 +2743,10 @@
       ],
       "referencia_local_paths": [
         "references/enemy_visual_research/bosses/ff_resonance_wind_temple_boss_01.png"
-      ]
+      ],
+      "sprite_key_baseline": "arena_drake",
+      "blender_blend": "assets/models/enemies_blend/terro_boss_torre_r06/terro_boss_torre_r06.blend",
+      "godot_glb": "assets/models/enemies/terro_boss_torre_r06/terro_boss_torre_r06.glb"
     },
     {
       "id": "terro_boss_torre_r07",
@@ -2740,7 +2758,7 @@
       "boss_title": "Oráculo do Observatório Celeste",
       "possui_fases": true,
       "phase2_shields": 10,
-      "sprite_key_atual": "terro_boss_torre_r01",
+      "sprite_key_atual": "terro_boss_torre_r07",
       "sprite_key_alvo": "terro_boss_torre_r07",
       "reutilizacao_sprite": {
         "compartilhado": true,
@@ -2780,7 +2798,7 @@
       ],
       "referencia_visual_pesquisada": "OT2 Screenshot 38 — Arcane & Radiant Encounter [octopath_traveller_ii_screenshot_38]",
       "prioridade_remaster": "TERRO_TORRE",
-      "estado_producao": "PENDING_BASELINE",
+      "estado_producao": "APPROVED",
       "ataques": [
         "Golpe Soberano de Astrônomo Cego",
         "Maré Elemental — Astrônomo Cego",
@@ -2797,7 +2815,10 @@
       ],
       "referencia_local_paths": [
         "references/enemy_visual_research/octopath_traveler_ii/octopath_traveller_ii_screenshot_38.png"
-      ]
+      ],
+      "sprite_key_baseline": "terro_boss_torre_r01",
+      "blender_blend": "assets/models/enemies_blend/terro_boss_torre_r07/terro_boss_torre_r07.blend",
+      "godot_glb": "assets/models/enemies/terro_boss_torre_r07/terro_boss_torre_r07.glb"
     },
     {
       "id": "terro_boss_torre_r08",
@@ -2809,7 +2830,7 @@
       "boss_title": "Senhor das Pontes do Vento",
       "possui_fases": true,
       "phase2_shields": 10,
-      "sprite_key_atual": "arena_phoenix",
+      "sprite_key_atual": "terro_boss_torre_r08",
       "sprite_key_alvo": "terro_boss_torre_r08",
       "reutilizacao_sprite": {
         "compartilhado": true,
@@ -2851,7 +2872,7 @@
       ],
       "referencia_visual_pesquisada": "Wind Temple Boss 09 — Boss Wing/Maw Readability [ff_resonance_wind_temple_boss_09]",
       "prioridade_remaster": "TERRO_TORRE",
-      "estado_producao": "PENDING_BASELINE",
+      "estado_producao": "APPROVED",
       "ataques": [
         "Golpe Soberano de Grifo Tempestuoso",
         "Maré Elemental — Grifo Tempestuoso",
@@ -2868,7 +2889,10 @@
       ],
       "referencia_local_paths": [
         "references/enemy_visual_research/bosses/ff_resonance_wind_temple_boss_09.png"
-      ]
+      ],
+      "sprite_key_baseline": "arena_phoenix",
+      "blender_blend": "assets/models/enemies_blend/terro_boss_torre_r08/terro_boss_torre_r08.blend",
+      "godot_glb": "assets/models/enemies/terro_boss_torre_r08/terro_boss_torre_r08.glb"
     },
     {
       "id": "terro_boss_torre_r09",
@@ -2880,7 +2904,7 @@
       "boss_title": "Paladino Alado da Catedral de Luz",
       "possui_fases": true,
       "phase2_shields": 11,
-      "sprite_key_atual": "colosso_magitek",
+      "sprite_key_atual": "terro_boss_torre_r09",
       "sprite_key_alvo": "terro_boss_torre_r09",
       "reutilizacao_sprite": {
         "compartilhado": true,
@@ -2924,7 +2948,7 @@
       ],
       "referencia_visual_pesquisada": "Wind Temple Boss 10 — Emissive & Rune Glow [ff_resonance_wind_temple_boss_10]",
       "prioridade_remaster": "TERRO_TORRE",
-      "estado_producao": "PENDING_BASELINE",
+      "estado_producao": "APPROVED",
       "ataques": [
         "Golpe Soberano de Querubim Luminar",
         "Maré Elemental — Querubim Luminar",
@@ -2941,7 +2965,10 @@
       ],
       "referencia_local_paths": [
         "references/enemy_visual_research/final_fantasy_resonance/ff_resonance_wind_temple_boss_10.png"
-      ]
+      ],
+      "sprite_key_baseline": "colosso_magitek",
+      "blender_blend": "assets/models/enemies_blend/terro_boss_torre_r09/terro_boss_torre_r09.blend",
+      "godot_glb": "assets/models/enemies/terro_boss_torre_r09/terro_boss_torre_r09.glb"
     },
     {
       "id": "terro_boss_torre_r10",
@@ -2953,7 +2980,7 @@
       "boss_title": "Reflexo Soberano do Espelho Arcano",
       "possui_fases": true,
       "phase2_shields": 11,
-      "sprite_key_atual": "arena_drake",
+      "sprite_key_atual": "terro_boss_torre_r10",
       "sprite_key_alvo": "terro_boss_torre_r10",
       "reutilizacao_sprite": {
         "compartilhado": true,
@@ -2996,7 +3023,7 @@
       ],
       "referencia_visual_pesquisada": "OT2 Screenshot 16 — Nocturnal Shadow & Glow [octopath_traveller_ii_screenshot_16]",
       "prioridade_remaster": "TERRO_TORRE",
-      "estado_producao": "PENDING_BASELINE",
+      "estado_producao": "APPROVED",
       "ataques": [
         "Golpe Soberano de Doppelgänger Rúnico",
         "Maré Elemental — Doppelgänger Rúnico",
@@ -3013,7 +3040,10 @@
       ],
       "referencia_local_paths": [
         "references/enemy_visual_research/octopath_traveler_ii/octopath_traveller_ii_screenshot_16.png"
-      ]
+      ],
+      "sprite_key_baseline": "arena_drake",
+      "blender_blend": "assets/models/enemies_blend/terro_boss_torre_r10/terro_boss_torre_r10.blend",
+      "godot_glb": "assets/models/enemies/terro_boss_torre_r10/terro_boss_torre_r10.glb"
     },
     {
       "id": "terro_boss_torre_r11",
@@ -3025,7 +3055,7 @@
       "boss_title": "Mestre Experimento do 11º Círculo",
       "possui_fases": true,
       "phase2_shields": 11,
-      "sprite_key_atual": "arena_sandlion",
+      "sprite_key_atual": "terro_boss_torre_r11",
       "sprite_key_alvo": "terro_boss_torre_r11",
       "reutilizacao_sprite": {
         "compartilhado": true,
@@ -3067,7 +3097,7 @@
       ],
       "referencia_visual_pesquisada": "Wind Temple Boss 16 — Celestial Energy Release [ff_resonance_wind_temple_boss_16]",
       "prioridade_remaster": "TERRO_TORRE",
-      "estado_producao": "PENDING_BASELINE",
+      "estado_producao": "APPROVED",
       "ataques": [
         "Golpe Soberano de Arquimago Sintético",
         "Maré Elemental — Arquimago Sintético",
@@ -3084,7 +3114,10 @@
       ],
       "referencia_local_paths": [
         "references/enemy_visual_research/bosses/ff_resonance_wind_temple_boss_16.png"
-      ]
+      ],
+      "sprite_key_baseline": "arena_sandlion",
+      "blender_blend": "assets/models/enemies_blend/terro_boss_torre_r11/terro_boss_torre_r11.blend",
+      "godot_glb": "assets/models/enemies/terro_boss_torre_r11/terro_boss_torre_r11.glb"
     },
     {
       "id": "terro_boss_torre_r12",
@@ -3096,7 +3129,7 @@
       "boss_title": "Colosso Suspenso do Jardim Invertido",
       "possui_fases": true,
       "phase2_shields": 12,
-      "sprite_key_atual": "arena_leviathan",
+      "sprite_key_atual": "terro_boss_torre_r12",
       "sprite_key_alvo": "terro_boss_torre_r12",
       "reutilizacao_sprite": {
         "compartilhado": true,
@@ -3139,7 +3172,7 @@
       ],
       "referencia_visual_pesquisada": "Wind Temple Boss 01 — Stage & Tornado VFX [ff_resonance_wind_temple_boss_01]",
       "prioridade_remaster": "TERRO_TORRE",
-      "estado_producao": "PENDING_BASELINE",
+      "estado_producao": "APPROVED",
       "ataques": [
         "Golpe Soberano de Titã da Antigravidade",
         "Maré Elemental — Titã da Antigravidade",
@@ -3156,7 +3189,10 @@
       ],
       "referencia_local_paths": [
         "references/enemy_visual_research/bosses/ff_resonance_wind_temple_boss_01.png"
-      ]
+      ],
+      "sprite_key_baseline": "arena_leviathan",
+      "blender_blend": "assets/models/enemies_blend/terro_boss_torre_r12/terro_boss_torre_r12.blend",
+      "godot_glb": "assets/models/enemies/terro_boss_torre_r12/terro_boss_torre_r12.glb"
     },
     {
       "id": "terro_boss_torre_r13",
@@ -3168,7 +3204,7 @@
       "boss_title": "Sentinela Temporal dos Salões",
       "possui_fases": true,
       "phase2_shields": 12,
-      "sprite_key_atual": "arena_phoenix",
+      "sprite_key_atual": "terro_boss_torre_r13",
       "sprite_key_alvo": "terro_boss_torre_r13",
       "reutilizacao_sprite": {
         "compartilhado": true,
@@ -3210,7 +3246,7 @@
       ],
       "referencia_visual_pesquisada": "Wind Temple Boss 11 — Wind Slash & Posture [ff_resonance_wind_temple_boss_11]",
       "prioridade_remaster": "TERRO_TORRE",
-      "estado_producao": "PENDING_BASELINE",
+      "estado_producao": "APPROVED",
       "ataques": [
         "Golpe Soberano de Paradoxo Dourado",
         "Maré Elemental — Paradoxo Dourado",
@@ -3227,7 +3263,10 @@
       ],
       "referencia_local_paths": [
         "references/enemy_visual_research/final_fantasy_resonance/ff_resonance_wind_temple_boss_11.png"
-      ]
+      ],
+      "sprite_key_baseline": "arena_phoenix",
+      "blender_blend": "assets/models/enemies_blend/terro_boss_torre_r13/terro_boss_torre_r13.blend",
+      "godot_glb": "assets/models/enemies/terro_boss_torre_r13/terro_boss_torre_r13.glb"
     },
     {
       "id": "terro_boss_torre_r14",
@@ -3239,7 +3278,7 @@
       "boss_title": "Arconte Supremo da Antesala Divina",
       "possui_fases": true,
       "phase2_shields": 12,
-      "sprite_key_atual": "colosso_magitek",
+      "sprite_key_atual": "terro_boss_torre_r14",
       "sprite_key_alvo": "terro_boss_torre_r14",
       "reutilizacao_sprite": {
         "compartilhado": true,
@@ -3283,7 +3322,7 @@
       ],
       "referencia_visual_pesquisada": "Wind Temple Boss 16 — Celestial Energy Release [ff_resonance_wind_temple_boss_16]",
       "prioridade_remaster": "TERRO_TORRE",
-      "estado_producao": "PENDING_BASELINE",
+      "estado_producao": "APPROVED",
       "ataques": [
         "Golpe Soberano de Regente da Coroa",
         "Maré Elemental — Regente da Coroa",
@@ -3300,7 +3339,10 @@
       ],
       "referencia_local_paths": [
         "references/enemy_visual_research/bosses/ff_resonance_wind_temple_boss_16.png"
-      ]
+      ],
+      "sprite_key_baseline": "colosso_magitek",
+      "blender_blend": "assets/models/enemies_blend/terro_boss_torre_r14/terro_boss_torre_r14.blend",
+      "godot_glb": "assets/models/enemies/terro_boss_torre_r14/terro_boss_torre_r14.glb"
     },
     {
       "id": "terro_boss_torre_r15",
@@ -3352,7 +3394,7 @@
       ],
       "referencia_visual_pesquisada": "Wind Temple Boss 10 — Emissive & Rune Glow [ff_resonance_wind_temple_boss_10]; OT2 Screenshot 38 — Arcane & Radiant Encounter [octopath_traveller_ii_screenshot_38]; Lighting Studies (HD-2D Emissives & Rim Light) [lighting_study_board]",
       "prioridade_remaster": "SUPREME_BOSS",
-      "estado_producao": "PENDING_BASELINE",
+      "estado_producao": "APPROVED",
       "ataques": [
         "Golpe Soberano de Aurelion",
         "Maré Elemental — Aurelion",
@@ -3373,7 +3415,10 @@
         "references/enemy_visual_research/final_fantasy_resonance/ff_resonance_wind_temple_boss_10.png",
         "references/enemy_visual_research/octopath_traveler_ii/octopath_traveller_ii_screenshot_38.png",
         "references/enemy_visual_research/lighting_studies/lighting_study_board.png"
-      ]
+      ],
+      "sprite_key_baseline": "terro_boss_torre_r15",
+      "blender_blend": "assets/models/enemies_blend/terro_boss_torre_r15/terro_boss_torre_r15.blend",
+      "godot_glb": "assets/models/enemies/terro_boss_torre_r15/terro_boss_torre_r15.glb"
     }
   ]
 }

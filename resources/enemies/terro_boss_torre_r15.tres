@@ -102,4 +102,4 @@ gold_reward = 4500
 enemy_attacks = Array[ExtResource("1_m81my")]([SubResource("Resource_82n16"), SubResource("Resource_7up0w"), SubResource("Resource_0nudh"), SubResource("Resource_sxro8")])
 lore_entry = "Aurelion, Guardião do Ápice — Guardião Supremo da Torre Eterna. Criatura catalogada em A Torre — Região 15 (Arquétipo Visual: celestial_gold)."
 habitat_region = "A Torre — Região 15"
-visual_treatment_status = "MASTERPIECE"
+visual_treatment_status = "REMASTERED_3D"
