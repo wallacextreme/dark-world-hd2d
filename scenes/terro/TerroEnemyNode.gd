@@ -30,7 +30,13 @@ func setup(p_id: String, p_enemy_ids: Array[String], p_is_boss: bool, p_name: St
 	cs.position = Vector3(0.0, 1.2, 0.0)
 	add_child(cs)
 
-	var lead_key: String = enemy_ids[0] if not enemy_ids.is_empty() else "soldado_imperial"
+	var raw_id: String = enemy_ids[0] if not enemy_ids.is_empty() else "soldado_imperial"
+	var lead_key: String = raw_id
+	var res_path: String = "res://resources/enemies/%s.tres" % raw_id
+	if ResourceLoader.exists(res_path):
+		var ed: EnemyData = ResourceLoader.load(res_path) as EnemyData
+		if ed != null and not ed.sprite_key.is_empty():
+			lead_key = ed.sprite_key
 	_manifest_entry = AssetManifest.get_entry(lead_key)
 	_sprite = Sprite3D.new()
 	_sprite.texture = AssetManifest.load_sprite_texture(lead_key)

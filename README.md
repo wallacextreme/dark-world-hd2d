@@ -3,11 +3,11 @@
 [![Godot Engine](https://img.shields.io/badge/Godot-4.4.1%20Forward%2B-478CBF?logo=godotengine&logoColor=white)](https://godotengine.org/)
 [![Blender](https://img.shields.io/badge/Blender-5.3%20Diorama%203D-E87D0D?logo=blender&logoColor=white)](https://www.blender.org/)
 [![License: Open Assets](https://img.shields.io/badge/Assets-CC0%20%2F%20CC--BY--SA%20%2F%20OGA--BY-2EA44F)](#cr%C3%A9ditos--licen%C3%A7as-de-assets)
-[![QA Gates](https://img.shields.io/badge/QA%20Gates-10%20Suites%20Passing-brightgreen)](#como-auditar--rodar-os-testes-automatizados-ai--qa)
+[![QA Gates](https://img.shields.io/badge/QA%20Gates-18%20Suites%20Passing-brightgreen)](#como-auditar--rodar-os-testes-automatizados-ai--qa)
 
-Vertical Slice **JRPG HD-2D** desenvolvido do zero em **Godot 4.4.1 (Forward+)**, combinando sprites pixel art billboarded em dioramas 3D com iluminação volumétrica, *tilt-shift* Depth of Field, shaders customizados e combate tático ATB com sistema de **Fraquezas / BREAK / Limit Break**.
+Vertical Slice **JRPG HD-2D** desenvolvido do zero em **Godot 4.4.1 (Forward+)**, combinando sprites pixel art billboarded em dioramas 3D com iluminação volumétrica, *tilt-shift* Depth of Field, shaders customizados, combate tático ATB com sistema de **Fraquezas / BREAK / Limit Break** e a expansão procedural **TERRO: THE SCAR OF THE WORLD** (**300 níveis** divididos entre **O Fosso** e **A Torre**).
 
-> **[Download da Demo Jogável para Windows (.exe Standalone — v1.1.0)](https://github.com/wallacextreme/dark-world-hd2d/releases/latest)**
+> **[Download da Demo Jogável para Windows (.exe Standalone — v1.2.0)](https://github.com/wallacextreme/dark-world-hd2d/releases/latest)**
 > *(Pacote portátil com `.pck` embutido — basta extrair o `.zip` e executar `DarkWorldHD2D.exe`, sem necessidade de instalar a Godot.)*
 
 ---
@@ -30,6 +30,14 @@ Vertical Slice **JRPG HD-2D** desenvolvido do zero em **Godot 4.4.1 (Forward+)**
 | :---: | :---: |
 | ![Colosso Magitek](docs/screenshots/07_boss_colosso.png) | ![Coliseu Fênix](docs/screenshots/08_colosseum_phoenix.png) |
 
+| Santuário de Terro (Hub Procedural) | O Fosso — Bioma & Partículas HD-2D |
+| :---: | :---: |
+| ![Santuário de Terro](docs/screenshots/09_terro_sanctuary.png) | ![Fosso Bioma](docs/screenshots/10_terro_fosso_biome.png) |
+
+| A Torre — Checkpoints & Bênçãos | Chefe Supremo Andar 150 (Malakor) |
+| :---: | :---: |
+| ![Torre Checkpoint](docs/screenshots/11_terro_torre_checkpoint.png) | ![Malakor Andar 150](docs/screenshots/12_terro_supreme_boss.png) |
+
 ---
 
 ## Principais Sistemas Implementados
@@ -42,15 +50,15 @@ Vertical Slice **JRPG HD-2D** desenvolvido do zero em **Godot 4.4.1 (Forward+)**
 - **Exploração & Câmera Multi-Ângulo (`HD2DCamera.gd`, `Player.gd`, `PartyFollower.gd`):**
   - Party completa de **4 heróis jogáveis** (**Vael**, **Lyra**, **Kael** e **Sera**) andando em formação por trilha na exploração, com troca de líder visível em tempo real via **`Tab`**.
   - **3 modos de câmera persistentes (`C`)**: *HD-2D Clássico*, *Isométrico Tático* (com rotação de `90°` via `Q`/`E`) e *Top-Down*, com movimento relativo à câmera e *smart billboard*.
-  - 4 regiões navegáveis pelo **Mapa-Múndi (`M`)**: Vila de Valenfort (+ 3 interiores entráveis com porta 3D: Estalagem, Forja e Biblioteca), Estrada do Crepúsculo, Dungeon Ruínas Magitek (puzzle sequencial de 3 alavancas + chefe gigante multi-fase **Colosso Magitek MK-IV**) e **Coliseu dos Campeões** (Boss Rush em 6 Tiers + plateia animada).
+  - 4 regiões principais navegáveis pelo **Mapa-Múndi (`M`)** + expansão **TERRO: THE SCAR OF THE WORLD** com **Santuário de Terro**, **O Fosso (150 níveis de descida)** e **A Torre (150 níveis de ascensão)** em 30 regiões, 10 kits visuais 3D modulares, checkpoints a cada 5 andares e **30 Chefes Regionais + 2 Chefes Supremos 128x128** com relíquias exclusivas.
 - **Combate ATB Modo Wait, Fraquezas & Progressão (`BattleManager.gd`, `CombatantNode.gd`, `SpellVFX.gd`):**
   - Barra ATB em tempo real que pausa durante submenus de escolha (*Wait Mode*).
   - Escudos elementais, interrupção de golpes telegrafados (`BREAK!`, `2x` de dano), barra de **Limit Break**, buffs/debuffs (`DEF+`, `ATK+`, quebra de defesa), `REVIVE`, **25 equipamentos** (`.tres`), **15 magias** com VFX 3D dedicados e **15 inimigos/chefes**.
 - **Diálogos, Quests, Save/Load & Trilha 16-Bit:**
   - `DialogueBox` com retratos pixel art `96x96`, texto *typewriter* com BBCode e ramificações contextuais nos NPCs.
   - `QuestManager` com missão principal + 3 secundárias, marcadores `!`/`?` nos NPCs, HUD rastreador persistente e **Diário de Missões (`J`)**.
-  - `SaveManager` com **3 slots JSON** versionados, **Cristais de Salvamento 3D**, menu de pausa (`Esc`) e **Tela Título** com diorama ao vivo.
-  - **8 trilhas musicais stereo 16-bit em loop contínuo** (crossfade em buses dedicados `Master` / `BGM` / `SFX`) e **27 efeitos sonoros** gerados proceduralmente via Python.
+  - `SaveManager` v2 com **3 slots JSON** e gravação atômica (`.tmp` + `.bak`), migração retrocompatível `v1 -> v2`, **Cristais de Salvamento 3D**, menu de pausa (`Esc`) e **Tela Título** com diorama ao vivo.
+  - **11 trilhas musicais stereo 16-bit em loop contínuo** (incluindo temas dedicados de Terro em crossfade nos buses `Master` / `BGM` / `SFX`) e **27 efeitos sonoros** gerados proceduralmente via Python.
 
 ---
 
@@ -109,7 +117,14 @@ godot --path . -- --qa-gate=15
 # Hotfix v1.1 (UI alto contraste, magias da Lyra, mouse completo, prompt 3D único)
 godot --path . -- --qa-gate=16
 
-# Rodar gates de regressão anteriores (Sprint 1..7 + Coliseu)
+# Expansão TERRO (Santuário, Fosso/Torre 300 andares, Chefes Supremos 150, Save v2, UHD 630)
+godot --path . --headless -s res://tools/terro_qa_gate1.gd
+godot --path . --headless -s res://tools/terro_qa_gate3.gd
+godot --path . --headless -s res://tools/terro_qa_gate6_7.gd
+godot --path . --headless res://tools/terro_qa_gate8.tscn
+foreach ($g in 17,18,19,20) { godot --path . -- --qa-gate=$g }
+
+# Rodar gates de regressão anteriores (Sprint 1..8 + Hotfix v1.1)
 foreach ($g in 6,8,9,10,11,12,13,14,15,16) {
     godot --path . -- --qa-gate=$g
     if ($LASTEXITCODE -ne 0) { throw "QA Gate $g falhou!" }

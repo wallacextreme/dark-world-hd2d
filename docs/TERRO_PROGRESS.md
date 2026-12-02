@@ -19,8 +19,19 @@
 | **Sessão 4** | **6** | Integração Aditiva com BattleManager & Modificadores | ✅ Concluída | **Gate 6 APROVADO** (`terro_qa_gate6_7.gd` + `--qa-gate=19`) | `0ec3776` |
 | **Sessão 4** | **7** | Progressão Completa 300 Níveis, 30 Chefes & Recompensas | ✅ Concluída | **Gate 7 APROVADO** (`terro_qa_gate6_7.gd` 300/300 + 30/30 + `--qa-gate=19` screenshots) | `03c8954` |
 | **Sessão 5** | **8** | SaveManager v1→v2 Seguro, Atomicidade & Checkpoints | ✅ Concluída | **Gate 8 APROVADO** (`terro_qa_gate8.tscn` + `--qa-gate=20` ret. `0.000m`) | `fb59bb6` |
-| **Sessão 5** | **9** | Polimento Visual HD-2D, Áudio & Presets Ultra/Leve | ✅ Concluída | **Gate 9 APROVADO** (`--qa-gate=20` Ultra `87.81ms` vs Leve `30.73ms` + screenshots) | HEAD (Etapa 9) |
-| **Sessão 6** | **10** | QA Final, Screenshots, Exportação `.exe` & Relatório | ⏳ Próxima | Gate 10 | — |
+| **Sessão 5** | **9** | Polimento Visual HD-2D, Áudio & Presets Ultra/Leve | ✅ Concluída | **Gate 9 APROVADO** (`--qa-gate=20` Ultra `87.81ms` vs Leve `30.73ms` + screenshots) | `a286234` |
+| **Sessão 6** | **10** | QA Final, Screenshots, Exportação `.exe` & Relatório | ✅ Concluída | **Gate 10 APROVADO** (`18/18` QA suites + métricas + `.exe` v1.2 nos gates `16`/`20`) | HEAD (Etapa 10) |
+
+---
+
+## Detalhamento — Sessão 6 (Concluída — Expansão 100% Finalizada)
+
+### ETAPA 10 — Certificação QA Final, Documentação & Exportação Windows v1.2.0 (Quality Gate 10 ✅)
+- [x] `scenes/terro/TerroEnemyNode.gd` — resolução de `EnemyData.sprite_key` antes de consultar `AssetManifest`, zerando os avisos de chave desconhecida (`arena_b3_drake`, `arena_b6_phoenix`) nos 300 andares
+- [x] Matriz integral de Quality Gates executada em `--rendering-driver d3d12`: **4/4 suítes headless Terro** (`terro_qa_gate1.gd`, `terro_qa_gate3.gd`, `terro_qa_gate6_7.gd`, `terro_qa_gate8.tscn`) + **14/14 QA Gates visuais** (`--qa-gate=6, 8..20`) + `tools/verify_sprint7_metrics.py` — todos com **Exit 0 e 0 erros** (com `--qa-gate=20` registrando `Ultra=78.47 ms/frame` e `Leve=28.43 ms/frame`)
+- [x] `export_presets.cfg` + `builds/DarkWorldHD2D_Windows/LEIA-ME.txt` + `CREDITS.txt` atualizados para `v1.2.0.0` e novo binário exportado (`DarkWorldHD2D.exe`, `111,684,016 bytes` com `.pck` embutido)
+- [x] Validação direta do executável exportado `builds\DarkWorldHD2D_Windows\DarkWorldHD2D.exe` nos gates `-- --qa-gate=16` e `-- --qa-gate=20` em `d3d12` com **Exit 0**; `slot_1.json` original restaurado intacto (`3265 bytes`)
+- [x] Showcase atualizado em `docs/screenshots/09..12_terro_*.png` + documentação consolidada em `docs/TERRO_FINAL_REPORT.md`, `PROGRESS.md` e `README.md`
 
 ---
 
@@ -38,9 +49,7 @@
 
 ---
 
-## Próximo Passo — Sessão 6 (Etapa 10 — Encerramento & Build)
-Ao iniciar a próxima sessão:
-1. **ETAPA 10 — QA Final, Validação Ponta a Ponta, Documentação & Exportação `.exe`:** executar toda a matriz de Quality Gates (campanha `MainWorld`, Coliseu, UI/Mouse Hotfix v1.1 e todos os gates de Terro), exportar novo executável Windows (`Dark World HD-2D.exe`), validar inicialização no binário final, atualizar `PROGRESS.md`/`TERRO_PROGRESS.md` com o relatório final e preparar entrega limpa para publicação.
+**Expansão `TERRO: THE SCAR OF THE WORLD` concluída e certificada.** Consulte [TERRO_FINAL_REPORT.md](TERRO_FINAL_REPORT.md) para a matriz completa de validação.
 
 ---
 
