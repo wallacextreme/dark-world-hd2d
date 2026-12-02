@@ -35,3 +35,5 @@ signal terro_floor_entered(structure_id: String, floor_num: int, floor_seed: int
 signal terro_floor_cleared(structure_id: String, floor_num: int)
 signal terro_checkpoint_reached(structure_id: String, floor_num: int)
 signal terro_expedition_retreated(structure_id: String)
+signal bestiary_menu_requested
+signal bestiary_updated(enemy_id: String)

@@ -2,6 +2,7 @@ class_name PauseMenu
 extends Control
 
 @onready var btn_resume: Button = $CenterPanel/Margin/VBox/BtnResume
+@onready var btn_bestiary: Button = $CenterPanel/Margin/VBox/BtnBestiary
 @onready var btn_load: Button = $CenterPanel/Margin/VBox/BtnLoad
 @onready var btn_options: Button = $CenterPanel/Margin/VBox/BtnOptions
 @onready var btn_title: Button = $CenterPanel/Margin/VBox/BtnTitle
@@ -12,13 +13,15 @@ var _suspended_for_submenu: bool = false
 func _ready() -> void:
 	visible = false
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	for b: Button in [btn_resume, btn_load, btn_options, btn_title]:
+	for b: Button in [btn_resume, btn_bestiary, btn_load, btn_options, btn_title]:
 		if b != null:
 			b.mouse_entered.connect(func() -> void:
 				b.grab_focus()
 			)
 	if btn_resume != null:
 		btn_resume.pressed.connect(close_menu)
+	if btn_bestiary != null:
+		btn_bestiary.pressed.connect(_on_bestiary_pressed)
 	if btn_load != null:
 		btn_load.pressed.connect(_on_load_pressed)
 	if btn_options != null:
@@ -63,6 +66,13 @@ func close_menu() -> void:
 	AudioManager.play_sfx("ui_cancel")
 	visible = false
 	GameManager.set_state(GameManager.GameState.EXPLORATION)
+
+
+func _on_bestiary_pressed() -> void:
+	AudioManager.play_sfx("ui_confirm")
+	_suspended_for_submenu = true
+	visible = false
+	EventBus.bestiary_menu_requested.emit()
 
 
 func _on_load_pressed() -> void:

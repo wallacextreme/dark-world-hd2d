@@ -49,6 +49,9 @@ static func migrate_save_dict(raw: Dictionary) -> Dictionary:
 		var fresh_terro: TerroProgressState = TerroProgressState.new()
 		d["terro_progress"] = fresh_terro.serialize()
 
+	if not (d.get("bestiary", null) is Dictionary):
+		d["bestiary"] = {}
+
 	d["save_version"] = SAVE_VERSION
 	return d
 
@@ -172,6 +175,7 @@ func save_game(slot: int) -> bool:
 		"party": party_arr,
 		"quests": QuestManager.serialize(),
 		"terro_progress": GameManager.terro_progress.serialize(),
+		"bestiary": BestiaryManager.serialize() if BestiaryManager != null else {},
 	}
 
 	var json_text: String = JSON.stringify(data, "\t")
@@ -307,6 +311,9 @@ func load_game(slot: int) -> bool:
 	GameManager.current_region_id = str(world.get("region_id", "valenfort_village"))
 
 	QuestManager.deserialize(raw.get("quests", {}) as Dictionary)
+	if BestiaryManager != null:
+		BestiaryManager.deserialize(raw.get("bestiary", {}) as Dictionary)
+		BestiaryManager.sync_from_legacy_progress()
 
 	AudioManager.play_sfx("ui_confirm")
 	SceneTransition.transition_to(target_scene, "", 0.25)

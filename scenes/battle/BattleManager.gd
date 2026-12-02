@@ -309,6 +309,8 @@ func _spawn_combatants(enemy_list: Array[EnemyData]) -> void:
 		_arena.add_child(node)
 		node.setup_enemy(enemy_list[i], pos)
 		enemies.append(node)
+		if BestiaryManager != null and enemy_list[i] != null:
+			BestiaryManager.record_encounter(enemy_list[i].id)
 		if node.is_boss:
 			_active_boss = node
 	_ensure_enemy_fill_light()
@@ -747,6 +749,8 @@ func _perform_enemy_attack(enemy: CombatantNode) -> void:
 	if enemy.enemy_data != null and not enemy.enemy_data.enemy_attacks.is_empty():
 		var atk: EnemyAttackData = _pick_enemy_attack(enemy, 0)
 		if atk != null:
+			if BestiaryManager != null:
+				BestiaryManager.record_attack_seen(enemy.enemy_data.id, atk.id)
 			if atk.target_scope == "SELF_BUFF":
 				if _hud != null:
 					_hud.show_phase_banner("%s: %s!" % [enemy.combatant_name.to_upper(), atk.nome], Color("#ffd478"))
@@ -892,6 +896,8 @@ func _perform_boss_turn(boss: CombatantNode) -> void:
 			if not h.is_dead:
 				targets.append(h.get_center_world_pos())
 		if ult_atk != null:
+			if BestiaryManager != null and boss.enemy_data != null:
+				BestiaryManager.record_attack_seen(boss.enemy_data.id, ult_atk.id)
 			var ult_title: String = ult_atk.telegraph_banner if not ult_atk.telegraph_banner.is_empty() else ("%s: %s!" % [boss.combatant_name.to_upper(), ult_atk.nome])
 			if _hud != null:
 				_hud.show_phase_banner(ult_title, Color("#ff6644"))
@@ -961,6 +967,8 @@ func _perform_boss_turn(boss: CombatantNode) -> void:
 
 	var norm_atk: EnemyAttackData = _pick_enemy_attack(boss, 0)
 	if norm_atk != null:
+		if BestiaryManager != null and boss.enemy_data != null:
+			BestiaryManager.record_attack_seen(boss.enemy_data.id, norm_atk.id)
 		if norm_atk.target_scope == "SELF_BUFF":
 			if _hud != null:
 				_hud.show_phase_banner("%s: %s!" % [boss.combatant_name.to_upper(), norm_atk.nome], Color("#ffd478"))
@@ -1088,6 +1096,8 @@ func _apply_damage_to_enemy(
 ) -> void:
 	var weak_list: Array[EquipmentData.Element] = enemy.active_weaknesses if not enemy.active_weaknesses.is_empty() else (enemy.enemy_data.weaknesses if enemy.enemy_data != null else [])
 	var is_weak: bool = weak_list.has(elem)
+	if is_weak and BestiaryManager != null and enemy.enemy_data != null:
+		BestiaryManager.record_weakness(enemy.enemy_data.id, int(elem))
 	var mult_fraqueza: float = 1.4 if is_weak else 1.0
 	var mult_break: float = 2.0 if enemy.is_broken else 1.0
 
@@ -1137,6 +1147,8 @@ func _apply_damage_to_enemy(
 
 	await enemy.play_hit_flash(Color(1.0, 0.85, 0.28) if is_weak else Color(1.0, 0.25, 0.25))
 	if enemy.current_hp <= 0:
+		if BestiaryManager != null and enemy.enemy_data != null:
+			BestiaryManager.record_defeat(enemy.enemy_data.id)
 		if enemy.is_boss:
 			await enemy.play_boss_collapse()
 		else:
@@ -1151,6 +1163,8 @@ func _check_boss_phase2_trigger(enemy: CombatantNode) -> void:
 	var threshold: int = int(float(enemy.max_hp) * enemy.enemy_data.phase2_hp_ratio)
 	if enemy.current_hp <= threshold:
 		enemy.enter_phase2()
+		if BestiaryManager != null:
+			BestiaryManager.record_phase2_seen(enemy.enemy_data.id)
 		if enemy.enemy_data.phase2_heal_amount > 0:
 			var p2h: int = enemy.enemy_data.phase2_heal_amount
 			enemy.current_hp = mini(enemy.max_hp, enemy.current_hp + p2h)

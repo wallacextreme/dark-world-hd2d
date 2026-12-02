@@ -36,6 +36,7 @@ func _ready() -> void:
 	EventBus.camera_mode_changed.connect(_on_camera_mode_changed)
 	EventBus.save_menu_requested.connect(_on_save_menu_requested)
 	EventBus.options_menu_requested.connect(_on_options_menu_requested)
+	EventBus.bestiary_menu_requested.connect(_on_bestiary_menu_requested)
 	EventBus.state_changed.connect(_on_game_state_changed)
 
 	for arg: String in OS.get_cmdline_user_args():
@@ -200,6 +201,7 @@ func _build_global_menus() -> void:
 		"res://ui/OptionsMenu.tscn",
 		"res://ui/PauseMenu.tscn",
 		"res://ui/QuestJournal.tscn",
+		"res://ui/BestiaryMenu.tscn",
 	]:
 		if ResourceLoader.exists(mpath):
 			var inst: Control = (load(mpath) as PackedScene).instantiate() as Control
@@ -445,6 +447,12 @@ func _on_options_menu_requested() -> void:
 	var om: Control = get_global_menu("OptionsMenu")
 	if om != null:
 		om.call("open_menu")
+
+
+func _on_bestiary_menu_requested() -> void:
+	var bm: Control = get_global_menu("BestiaryMenu")
+	if bm != null:
+		bm.call("open_menu", true)
 
 
 func _ensure_main_world_ready() -> void:

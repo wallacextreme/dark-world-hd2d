@@ -12,9 +12,9 @@
 | :---: | :---: | :--- | :---: | :--- | :--- |
 | **Sessão 1** | **0** | Auditoria do Inventário de Inimigos, Chefes, Folhas e VFX | ✅ Concluída | **Gate 0 APROVADO** (`docs/BESTIARY_FX_AUDIT.md`, `.gdignore` ativos, 0 arquivos de produção alterados) | `042b24b` |
 | **Sessão 1** | **1** | Cofre Visual Playwright (`scrape_hd2d_visual_vault.py`) + Bíblia Visual & Blueprints (`analyze_visual_vault.py`) | ✅ Concluída | **Gate 1 APROVADO** (`45/45` blueprints, `14` VFX presets, `18` packs OGA CC0/OGA-BY/CC-BY, 3 contact sheets) | `042b24b` |
-| **Sessão 2** | **2** | Motor de Ataques (`EnemyAttackData`), Folhas `7x4` e Biblioteca de 14 VFX em 4 Camadas | ✅ Concluída | **Gate 2 APROVADO** (`bestiary_qa_gate2.tscn` 0 erros + Regressão `--qa-gate=6,10,13,15,16,19,20` OK) | HEAD (Sessão 2) |
-| **Sessão 3** | **3** | Estúdio & Bestiário Interativo 3D Ao Vivo (`BestiaryMenu.tscn` + `BestiaryManager`) | ⏳ Próxima | Gate 3 | — |
-| **Sessão 4** | **4** | QA Visual Completo (`--qa-gate=21`), Auditoria Numérica & Regressão Total | ⏳ Pendente | Gate 4 | — |
+| **Sessão 2** | **2** | Motor de Ataques (`EnemyAttackData`), Folhas `7x4` e Biblioteca de 14 VFX em 4 Camadas | ✅ Concluída | **Gate 2 APROVADO** (`bestiary_qa_gate2.tscn` 0 erros + Regressão `--qa-gate=6,10,13,15,16,19,20` OK) | `0452f20` |
+| **Sessão 3** | **3** | Estúdio & Bestiário Interativo 3D Ao Vivo (`BestiaryMenu.tscn` + `BestiaryManager`) | ✅ Concluída | **Gate 3 APROVADO** (`bestiary_qa_gate3.tscn` 0 erros + Regressão `--qa-gate=10,16,20` OK + screenshot verificado) | HEAD (Sessão 3) |
+| **Sessão 4** | **4** | QA Visual Completo (`--qa-gate=21`), Auditoria Numérica & Regressão Total | ⏳ Próxima | Gate 4 | — |
 
 ---
 
@@ -50,8 +50,24 @@
 
 ---
 
-## Próximo Passo — Sessão 3 (Fase 3)
-Ao iniciar a Sessão 3:
-1. **FASE 3.1 (`BestiaryManager`):** Criar o rastreamento persistente de bestiário no Save v2 (avistamentos, derrotas, fraquezas descobertas, ataques observados) com suporte retroativo a saves antigos e hook no `BattleManager.gd`.
-2. **FASE 3.2 (`BestiaryMenu.tscn` & Estúdio 3D Ao Vivo):** Construir a interface HD-2D de alto contraste (`CanvasLayer layer >= 10`, paleta `#f5f2e8` / foco `#f5d061`, navegação mouse + teclado), viewport 3D ao vivo com iluminação, troca de pose `7x4`, alternância Fase 1/2, preview interativo dos `EnemyAttackData` com `EnemyVFXLibrary` e entrada via Menu de Pausa / Camp / NPC Erudito.
-3. **FASE 3.3 (Quality Gate 3):** Validar descoberta em combate, persistência Save/Load v2 e preview ao vivo de todos os presets no estúdio.
+## Detalhamento — Sessão 3 (Concluída — Fase 3)
+
+### FASE 3.1 — `BestiaryManager` & Save v2
+- [x] Registrados autoload `BestiaryManager` (`autoload/BestiaryManager.gd`), sinais `bestiary_menu_requested`/`bestiary_updated` (`autoload/EventBus.gd`) e atalho `toggle_bestiary` (`L`) em `project.godot`.
+- [x] Implementado catálogo de 45 criaturas com categorias (`Campanha=8`, `Coliseu=7`, `Fosso=15`, `Torre=15`), rastreamento persistente (encontros, abates, fraquezas descobertas, ataques observados, Fase 2) e sincronização retroativa (`sync_from_legacy_progress`) para saves existentes.
+- [x] Integrados `SaveManager.gd` (`migrate_save_dict`, `save_game`, `load_game`), `GameManager.reset_for_new_game()` e ganchos em tempo real no `BattleManager.gd`.
+
+### FASE 3.2 — `BestiaryMenu.tscn` & Estúdio 3D Ao Vivo
+- [x] Construídos `ui/BestiaryMenu.gd` e `ui/BestiaryMenu.tscn` em `GlobalMenus` (`CanvasLayer layer = 90`, paleta `#f5f2e8` / foco `#f5d061`, navegação mouse + teclado + botão no `PauseMenu`).
+- [x] Palco 3D isolado via `SubViewport` (`own_world_3d = true`, `UPDATE_DISABLED` quando fechado e `UPDATE_ALWAYS` aberto) com pedestal, iluminação HD-2D, `CombatantNode` ao vivo, troca de poses `7x4`, avanço quadro-a-quadro, alternância Fase 1/2, Zoom, `Estúdio: ON/OFF` e botão **`▶ Testar`** com `EnemyVFXLibrary`.
+
+### FASE 3.3 — Quality Gate 3 & Regressão
+- [x] `tools/bestiary_qa_gate3.tscn` aprovado (`BESTIARY GATE 3 PASSED WITH 0 ERRORS.`) validando catálogo 45/45, migração/roundtrip Save v2, todas as 7 poses, Fase 2, preview VFX sem vazamento e screenshot `tools/qa_screenshots/bestiary_studio_gate3.png` inspecionado visualmente.
+- [x] Suíte `--qa-gate=10, 16, 20` aprovada com código `0` e save original `slot_1.json` restaurado.
+
+---
+
+## Próximo Passo — Sessão 4 (Fase 4)
+Ao iniciar a Sessão 4:
+1. **FASE 4.1 (`--qa-gate=21`):** Implementar o gate automatizado completo de QA Visual do Bestiário, Fosso/Torre e Coliseu + validação de combate ao vivo com ataques exclusivos e FX em 4 camadas (`tools/qa_screenshots/`).
+2. **FASE 4.2 (Auditoria Numérica & Regressão Total):** Auditar todos os 45 `EnemyData`, 14 presets VFX, créditos (`ASSETS_CREDITS.md`), zero `.gdignore` quebrados, executar suíte completa de regressão (Gates `6..21`) e atualizar build/documentação final.

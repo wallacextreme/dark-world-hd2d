@@ -489,6 +489,8 @@ func reset_for_new_game() -> void:
 	active_interactable = null
 	terro_progress.reset_defaults()
 	terro_pending_launch.clear()
+	if BestiaryManager != null:
+		BestiaryManager.reset_defaults()
 	_load_initial_data()
 	EventBus.gold_changed.emit(gold)
 	EventBus.camera_mode_changed.emit(int(camera_mode), get_isometric_yaw_deg())
