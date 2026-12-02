@@ -1,6 +1,79 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=7 format=3]
 
+[ext_resource type="Script" path="res://scripts/data/EnemyAttackData.gd" id="1_4s3c5"]
 [ext_resource type="Script" path="res://scripts/data/EnemyData.gd" id="1_onpg3"]
+
+[sub_resource type="Resource" id="Resource_ywm1w"]
+script = ExtResource("1_4s3c5")
+id = "terro_boss_torre_r14_atk1"
+nome = "Golpe Soberano de Regente da Coroa"
+descricao = "Investida física devastadora de Regente da Coroa contra um herói."
+element = 0
+target_scope = "SINGLE_ALLY"
+power_multiplier = 1.28
+hit_count = 1
+anim_state = "attack_phys"
+vfx_id = "fx_heavy_slam"
+sfx_id = "hit_normal"
+is_telegraphed = false
+telegraph_banner = ""
+status_effect = "NONE"
+weight = 1.4
+phase_requirement = 0
+
+[sub_resource type="Resource" id="Resource_g1dop"]
+script = ExtResource("1_4s3c5")
+id = "terro_boss_torre_r14_atk2"
+nome = "Maré Elemental — Regente da Coroa"
+descricao = "Técnica em área que atinge toda a party com impacto elemental (REGEN)."
+element = 1
+target_scope = "ALL_ALLIES"
+power_multiplier = 0.94
+hit_count = 1
+anim_state = "attack_magic"
+vfx_id = "fx_solar_nova"
+sfx_id = "phoenix_cry"
+is_telegraphed = false
+telegraph_banner = ""
+status_effect = "REGEN"
+weight = 1.2
+phase_requirement = 0
+
+[sub_resource type="Resource" id="Resource_vm4k1"]
+script = ExtResource("1_4s3c5")
+id = "terro_boss_torre_r14_atk3"
+nome = "Ruptura Tática de Regente da Coroa"
+descricao = "Sequência dupla focada para quebrar a guarda do alvo."
+element = 3
+target_scope = "SINGLE_ALLY"
+power_multiplier = 1.35
+hit_count = 2
+anim_state = "attack_magic"
+vfx_id = "fx_celestial_judgment"
+sfx_id = "hit_weakness"
+is_telegraphed = false
+telegraph_banner = ""
+status_effect = "DEF_DOWN"
+weight = 1.0
+phase_requirement = 1
+
+[sub_resource type="Resource" id="Resource_hw6yr"]
+script = ExtResource("1_4s3c5")
+id = "terro_boss_torre_r14_ult"
+nome = "Juízo Final: Regente da Coroa"
+descricao = "Golpe supremo telegrafado de Regente da Coroa. Interrompível via BREAK!"
+element = 1
+target_scope = "ALL_ALLIES"
+power_multiplier = 1.72
+hit_count = 1
+anim_state = "attack_magic"
+vfx_id = "fx_celestial_judgment"
+sfx_id = "boss_ultimate"
+is_telegraphed = true
+telegraph_banner = "⚠ REGENTE DA COROA PREPARA SEU GOLPE SUPREMO — QUEBRE OS ESCUDOS! ⚠"
+status_effect = "NONE"
+weight = 1.0
+phase_requirement = 0
 
 [resource]
 script = ExtResource("1_onpg3")
@@ -26,3 +99,7 @@ phase2_banner_text = "COROA CELESTIAL — FASE 2!"
 ultimate_charge_text = "⚠ REGENTE DA COROA CARREGANDO GOLPE DEVASTADOR! ⚠"
 emissive_phase1_color = Color(1, 0.968627, 0.760784, 1)
 gold_reward = 2820
+enemy_attacks = Array[ExtResource("1_4s3c5")]([SubResource("Resource_ywm1w"), SubResource("Resource_g1dop"), SubResource("Resource_vm4k1"), SubResource("Resource_hw6yr")])
+lore_entry = "Regente da Coroa — Arconte Supremo da Antesala Divina. Criatura catalogada em A Torre — Região 14 (Arquétipo Visual: celestial_gold)."
+habitat_region = "A Torre — Região 14"
+visual_treatment_status = "ENHANCED"

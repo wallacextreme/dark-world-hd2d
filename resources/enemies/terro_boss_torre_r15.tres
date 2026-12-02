@@ -1,6 +1,79 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/EnemyData.gd" id="1_gyju2"]
+[ext_resource type="Script" path="res://scripts/data/EnemyAttackData.gd" id="1_m81my"]
+
+[sub_resource type="Resource" id="Resource_82n16"]
+script = ExtResource("1_m81my")
+id = "terro_boss_torre_r15_atk1"
+nome = "Golpe Soberano de Aurelion"
+descricao = "Investida física devastadora de Aurelion, Guardião do Ápice contra um herói."
+element = 0
+target_scope = "SINGLE_ALLY"
+power_multiplier = 1.28
+hit_count = 1
+anim_state = "attack_phys"
+vfx_id = "fx_heavy_slam"
+sfx_id = "hit_normal"
+is_telegraphed = false
+telegraph_banner = ""
+status_effect = "NONE"
+weight = 1.4
+phase_requirement = 0
+
+[sub_resource type="Resource" id="Resource_7up0w"]
+script = ExtResource("1_m81my")
+id = "terro_boss_torre_r15_atk2"
+nome = "Maré Elemental — Aurelion"
+descricao = "Técnica em área que atinge toda a party com impacto elemental (REGEN)."
+element = 1
+target_scope = "ALL_ALLIES"
+power_multiplier = 0.94
+hit_count = 1
+anim_state = "attack_magic"
+vfx_id = "fx_solar_nova"
+sfx_id = "phoenix_cry"
+is_telegraphed = false
+telegraph_banner = ""
+status_effect = "REGEN"
+weight = 1.2
+phase_requirement = 0
+
+[sub_resource type="Resource" id="Resource_0nudh"]
+script = ExtResource("1_m81my")
+id = "terro_boss_torre_r15_atk3"
+nome = "Ruptura Tática de Aurelion"
+descricao = "Sequência dupla focada para quebrar a guarda do alvo."
+element = 0
+target_scope = "SINGLE_ALLY"
+power_multiplier = 1.35
+hit_count = 2
+anim_state = "attack_magic"
+vfx_id = "fx_celestial_judgment"
+sfx_id = "hit_weakness"
+is_telegraphed = false
+telegraph_banner = ""
+status_effect = "DEF_DOWN"
+weight = 1.0
+phase_requirement = 1
+
+[sub_resource type="Resource" id="Resource_sxro8"]
+script = ExtResource("1_m81my")
+id = "terro_boss_torre_r15_ult"
+nome = "Juízo Final: Aurelion"
+descricao = "Golpe supremo telegrafado de Aurelion, Guardião do Ápice. Interrompível via BREAK!"
+element = 1
+target_scope = "ALL_ALLIES"
+power_multiplier = 1.95
+hit_count = 1
+anim_state = "attack_magic"
+vfx_id = "fx_celestial_judgment"
+sfx_id = "boss_ultimate"
+is_telegraphed = true
+telegraph_banner = "⚠ AURELION, GUARDIÃO DO ÁPICE PREPARA SEU GOLPE SUPREMO — QUEBRE OS ESCUDOS! ⚠"
+status_effect = "NONE"
+weight = 1.0
+phase_requirement = 0
 
 [resource]
 script = ExtResource("1_gyju2")
@@ -26,3 +99,7 @@ phase2_banner_text = "ASCENSÃO RADIANTE — FASE FINAL!"
 ultimate_charge_text = "⚠ JULGAMENTO DO ÁPICE IMINENTE — QUEBRE OS ESCUDOS! ⚠"
 emissive_phase1_color = Color(1, 0.913725, 0.521569, 1)
 gold_reward = 4500
+enemy_attacks = Array[ExtResource("1_m81my")]([SubResource("Resource_82n16"), SubResource("Resource_7up0w"), SubResource("Resource_0nudh"), SubResource("Resource_sxro8")])
+lore_entry = "Aurelion, Guardião do Ápice — Guardião Supremo da Torre Eterna. Criatura catalogada em A Torre — Região 15 (Arquétipo Visual: celestial_gold)."
+habitat_region = "A Torre — Região 15"
+visual_treatment_status = "MASTERPIECE"

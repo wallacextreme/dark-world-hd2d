@@ -1,6 +1,79 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=7 format=3]
 
+[ext_resource type="Script" path="res://scripts/data/EnemyAttackData.gd" id="1_47nev"]
 [ext_resource type="Script" path="res://scripts/data/EnemyData.gd" id="1_frbp2"]
+
+[sub_resource type="Resource" id="Resource_pmmbf"]
+script = ExtResource("1_47nev")
+id = "terro_boss_torre_r09_atk1"
+nome = "Golpe Soberano de Querubim Luminar"
+descricao = "Investida física devastadora de Querubim Luminar contra um herói."
+element = 0
+target_scope = "SINGLE_ALLY"
+power_multiplier = 1.28
+hit_count = 1
+anim_state = "attack_phys"
+vfx_id = "fx_heavy_slam"
+sfx_id = "hit_normal"
+is_telegraphed = false
+telegraph_banner = ""
+status_effect = "NONE"
+weight = 1.4
+phase_requirement = 0
+
+[sub_resource type="Resource" id="Resource_sq83p"]
+script = ExtResource("1_47nev")
+id = "terro_boss_torre_r09_atk2"
+nome = "Maré Elemental — Querubim Luminar"
+descricao = "Técnica em área que atinge toda a party com impacto elemental (REGEN)."
+element = 1
+target_scope = "ALL_ALLIES"
+power_multiplier = 0.94
+hit_count = 1
+anim_state = "attack_magic"
+vfx_id = "fx_solar_nova"
+sfx_id = "phoenix_cry"
+is_telegraphed = false
+telegraph_banner = ""
+status_effect = "REGEN"
+weight = 1.2
+phase_requirement = 0
+
+[sub_resource type="Resource" id="Resource_frpqr"]
+script = ExtResource("1_47nev")
+id = "terro_boss_torre_r09_atk3"
+nome = "Ruptura Tática de Querubim Luminar"
+descricao = "Sequência dupla focada para quebrar a guarda do alvo."
+element = 2
+target_scope = "SINGLE_ALLY"
+power_multiplier = 1.35
+hit_count = 2
+anim_state = "attack_magic"
+vfx_id = "fx_celestial_judgment"
+sfx_id = "hit_weakness"
+is_telegraphed = false
+telegraph_banner = ""
+status_effect = "DEF_DOWN"
+weight = 1.0
+phase_requirement = 1
+
+[sub_resource type="Resource" id="Resource_ncdk0"]
+script = ExtResource("1_47nev")
+id = "terro_boss_torre_r09_ult"
+nome = "Juízo Final: Querubim Luminar"
+descricao = "Golpe supremo telegrafado de Querubim Luminar. Interrompível via BREAK!"
+element = 1
+target_scope = "ALL_ALLIES"
+power_multiplier = 1.72
+hit_count = 1
+anim_state = "attack_magic"
+vfx_id = "fx_celestial_judgment"
+sfx_id = "boss_ultimate"
+is_telegraphed = true
+telegraph_banner = "⚠ QUERUBIM LUMINAR PREPARA SEU GOLPE SUPREMO — QUEBRE OS ESCUDOS! ⚠"
+status_effect = "NONE"
+weight = 1.0
+phase_requirement = 0
 
 [resource]
 script = ExtResource("1_frbp2")
@@ -26,3 +99,7 @@ phase2_banner_text = "CATEDRAL DE LUZ — FASE 2!"
 ultimate_charge_text = "⚠ QUERUBIM LUMINAR CARREGANDO GOLPE DEVASTADOR! ⚠"
 emissive_phase1_color = Color(1, 0.941176, 0.658824, 1)
 gold_reward = 1920
+enemy_attacks = Array[ExtResource("1_47nev")]([SubResource("Resource_pmmbf"), SubResource("Resource_sq83p"), SubResource("Resource_frpqr"), SubResource("Resource_ncdk0")])
+lore_entry = "Querubim Luminar — Paladino Alado da Catedral de Luz. Criatura catalogada em A Torre — Região 9 (Arquétipo Visual: celestial_gold)."
+habitat_region = "A Torre — Região 9"
+visual_treatment_status = "ENHANCED"

@@ -1,6 +1,79 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/EnemyData.gd" id="1_77478"]
+[ext_resource type="Script" path="res://scripts/data/EnemyAttackData.gd" id="1_mjurv"]
+
+[sub_resource type="Resource" id="Resource_qr5hr"]
+script = ExtResource("1_mjurv")
+id = "terro_boss_torre_r01_atk1"
+nome = "Golpe Soberano de Colosso de Bronze"
+descricao = "Investida física devastadora de Colosso de Bronze contra um herói."
+element = 0
+target_scope = "SINGLE_ALLY"
+power_multiplier = 1.28
+hit_count = 1
+anim_state = "attack_phys"
+vfx_id = "fx_heavy_slam"
+sfx_id = "hit_normal"
+is_telegraphed = false
+telegraph_banner = ""
+status_effect = "NONE"
+weight = 1.4
+phase_requirement = 0
+
+[sub_resource type="Resource" id="Resource_x4400"]
+script = ExtResource("1_mjurv")
+id = "terro_boss_torre_r01_atk2"
+nome = "Maré Elemental — Colosso de Bronze"
+descricao = "Técnica em área que atinge toda a party com impacto elemental (REGEN)."
+element = 1
+target_scope = "ALL_ALLIES"
+power_multiplier = 0.94
+hit_count = 1
+anim_state = "attack_magic"
+vfx_id = "fx_solar_nova"
+sfx_id = "phoenix_cry"
+is_telegraphed = false
+telegraph_banner = ""
+status_effect = "REGEN"
+weight = 1.2
+phase_requirement = 0
+
+[sub_resource type="Resource" id="Resource_dmi7k"]
+script = ExtResource("1_mjurv")
+id = "terro_boss_torre_r01_atk3"
+nome = "Ruptura Tática de Colosso de Bronze"
+descricao = "Sequência dupla focada para quebrar a guarda do alvo."
+element = 2
+target_scope = "SINGLE_ALLY"
+power_multiplier = 1.35
+hit_count = 2
+anim_state = "attack_magic"
+vfx_id = "fx_celestial_judgment"
+sfx_id = "hit_weakness"
+is_telegraphed = false
+telegraph_banner = ""
+status_effect = "DEF_DOWN"
+weight = 1.0
+phase_requirement = 1
+
+[sub_resource type="Resource" id="Resource_jfch4"]
+script = ExtResource("1_mjurv")
+id = "terro_boss_torre_r01_ult"
+nome = "Juízo Final: Colosso de Bronze"
+descricao = "Golpe supremo telegrafado de Colosso de Bronze. Interrompível via BREAK!"
+element = 1
+target_scope = "ALL_ALLIES"
+power_multiplier = 1.72
+hit_count = 1
+anim_state = "attack_magic"
+vfx_id = "fx_celestial_judgment"
+sfx_id = "boss_ultimate"
+is_telegraphed = true
+telegraph_banner = "⚠ COLOSSO DE BRONZE PREPARA SEU GOLPE SUPREMO — QUEBRE OS ESCUDOS! ⚠"
+status_effect = "NONE"
+weight = 1.0
+phase_requirement = 0
 
 [resource]
 script = ExtResource("1_77478")
@@ -26,3 +99,7 @@ phase2_banner_text = "PORTÃO DE BRONZE — FASE 2!"
 ultimate_charge_text = "⚠ COLOSSO DE BRONZE CARREGANDO GOLPE DEVASTADOR! ⚠"
 emissive_phase1_color = Color(1, 0.823529, 0.4, 1)
 gold_reward = 480
+enemy_attacks = Array[ExtResource("1_mjurv")]([SubResource("Resource_qr5hr"), SubResource("Resource_x4400"), SubResource("Resource_dmi7k"), SubResource("Resource_jfch4")])
+lore_entry = "Colosso de Bronze — Porteiro Ancestral do Primeiro Degrau. Criatura catalogada em A Torre — Região 1 (Arquétipo Visual: celestial_gold)."
+habitat_region = "A Torre — Região 1"
+visual_treatment_status = "MASTERPIECE"

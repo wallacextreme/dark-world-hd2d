@@ -39,6 +39,9 @@ func _ready() -> void:
 	if target == "terro_resources" or target == "terro_all":
 		var btr: Variant = load("res://tools/build_terro_300_resources.gd")
 		btr.call("build")
+	if target == "enemy_attacks":
+		var bea: Variant = load("res://tools/populate_enemy_attacks.gd")
+		bea.call("build")
 	if target == "main_world" or target == "all" or target == "all_4" or target == "sprint3":
 		var bw: Variant = load("res://tools/build_main_world.gd").new()
 		bw.call("run")

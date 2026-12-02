@@ -37,6 +37,7 @@ var _manifest_entry: Dictionary = {}
 var _current_anim: String = "idle"
 var _anim_timer: float = 0.0
 var _anim_frame: int = 0
+var _manual_override: bool = false
 var _base_flip_h: bool = false
 var _quad_height: float = 2.0
 
@@ -131,25 +132,89 @@ func _on_camera_mode_changed(mode_int: int, _yaw_deg: float) -> void:
 
 
 func _process(delta: float) -> void:
-	if _shader_mat == null or is_dead:
+	if _shader_mat == null or _manual_override:
 		return
-	var rows: Dictionary = _manifest_entry.get("rows", {"idle": 0})
-	var row_idx: int = int(rows.get(_current_anim, 0))
+	if is_dead and _current_anim != "death":
+		return
+	var row_idx: int = _resolve_anim_row(_current_anim)
 	var hframes: int = maxi(int(_manifest_entry.get("hframes", 4)), 1)
-	var fps: float = 6.0 if _current_anim in ["attack", "cast", "walk", "charge"] else 3.5
+	var fps: float = _state_fps(_current_anim)
 	_anim_timer += delta * fps
 	if _anim_timer >= 1.0:
 		_anim_timer -= 1.0
-		_anim_frame = (_anim_frame + 1) % hframes
+		if _current_anim == "death":
+			_anim_frame = mini(_anim_frame + 1, hframes - 1)
+		else:
+			_anim_frame = (_anim_frame + 1) % hframes
 	_shader_mat.set_shader_parameter("current_frame", row_idx * hframes + _anim_frame)
 
 
+func _resolve_anim_row(anim_name: String) -> int:
+	var rows: Dictionary = _manifest_entry.get("rows", {"idle": 0})
+	if rows.has(anim_name):
+		return int(rows[anim_name])
+	match anim_name:
+		"move":
+			return int(rows.get("walk", 0))
+		"windup":
+			return int(rows.get("charge", rows.get("cast", 0)))
+		"attack_phys":
+			return int(rows.get("attack", 0))
+		"attack_magic":
+			return int(rows.get("cast", rows.get("attack", 0)))
+		"charge":
+			return int(rows.get("windup", rows.get("cast", 0)))
+		_:
+			return int(rows.get("idle", 0))
+
+
+func _state_fps(anim_name: String) -> float:
+	match anim_name:
+		"move", "walk":
+			return 7.5
+		"windup", "charge":
+			return 7.0
+		"attack_phys", "attack":
+			return 10.0
+		"attack_magic", "cast":
+			return 9.0
+		"hit":
+			return 8.0
+		"death":
+			return 7.0
+		_:
+			return 4.5
+
+
 func play_anim(anim_name: String) -> void:
+	_manual_override = false
 	if _current_anim == anim_name:
 		return
 	_current_anim = anim_name
 	_anim_frame = 0
 	_anim_timer = 0.0
+	if _shader_mat != null:
+		var hframes: int = maxi(int(_manifest_entry.get("hframes", 4)), 1)
+		_shader_mat.set_shader_parameter("current_frame", _resolve_anim_row(anim_name) * hframes)
+
+
+func play_state(state_name: String) -> void:
+	play_anim(state_name)
+
+
+func set_manual_frame(row: int, col: int) -> void:
+	_manual_override = true
+	if _shader_mat == null:
+		return
+	var hframes: int = maxi(int(_manifest_entry.get("hframes", 4)), 1)
+	var vframes: int = maxi(int(_manifest_entry.get("vframes", 4)), 1)
+	var rc: int = clampi(row, 0, vframes - 1)
+	var cc: int = clampi(col, 0, hframes - 1)
+	_shader_mat.set_shader_parameter("current_frame", rc * hframes + cc)
+
+
+func get_manifest_entry() -> Dictionary:
+	return _manifest_entry.duplicate(true)
 
 
 func get_speed() -> float:
@@ -291,8 +356,14 @@ func mark_dead() -> void:
 	is_dead = true
 	atb = 0.0
 	set_limit_aura(false)
+	var rows: Dictionary = _manifest_entry.get("rows", {})
+	if rows.has("death"):
+		play_anim("death")
+		await get_tree().create_timer(0.36).timeout
+		if not is_instance_valid(self):
+			return
 	var tw: Tween = create_tween()
-	tw.tween_property(sprite_mesh, "scale", Vector3(1.0, 0.05, 1.0), 0.22)
+	tw.tween_property(sprite_mesh, "scale", Vector3(1.0, 0.05, 1.0), 0.18)
 	await tw.finished
 	visible = false
 
@@ -302,6 +373,9 @@ func play_boss_collapse() -> void:
 	atb = 0.0
 	is_charging_ultimate = false
 	set_charge_aura(false)
+	var rows: Dictionary = _manifest_entry.get("rows", {})
+	if rows.has("death"):
+		play_anim("death")
 	for i: int in range(4):
 		if _shader_mat != null:
 			_shader_mat.set_shader_parameter("flash_color", Color(1.0, 0.92, 0.65, 1.0))
@@ -310,8 +384,8 @@ func play_boss_collapse() -> void:
 		await get_tree().create_timer(0.11).timeout
 	global_position = home_position
 	var tw: Tween = create_tween().set_parallel(true)
-	tw.tween_property(sprite_mesh, "scale", Vector3(1.15, 0.04, 1.0), 0.45)
-	tw.tween_property(sprite_mesh, "position:y", 0.1, 0.45)
+	tw.tween_property(sprite_mesh, "scale", Vector3(1.15, 0.04, 1.0), 0.35)
+	tw.tween_property(sprite_mesh, "position:y", 0.1, 0.35)
 	await tw.finished
 	visible = false
 

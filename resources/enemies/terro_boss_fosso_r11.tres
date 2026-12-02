@@ -1,6 +1,79 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/EnemyData.gd" id="1_4suw4"]
+[ext_resource type="Script" path="res://scripts/data/EnemyAttackData.gd" id="1_6ehgn"]
+
+[sub_resource type="Resource" id="Resource_mb0jy"]
+script = ExtResource("1_6ehgn")
+id = "terro_boss_fosso_r11_atk1"
+nome = "Golpe Soberano de Ferreiro de Cinzas"
+descricao = "Investida física devastadora de Ferreiro de Cinzas contra um herói."
+element = 0
+target_scope = "SINGLE_ALLY"
+power_multiplier = 1.28
+hit_count = 1
+anim_state = "attack_phys"
+vfx_id = "fx_heavy_slam"
+sfx_id = "hit_normal"
+is_telegraphed = false
+telegraph_banner = ""
+status_effect = "NONE"
+weight = 1.4
+phase_requirement = 0
+
+[sub_resource type="Resource" id="Resource_74vf2"]
+script = ExtResource("1_6ehgn")
+id = "terro_boss_fosso_r11_atk2"
+nome = "Maré Elemental — Ferreiro de Cinzas"
+descricao = "Técnica em área que atinge toda a party com impacto elemental (DEF_DOWN)."
+element = 3
+target_scope = "ALL_ALLIES"
+power_multiplier = 0.94
+hit_count = 1
+anim_state = "attack_magic"
+vfx_id = "fx_aether_beam"
+sfx_id = "boss_ultimate"
+is_telegraphed = false
+telegraph_banner = ""
+status_effect = "DEF_DOWN"
+weight = 1.2
+phase_requirement = 0
+
+[sub_resource type="Resource" id="Resource_dt6kt"]
+script = ExtResource("1_6ehgn")
+id = "terro_boss_fosso_r11_atk3"
+nome = "Ruptura Tática de Ferreiro de Cinzas"
+descricao = "Sequência dupla focada para quebrar a guarda do alvo."
+element = 0
+target_scope = "SINGLE_ALLY"
+power_multiplier = 1.35
+hit_count = 2
+anim_state = "attack_magic"
+vfx_id = "fx_magma_breath"
+sfx_id = "hit_weakness"
+is_telegraphed = false
+telegraph_banner = ""
+status_effect = "DEF_DOWN"
+weight = 1.0
+phase_requirement = 1
+
+[sub_resource type="Resource" id="Resource_ntkm7"]
+script = ExtResource("1_6ehgn")
+id = "terro_boss_fosso_r11_ult"
+nome = "Juízo Final: Ferreiro de Cinzas"
+descricao = "Golpe supremo telegrafado de Ferreiro de Cinzas. Interrompível via BREAK!"
+element = 3
+target_scope = "ALL_ALLIES"
+power_multiplier = 1.72
+hit_count = 1
+anim_state = "attack_magic"
+vfx_id = "fx_aether_beam"
+sfx_id = "boss_ultimate"
+is_telegraphed = true
+telegraph_banner = "⚠ FERREIRO DE CINZAS PREPARA SEU GOLPE SUPREMO — QUEBRE OS ESCUDOS! ⚠"
+status_effect = "NONE"
+weight = 1.0
+phase_requirement = 0
 
 [resource]
 script = ExtResource("1_4suw4")
@@ -26,3 +99,7 @@ phase2_banner_text = "FORJA SEPULCRAL — FASE 2!"
 ultimate_charge_text = "⚠ FERREIRO DE CINZAS CARREGANDO GOLPE DEVASTADOR! ⚠"
 emissive_phase1_color = Color(1, 0.466667, 0.2, 1)
 gold_reward = 2280
+enemy_attacks = Array[ExtResource("1_6ehgn")]([SubResource("Resource_mb0jy"), SubResource("Resource_74vf2"), SubResource("Resource_dt6kt"), SubResource("Resource_ntkm7")])
+lore_entry = "Ferreiro de Cinzas — Mestre da Forja Sepulcral. Criatura catalogada em O Fosso — Região 11 (Arquétipo Visual: magitek_automaton)."
+habitat_region = "O Fosso — Região 11"
+visual_treatment_status = "ENHANCED"

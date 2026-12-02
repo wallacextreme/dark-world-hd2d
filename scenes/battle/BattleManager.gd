@@ -661,6 +661,75 @@ func _perform_defend(hero: CombatantNode) -> void:
 	await get_tree().create_timer(0.25).timeout
 
 
+func _pick_enemy_attack(enemy: CombatantNode, telegraphed_only: int = -1) -> EnemyAttackData:
+	if enemy == null or enemy.enemy_data == null or enemy.enemy_data.enemy_attacks.is_empty():
+		return null
+	var pool: Array[EnemyAttackData] = []
+	for atk: EnemyAttackData in enemy.enemy_data.enemy_attacks:
+		if atk == null:
+			continue
+		if atk.phase_requirement > 0 and atk.phase_requirement != enemy.boss_phase:
+			continue
+		if telegraphed_only == 1 and not atk.is_telegraphed:
+			continue
+		if telegraphed_only == 0 and atk.is_telegraphed:
+			continue
+		pool.append(atk)
+	if pool.is_empty():
+		for atk: EnemyAttackData in enemy.enemy_data.enemy_attacks:
+			if atk != null and (atk.phase_requirement <= 0 or atk.phase_requirement == enemy.boss_phase):
+				pool.append(atk)
+	if pool.is_empty():
+		for atk: EnemyAttackData in enemy.enemy_data.enemy_attacks:
+			if atk != null:
+				pool.append(atk)
+	if pool.is_empty():
+		return null
+	var total_weight: float = 0.0
+	for atk: EnemyAttackData in pool:
+		total_weight += maxf(0.1, atk.weight)
+	var roll: float = randf() * total_weight
+	var acc: float = 0.0
+	for atk: EnemyAttackData in pool:
+		acc += maxf(0.1, atk.weight)
+		if roll <= acc:
+			return atk
+	return pool[pool.size() - 1]
+
+
+func _apply_attack_status_effect(atk: EnemyAttackData, attacker: CombatantNode, target: CombatantNode) -> void:
+	if atk == null:
+		return
+	var eff: String = atk.status_effect
+	if eff.is_empty() or eff == "NONE":
+		return
+	if eff == "REGEN" and attacker != null and not attacker.is_dead:
+		var heal_amt: int = maxi(2, int(round(float(attacker.max_hp) * 0.06)))
+		attacker.current_hp = mini(attacker.max_hp, attacker.current_hp + heal_amt)
+		_spawn_floating_number(heal_amt, attacker.get_head_world_pos(), false, true, false)
+		return
+	if target == null or target.is_dead:
+		return
+	match eff:
+		"DEF_DOWN":
+			target.def_debuff_turns = maxi(target.def_debuff_turns, 2)
+		"MP_DRAIN":
+			if target.current_mp > 0:
+				target.current_mp = maxi(0, target.current_mp - 4)
+				GameManager.set_hero_mp(target.hero_data, target.current_mp)
+		"ATK_DOWN":
+			if target.current_mp > 0:
+				target.current_mp = maxi(0, target.current_mp - 2)
+				GameManager.set_hero_mp(target.hero_data, target.current_mp)
+		"POISON", "BURN":
+			var dot_dmg: int = maxi(2, int(round(float(target.max_hp) * 0.04)))
+			if target.current_hp > 1:
+				dot_dmg = mini(dot_dmg, target.current_hp - 1)
+				target.current_hp -= dot_dmg
+				GameManager.set_hero_hp(target.hero_data, target.current_hp)
+				_spawn_floating_number(dot_dmg, target.get_head_world_pos() + Vector3(0.18, 0.12, 0.0), false, false, false)
+
+
 func _perform_enemy_attack(enemy: CombatantNode) -> void:
 	if _is_terro_battle and enemy != null and not enemy.is_dead:
 		var mods: Array[int] = _get_enemy_modifiers(enemy)
@@ -674,6 +743,73 @@ func _perform_enemy_attack(enemy: CombatantNode) -> void:
 		await _perform_boss_turn(enemy)
 		_current_attacking_enemy = null
 		return
+
+	if enemy.enemy_data != null and not enemy.enemy_data.enemy_attacks.is_empty():
+		var atk: EnemyAttackData = _pick_enemy_attack(enemy, 0)
+		if atk != null:
+			if atk.target_scope == "SELF_BUFF":
+				if _hud != null:
+					_hud.show_phase_banner("%s: %s!" % [enemy.combatant_name.to_upper(), atk.nome], Color("#ffd478"))
+				enemy.play_state("windup")
+				await get_tree().create_timer(0.16).timeout
+				enemy.play_state(atk.anim_state)
+				var self_pts: Array[Vector3] = []
+				self_pts.append(enemy.get_center_world_pos())
+				await EnemyVFXLibrary.play_preset(_arena, atk.vfx_id, enemy.get_center_world_pos(), self_pts, _camera, atk.sfx_id, atk.power_multiplier)
+				_apply_attack_status_effect(atk, enemy, null)
+				enemy.play_state("idle")
+				_current_attacking_enemy = null
+				return
+
+			var atk_targets: Array[CombatantNode] = []
+			if atk.target_scope == "ALL_ALLIES":
+				for h: CombatantNode in heroes:
+					if not h.is_dead:
+						atk_targets.append(h)
+			else:
+				var single_target: CombatantNode = _random_alive_hero()
+				if single_target != null:
+					atk_targets.append(single_target)
+
+			if atk_targets.is_empty():
+				_current_attacking_enemy = null
+				return
+
+			if _hud != null:
+				_hud.show_phase_banner("%s: %s!" % [enemy.combatant_name.to_upper(), atk.nome], Color("#ffd478"))
+			enemy.play_state("windup")
+			await get_tree().create_timer(0.18).timeout
+			enemy.play_state(atk.anim_state)
+
+			var lunged: bool = false
+			if atk.anim_state == "attack_phys" and atk.target_scope == "SINGLE_ALLY":
+				await enemy.lunge_toward(atk_targets[0].global_position, 0.95)
+				lunged = true
+
+			var vfx_centers: Array[Vector3] = []
+			for t: CombatantNode in atk_targets:
+				vfx_centers.append(t.get_center_world_pos())
+			await EnemyVFXLibrary.play_preset(_arena, atk.vfx_id, enemy.get_center_world_pos(), vfx_centers, _camera, atk.sfx_id, atk.power_multiplier)
+
+			var use_phys: bool = (atk.element == EquipmentData.Element.PHYSICAL or atk.anim_state == "attack_phys")
+			var base_stat: float = float(enemy.get_attack()) if use_phys else float(enemy.get_magic())
+			var flash_col: Color = EnemyVFXLibrary.get_preset_meta(atk.vfx_id).get("color", Color(1.0, 0.30, 0.30))
+			var hits: int = maxi(1, atk.hit_count)
+			var per_hit_power: float = (base_stat * atk.power_multiplier) / float(hits)
+
+			for h_target: CombatantNode in atk_targets:
+				for hit_idx: int in range(hits):
+					if h_target.is_dead:
+						break
+					await _apply_enemy_damage_to_hero(per_hit_power, h_target, flash_col)
+				if not h_target.is_dead:
+					_apply_attack_status_effect(atk, enemy, h_target)
+
+			if lunged:
+				await enemy.return_home()
+			enemy.play_state("idle")
+			_current_attacking_enemy = null
+			return
 
 	var eid: String = enemy.enemy_data.id if enemy.enemy_data != null else ""
 	if eid == "mago_sombrio":
@@ -750,11 +886,45 @@ func _perform_boss_turn(boss: CombatantNode) -> void:
 	if boss.is_charging_ultimate:
 		boss.is_charging_ultimate = false
 		boss.set_charge_aura(false)
-		boss.play_anim("attack")
+		var ult_atk: EnemyAttackData = _pick_enemy_attack(boss, 1)
 		var targets: Array[Vector3] = []
 		for h: CombatantNode in heroes:
 			if not h.is_dead:
 				targets.append(h.get_center_world_pos())
+		if ult_atk != null:
+			var ult_title: String = ult_atk.telegraph_banner if not ult_atk.telegraph_banner.is_empty() else ("%s: %s!" % [boss.combatant_name.to_upper(), ult_atk.nome])
+			if _hud != null:
+				_hud.show_phase_banner(ult_title, Color("#ff6644"))
+			boss.play_state(ult_atk.anim_state)
+			await EnemyVFXLibrary.play_preset(_arena, ult_atk.vfx_id, boss.get_center_world_pos() + Vector3(0.9, 0.2, 0.0), targets, _camera, ult_atk.sfx_id, ult_atk.power_multiplier)
+			var ult_col: Color = EnemyVFXLibrary.get_preset_meta(ult_atk.vfx_id).get("color", Color(1.0, 0.28, 0.20))
+			var use_phys_ult: bool = (ult_atk.element == EquipmentData.Element.PHYSICAL or ult_atk.anim_state == "attack_phys")
+			var base_ult: float = float(boss.get_attack()) if use_phys_ult else float(boss.get_magic())
+			var ult_hits: int = maxi(1, ult_atk.hit_count)
+			for h: CombatantNode in heroes:
+				if h.is_dead:
+					continue
+				for hit_idx: int in range(ult_hits):
+					if h.is_dead:
+						break
+					var raw_aoe: float = (base_ult * ult_atk.power_multiplier) / float(ult_hits) - _hero_effective_defense(h) * 0.45
+					var mult_def: float = 0.5 if h.is_defending else 1.0
+					var dmg_aoe: int = maxi(8, int(raw_aoe * mult_def * randf_range(0.95, 1.05)))
+					h.current_hp = maxi(0, h.current_hp - dmg_aoe)
+					GameManager.set_hero_hp(h.hero_data, h.current_hp)
+					_spawn_floating_number(dmg_aoe, h.get_head_world_pos(), false, false, false)
+					EventBus.damage_dealt.emit(h, dmg_aoe, false, false)
+					if h.current_hp > 0:
+						_add_limit_gauge(h, 30.0)
+						await h.play_hit_flash(ult_col)
+					else:
+						await h.mark_dead()
+				if not h.is_dead:
+					_apply_attack_status_effect(ult_atk, boss, h)
+			boss.play_state("idle")
+			return
+
+		boss.play_anim("attack")
 		await SpellVFX.play_boss_aether_cannon(_arena, boss.get_center_world_pos() + Vector3(0.9, 0.2, 0.0), targets, _camera)
 		for h: CombatantNode in heroes:
 			if h.is_dead:
@@ -778,11 +948,88 @@ func _perform_boss_turn(boss: CombatantNode) -> void:
 	var charge_interval: int = 2 if boss.boss_phase >= 2 else 3
 	if _boss_turn_counter % charge_interval == 0:
 		boss.is_charging_ultimate = true
-		boss.play_anim("charge")
+		boss.play_state("windup")
 		boss.set_charge_aura(true)
 		AudioManager.play_sfx("boss_charge")
+		var upcoming_ult: EnemyAttackData = _pick_enemy_attack(boss, 1)
+		if upcoming_ult != null and _hud != null:
+			var warn_txt: String = upcoming_ult.telegraph_banner if not upcoming_ult.telegraph_banner.is_empty() else ("%s ESTA CONCENTRANDO PODER!" % boss.combatant_name.to_upper())
+			_hud.show_phase_banner(warn_txt, Color("#ffae42"))
 		EventBus.boss_charging_started.emit(boss.combatant_name)
 		await get_tree().create_timer(0.45).timeout
+		return
+
+	var norm_atk: EnemyAttackData = _pick_enemy_attack(boss, 0)
+	if norm_atk != null:
+		if norm_atk.target_scope == "SELF_BUFF":
+			if _hud != null:
+				_hud.show_phase_banner("%s: %s!" % [boss.combatant_name.to_upper(), norm_atk.nome], Color("#ffd478"))
+			boss.play_state("windup")
+			await get_tree().create_timer(0.20).timeout
+			boss.play_state(norm_atk.anim_state)
+			var self_pts: Array[Vector3] = []
+			self_pts.append(boss.get_center_world_pos())
+			await EnemyVFXLibrary.play_preset(_arena, norm_atk.vfx_id, boss.get_center_world_pos(), self_pts, _camera, norm_atk.sfx_id, norm_atk.power_multiplier)
+			_apply_attack_status_effect(norm_atk, boss, null)
+			boss.play_state("idle")
+			return
+
+		var boss_targets: Array[CombatantNode] = []
+		if norm_atk.target_scope == "ALL_ALLIES":
+			for h: CombatantNode in heroes:
+				if not h.is_dead:
+					boss_targets.append(h)
+		else:
+			var single_h: CombatantNode = _random_alive_hero()
+			if single_h != null:
+				boss_targets.append(single_h)
+		if boss_targets.is_empty():
+			return
+
+		if _hud != null:
+			_hud.show_phase_banner("%s: %s!" % [boss.combatant_name.to_upper(), norm_atk.nome], Color("#ffd478"))
+		boss.play_state("windup")
+		await get_tree().create_timer(0.22).timeout
+		boss.play_state(norm_atk.anim_state)
+
+		var boss_lunged: bool = false
+		if norm_atk.anim_state == "attack_phys" and norm_atk.target_scope == "SINGLE_ALLY":
+			await boss.lunge_toward(boss_targets[0].global_position, 1.0)
+			boss_lunged = true
+
+		var vfx_pts: Array[Vector3] = []
+		for t: CombatantNode in boss_targets:
+			vfx_pts.append(t.get_center_world_pos())
+		await EnemyVFXLibrary.play_preset(_arena, norm_atk.vfx_id, boss.get_center_world_pos() + Vector3(0.9, 0.2, 0.0), vfx_pts, _camera, norm_atk.sfx_id, norm_atk.power_multiplier)
+
+		var use_phys: bool = (norm_atk.element == EquipmentData.Element.PHYSICAL or norm_atk.anim_state == "attack_phys")
+		var base_stat: float = float(boss.get_attack()) if use_phys else float(boss.get_magic())
+		var hit_col: Color = EnemyVFXLibrary.get_preset_meta(norm_atk.vfx_id).get("color", Color(1.0, 0.28, 0.28))
+		var hits: int = maxi(1, norm_atk.hit_count)
+		var per_hit_pwr: float = (base_stat * norm_atk.power_multiplier) / float(hits)
+
+		for h: CombatantNode in boss_targets:
+			for hit_idx: int in range(hits):
+				if h.is_dead:
+					break
+				var raw_b: float = per_hit_pwr - _hero_effective_defense(h) * (0.5 if norm_atk.target_scope == "SINGLE_ALLY" else 0.4)
+				var mult_def: float = 0.5 if h.is_defending else 1.0
+				var dmg_b: int = maxi(4, int(raw_b * mult_def * randf_range(0.92, 1.08)))
+				h.current_hp = maxi(0, h.current_hp - dmg_b)
+				GameManager.set_hero_hp(h.hero_data, h.current_hp)
+				_spawn_floating_number(dmg_b, h.get_head_world_pos(), false, false, false)
+				EventBus.damage_dealt.emit(h, dmg_b, false, false)
+				if h.current_hp > 0:
+					_add_limit_gauge(h, 25.0 if norm_atk.target_scope == "SINGLE_ALLY" else 20.0)
+					await h.play_hit_flash(hit_col)
+				else:
+					await h.mark_dead()
+			if not h.is_dead:
+				_apply_attack_status_effect(norm_atk, boss, h)
+
+		if boss_lunged:
+			await boss.return_home()
+		boss.play_state("idle")
 		return
 
 	if _boss_turn_counter % 2 == 1:

@@ -1,6 +1,43 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/EnemyData.gd" id="1_ak385"]
+[ext_resource type="Script" path="res://scripts/data/EnemyAttackData.gd" id="1_bvcqi"]
+
+[sub_resource type="Resource" id="Resource_gphqs"]
+script = ExtResource("1_bvcqi")
+id = "sol_talho"
+nome = "Talho de Alabarda"
+descricao = "Corte disciplinado de infantaria imperial."
+element = 0
+target_scope = "SINGLE_ALLY"
+power_multiplier = 1.12
+hit_count = 1
+anim_state = "attack_phys"
+vfx_id = "fx_claw_rend"
+sfx_id = "hit_normal"
+is_telegraphed = false
+telegraph_banner = ""
+status_effect = "NONE"
+weight = 1.0
+phase_requirement = 0
+
+[sub_resource type="Resource" id="Resource_lqvik"]
+script = ExtResource("1_bvcqi")
+id = "sol_postura"
+nome = "Impacto de Escudo"
+descricao = "Golpe contundente que abala a defesa do alvo."
+element = 0
+target_scope = "SINGLE_ALLY"
+power_multiplier = 1.05
+hit_count = 1
+anim_state = "attack_phys"
+vfx_id = "fx_heavy_slam"
+sfx_id = "hit_weakness"
+is_telegraphed = false
+telegraph_banner = ""
+status_effect = "DEF_DOWN"
+weight = 1.0
+phase_requirement = 0
 
 [resource]
 script = ExtResource("1_ak385")
@@ -26,3 +63,7 @@ phase2_banner_text = "SOBRECARGA MAGITEK — FASE 2!"
 ultimate_charge_text = "⚠ CARREGANDO CANHÃO DE ÉTER — QUEBRE OS ESCUDOS! ⚠"
 emissive_phase1_color = Color(0.32, 0.92, 1, 1)
 gold_reward = 120
+enemy_attacks = Array[ExtResource("1_bvcqi")]([SubResource("Resource_gphqs"), SubResource("Resource_lqvik")])
+lore_entry = "Soldado Imperial. Criatura catalogada em Valenfort / Estrada do Crepúsculo / Ruínas (Arquétipo Visual: magitek_automaton)."
+habitat_region = "Valenfort / Estrada do Crepúsculo / Ruínas"
+visual_treatment_status = "ENHANCED"

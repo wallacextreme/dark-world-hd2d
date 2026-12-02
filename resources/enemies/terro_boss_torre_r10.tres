@@ -1,6 +1,79 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/EnemyData.gd" id="1_4d6rm"]
+[ext_resource type="Script" path="res://scripts/data/EnemyAttackData.gd" id="1_vqxhe"]
+
+[sub_resource type="Resource" id="Resource_tpk48"]
+script = ExtResource("1_vqxhe")
+id = "terro_boss_torre_r10_atk1"
+nome = "Golpe Soberano de Doppelgänger Rúnico"
+descricao = "Investida física devastadora de Doppelgänger Rúnico contra um herói."
+element = 0
+target_scope = "SINGLE_ALLY"
+power_multiplier = 1.28
+hit_count = 1
+anim_state = "attack_phys"
+vfx_id = "fx_aether_beam"
+sfx_id = "hit_normal"
+is_telegraphed = false
+telegraph_banner = ""
+status_effect = "NONE"
+weight = 1.4
+phase_requirement = 0
+
+[sub_resource type="Resource" id="Resource_1wmoc"]
+script = ExtResource("1_vqxhe")
+id = "terro_boss_torre_r10_atk2"
+nome = "Maré Elemental — Doppelgänger Rúnico"
+descricao = "Técnica em área que atinge toda a party com impacto elemental (MP_DRAIN)."
+element = 3
+target_scope = "ALL_ALLIES"
+power_multiplier = 0.94
+hit_count = 1
+anim_state = "attack_magic"
+vfx_id = "fx_glacial_spikes"
+sfx_id = "magic_meteor"
+is_telegraphed = false
+telegraph_banner = ""
+status_effect = "MP_DRAIN"
+weight = 1.2
+phase_requirement = 0
+
+[sub_resource type="Resource" id="Resource_hllt4"]
+script = ExtResource("1_vqxhe")
+id = "terro_boss_torre_r10_atk3"
+nome = "Ruptura Tática de Doppelgänger Rúnico"
+descricao = "Sequência dupla focada para quebrar a guarda do alvo."
+element = 3
+target_scope = "SINGLE_ALLY"
+power_multiplier = 1.35
+hit_count = 2
+anim_state = "attack_magic"
+vfx_id = "fx_shadow_curse"
+sfx_id = "hit_weakness"
+is_telegraphed = false
+telegraph_banner = ""
+status_effect = "DEF_DOWN"
+weight = 1.0
+phase_requirement = 1
+
+[sub_resource type="Resource" id="Resource_wnibp"]
+script = ExtResource("1_vqxhe")
+id = "terro_boss_torre_r10_ult"
+nome = "Juízo Final: Doppelgänger Rúnico"
+descricao = "Golpe supremo telegrafado de Doppelgänger Rúnico. Interrompível via BREAK!"
+element = 3
+target_scope = "ALL_ALLIES"
+power_multiplier = 1.72
+hit_count = 1
+anim_state = "attack_magic"
+vfx_id = "fx_celestial_judgment"
+sfx_id = "boss_ultimate"
+is_telegraphed = true
+telegraph_banner = "⚠ DOPPELGÄNGER RÚNICO PREPARA SEU GOLPE SUPREMO — QUEBRE OS ESCUDOS! ⚠"
+status_effect = "NONE"
+weight = 1.0
+phase_requirement = 0
 
 [resource]
 script = ExtResource("1_4d6rm")
@@ -26,3 +99,7 @@ phase2_banner_text = "ESPELHO ARCANO — FASE 2!"
 ultimate_charge_text = "⚠ DOPPELGÄNGER RÚNICO CARREGANDO GOLPE DEVASTADOR! ⚠"
 emissive_phase1_color = Color(0.560784, 1, 0.964706, 1)
 gold_reward = 2100
+enemy_attacks = Array[ExtResource("1_vqxhe")]([SubResource("Resource_tpk48"), SubResource("Resource_1wmoc"), SubResource("Resource_hllt4"), SubResource("Resource_wnibp")])
+lore_entry = "Doppelgänger Rúnico — Reflexo Soberano do Espelho Arcano. Criatura catalogada em A Torre — Região 10 (Arquétipo Visual: arcane_specter)."
+habitat_region = "A Torre — Região 10"
+visual_treatment_status = "ENHANCED"

@@ -1,6 +1,43 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=5 format=3]
 
+[ext_resource type="Script" path="res://scripts/data/EnemyAttackData.gd" id="1_8pfka"]
 [ext_resource type="Script" path="res://scripts/data/EnemyData.gd" id="1_iqdmy"]
+
+[sub_resource type="Resource" id="Resource_gj4x3"]
+script = ExtResource("1_8pfka")
+id = "sent_lanca"
+nome = "Estocada Rúnica"
+descricao = "Investida blindada com alabarda pesada."
+element = 0
+target_scope = "SINGLE_ALLY"
+power_multiplier = 1.22
+hit_count = 1
+anim_state = "attack_phys"
+vfx_id = "fx_heavy_slam"
+sfx_id = "hit_normal"
+is_telegraphed = false
+telegraph_banner = ""
+status_effect = "NONE"
+weight = 1.0
+phase_requirement = 0
+
+[sub_resource type="Resource" id="Resource_me0kw"]
+script = ExtResource("1_8pfka")
+id = "sent_pulso"
+nome = "Pulso de Contenção"
+descricao = "Dispara feixe de éter que reduz a força do alvo."
+element = 3
+target_scope = "SINGLE_ALLY"
+power_multiplier = 1.15
+hit_count = 1
+anim_state = "attack_magic"
+vfx_id = "fx_aether_beam"
+sfx_id = "magic_thunder"
+is_telegraphed = false
+telegraph_banner = ""
+status_effect = "ATK_DOWN"
+weight = 1.0
+phase_requirement = 0
 
 [resource]
 script = ExtResource("1_iqdmy")
@@ -13,7 +50,7 @@ defesa = 16
 velocidade = 20
 max_shields = 3
 weaknesses = Array[int]([3, 2])
-sprite_key = "soldado_imperial"
+sprite_key = "sentinela_magitek"
 exp_reward = 90
 is_boss = false
 boss_title = ""
@@ -26,3 +63,7 @@ phase2_banner_text = "SOBRECARGA MAGITEK — FASE 2!"
 ultimate_charge_text = "⚠ CARREGANDO CANHÃO DE ÉTER — QUEBRE OS ESCUDOS! ⚠"
 emissive_phase1_color = Color(0.32, 0.92, 1, 1)
 gold_reward = 120
+enemy_attacks = Array[ExtResource("1_8pfka")]([SubResource("Resource_gj4x3"), SubResource("Resource_me0kw")])
+lore_entry = "Sentinela Magitek. Criatura catalogada em Valenfort / Estrada do Crepúsculo / Ruínas (Arquétipo Visual: magitek_automaton)."
+habitat_region = "Valenfort / Estrada do Crepúsculo / Ruínas"
+visual_treatment_status = "ENHANCED"

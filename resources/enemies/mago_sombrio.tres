@@ -1,6 +1,61 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/EnemyData.gd" id="1_dlpu7"]
+[ext_resource type="Script" path="res://scripts/data/EnemyAttackData.gd" id="1_ne64t"]
+
+[sub_resource type="Resource" id="Resource_v7l8q"]
+script = ExtResource("1_ne64t")
+id = "mago_brasas"
+nome = "Chama da Bruma"
+descricao = "Projétil ígneo envolto em névoa sombria."
+element = 1
+target_scope = "SINGLE_ALLY"
+power_multiplier = 1.2
+hit_count = 1
+anim_state = "attack_magic"
+vfx_id = "fx_magma_breath"
+sfx_id = "magic_fire"
+is_telegraphed = false
+telegraph_banner = ""
+status_effect = "BURN"
+weight = 1.0
+phase_requirement = 0
+
+[sub_resource type="Resource" id="Resource_3evod"]
+script = ExtResource("1_ne64t")
+id = "mago_geada"
+nome = "Lança Glacial"
+descricao = "Estacas de gelo emergem sob o herói."
+element = 2
+target_scope = "SINGLE_ALLY"
+power_multiplier = 1.2
+hit_count = 1
+anim_state = "attack_magic"
+vfx_id = "fx_glacial_spikes"
+sfx_id = "magic_ice"
+is_telegraphed = false
+telegraph_banner = ""
+status_effect = "NONE"
+weight = 1.0
+phase_requirement = 0
+
+[sub_resource type="Resource" id="Resource_dejrw"]
+script = ExtResource("1_ne64t")
+id = "mago_maldicao"
+nome = "Selo da Penumbra"
+descricao = "Invoca runas roxas que drenam 4 MP do grupo."
+element = 2
+target_scope = "ALL_ALLIES"
+power_multiplier = 0.8
+hit_count = 1
+anim_state = "attack_magic"
+vfx_id = "fx_shadow_curse"
+sfx_id = "magic_buff"
+is_telegraphed = false
+telegraph_banner = ""
+status_effect = "MP_DRAIN"
+weight = 1.0
+phase_requirement = 0
 
 [resource]
 script = ExtResource("1_dlpu7")
@@ -26,3 +81,7 @@ phase2_banner_text = "SOBRECARGA MAGITEK — FASE 2!"
 ultimate_charge_text = "⚠ CARREGANDO CANHÃO DE ÉTER — QUEBRE OS ESCUDOS! ⚠"
 emissive_phase1_color = Color(0.32, 0.92, 1, 1)
 gold_reward = 130
+enemy_attacks = Array[ExtResource("1_ne64t")]([SubResource("Resource_v7l8q"), SubResource("Resource_3evod"), SubResource("Resource_dejrw")])
+lore_entry = "Mago Sombrio da Bruma. Criatura catalogada em Valenfort / Estrada do Crepúsculo / Ruínas (Arquétipo Visual: arcane_specter)."
+habitat_region = "Valenfort / Estrada do Crepúsculo / Ruínas"
+visual_treatment_status = "ENHANCED"

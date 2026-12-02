@@ -1,6 +1,43 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/EnemyData.gd" id="1_bvpi4"]
+[ext_resource type="Script" path="res://scripts/data/EnemyAttackData.gd" id="1_fyhrr"]
+
+[sub_resource type="Resource" id="Resource_us3lc"]
+script = ExtResource("1_fyhrr")
+id = "esp_sifao"
+nome = "Sifão de Éter"
+descricao = "Drena energia mágica de todos os heróis."
+element = 3
+target_scope = "ALL_ALLIES"
+power_multiplier = 0.78
+hit_count = 1
+anim_state = "attack_magic"
+vfx_id = "fx_aether_beam"
+sfx_id = "magic_thunder"
+is_telegraphed = false
+telegraph_banner = ""
+status_effect = "MP_DRAIN"
+weight = 1.0
+phase_requirement = 0
+
+[sub_resource type="Resource" id="Resource_plmbm"]
+script = ExtResource("1_fyhrr")
+id = "esp_toque"
+nome = "Maldicão Translúcida"
+descricao = "Toque espectral congelante que ignora parte da guarda."
+element = 2
+target_scope = "SINGLE_ALLY"
+power_multiplier = 1.15
+hit_count = 1
+anim_state = "attack_magic"
+vfx_id = "fx_shadow_curse"
+sfx_id = "magic_ice"
+is_telegraphed = false
+telegraph_banner = ""
+status_effect = "NONE"
+weight = 1.0
+phase_requirement = 0
 
 [resource]
 script = ExtResource("1_bvpi4")
@@ -26,3 +63,7 @@ phase2_banner_text = "SOBRECARGA MAGITEK — FASE 2!"
 ultimate_charge_text = "⚠ CARREGANDO CANHÃO DE ÉTER — QUEBRE OS ESCUDOS! ⚠"
 emissive_phase1_color = Color(0.32, 0.92, 1, 1)
 gold_reward = 155
+enemy_attacks = Array[ExtResource("1_fyhrr")]([SubResource("Resource_us3lc"), SubResource("Resource_plmbm")])
+lore_entry = "Espectro do Éter. Criatura catalogada em Valenfort / Estrada do Crepúsculo / Ruínas (Arquétipo Visual: arcane_specter)."
+habitat_region = "Valenfort / Estrada do Crepúsculo / Ruínas"
+visual_treatment_status = "ENHANCED"

@@ -1,6 +1,79 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/EnemyData.gd" id="1_ds60f"]
+[ext_resource type="Script" path="res://scripts/data/EnemyAttackData.gd" id="1_gibrl"]
+
+[sub_resource type="Resource" id="Resource_e2vr2"]
+script = ExtResource("1_gibrl")
+id = "terro_boss_torre_r12_atk1"
+nome = "Golpe Soberano de Titã da Antigravidade"
+descricao = "Investida física devastadora de Titã da Antigravidade contra um herói."
+element = 0
+target_scope = "SINGLE_ALLY"
+power_multiplier = 1.28
+hit_count = 1
+anim_state = "attack_phys"
+vfx_id = "fx_claw_rend"
+sfx_id = "hit_normal"
+is_telegraphed = false
+telegraph_banner = ""
+status_effect = "NONE"
+weight = 1.4
+phase_requirement = 0
+
+[sub_resource type="Resource" id="Resource_1p2ks"]
+script = ExtResource("1_gibrl")
+id = "terro_boss_torre_r12_atk2"
+nome = "Maré Elemental — Titã da Antigravidade"
+descricao = "Técnica em área que atinge toda a party com impacto elemental (ATK_DOWN)."
+element = 2
+target_scope = "ALL_ALLIES"
+power_multiplier = 0.94
+hit_count = 1
+anim_state = "attack_magic"
+vfx_id = "fx_abyss_tidal"
+sfx_id = "magic_ice"
+is_telegraphed = false
+telegraph_banner = ""
+status_effect = "ATK_DOWN"
+weight = 1.2
+phase_requirement = 0
+
+[sub_resource type="Resource" id="Resource_daytp"]
+script = ExtResource("1_gibrl")
+id = "terro_boss_torre_r12_atk3"
+nome = "Ruptura Tática de Titã da Antigravidade"
+descricao = "Sequência dupla focada para quebrar a guarda do alvo."
+element = 1
+target_scope = "SINGLE_ALLY"
+power_multiplier = 1.35
+hit_count = 2
+anim_state = "attack_magic"
+vfx_id = "fx_glacial_spikes"
+sfx_id = "hit_weakness"
+is_telegraphed = false
+telegraph_banner = ""
+status_effect = "DEF_DOWN"
+weight = 1.0
+phase_requirement = 1
+
+[sub_resource type="Resource" id="Resource_nsd3y"]
+script = ExtResource("1_gibrl")
+id = "terro_boss_torre_r12_ult"
+nome = "Juízo Final: Titã da Antigravidade"
+descricao = "Golpe supremo telegrafado de Titã da Antigravidade. Interrompível via BREAK!"
+element = 2
+target_scope = "ALL_ALLIES"
+power_multiplier = 1.72
+hit_count = 1
+anim_state = "attack_magic"
+vfx_id = "fx_abyss_tidal"
+sfx_id = "boss_ultimate"
+is_telegraphed = true
+telegraph_banner = "⚠ TITÃ DA ANTIGRAVIDADE PREPARA SEU GOLPE SUPREMO — QUEBRE OS ESCUDOS! ⚠"
+status_effect = "NONE"
+weight = 1.0
+phase_requirement = 0
 
 [resource]
 script = ExtResource("1_ds60f")
@@ -26,3 +99,7 @@ phase2_banner_text = "JARDIM INVERTIDO — FASE 2!"
 ultimate_charge_text = "⚠ TITÃ DA ANTIGRAVIDADE CARREGANDO GOLPE DEVASTADOR! ⚠"
 emissive_phase1_color = Color(0.658824, 1, 0.847059, 1)
 gold_reward = 2460
+enemy_attacks = Array[ExtResource("1_gibrl")]([SubResource("Resource_e2vr2"), SubResource("Resource_1p2ks"), SubResource("Resource_daytp"), SubResource("Resource_nsd3y")])
+lore_entry = "Titã da Antigravidade — Colosso Suspenso do Jardim Invertido. Criatura catalogada em A Torre — Região 12 (Arquétipo Visual: abyss_aquatic)."
+habitat_region = "A Torre — Região 12"
+visual_treatment_status = "ENHANCED"

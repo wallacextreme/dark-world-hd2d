@@ -25,3 +25,7 @@ extends Resource
 @export var emissive_phase1_color: Color = Color(0.32, 0.92, 1.0, 1.0)
 @export var gold_reward: int = 120
 @export var guaranteed_drop: EquipmentData = null
+@export var enemy_attacks: Array[EnemyAttackData] = []
+@export_multiline var lore_entry: String = ""
+@export var habitat_region: String = ""
+@export var visual_treatment_status: String = "BASE"
