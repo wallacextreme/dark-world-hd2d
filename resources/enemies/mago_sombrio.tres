@@ -84,4 +84,4 @@ gold_reward = 130
 enemy_attacks = Array[ExtResource("1_ne64t")]([SubResource("Resource_v7l8q"), SubResource("Resource_3evod"), SubResource("Resource_dejrw")])
 lore_entry = "Mago Sombrio da Bruma. Criatura catalogada em Valenfort / Estrada do Crepúsculo / Ruínas (Arquétipo Visual: arcane_specter)."
 habitat_region = "Valenfort / Estrada do Crepúsculo / Ruínas"
-visual_treatment_status = "ENHANCED"
+visual_treatment_status = "REMASTERED_3D"

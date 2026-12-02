@@ -66,4 +66,4 @@ gold_reward = 90
 enemy_attacks = Array[ExtResource("1_g0hpq")]([SubResource("Resource_cxevv"), SubResource("Resource_1m4oc")])
 lore_entry = "Arqueiro Imperial. Criatura catalogada em Valenfort / Estrada do Crepúsculo / Ruínas (Arquétipo Visual: magitek_automaton)."
 habitat_region = "Valenfort / Estrada do Crepúsculo / Ruínas"
-visual_treatment_status = "ENHANCED"
+visual_treatment_status = "REMASTERED_3D"

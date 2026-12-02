@@ -66,4 +66,4 @@ gold_reward = 175
 enemy_attacks = Array[ExtResource("1_vnixd")]([SubResource("Resource_tcf0y"), SubResource("Resource_sa3qr")])
 lore_entry = "Autômato de Bronze. Criatura catalogada em Valenfort / Estrada do Crepúsculo / Ruínas (Arquétipo Visual: celestial_gold)."
 habitat_region = "Valenfort / Estrada do Crepúsculo / Ruínas"
-visual_treatment_status = "ENHANCED"
+visual_treatment_status = "REMASTERED_3D"

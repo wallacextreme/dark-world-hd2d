@@ -66,4 +66,4 @@ gold_reward = 120
 enemy_attacks = Array[ExtResource("1_8pfka")]([SubResource("Resource_gj4x3"), SubResource("Resource_me0kw")])
 lore_entry = "Sentinela Magitek. Criatura catalogada em Valenfort / Estrada do Crepúsculo / Ruínas (Arquétipo Visual: magitek_automaton)."
 habitat_region = "Valenfort / Estrada do Crepúsculo / Ruínas"
-visual_treatment_status = "ENHANCED"
+visual_treatment_status = "REMASTERED_3D"

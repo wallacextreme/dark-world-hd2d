@@ -599,7 +599,7 @@
       ],
       "referencia_visual_pesquisada": "OT2 Screenshot 03 — Combat & Enemy Cluster [octopath_traveller_ii_screenshot_03]",
       "prioridade_remaster": "CAMPAIGN_COMMON",
-      "estado_producao": "PENDING_BASELINE",
+      "estado_producao": "APPROVED",
       "ataques": [
         "Disparo Perfurante",
         "Saraivada Imperial"
@@ -613,7 +613,10 @@
       ],
       "referencia_local_paths": [
         "references/enemy_visual_research/octopath_traveler_ii/octopath_traveller_ii_screenshot_03.png"
-      ]
+      ],
+      "sprite_key_baseline": "arqueiro_imperial",
+      "blender_blend": "assets/models/enemies_blend/arqueiro_imperial/arqueiro_imperial.blend",
+      "godot_glb": "assets/models/enemies/arqueiro_imperial/arqueiro_imperial.glb"
     },
     {
       "id": "automato_bronze",
@@ -666,7 +669,7 @@
       ],
       "referencia_visual_pesquisada": "Wind Temple Boss 14 — Heavy Impact Stance [ff_resonance_wind_temple_boss_14]; OT2 Screenshot 28 — Armored & Bronze Enemy [octopath_traveller_ii_screenshot_28]; Material Studies (Armor, Bronze, Chitin & Organic) [material_study_board]",
       "prioridade_remaster": "CAMPAIGN_COMMON",
-      "estado_producao": "PENDING_BASELINE",
+      "estado_producao": "APPROVED",
       "ataques": [
         "Esmagamento Hidráulico",
         "Descarga de Vapor Ígneo"
@@ -684,7 +687,10 @@
         "references/enemy_visual_research/final_fantasy_resonance/ff_resonance_wind_temple_boss_14.png",
         "references/enemy_visual_research/creature_archetypes/octopath_traveller_ii_screenshot_28.png",
         "references/enemy_visual_research/material_studies/material_study_board.png"
-      ]
+      ],
+      "sprite_key_baseline": "automato_bronze",
+      "blender_blend": "assets/models/enemies_blend/automato_bronze/automato_bronze.blend",
+      "godot_glb": "assets/models/enemies/automato_bronze/automato_bronze.glb"
     },
     {
       "id": "colosso_magitek",
@@ -830,7 +836,7 @@
       ],
       "referencia_visual_pesquisada": "FFR Combat Lighting & Shadow Calibration [ff_resonance_gimme_ether_01]; OT2 Screenshot 16 — Nocturnal Shadow & Glow [octopath_traveller_ii_screenshot_16]; Lighting Studies (HD-2D Emissives & Rim Light) [lighting_study_board]",
       "prioridade_remaster": "CAMPAIGN_COMMON",
-      "estado_producao": "PENDING_BASELINE",
+      "estado_producao": "APPROVED",
       "ataques": [
         "Sifão de Éter",
         "Maldicão Translúcida"
@@ -848,7 +854,10 @@
         "references/enemy_visual_research/bestiary/ff_resonance_gimme_ether_01.png",
         "references/enemy_visual_research/octopath_traveler_ii/octopath_traveller_ii_screenshot_16.png",
         "references/enemy_visual_research/lighting_studies/lighting_study_board.png"
-      ]
+      ],
+      "sprite_key_baseline": "espectro_eter",
+      "blender_blend": "assets/models/enemies_blend/espectro_eter/espectro_eter.blend",
+      "godot_glb": "assets/models/enemies/espectro_eter/espectro_eter.glb"
     },
     {
       "id": "lobo_magitek",
@@ -979,7 +988,7 @@
       ],
       "referencia_visual_pesquisada": "FFR Combat Lighting & Shadow Calibration [ff_resonance_gimme_ether_01]; OT2 Screenshot 05 — Dusk Atmosphere & Sprites [octopath_traveller_ii_screenshot_05]; Lighting Studies (HD-2D Emissives & Rim Light) [lighting_study_board]",
       "prioridade_remaster": "CAMPAIGN_COMMON",
-      "estado_producao": "PENDING_BASELINE",
+      "estado_producao": "APPROVED",
       "ataques": [
         "Chama da Bruma",
         "Lança Glacial",
@@ -998,7 +1007,10 @@
         "references/enemy_visual_research/bestiary/ff_resonance_gimme_ether_01.png",
         "references/enemy_visual_research/octopath_traveler_ii/octopath_traveller_ii_screenshot_05.png",
         "references/enemy_visual_research/lighting_studies/lighting_study_board.png"
-      ]
+      ],
+      "sprite_key_baseline": "mago_sombrio",
+      "blender_blend": "assets/models/enemies_blend/mago_sombrio/mago_sombrio.blend",
+      "godot_glb": "assets/models/enemies/mago_sombrio/mago_sombrio.glb"
     },
     {
       "id": "sentinela_magitek",
@@ -1050,7 +1062,7 @@
       ],
       "referencia_visual_pesquisada": "OT2 Screenshot 03 — Combat & Enemy Cluster [octopath_traveller_ii_screenshot_03]",
       "prioridade_remaster": "CAMPAIGN_COMMON",
-      "estado_producao": "PENDING_BASELINE",
+      "estado_producao": "APPROVED",
       "ataques": [
         "Estocada Rúnica",
         "Pulso de Contenção"
@@ -1064,7 +1076,10 @@
       ],
       "referencia_local_paths": [
         "references/enemy_visual_research/octopath_traveler_ii/octopath_traveller_ii_screenshot_03.png"
-      ]
+      ],
+      "sprite_key_baseline": "sentinela_magitek",
+      "blender_blend": "assets/models/enemies_blend/sentinela_magitek/sentinela_magitek.blend",
+      "godot_glb": "assets/models/enemies/sentinela_magitek/sentinela_magitek.glb"
     },
     {
       "id": "soldado_imperial",
@@ -1124,7 +1139,7 @@
       ],
       "referencia_visual_pesquisada": "FFR Combat Lighting & Shadow Calibration [ff_resonance_gimme_ether_01]; OT2 Screenshot 03 — Combat & Enemy Cluster [octopath_traveller_ii_screenshot_03]",
       "prioridade_remaster": "CAMPAIGN_COMMON",
-      "estado_producao": "PENDING_BASELINE",
+      "estado_producao": "APPROVED",
       "ataques": [
         "Talho de Alabarda",
         "Impacto de Escudo"
@@ -1140,7 +1155,10 @@
       "referencia_local_paths": [
         "references/enemy_visual_research/bestiary/ff_resonance_gimme_ether_01.png",
         "references/enemy_visual_research/octopath_traveler_ii/octopath_traveller_ii_screenshot_03.png"
-      ]
+      ],
+      "sprite_key_baseline": "soldado_imperial",
+      "blender_blend": "assets/models/enemies_blend/soldado_imperial/soldado_imperial.blend",
+      "godot_glb": "assets/models/enemies/soldado_imperial/soldado_imperial.glb"
     },
     {
       "id": "terro_boss_fosso_r01",

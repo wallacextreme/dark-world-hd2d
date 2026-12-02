@@ -66,4 +66,4 @@ gold_reward = 120
 enemy_attacks = Array[ExtResource("1_bvcqi")]([SubResource("Resource_gphqs"), SubResource("Resource_lqvik")])
 lore_entry = "Soldado Imperial. Criatura catalogada em Valenfort / Estrada do Crepúsculo / Ruínas (Arquétipo Visual: magitek_automaton)."
 habitat_region = "Valenfort / Estrada do Crepúsculo / Ruínas"
-visual_treatment_status = "ENHANCED"
+visual_treatment_status = "REMASTERED_3D"

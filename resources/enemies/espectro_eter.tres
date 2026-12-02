@@ -66,4 +66,4 @@ gold_reward = 155
 enemy_attacks = Array[ExtResource("1_fyhrr")]([SubResource("Resource_us3lc"), SubResource("Resource_plmbm")])
 lore_entry = "Espectro do Éter. Criatura catalogada em Valenfort / Estrada do Crepúsculo / Ruínas (Arquétipo Visual: arcane_specter)."
 habitat_region = "Valenfort / Estrada do Crepúsculo / Ruínas"
-visual_treatment_status = "ENHANCED"
+visual_treatment_status = "REMASTERED_3D"

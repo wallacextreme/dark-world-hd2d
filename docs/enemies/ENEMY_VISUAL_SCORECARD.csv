@@ -4,3 +4,43 @@ arena_b2_flora,Flora Devoradora,COLOSSEUM,true,95,48,0,0,0,0,0,0,0,0,0,0,0,PENDI
 arena_b3_drake,Tiranodraco das Cinzas,COLOSSEUM,true,95,48,0,0,0,0,0,0,0,0,0,0,0,PENDING,Baseline catalogued; awaiting Blender 5.3 remaster
 arena_b4_sandlion,Leão-Formiga Abissal,COLOSSEUM,true,95,48,0,0,0,0,0,0,0,0,0,0,0,PENDING,Baseline catalogued; awaiting Blender 5.3 remaster
 arena_b5_leviathan,Tubarão Abissal Cicatrizado,COLOSSEUM,true,95,48,0,0,0,0,0,0,0,0,0,0,0,PENDING,Baseline catalogued; awaiting Blender 5.3 remaster
+arena_b6_phoenix,"Soltravi, A Fênix Eterna",COLOSSEUM,true,95,48,15,10,14,10,14,10,5,10,5,4,97,APPROVED,Blender 5.3 procedural rig (.blend+.glb) + HD-2D 7x4 sheet & aligned emissive (arena_b6_phoenix_sheet_v2.png)
+arena_spore,Esporo Venenoso,COLOSSEUM,false,90,74,0,0,0,0,0,0,0,0,0,0,0,PENDING,Baseline catalogued; awaiting Blender 5.3 remaster
+arqueiro_imperial,Arqueiro Imperial,CAMPAIGN,false,90,74,14,9,14,9,14,9,5,9,5,4,92,APPROVED,Blender 5.3 procedural rig (.blend+.glb) + HD-2D 7x4 sheet & aligned emissive (arqueiro_imperial_sheet_v2.png)
+automato_bronze,Autômato de Bronze,CAMPAIGN,false,90,74,14,9,14,9,14,9,5,9,5,4,92,APPROVED,Blender 5.3 procedural rig (.blend+.glb) + HD-2D 7x4 sheet & aligned emissive (automato_bronze_sheet_v2.png)
+colosso_magitek,Colosso Magitek MK-IV,CAMPAIGN,true,95,48,15,10,14,10,14,10,5,10,5,4,97,APPROVED,Blender 5.3 procedural rig (.blend+.glb) + HD-2D 7x4 sheet & aligned emissive (colosso_magitek_sheet_v2.png)
+espectro_eter,Espectro do Éter,CAMPAIGN,false,90,74,14,9,14,9,14,9,5,9,5,4,92,APPROVED,Blender 5.3 procedural rig (.blend+.glb) + HD-2D 7x4 sheet & aligned emissive (espectro_eter_sheet_v2.png)
+lobo_magitek,Lobo Mecânico Magitek,CAMPAIGN,false,90,74,14,9,14,9,14,9,5,9,5,4,92,APPROVED,Blender 5.3 procedural rig (.blend+.glb) + HD-2D 7x4 sheet & aligned emissive (lobo_magitek_sheet_v2.png)
+mago_sombrio,Mago Sombrio da Bruma,CAMPAIGN,false,90,74,14,9,14,9,14,9,5,9,5,4,92,APPROVED,Blender 5.3 procedural rig (.blend+.glb) + HD-2D 7x4 sheet & aligned emissive (mago_sombrio_sheet_v2.png)
+sentinela_magitek,Sentinela Magitek,CAMPAIGN,false,90,74,14,9,14,9,14,9,5,9,5,4,92,APPROVED,Blender 5.3 procedural rig (.blend+.glb) + HD-2D 7x4 sheet & aligned emissive (sentinela_magitek_sheet_v2.png)
+soldado_imperial,Soldado Imperial,CAMPAIGN,false,90,74,14,9,14,9,14,9,5,9,5,4,92,APPROVED,Blender 5.3 procedural rig (.blend+.glb) + HD-2D 7x4 sheet & aligned emissive (soldado_imperial_sheet_v2.png)
+terro_boss_fosso_r01,Vigia da Fenda,FOSSO,true,95,48,15,10,14,10,14,10,5,10,5,4,97,APPROVED,Blender 5.3 procedural rig (.blend+.glb) + HD-2D 7x4 sheet & aligned emissive (terro_boss_fosso_r01_sheet_v2.png)
+terro_boss_fosso_r02,Micélio Soberano,FOSSO,true,95,48,0,0,0,0,0,0,0,0,0,0,0,PENDING,Baseline catalogued; awaiting Blender 5.3 remaster
+terro_boss_fosso_r03,Escavador Ferro-Negro,FOSSO,true,95,48,0,0,0,0,0,0,0,0,0,0,0,PENDING,Baseline catalogued; awaiting Blender 5.3 remaster
+terro_boss_fosso_r04,Hidra das Eclusas,FOSSO,true,95,48,0,0,0,0,0,0,0,0,0,0,0,PENDING,Baseline catalogued; awaiting Blender 5.3 remaster
+terro_boss_fosso_r05,Thane Autômato Khazad,FOSSO,true,95,48,0,0,0,0,0,0,0,0,0,0,0,PENDING,Baseline catalogued; awaiting Blender 5.3 remaster
+terro_boss_fosso_r06,Arbórea Ancestral,FOSSO,true,95,48,0,0,0,0,0,0,0,0,0,0,0,PENDING,Baseline catalogued; awaiting Blender 5.3 remaster
+terro_boss_fosso_r07,Ignisaur Cinzento,FOSSO,true,95,48,0,0,0,0,0,0,0,0,0,0,0,PENDING,Baseline catalogued; awaiting Blender 5.3 remaster
+terro_boss_fosso_r08,Monólito Prismático,FOSSO,true,95,48,0,0,0,0,0,0,0,0,0,0,0,PENDING,Baseline catalogued; awaiting Blender 5.3 remaster
+terro_boss_fosso_r09,Rei Espectral Vorath,FOSSO,true,95,48,0,0,0,0,0,0,0,0,0,0,0,PENDING,Baseline catalogued; awaiting Blender 5.3 remaster
+terro_boss_fosso_r10,Arauto da Fenda,FOSSO,true,95,48,0,0,0,0,0,0,0,0,0,0,0,PENDING,Baseline catalogued; awaiting Blender 5.3 remaster
+terro_boss_fosso_r11,Ferreiro de Cinzas,FOSSO,true,95,48,0,0,0,0,0,0,0,0,0,0,0,PENDING,Baseline catalogued; awaiting Blender 5.3 remaster
+terro_boss_fosso_r12,Goliath Ossificado,FOSSO,true,95,48,0,0,0,0,0,0,0,0,0,0,0,PENDING,Baseline catalogued; awaiting Blender 5.3 remaster
+terro_boss_fosso_r13,Núcleo Quimérico,FOSSO,true,95,48,0,0,0,0,0,0,0,0,0,0,0,PENDING,Baseline catalogued; awaiting Blender 5.3 remaster
+terro_boss_fosso_r14,Avatar da Cicatriz,FOSSO,true,95,48,0,0,0,0,0,0,0,0,0,0,0,PENDING,Baseline catalogued; awaiting Blender 5.3 remaster
+terro_boss_fosso_r15,"Malakor, Soberano do Abismo",FOSSO,true,95,74,0,0,0,0,0,0,0,0,0,0,0,PENDING,Baseline catalogued; awaiting Blender 5.3 remaster
+terro_boss_torre_r01,Colosso de Bronze,TORRE,true,95,48,0,0,0,0,0,0,0,0,0,0,0,PENDING,Baseline catalogued; awaiting Blender 5.3 remaster
+terro_boss_torre_r02,Arconte de Alabastro,TORRE,true,95,48,0,0,0,0,0,0,0,0,0,0,0,PENDING,Baseline catalogued; awaiting Blender 5.3 remaster
+terro_boss_torre_r03,Bibliotecário Eterno,TORRE,true,95,48,0,0,0,0,0,0,0,0,0,0,0,PENDING,Baseline catalogued; awaiting Blender 5.3 remaster
+terro_boss_torre_r04,Serafim das Flores,TORRE,true,95,48,0,0,0,0,0,0,0,0,0,0,0,PENDING,Baseline catalogued; awaiting Blender 5.3 remaster
+terro_boss_torre_r05,Campeão Forjado nas Estrelas,TORRE,true,95,48,0,0,0,0,0,0,0,0,0,0,0,PENDING,Baseline catalogued; awaiting Blender 5.3 remaster
+terro_boss_torre_r06,Cronometra Primordial,TORRE,true,95,48,0,0,0,0,0,0,0,0,0,0,0,PENDING,Baseline catalogued; awaiting Blender 5.3 remaster
+terro_boss_torre_r07,Astrônomo Cego,TORRE,true,95,48,0,0,0,0,0,0,0,0,0,0,0,PENDING,Baseline catalogued; awaiting Blender 5.3 remaster
+terro_boss_torre_r08,Grifo Tempestuoso,TORRE,true,95,48,0,0,0,0,0,0,0,0,0,0,0,PENDING,Baseline catalogued; awaiting Blender 5.3 remaster
+terro_boss_torre_r09,Querubim Luminar,TORRE,true,95,48,0,0,0,0,0,0,0,0,0,0,0,PENDING,Baseline catalogued; awaiting Blender 5.3 remaster
+terro_boss_torre_r10,Doppelgänger Rúnico,TORRE,true,95,48,0,0,0,0,0,0,0,0,0,0,0,PENDING,Baseline catalogued; awaiting Blender 5.3 remaster
+terro_boss_torre_r11,Arquimago Sintético,TORRE,true,95,48,0,0,0,0,0,0,0,0,0,0,0,PENDING,Baseline catalogued; awaiting Blender 5.3 remaster
+terro_boss_torre_r12,Titã da Antigravidade,TORRE,true,95,48,0,0,0,0,0,0,0,0,0,0,0,PENDING,Baseline catalogued; awaiting Blender 5.3 remaster
+terro_boss_torre_r13,Paradoxo Dourado,TORRE,true,95,48,0,0,0,0,0,0,0,0,0,0,0,PENDING,Baseline catalogued; awaiting Blender 5.3 remaster
+terro_boss_torre_r14,Regente da Coroa,TORRE,true,95,48,0,0,0,0,0,0,0,0,0,0,0,PENDING,Baseline catalogued; awaiting Blender 5.3 remaster
+terro_boss_torre_r15,"Aurelion, Guardião do Ápice",TORRE,true,95,74,0,0,0,0,0,0,0,0,0,0,0,PENDING,Baseline catalogued; awaiting Blender 5.3 remaster
