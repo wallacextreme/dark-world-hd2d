@@ -26,7 +26,7 @@
       "boss_title": "Besta Blindada das Galerias",
       "possui_fases": true,
       "phase2_shields": 8,
-      "sprite_key_atual": "arena_behemoth",
+      "sprite_key_atual": "arena_b1_behemoth",
       "sprite_key_alvo": "arena_b1_behemoth",
       "reutilizacao_sprite": {
         "compartilhado": true,
@@ -72,7 +72,7 @@
       ],
       "referencia_visual_pesquisada": "Wind Temple Boss 08 — Boss Creature Anatomy [ff_resonance_wind_temple_boss_08]; OT2 Screenshot 34 — Boss Confrontation [octopath_traveller_ii_screenshot_34]",
       "prioridade_remaster": "COLOSSEUM_BOSS",
-      "estado_producao": "PENDING_BASELINE",
+      "estado_producao": "APPROVED",
       "ataques": [
         "Golpe Soberano de Gorgon Behemoth",
         "Maré Elemental — Gorgon Behemoth",
@@ -90,7 +90,10 @@
       "referencia_local_paths": [
         "references/enemy_visual_research/bosses/ff_resonance_wind_temple_boss_08.png",
         "references/enemy_visual_research/bosses/octopath_traveller_ii_screenshot_34.png"
-      ]
+      ],
+      "sprite_key_baseline": "arena_behemoth",
+      "blender_blend": "assets/models/enemies_blend/arena_b1_behemoth/arena_b1_behemoth.blend",
+      "godot_glb": "assets/models/enemies/arena_b1_behemoth/arena_b1_behemoth.glb"
     },
     {
       "id": "arena_b2_flora",
@@ -102,7 +105,7 @@
       "boss_title": "Rainha Carnívora",
       "possui_fases": true,
       "phase2_shields": 10,
-      "sprite_key_atual": "arena_flora",
+      "sprite_key_atual": "arena_b2_flora",
       "sprite_key_alvo": "arena_b2_flora",
       "reutilizacao_sprite": {
         "compartilhado": true,
@@ -147,7 +150,7 @@
       ],
       "referencia_visual_pesquisada": "Wind Temple Boss 26 — Boss Finisher Framing [ff_resonance_wind_temple_boss_26]; Material Studies (Armor, Bronze, Chitin & Organic) [material_study_board]",
       "prioridade_remaster": "COLOSSEUM_BOSS",
-      "estado_producao": "PENDING_BASELINE",
+      "estado_producao": "APPROVED",
       "ataques": [
         "Golpe Soberano de Flora Devoradora",
         "Maré Elemental — Flora Devoradora",
@@ -166,7 +169,10 @@
       "referencia_local_paths": [
         "references/enemy_visual_research/final_fantasy_resonance/ff_resonance_wind_temple_boss_26.png",
         "references/enemy_visual_research/material_studies/material_study_board.png"
-      ]
+      ],
+      "sprite_key_baseline": "arena_flora",
+      "blender_blend": "assets/models/enemies_blend/arena_b2_flora/arena_b2_flora.blend",
+      "godot_glb": "assets/models/enemies/arena_b2_flora/arena_b2_flora.glb"
     },
     {
       "id": "arena_b3_drake",
@@ -178,7 +184,7 @@
       "boss_title": "Soberano Alado de Magma",
       "possui_fases": true,
       "phase2_shields": 12,
-      "sprite_key_atual": "arena_drake",
+      "sprite_key_atual": "arena_b3_drake",
       "sprite_key_alvo": "arena_b3_drake",
       "reutilizacao_sprite": {
         "compartilhado": true,
@@ -225,7 +231,7 @@
       ],
       "referencia_visual_pesquisada": "Obsidian Crystal Dragon (Official Key Visual) [ffr_key_art_dragon]; OT2 Screenshot 24 — Giant Creature Silhouette [octopath_traveller_ii_screenshot_24]",
       "prioridade_remaster": "COLOSSEUM_BOSS",
-      "estado_producao": "PENDING_BASELINE",
+      "estado_producao": "APPROVED",
       "ataques": [
         "Golpe Soberano de Tiranodraco das Cinzas",
         "Maré Elemental — Tiranodraco das Cinzas",
@@ -243,7 +249,10 @@
       "referencia_local_paths": [
         "references/enemy_visual_research/final_fantasy_resonance/ffr_key_art_dragon.png",
         "references/enemy_visual_research/bosses/octopath_traveller_ii_screenshot_24.png"
-      ]
+      ],
+      "sprite_key_baseline": "arena_drake",
+      "blender_blend": "assets/models/enemies_blend/arena_b3_drake/arena_b3_drake.blend",
+      "godot_glb": "assets/models/enemies/arena_b3_drake/arena_b3_drake.glb"
     },
     {
       "id": "arena_b4_sandlion",
@@ -255,7 +264,7 @@
       "boss_title": "Predador Couraçado das Dunas",
       "possui_fases": true,
       "phase2_shields": 14,
-      "sprite_key_atual": "arena_sandlion",
+      "sprite_key_atual": "arena_b4_sandlion",
       "sprite_key_alvo": "arena_b4_sandlion",
       "reutilizacao_sprite": {
         "compartilhado": true,
@@ -301,7 +310,7 @@
       ],
       "referencia_visual_pesquisada": "Wind Temple Boss 09 — Boss Wing/Maw Readability [ff_resonance_wind_temple_boss_09]; Material Studies (Armor, Bronze, Chitin & Organic) [material_study_board]",
       "prioridade_remaster": "COLOSSEUM_BOSS",
-      "estado_producao": "PENDING_BASELINE",
+      "estado_producao": "APPROVED",
       "ataques": [
         "Golpe Soberano de Leão-Formiga Abissal",
         "Maré Elemental — Leão-Formiga Abissal",
@@ -320,7 +329,10 @@
       "referencia_local_paths": [
         "references/enemy_visual_research/bosses/ff_resonance_wind_temple_boss_09.png",
         "references/enemy_visual_research/material_studies/material_study_board.png"
-      ]
+      ],
+      "sprite_key_baseline": "arena_sandlion",
+      "blender_blend": "assets/models/enemies_blend/arena_b4_sandlion/arena_b4_sandlion.blend",
+      "godot_glb": "assets/models/enemies/arena_b4_sandlion/arena_b4_sandlion.glb"
     },
     {
       "id": "arena_b5_leviathan",
@@ -332,7 +344,7 @@
       "boss_title": "Terror dos Mares Profundos",
       "possui_fases": true,
       "phase2_shields": 16,
-      "sprite_key_atual": "arena_leviathan",
+      "sprite_key_atual": "arena_b5_leviathan",
       "sprite_key_alvo": "arena_b5_leviathan",
       "reutilizacao_sprite": {
         "compartilhado": true,
@@ -379,7 +391,7 @@
       ],
       "referencia_visual_pesquisada": "Wind Temple Boss 20 — Monster Damage Reaction [ff_resonance_wind_temple_boss_20]; OT2 Screenshot 24 — Giant Creature Silhouette [octopath_traveller_ii_screenshot_24]",
       "prioridade_remaster": "COLOSSEUM_BOSS",
-      "estado_producao": "PENDING_BASELINE",
+      "estado_producao": "APPROVED",
       "ataques": [
         "Golpe Soberano de Tubarão Abissal Cicatrizado",
         "Maré Elemental — Tubarão Abissal Cicatrizado",
@@ -397,7 +409,10 @@
       "referencia_local_paths": [
         "references/enemy_visual_research/final_fantasy_resonance/ff_resonance_wind_temple_boss_20.png",
         "references/enemy_visual_research/bosses/octopath_traveller_ii_screenshot_24.png"
-      ]
+      ],
+      "sprite_key_baseline": "arena_leviathan",
+      "blender_blend": "assets/models/enemies_blend/arena_b5_leviathan/arena_b5_leviathan.blend",
+      "godot_glb": "assets/models/enemies/arena_b5_leviathan/arena_b5_leviathan.glb"
     },
     {
       "id": "arena_b6_phoenix",
@@ -530,7 +545,7 @@
       ],
       "referencia_visual_pesquisada": "OT2 Screenshot 20 — Monster Battle Stage [octopath_traveller_ii_screenshot_20]",
       "prioridade_remaster": "COLOSSEUM_COMMON",
-      "estado_producao": "PENDING_BASELINE",
+      "estado_producao": "APPROVED",
       "ataques": [
         "Nuvem de Esporos",
         "Raiz Ácida"
@@ -544,7 +559,10 @@
       ],
       "referencia_local_paths": [
         "references/enemy_visual_research/creature_archetypes/octopath_traveller_ii_screenshot_20.png"
-      ]
+      ],
+      "sprite_key_baseline": "arena_spore",
+      "blender_blend": "assets/models/enemies_blend/arena_spore/arena_spore.blend",
+      "godot_glb": "assets/models/enemies/arena_spore/arena_spore.glb"
     },
     {
       "id": "arqueiro_imperial",

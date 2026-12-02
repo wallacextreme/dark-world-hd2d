@@ -66,4 +66,4 @@ gold_reward = 60
 enemy_attacks = Array[ExtResource("1_twdwt")]([SubResource("Resource_m8ohu"), SubResource("Resource_kmjvh")])
 lore_entry = "Esporo Venenoso. Criatura catalogada em Coliseu / O Fosso (Bosque Fúngico) (Arquétipo Visual: toxic_flora)."
 habitat_region = "Coliseu / O Fosso (Bosque Fúngico)"
-visual_treatment_status = "ENHANCED"
+visual_treatment_status = "REMASTERED_3D"

@@ -548,5 +548,120 @@
       "hit": 5,
       "death": 6
     }
+  },
+  "arena_b1_behemoth": {
+    "path": "res://assets/sprites/arena_b1_behemoth_sheet_v2.png",
+    "emissive_path": "res://assets/sprites/arena_b1_behemoth_emissive_v2.png",
+    "width": 512,
+    "height": 896,
+    "frame_w": 128,
+    "frame_h": 128,
+    "hframes": 4,
+    "vframes": 7,
+    "rows": {
+      "idle": 0,
+      "move": 1,
+      "walk": 1,
+      "windup": 2,
+      "charge": 2,
+      "attack_phys": 3,
+      "attack": 3,
+      "attack_magic": 4,
+      "cast": 4,
+      "hit": 5,
+      "death": 6
+    }
+  },
+  "arena_b2_flora": {
+    "path": "res://assets/sprites/arena_b2_flora_sheet_v2.png",
+    "emissive_path": "res://assets/sprites/arena_b2_flora_emissive_v2.png",
+    "width": 512,
+    "height": 896,
+    "frame_w": 128,
+    "frame_h": 128,
+    "hframes": 4,
+    "vframes": 7,
+    "rows": {
+      "idle": 0,
+      "move": 1,
+      "walk": 1,
+      "windup": 2,
+      "charge": 2,
+      "attack_phys": 3,
+      "attack": 3,
+      "attack_magic": 4,
+      "cast": 4,
+      "hit": 5,
+      "death": 6
+    }
+  },
+  "arena_b3_drake": {
+    "path": "res://assets/sprites/arena_b3_drake_sheet_v2.png",
+    "emissive_path": "res://assets/sprites/arena_b3_drake_emissive_v2.png",
+    "width": 512,
+    "height": 896,
+    "frame_w": 128,
+    "frame_h": 128,
+    "hframes": 4,
+    "vframes": 7,
+    "rows": {
+      "idle": 0,
+      "move": 1,
+      "walk": 1,
+      "windup": 2,
+      "charge": 2,
+      "attack_phys": 3,
+      "attack": 3,
+      "attack_magic": 4,
+      "cast": 4,
+      "hit": 5,
+      "death": 6
+    }
+  },
+  "arena_b4_sandlion": {
+    "path": "res://assets/sprites/arena_b4_sandlion_sheet_v2.png",
+    "emissive_path": "res://assets/sprites/arena_b4_sandlion_emissive_v2.png",
+    "width": 512,
+    "height": 896,
+    "frame_w": 128,
+    "frame_h": 128,
+    "hframes": 4,
+    "vframes": 7,
+    "rows": {
+      "idle": 0,
+      "move": 1,
+      "walk": 1,
+      "windup": 2,
+      "charge": 2,
+      "attack_phys": 3,
+      "attack": 3,
+      "attack_magic": 4,
+      "cast": 4,
+      "hit": 5,
+      "death": 6
+    }
+  },
+  "arena_b5_leviathan": {
+    "path": "res://assets/sprites/arena_b5_leviathan_sheet_v2.png",
+    "emissive_path": "res://assets/sprites/arena_b5_leviathan_emissive_v2.png",
+    "width": 512,
+    "height": 896,
+    "frame_w": 128,
+    "frame_h": 128,
+    "hframes": 4,
+    "vframes": 7,
+    "rows": {
+      "idle": 0,
+      "move": 1,
+      "walk": 1,
+      "windup": 2,
+      "charge": 2,
+      "attack_phys": 3,
+      "attack": 3,
+      "attack_magic": 4,
+      "cast": 4,
+      "hit": 5,
+      "death": 6
+    }
   }
 }
