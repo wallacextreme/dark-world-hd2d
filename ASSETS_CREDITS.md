@@ -6,6 +6,7 @@
 - **Colosso Magitek MK-IV & 7 Chefes/Inimigos do Coliseu (`CC0 1.0`):** Spritesheets e retratos pixel art originais gerados via `tools/generate_boss_sprite.py` e `tools/generate_arena_bosses.py`.
 - **Guardiões de Terro Região 1 & Chefes Supremos Andar 150 (`Vigia da Fenda`, `Colosso de Bronze`, `Malakor, Soberano do Abismo`, `Aurelion, Guardião do Ápice`) & Relíquias (`CC0 1.0`):** Spritesheets `128x128` (`512x512` + mapas emissivos) e ícones `16x16` originais gerados via `tools/generate_terro_bosses.py`.
 - **Folhas Completas de Animação `7x4` (`*_sheet_v2.png` + `*_emissive_v2.png`) & 14 Flipbooks VFX em `res://assets/vfx/` (`CC0 1.0`):** Gerados via `tools/build_enemy_sheets_v2.py` e `tools/generate_enemy_vfx_flipbooks.py`.
+- **Remaster Completo do Bestiário v3.0 — 45 Criaturas Únicas (`CC0 1.0`):** Todos os 45 inimigos e chefes (`soldado_imperial`..`terro_boss_torre_r15` / Aurelion & Malakor) modelados, riggados e animados individualmente no **Blender 5.3** (`assets/models/enemies_blend/<id>/<id>.blend` + `res://assets/models/enemies/<id>/<id>.glb`) e convertidos para spritesheets HD-2D `7x4` (`64x64` comuns / `128x128` chefes) + mapas emissivos pixel-locked via `tools/blender_creature_pipeline/`. Zero assets protegidos por direitos autorais ou arquivos de `references/` empacotados em `res://`.
 - **Retratos de Personagens (`res://assets/ui/portraits/`, `CC0 1.0`):** 10 retratos 96x96 em pixel art gerados via `tools/generate_portraits.py`.
 
 ## Modelos 3D Diorama, Texturas PBR, Ícones, Música & SFX (`CC0 1.0`)

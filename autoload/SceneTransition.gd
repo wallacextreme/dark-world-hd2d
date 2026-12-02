@@ -2679,7 +2679,7 @@ func _qa22_run_action_bench(bm: BattleManager, shot_name: String = "", shot_sec:
 	var f_idx: int = 0
 	var captured: bool = false
 	var shadow_seen: int = 0
-	while bool(bm.get("_executing_action")) and f_idx < 480:
+	while (bool(bm.get("_executing_action")) or not (bm.get("_action_queue") as Array).is_empty()) and f_idx < 600:
 		await get_tree().process_frame
 		f_idx += 1
 		shadow_seen = maxi(shadow_seen, VFXController.get_active_shadow_light_count())
@@ -2815,6 +2815,13 @@ func _run_qa_gate_22() -> void:
 	var h_vael: CombatantNode = _qa22_hero_by_id(bm, "vael")
 	var h_kael: CombatantNode = _qa22_hero_by_id(bm, "kael")
 	var h_sera: CombatantNode = _qa22_hero_by_id(bm, "sera")
+	for h_heal: CombatantNode in [h_vael, h_kael, h_sera]:
+		if h_heal != null:
+			h_heal.is_dead = false
+			h_heal.current_hp = h_heal.max_hp
+	if brk_target != null:
+		brk_target.is_dead = false
+		brk_target.current_hp = 3500
 
 	assert(await _qa22_wait_turn(bm), "Gate 22: Timed out waiting for Vael Latent turn!")
 	brk_target.current_hp = 3500

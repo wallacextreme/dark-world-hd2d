@@ -105,6 +105,8 @@ var _preview_busy: bool = false
 var _preview_token: int = 0
 var _studio_boost_level: int = 0
 var _studio_aura_idx: int = 0
+var _view_mode_3d: bool = false
+var _emissive_highlight: bool = false
 
 var _counter_label: Label = null
 var _filter_buttons: Dictionary = {}
@@ -120,6 +122,7 @@ var _studio_camera: Camera3D = null
 var _rim_light: OmniLight3D = null
 var _target_marker: MeshInstance3D = null
 var _preview_node: CombatantNode = null
+var _preview_glb_node: Node3D = null
 
 var _stage_overlay_label: Label = null
 var _pose_buttons: Dictionary = {}
@@ -132,6 +135,8 @@ var _btn_zoom: Button = null
 var _boost_buttons: Dictionary = {}
 var _btn_test_break: Button = null
 var _btn_cycle_aura: Button = null
+var _btn_view_3d: Button = null
+var _btn_emissive_toggle: Button = null
 
 var _detail_name: Label = null
 var _detail_sub: Label = null
@@ -149,6 +154,11 @@ func _ready() -> void:
 	_build_studio_3d()
 	if EventBus != null and not EventBus.bestiary_updated.is_connected(_on_bestiary_updated):
 		EventBus.bestiary_updated.connect(_on_bestiary_updated)
+
+
+func _process(delta: float) -> void:
+	if visible and _view_mode_3d and _preview_glb_node != null and is_instance_valid(_preview_glb_node):
+		_preview_glb_node.rotate_y(delta * 0.65)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -451,6 +461,33 @@ func _build_ui() -> void:
 	)
 	vfx_lab_row.add_child(_btn_cycle_aura)
 
+	# Remaster 3D GLB & Emissive Inspection Row (default OFF)
+	var remaster_row: HBoxContainer = HBoxContainer.new()
+	remaster_row.add_theme_constant_override("separation", 6)
+	center_vbox.add_child(remaster_row)
+
+	_btn_view_3d = Button.new()
+	_btn_view_3d.text = "Vista: Sprite HD-2D"
+	_btn_view_3d.custom_minimum_size = Vector2(168, 28)
+	_wire_hover_focus(_btn_view_3d)
+	_btn_view_3d.pressed.connect(func() -> void:
+		toggle_view_mode_3d()
+		if AudioManager != null:
+			AudioManager.play_sfx("ui_move")
+	)
+	remaster_row.add_child(_btn_view_3d)
+
+	_btn_emissive_toggle = Button.new()
+	_btn_emissive_toggle.text = "Emissivo: Normal"
+	_btn_emissive_toggle.custom_minimum_size = Vector2(168, 28)
+	_wire_hover_focus(_btn_emissive_toggle)
+	_btn_emissive_toggle.pressed.connect(func() -> void:
+		toggle_emissive_preview()
+		if AudioManager != null:
+			AudioManager.play_sfx("ui_move")
+	)
+	remaster_row.add_child(_btn_emissive_toggle)
+
 	# Column 3: Detailed Dossier & Attacks
 	var right_panel: PanelContainer = PanelContainer.new()
 	right_panel.custom_minimum_size = Vector2(390, 0)
@@ -632,8 +669,12 @@ func close_menu() -> void:
 	_preview_busy = false
 	_studio_aura_idx = 0
 	_studio_boost_level = 0
+	_view_mode_3d = false
+	_emissive_highlight = false
 	Engine.time_scale = 1.0
+	_clear_preview_glb()
 	_clear_vfx_stage()
+	_refresh_lab_buttons()
 	if _subviewport != null:
 		_subviewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	if AudioManager != null:
@@ -698,6 +739,24 @@ func cycle_studio_status_aura() -> String:
 	return STUDIO_AURAS[_studio_aura_idx]
 
 
+func toggle_view_mode_3d() -> void:
+	_view_mode_3d = not _view_mode_3d
+	_refresh_lab_buttons()
+	_rebuild_detail_and_stage()
+
+
+func toggle_emissive_preview() -> void:
+	_emissive_highlight = not _emissive_highlight
+	_refresh_lab_buttons()
+	_rebuild_detail_and_stage()
+
+
+func _clear_preview_glb() -> void:
+	if _preview_glb_node != null and is_instance_valid(_preview_glb_node):
+		_preview_glb_node.queue_free()
+		_preview_glb_node = null
+
+
 func _refresh_lab_buttons() -> void:
 	for lv_key: Variant in _boost_buttons.keys():
 		var lv_i: int = int(lv_key)
@@ -708,6 +767,12 @@ func _refresh_lab_buttons() -> void:
 		var a_key: String = STUDIO_AURAS[_studio_aura_idx]
 		_btn_cycle_aura.text = "Aura: OFF" if a_key == "NONE" else ("Aura: %s" % a_key)
 		_btn_cycle_aura.add_theme_color_override("font_color", Color("#f5d061") if a_key != "NONE" else Color("#f5f2e8"))
+	if _btn_view_3d != null:
+		_btn_view_3d.text = "Vista: Modelo 3D" if _view_mode_3d else "Vista: Sprite HD-2D"
+		_btn_view_3d.add_theme_color_override("font_color", Color("#f5d061") if _view_mode_3d else Color("#f5f2e8"))
+	if _btn_emissive_toggle != null:
+		_btn_emissive_toggle.text = "Emissivo: Destaque" if _emissive_highlight else "Emissivo: Normal"
+		_btn_emissive_toggle.add_theme_color_override("font_color", Color("#f5d061") if _emissive_highlight else Color("#f5f2e8"))
 
 
 func _refresh_list() -> void:
@@ -1031,6 +1096,7 @@ func _populate_attacks_list(ed: EnemyData, ent: Dictionary, known: bool) -> void
 
 
 func _spawn_preview_combatant(ed: EnemyData, known: bool) -> void:
+	_clear_preview_glb()
 	if _preview_node != null and is_instance_valid(_preview_node):
 		_preview_node.queue_free()
 		_preview_node = null
@@ -1052,6 +1118,23 @@ func _spawn_preview_combatant(ed: EnemyData, known: bool) -> void:
 			if _rim_light != null:
 				_rim_light.light_color = ed.emissive_phase1_color if ed.is_boss else Color("#5ad8ff")
 				_rim_light.light_energy = 2.8
+		if _view_mode_3d:
+			var glb_path: String = "res://assets/models/enemies/%s/%s.glb" % [ed.id, ed.id]
+			if ResourceLoader.exists(glb_path):
+				var packed_glb: PackedScene = load(glb_path) as PackedScene
+				if packed_glb != null:
+					_preview_glb_node = packed_glb.instantiate() as Node3D
+					if _preview_glb_node != null:
+						_preview_glb_node.position = Vector3(-0.75, 0.0, 0.0)
+						var scl_f: float = 0.72 if ed.is_boss else 0.85
+						_preview_glb_node.scale = Vector3.ONE * scl_f
+						_stage_root.add_child(_preview_glb_node)
+						_preview_node.visible = false
+		elif _emissive_highlight:
+			if _preview_node._shader_mat != null:
+				_preview_node._shader_mat.set_shader_parameter("flash_color", Color(0.03, 0.035, 0.055, 1.0))
+				_preview_node._shader_mat.set_shader_parameter("flash_amount", 0.78)
+			_preview_node.set_emissive_tint(ed.emissive_phase1_color if ed.is_boss else Color("#5ad8ff"), 2.4)
 	else:
 		_preview_node.set_emissive_tint(Color.BLACK, 0.0)
 		if _preview_node._shader_mat != null:
@@ -1072,6 +1155,7 @@ func _spawn_preview_combatant(ed: EnemyData, known: bool) -> void:
 
 
 func _spawn_preview_hero(hero_id: String) -> void:
+	_clear_preview_glb()
 	if _preview_node != null and is_instance_valid(_preview_node):
 		_preview_node.queue_free()
 		_preview_node = null
