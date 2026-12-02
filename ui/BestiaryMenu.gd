@@ -21,6 +21,75 @@ const FILTERS: Array[Dictionary] = [
 	{"id": "FOSSO", "label": "Fosso"},
 	{"id": "TORRE", "label": "Torre"},
 	{"id": "BOSSES", "label": "Chefes"},
+	{"id": "HEROES", "label": "Heróis"},
+]
+
+const STUDIO_AURAS: Array[String] = [
+	"NONE",
+	"DEF_BUFF",
+	"ATK_BUFF",
+	"DEF_DEBUFF",
+	"BURN",
+	"POISON",
+	"REGEN",
+	"BOSS_OVERDRIVE",
+]
+
+const HERO_LAB_CATALOG: Array[Dictionary] = [
+	{
+		"id": "vael",
+		"nome": "Vael",
+		"role": "Cavaleiro Magitek",
+		"latent_title": "Lâminas da Fenda Sombria",
+		"latent_preset": "latent_vael",
+		"accent_col": Color("#ff6a3a"),
+		"desc": "Vanguardista de lâmina rúnica. Seu Poder Latente desfere 3 cortes cruzados que quebram 3 escudos ignorando fraqueza.",
+		"signature_spells": [
+			{"id": "corte_flamejante", "label": "Corte Flamejante (Fogo)", "vfx_preset": "spell_fire"},
+			{"id": "escudo_runico", "label": "Escudo Rúnico (DEF+)", "vfx_preset": "spell_buff"},
+		],
+	},
+	{
+		"id": "lyra",
+		"nome": "Lyra",
+		"role": "Maga Rúnica",
+		"latent_title": "Convergência Arcana",
+		"latent_preset": "latent_lyra",
+		"accent_col": Color("#5ad8ff"),
+		"desc": "Conjuradora suprema dos elementos primordiais. Seu Poder Latente evoca pilares arcanos e restaura 25% do próprio MP.",
+		"signature_spells": [
+			{"id": "tempestade_arcana", "label": "Tempestade Arcana (Raio)", "vfx_preset": "spell_thunder"},
+			{"id": "furia_glacial", "label": "Fúria Glacial (Gelo)", "vfx_preset": "spell_ice"},
+			{"id": "meteoro_runico", "label": "Meteoro Rúnico (Fogo)", "vfx_preset": "spell_meteor"},
+		],
+	},
+	{
+		"id": "kael",
+		"nome": "Kael",
+		"role": "Patrulheiro das Sombras",
+		"latent_title": "Instinto das Sombras",
+		"latent_preset": "latent_kael",
+		"accent_col": Color("#b868ff"),
+		"desc": "Assassino ágil de golpes múltiplos. Seu Poder Latente executa 5 estocadas velozes e reduz a Defesa inimiga (-25%).",
+		"signature_spells": [
+			{"id": "chuva_adagas", "label": "Chuva de Adagas (5 hits)", "vfx_preset": "latent_kael"},
+			{"id": "quebra_armadura", "label": "Quebra-Armadura (Gelo / DEF-)", "vfx_preset": "spell_ice"},
+		],
+	},
+	{
+		"id": "sera",
+		"nome": "Sera",
+		"role": "Paladina Solar",
+		"latent_title": "Égide da Aurora Divina",
+		"latent_preset": "latent_sera",
+		"accent_col": Color("#ffd85a"),
+		"desc": "Guardiã radiante da aurora. Cura todo o grupo, ressuscita aliados caídos, concede DEF+ e castiga inimigos com luz solar.",
+		"signature_spells": [
+			{"id": "julgamento_solar", "label": "Julgamento Solar (Raio)", "vfx_preset": "spell_thunder"},
+			{"id": "ressurreicao", "label": "Ressurreição (Luz)", "vfx_preset": "spell_revive"},
+			{"id": "cura_total", "label": "Cura Divina (Cura)", "vfx_preset": "spell_cure"},
+		],
+	},
 ]
 
 var _from_pause: bool = false
@@ -34,6 +103,8 @@ var _boss_phase_preview: int = 1
 var _zoom_close: bool = false
 var _preview_busy: bool = false
 var _preview_token: int = 0
+var _studio_boost_level: int = 0
+var _studio_aura_idx: int = 0
 
 var _counter_label: Label = null
 var _filter_buttons: Dictionary = {}
@@ -58,6 +129,9 @@ var _btn_next_frame: Button = null
 var _frame_label: Label = null
 var _btn_phase_toggle: Button = null
 var _btn_zoom: Button = null
+var _boost_buttons: Dictionary = {}
+var _btn_test_break: Button = null
+var _btn_cycle_aura: Button = null
 
 var _detail_name: Label = null
 var _detail_sub: Label = null
@@ -328,6 +402,55 @@ func _build_ui() -> void:
 	_btn_zoom.pressed.connect(_toggle_zoom)
 	transport_row.add_child(_btn_zoom)
 
+	# AAA VFX Lab Row (Boost 0..3, BREAK Shatter, Status Aura Cycle)
+	var vfx_lab_row: HBoxContainer = HBoxContainer.new()
+	vfx_lab_row.add_theme_constant_override("separation", 6)
+	center_vbox.add_child(vfx_lab_row)
+
+	var boost_lbl: Label = Label.new()
+	boost_lbl.text = "Boost:"
+	boost_lbl.custom_minimum_size = Vector2(48, 28)
+	boost_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	boost_lbl.add_theme_font_size_override("font_size", 12)
+	boost_lbl.add_theme_color_override("font_color", Color("#f5d061"))
+	vfx_lab_row.add_child(boost_lbl)
+
+	for b_lv: int in range(4):
+		var lv_cap: int = b_lv
+		var bbtn: Button = Button.new()
+		bbtn.text = str(b_lv)
+		bbtn.custom_minimum_size = Vector2(36, 28)
+		_wire_hover_focus(bbtn)
+		bbtn.pressed.connect(func() -> void:
+			set_studio_boost(lv_cap)
+			if AudioManager != null:
+				AudioManager.play_sfx("ui_move")
+		)
+		vfx_lab_row.add_child(bbtn)
+		_boost_buttons[b_lv] = bbtn
+
+	var lab_spacer: Control = Control.new()
+	lab_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vfx_lab_row.add_child(lab_spacer)
+
+	_btn_test_break = Button.new()
+	_btn_test_break.text = "▶ BREAK Shatter"
+	_btn_test_break.custom_minimum_size = Vector2(138, 28)
+	_wire_hover_focus(_btn_test_break)
+	_btn_test_break.pressed.connect(func() -> void: preview_break_shatter())
+	vfx_lab_row.add_child(_btn_test_break)
+
+	_btn_cycle_aura = Button.new()
+	_btn_cycle_aura.text = "Aura: OFF"
+	_btn_cycle_aura.custom_minimum_size = Vector2(150, 28)
+	_wire_hover_focus(_btn_cycle_aura)
+	_btn_cycle_aura.pressed.connect(func() -> void:
+		cycle_studio_status_aura()
+		if AudioManager != null:
+			AudioManager.play_sfx("ui_move")
+	)
+	vfx_lab_row.add_child(_btn_cycle_aura)
+
 	# Column 3: Detailed Dossier & Attacks
 	var right_panel: PanelContainer = PanelContainer.new()
 	right_panel.custom_minimum_size = Vector2(390, 0)
@@ -418,6 +541,7 @@ func _build_studio_3d() -> void:
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.glow_enabled = true
 	env.glow_intensity = 0.45
+	env.glow_hdr_threshold = 1.22
 	var we: WorldEnvironment = WorldEnvironment.new()
 	we.environment = env
 	_stage_root.add_child(we)
@@ -426,7 +550,9 @@ func _build_studio_3d() -> void:
 	key_light.rotation_degrees = Vector3(-40.0, -28.0, 0.0)
 	key_light.light_color = Color("#fff4df")
 	key_light.light_energy = 1.35
-	key_light.shadow_enabled = false
+	key_light.shadow_enabled = true
+	key_light.shadow_bias = 0.05
+	key_light.shadow_normal_bias = 0.45
 	_stage_root.add_child(key_light)
 
 	_rim_light = OmniLight3D.new()
@@ -504,6 +630,8 @@ func close_menu() -> void:
 		return
 	_preview_token += 1
 	_preview_busy = false
+	_studio_aura_idx = 0
+	_studio_boost_level = 0
 	Engine.time_scale = 1.0
 	_clear_vfx_stage()
 	if _subviewport != null:
@@ -547,18 +675,86 @@ func _update_header_stats() -> void:
 	]
 
 
+func set_active_filter(fid: String) -> void:
+	_active_filter = fid
+	_preview_token += 1
+	_preview_busy = false
+	_clear_vfx_stage()
+	_refresh_list()
+
+
+func set_studio_boost(level: int) -> void:
+	_studio_boost_level = clampi(level, 0, 3)
+	if _preview_node != null and is_instance_valid(_preview_node):
+		_preview_node.boost_points = 3
+		_preview_node.set_boost_visual(_studio_boost_level)
+	_refresh_lab_buttons()
+
+
+func cycle_studio_status_aura() -> String:
+	_studio_aura_idx = (_studio_aura_idx + 1) % STUDIO_AURAS.size()
+	_apply_studio_aura()
+	_refresh_lab_buttons()
+	return STUDIO_AURAS[_studio_aura_idx]
+
+
+func _refresh_lab_buttons() -> void:
+	for lv_key: Variant in _boost_buttons.keys():
+		var lv_i: int = int(lv_key)
+		var bbtn: Button = _boost_buttons[lv_key] as Button
+		if bbtn != null:
+			bbtn.add_theme_color_override("font_color", Color("#f5d061") if lv_i == _studio_boost_level else Color("#f5f2e8"))
+	if _btn_cycle_aura != null:
+		var a_key: String = STUDIO_AURAS[_studio_aura_idx]
+		_btn_cycle_aura.text = "Aura: OFF" if a_key == "NONE" else ("Aura: %s" % a_key)
+		_btn_cycle_aura.add_theme_color_override("font_color", Color("#f5d061") if a_key != "NONE" else Color("#f5f2e8"))
+
+
 func _refresh_list() -> void:
 	_update_header_stats()
+	_refresh_lab_buttons()
 	for fid: String in _filter_buttons.keys():
 		var fb: Button = _filter_buttons[fid] as Button
 		var active: bool = (fid == _active_filter)
 		fb.add_theme_color_override("font_color", Color("#f5d061") if active else Color("#f5f2e8"))
 
-	if _enemy_list_box == null or BestiaryManager == null:
+	if _enemy_list_box == null:
 		return
 	for ch: Node in _enemy_list_box.get_children():
 		ch.queue_free()
 	_enemy_buttons.clear()
+
+	if _active_filter == "HEROES":
+		var valid_h: bool = not _find_hero_catalog(_selected_id).is_empty()
+		if not valid_h:
+			_selected_id = String(HERO_LAB_CATALOG[0]["id"])
+		for hcat: Dictionary in HERO_LAB_CATALOG:
+			var hid: String = String(hcat["id"])
+			var hbtn: Button = Button.new()
+			hbtn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			hbtn.clip_text = true
+			hbtn.text = "[★] %s" % String(hcat["nome"])
+			hbtn.custom_minimum_size = Vector2(0, 30)
+			var h_sel: bool = (hid == _selected_id)
+			hbtn.add_theme_color_override("font_color", Color("#f5d061") if h_sel else Color("#f5f2e8"))
+			var cap_hid: String = hid
+			_wire_hover_focus(hbtn)
+			hbtn.focus_entered.connect(func() -> void:
+				if _selected_id != cap_hid:
+					select_hero(cap_hid)
+			)
+			hbtn.pressed.connect(func() -> void:
+				select_hero(cap_hid)
+				if AudioManager != null:
+					AudioManager.play_sfx("ui_move")
+			)
+			_enemy_list_box.add_child(hbtn)
+			_enemy_buttons[hid] = hbtn
+		_rebuild_detail_and_stage()
+		return
+
+	if BestiaryManager == null:
+		return
 
 	var ids: Array[String] = BestiaryManager.get_catalog_ids(_active_filter)
 	if ids.is_empty():
@@ -605,11 +801,19 @@ func select_enemy(enemy_id: String) -> void:
 	_preview_token += 1
 	_preview_busy = false
 	_clear_vfx_stage()
+	_studio_aura_idx = 0
+	_studio_boost_level = 0
+	if _active_filter == "HEROES":
+		_active_filter = "ALL"
+		_selected_id = enemy_id
+		_refresh_list()
+		return
 	_selected_id = enemy_id
 	_boss_phase_preview = 1
 	_paused_frame = false
 	_manual_col = 0
 	_current_state_name = "idle"
+	_refresh_lab_buttons()
 	for eid: String in _enemy_buttons.keys():
 		var btn: Button = _enemy_buttons[eid] as Button
 		var ent: Dictionary = BestiaryManager.get_entry(eid)
@@ -618,7 +822,52 @@ func select_enemy(enemy_id: String) -> void:
 	_rebuild_detail_and_stage()
 
 
+func select_hero(hero_id: String) -> void:
+	if _find_hero_catalog(hero_id).is_empty():
+		return
+	_preview_token += 1
+	_preview_busy = false
+	_clear_vfx_stage()
+	if _active_filter != "HEROES":
+		_active_filter = "HEROES"
+		_selected_id = hero_id
+		_refresh_list()
+		return
+	_selected_id = hero_id
+	_boss_phase_preview = 1
+	_paused_frame = false
+	_manual_col = 0
+	_current_state_name = "idle"
+	for hid: String in _enemy_buttons.keys():
+		var hbtn: Button = _enemy_buttons[hid] as Button
+		hbtn.add_theme_color_override("font_color", Color("#f5d061") if hid == _selected_id else Color("#f5f2e8"))
+	_rebuild_detail_and_stage()
+
+
+func _find_hero_catalog(hero_id: String) -> Dictionary:
+	for hcat: Dictionary in HERO_LAB_CATALOG:
+		if String(hcat.get("id", "")) == hero_id:
+			return hcat
+	return {}
+
+
+func _find_party_hero_data(hero_id: String) -> CharacterData:
+	if GameManager != null:
+		for ch: CharacterData in GameManager.party:
+			if ch != null and ch.id.to_lower() == hero_id:
+				return ch
+	var path: String = "res://resources/characters/%s.tres" % hero_id
+	if ResourceLoader.exists(path):
+		return load(path) as CharacterData
+	return null
+
+
 func _rebuild_detail_and_stage() -> void:
+	if _active_filter == "HEROES":
+		var hcat: Dictionary = _find_hero_catalog(_selected_id)
+		if not hcat.is_empty():
+			_rebuild_hero_detail_and_stage(hcat)
+			return
 	if BestiaryManager == null:
 		return
 	var ed: EnemyData = BestiaryManager.get_enemy_data(_selected_id)
@@ -815,7 +1064,165 @@ func _spawn_preview_combatant(ed: EnemyData, known: bool) -> void:
 	var quad_h: float = 2.2
 	if _preview_node.sprite_mesh != null and _preview_node.sprite_mesh.mesh is QuadMesh:
 		quad_h = (_preview_node.sprite_mesh.mesh as QuadMesh).size.y
+	if known:
+		_apply_studio_aura()
+		if _studio_boost_level > 0:
+			_preview_node.set_boost_visual(_studio_boost_level)
 	_frame_studio_camera(quad_h)
+
+
+func _spawn_preview_hero(hero_id: String) -> void:
+	if _preview_node != null and is_instance_valid(_preview_node):
+		_preview_node.queue_free()
+		_preview_node = null
+	if _stage_root == null:
+		return
+	var hd: CharacterData = _find_party_hero_data(hero_id)
+	if hd == null:
+		return
+	_preview_node = COMBATANT_SCENE.instantiate() as CombatantNode
+	_stage_root.add_child(_preview_node)
+	_preview_node.setup_hero(hd, Vector3(-0.75, 0.0, 0.0))
+	if _preview_node._shader_mat != null:
+		_preview_node._shader_mat.set_shader_parameter("flip_h", false)
+	_preview_node.play_state(_current_state_name)
+	_preview_node.boost_points = 3
+	_preview_node.set_boost_visual(_studio_boost_level)
+	_apply_studio_aura()
+	if _rim_light != null:
+		var hcat: Dictionary = _find_hero_catalog(hero_id)
+		_rim_light.light_color = hcat.get("accent_col", Color("#5ad8ff")) as Color
+		_rim_light.light_energy = 2.8
+	var quad_h: float = 2.0
+	if _preview_node.sprite_mesh != null and _preview_node.sprite_mesh.mesh is QuadMesh:
+		quad_h = (_preview_node.sprite_mesh.mesh as QuadMesh).size.y
+	_frame_studio_camera(quad_h)
+
+
+func _apply_studio_aura() -> void:
+	if _preview_node == null or not is_instance_valid(_preview_node):
+		return
+	_preview_node.def_buff_turns = 0
+	_preview_node.atk_buff_turns = 0
+	_preview_node.def_debuff_turns = 0
+	_preview_node.status_burn_turns = 0
+	_preview_node.status_poison_turns = 0
+	_preview_node.status_regen_turns = 0
+	var a_key: String = STUDIO_AURAS[_studio_aura_idx]
+	match a_key:
+		"DEF_BUFF":
+			_preview_node.def_buff_turns = 3
+		"ATK_BUFF":
+			_preview_node.atk_buff_turns = 3
+		"DEF_DEBUFF":
+			_preview_node.def_debuff_turns = 3
+		"BURN":
+			_preview_node.status_burn_turns = 3
+		"POISON":
+			_preview_node.status_poison_turns = 3
+		"REGEN":
+			_preview_node.status_regen_turns = 3
+		"BOSS_OVERDRIVE":
+			_preview_node.boss_phase = 2
+	if a_key != "BOSS_OVERDRIVE" and not (_preview_node.is_boss and _boss_phase_preview >= 2):
+		_preview_node.boss_phase = 1
+	_preview_node.refresh_status_visuals()
+
+
+func _rebuild_hero_detail_and_stage(hcat: Dictionary) -> void:
+	var hid: String = String(hcat.get("id", "vael"))
+	var hd: CharacterData = _find_party_hero_data(hid)
+	_spawn_preview_hero(hid)
+	_update_transport_labels(null, true)
+
+	_detail_name.text = "%s — %s" % [String(hcat["nome"]), String(hcat["role"])]
+	_detail_sub.text = "Herói Jogável  |  Laboratório VFX & Poder Latente"
+	for c: Node in _stats_grid.get_children():
+		c.queue_free()
+	var h_items: Array[Array] = [
+		["HP", str(hd.max_hp if hd != null else 200)],
+		["MP", str(hd.max_mp if hd != null else 50)],
+		["ATK", str(hd.get_total_ataque() if hd != null else 30)],
+		["MAG", str(hd.get_total_magia() if hd != null else 30)],
+		["DEF", str(hd.get_total_defesa() if hd != null else 20)],
+		["VEL", str(hd.velocidade if hd != null else 20)],
+		["NV", str(hd.level if hd != null else 1)],
+		["BOOST", "Lv.%d" % _studio_boost_level],
+		["AURA", STUDIO_AURAS[_studio_aura_idx]],
+	]
+	for pair: Array in h_items:
+		var sl: Label = Label.new()
+		sl.text = "%s: %s" % [String(pair[0]), String(pair[1])]
+		sl.add_theme_font_size_override("font_size", 12)
+		sl.add_theme_color_override("font_color", Color("#f5f2e8"))
+		_stats_grid.add_child(sl)
+
+	var acc: Color = hcat.get("accent_col", Color("#f5d061")) as Color
+	_weakness_label.text = "[b][color=#f5d061]Poder Latente:[/color][/b] [color=#%s]%s[/color]" % [acc.to_html(false), String(hcat["latent_title"])]
+	_lore_label.text = String(hcat["desc"])
+
+	for c: Node in _attacks_box.get_children():
+		c.queue_free()
+
+	# Latent Power Card
+	var lcard: PanelContainer = PanelContainer.new()
+	lcard.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lcard.add_theme_stylebox_override("panel", _make_panel_style(Color("#151b2b"), acc, 1))
+	_attacks_box.add_child(lcard)
+	var lmg: MarginContainer = MarginContainer.new()
+	lmg.add_theme_constant_override("margin_left", 8)
+	lmg.add_theme_constant_override("margin_right", 8)
+	lmg.add_theme_constant_override("margin_top", 6)
+	lmg.add_theme_constant_override("margin_bottom", 6)
+	lcard.add_child(lmg)
+	var lhb: HBoxContainer = HBoxContainer.new()
+	lhb.add_theme_constant_override("separation", 6)
+	lmg.add_child(lhb)
+	var lnm: Label = Label.new()
+	lnm.text = "★ %s" % String(hcat["latent_title"])
+	lnm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lnm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	lnm.add_theme_font_size_override("font_size", 13)
+	lnm.add_theme_color_override("font_color", Color("#f5d061"))
+	lhb.add_child(lnm)
+	var lbtn: Button = Button.new()
+	lbtn.text = "▶ Poder Latente"
+	lbtn.custom_minimum_size = Vector2(124, 28)
+	_wire_hover_focus(lbtn)
+	lbtn.pressed.connect(func() -> void: preview_hero_latent(hid))
+	lhb.add_child(lbtn)
+
+	# Signature Spells
+	var sig_list: Array = hcat.get("signature_spells", []) as Array
+	for sp_item: Variant in sig_list:
+		var sp_dict: Dictionary = sp_item as Dictionary
+		var scard: PanelContainer = PanelContainer.new()
+		scard.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		scard.add_theme_stylebox_override("panel", _make_panel_style(Color("#121826"), Color("#565e70"), 1))
+		_attacks_box.add_child(scard)
+		var smg: MarginContainer = MarginContainer.new()
+		smg.add_theme_constant_override("margin_left", 8)
+		smg.add_theme_constant_override("margin_right", 8)
+		smg.add_theme_constant_override("margin_top", 6)
+		smg.add_theme_constant_override("margin_bottom", 6)
+		scard.add_child(smg)
+		var shb: HBoxContainer = HBoxContainer.new()
+		shb.add_theme_constant_override("separation", 6)
+		smg.add_child(shb)
+		var snm: Label = Label.new()
+		snm.text = String(sp_dict.get("label", "Magia"))
+		snm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		snm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		snm.add_theme_font_size_override("font_size", 12)
+		snm.add_theme_color_override("font_color", Color("#f5f2e8"))
+		shb.add_child(snm)
+		var preset_cap: String = String(sp_dict.get("vfx_preset", "spell_fire"))
+		var sbtn: Button = Button.new()
+		sbtn.text = "▶ Testar VFX"
+		sbtn.custom_minimum_size = Vector2(108, 26)
+		_wire_hover_focus(sbtn)
+		sbtn.pressed.connect(func() -> void: _preview_hero_spell(preset_cap))
+		shb.add_child(sbtn)
 
 
 func _frame_studio_camera(quad_h: float) -> void:
@@ -914,7 +1321,7 @@ func preview_attack(attack_idx: int) -> void:
 	else:
 		target_pts.append(_target_marker.global_position + Vector3(0.0, 0.6, 0.0))
 
-	await EnemyVFXLibrary.play_preset(_vfx_stage, atk.vfx_id, origin_pt, target_pts, null, atk.sfx_id, minf(1.45, atk.power_multiplier))
+	await EnemyVFXLibrary.play_preset(_vfx_stage, atk.vfx_id, origin_pt, target_pts, null, atk.sfx_id, minf(1.45, atk.power_multiplier), _studio_boost_level)
 	Engine.time_scale = 1.0
 	if tok != _preview_token or not visible or not is_instance_valid(_preview_node):
 		_preview_busy = false
@@ -924,6 +1331,101 @@ func preview_attack(attack_idx: int) -> void:
 	_preview_node.play_state("idle")
 	_preview_busy = false
 	_update_transport_labels(ed, true)
+
+
+func preview_break_shatter() -> void:
+	if _preview_busy or _vfx_stage == null or _preview_node == null or not is_instance_valid(_preview_node):
+		return
+	_preview_busy = true
+	var tok: int = _preview_token
+	var c_pos: Vector3 = _preview_node.get_center_world_pos()
+	_preview_node.set_broken_state(true)
+	_preview_node.play_hit_flash(Color(1.0, 0.85, 0.30))
+	await VFXController.play_effect(_vfx_stage, "break_shatter", c_pos, c_pos, maxi(2, _studio_boost_level), {
+		"sfx_id": "break_shatter_aaa",
+		"force_shadow": true,
+		"duration": 0.52,
+	})
+	if tok != _preview_token or not visible:
+		_preview_busy = false
+		return
+	if is_instance_valid(_preview_node):
+		_preview_node.set_broken_state(false)
+		_preview_node.play_state("idle")
+	_preview_busy = false
+
+
+func preview_hero_latent(hero_id: String) -> void:
+	if _preview_busy or _vfx_stage == null or _preview_node == null or not is_instance_valid(_preview_node):
+		return
+	var hcat: Dictionary = _find_hero_catalog(hero_id)
+	if hcat.is_empty():
+		return
+	_preview_busy = true
+	var tok: int = _preview_token
+	var acc: Color = hcat.get("accent_col", Color("#f5d061")) as Color
+	var preset_id: String = String(hcat.get("latent_preset", "latent_vael"))
+	var lv: int = maxi(2, _studio_boost_level)
+
+	_current_state_name = "cast"
+	_preview_node.play_state("cast")
+	_preview_node.set_rim_aura(2.4, acc)
+	_update_transport_labels(null, true)
+
+	var cutin_scene: PackedScene = load("res://ui/LatentCutIn.tscn") as PackedScene
+	if cutin_scene != null:
+		var cutin: LatentCutIn = cutin_scene.instantiate() as LatentCutIn
+		if cutin != null:
+			cutin.layer = 95
+			add_child(cutin)
+			cutin.play_cutin(hero_id, String(hcat["nome"]), String(hcat["latent_title"]), acc)
+
+	await get_tree().create_timer(LatentCutIn.PEAK_DELAY, true, false, true).timeout
+	if tok != _preview_token or not visible or not is_instance_valid(_preview_node):
+		if is_instance_valid(_preview_node):
+			_preview_node.set_rim_aura(0.0)
+		_preview_busy = false
+		return
+
+	var orig_pt: Vector3 = _preview_node.get_center_world_pos()
+	var tgt_pt: Vector3 = _target_marker.global_position + Vector3(0.0, 0.65, 0.0) if hero_id != "sera" else orig_pt
+	await VFXController.play_effect(_vfx_stage, preset_id, orig_pt, tgt_pt, lv, {
+		"force_shadow": true,
+		"duration": 0.56,
+	})
+	if tok != _preview_token or not visible:
+		_preview_busy = false
+		return
+	if is_instance_valid(_preview_node):
+		_preview_node.set_rim_aura(0.0)
+		_current_state_name = "idle"
+		_preview_node.play_state("idle")
+		_update_transport_labels(null, true)
+	_preview_busy = false
+
+
+func _preview_hero_spell(vfx_preset: String) -> void:
+	if _preview_busy or _vfx_stage == null or _preview_node == null or not is_instance_valid(_preview_node):
+		return
+	_preview_busy = true
+	var tok: int = _preview_token
+	_current_state_name = "cast"
+	_preview_node.play_state("cast")
+	_update_transport_labels(null, true)
+	var orig_pt: Vector3 = _preview_node.get_center_world_pos()
+	var tgt_pt: Vector3 = orig_pt if (vfx_preset == "spell_buff" or vfx_preset == "spell_cure") else (_target_marker.global_position + Vector3(0.0, 0.65, 0.0))
+	await VFXController.play_effect(_vfx_stage, vfx_preset, orig_pt, tgt_pt, _studio_boost_level, {
+		"force_shadow": _studio_boost_level >= 2,
+		"duration": 0.52,
+	})
+	if tok != _preview_token or not visible:
+		_preview_busy = false
+		return
+	if is_instance_valid(_preview_node):
+		_current_state_name = "idle"
+		_preview_node.play_state("idle")
+		_update_transport_labels(null, true)
+	_preview_busy = false
 
 
 func _update_transport_labels(ed: EnemyData, known: bool) -> void:
@@ -943,7 +1445,8 @@ func _update_transport_labels(ed: EnemyData, known: bool) -> void:
 	if _stage_overlay_label != null:
 		var phase_txt: String = ("  •  Fase %d" % _boss_phase_preview) if (ed != null and ed.is_boss and known) else ""
 		var mode_txt: String = "  •  [ESTÚDIO]" if _studio_mode else ""
-		_stage_overlay_label.text = "PALCO 3D AO VIVO  •  Estado: %s%s%s" % [_current_state_name.to_upper(), phase_txt, mode_txt]
+		var boost_txt: String = ("  •  Boost %d" % _studio_boost_level) if _studio_boost_level > 0 else ""
+		_stage_overlay_label.text = "PALCO 3D AO VIVO  •  Estado: %s%s%s%s" % [_current_state_name.to_upper(), phase_txt, mode_txt, boost_txt]
 
 
 func _clear_vfx_stage() -> void:
