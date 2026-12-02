@@ -46,9 +46,21 @@ func _ready() -> void:
 
 	set_quality_preset(GameManager.ultra_graphics)
 	SceneTransition.set_post_grade_preset("outskirts")
+	if TimeOfDayManager != null and TimeOfDayManager.current_period != TimeOfDayManager.Period.NIGHT:
+		TimeOfDayManager.apply_to_scene(self, true)
 	AudioManager.start_ambience("rain_loop")
 	AudioManager.set_ambience_volume(-12.0)
 	AudioManager.play_bgm("bgm_village", 0.9, true)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if GameManager.popup_open:
+		return
+	if GameManager.current_state == GameManager.GameState.EXPLORATION and event.is_action_pressed("cycle_time_of_day"):
+		if TimeOfDayManager != null:
+			AudioManager.play_sfx("ui_move")
+			TimeOfDayManager.cycle_period(false)
+			get_viewport().set_input_as_handled()
 
 
 func _place_player_at_spawn() -> void:

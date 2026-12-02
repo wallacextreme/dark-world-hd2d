@@ -11,6 +11,7 @@ signal menu_closed
 @onready var sfx_val_label: Label = $CenterPanel/Margin/VBox/SFXRow/SFXValue
 @onready var btn_quality: Button = $CenterPanel/Margin/VBox/QualityRow/BtnQuality
 @onready var btn_camera: Button = $CenterPanel/Margin/VBox/CameraRow/BtnCamera
+@onready var btn_time_of_day: Button = get_node_or_null("CenterPanel/Margin/VBox/TimeOfDayRow/BtnTimeOfDay") as Button
 @onready var btn_back: Button = $CenterPanel/Margin/VBox/BtnBack
 
 var _restore_state: GameManager.GameState = GameManager.GameState.EXPLORATION
@@ -35,6 +36,11 @@ func _ready() -> void:
 		btn_camera.pressed.connect(_on_camera_pressed)
 		btn_camera.mouse_entered.connect(func() -> void:
 			btn_camera.grab_focus()
+		)
+	if btn_time_of_day != null:
+		btn_time_of_day.pressed.connect(_on_time_of_day_pressed)
+		btn_time_of_day.mouse_entered.connect(func() -> void:
+			btn_time_of_day.grab_focus()
 		)
 	if btn_back != null:
 		btn_back.pressed.connect(close_menu)
@@ -110,6 +116,8 @@ func _update_labels() -> void:
 		btn_quality.text = "Ultra (SDFGI + SSR + Névoa)" if GameManager.ultra_graphics else "Leve (Otimizado UHD 630)"
 	if btn_camera != null:
 		btn_camera.text = GameManager.camera_mode_label()
+	if btn_time_of_day != null and TimeOfDayManager != null:
+		btn_time_of_day.text = TimeOfDayManager.get_current_label()
 
 
 func _on_master_changed(val: float) -> void:
@@ -150,4 +158,11 @@ func _on_camera_pressed() -> void:
 	AudioManager.play_sfx("ui_confirm")
 	GameManager.cycle_camera_mode()
 	AudioManager.save_settings()
+	_update_labels()
+
+
+func _on_time_of_day_pressed() -> void:
+	AudioManager.play_sfx("ui_confirm")
+	if TimeOfDayManager != null:
+		TimeOfDayManager.cycle_period(false)
 	_update_labels()

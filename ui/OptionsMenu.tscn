@@ -25,9 +25,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -320.0
-offset_top = -205.0
+offset_top = -230.0
 offset_right = 320.0
-offset_bottom = 205.0
+offset_bottom = 230.0
 
 [node name="Margin" type="MarginContainer" parent="CenterPanel"]
 layout_mode = 2
@@ -139,6 +139,20 @@ text = "Câmera Padrão:"
 layout_mode = 2
 size_flags_horizontal = 3
 text = "HD-2D Clássico"
+
+[node name="TimeOfDayRow" type="HBoxContainer" parent="CenterPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="CenterPanel/Margin/VBox/TimeOfDayRow"]
+custom_minimum_size = Vector2(210, 0)
+layout_mode = 2
+text = "Período da Vila [T]:"
+
+[node name="BtnTimeOfDay" type="Button" parent="CenterPanel/Margin/VBox/TimeOfDayRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Noite"
 
 [node name="Sep" type="HSeparator" parent="CenterPanel/Margin/VBox"]
 layout_mode = 2

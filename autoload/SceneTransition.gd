@@ -37,6 +37,7 @@ func _ready() -> void:
 	EventBus.save_menu_requested.connect(_on_save_menu_requested)
 	EventBus.options_menu_requested.connect(_on_options_menu_requested)
 	EventBus.bestiary_menu_requested.connect(_on_bestiary_menu_requested)
+	EventBus.time_of_day_changed.connect(_on_time_of_day_changed)
 	EventBus.state_changed.connect(_on_game_state_changed)
 
 	for arg: String in OS.get_cmdline_user_args():
@@ -120,6 +121,23 @@ func _on_camera_mode_changed(_mode: int, _yaw_deg: float) -> void:
 	if _cam_toast == null or _cam_toast_label == null:
 		return
 	_cam_toast_label.text = "Câmera: %s" % GameManager.camera_mode_label()
+	if _cam_toast_tween != null and _cam_toast_tween.is_valid():
+		_cam_toast_tween.kill()
+	_cam_toast.modulate.a = 1.0
+	_cam_toast.visible = true
+	_cam_toast_tween = create_tween()
+	_cam_toast_tween.tween_interval(1.35)
+	_cam_toast_tween.tween_property(_cam_toast, "modulate:a", 0.0, 0.45)
+	_cam_toast_tween.tween_callback(func() -> void:
+		if is_instance_valid(_cam_toast):
+			_cam_toast.visible = false
+	)
+
+
+func _on_time_of_day_changed(_period: int, label: String) -> void:
+	if _cam_toast == null or _cam_toast_label == null:
+		return
+	_cam_toast_label.text = "Período: %s" % label
 	if _cam_toast_tween != null and _cam_toast_tween.is_valid():
 		_cam_toast_tween.kill()
 	_cam_toast.modulate.a = 1.0
@@ -419,6 +437,36 @@ func set_post_grade_preset(biome: String) -> void:
 			_post_grade_mat.set_shader_parameter("vignette_outer", 1.22)
 			_post_grade_mat.set_shader_parameter("vignette_strength", 0.38)
 			_post_grade_mat.set_shader_parameter("vignette_color", Color(0.03, 0.025, 0.045))
+		"village_dawn":
+			_post_grade_mat.set_shader_parameter("contrast", 1.04)
+			_post_grade_mat.set_shader_parameter("saturation", 1.06)
+			_post_grade_mat.set_shader_parameter("shadow_tint", Color(0.07, 0.05, 0.12))
+			_post_grade_mat.set_shader_parameter("highlight_tint", Color(1.05, 0.94, 0.84))
+			_post_grade_mat.set_shader_parameter("tint_strength", 0.18)
+			_post_grade_mat.set_shader_parameter("vignette_inner", 0.52)
+			_post_grade_mat.set_shader_parameter("vignette_outer", 1.24)
+			_post_grade_mat.set_shader_parameter("vignette_strength", 0.34)
+			_post_grade_mat.set_shader_parameter("vignette_color", Color(0.04, 0.028, 0.05))
+		"village_day":
+			_post_grade_mat.set_shader_parameter("contrast", 1.03)
+			_post_grade_mat.set_shader_parameter("saturation", 1.04)
+			_post_grade_mat.set_shader_parameter("shadow_tint", Color(0.04, 0.06, 0.10))
+			_post_grade_mat.set_shader_parameter("highlight_tint", Color(1.00, 0.99, 0.96))
+			_post_grade_mat.set_shader_parameter("tint_strength", 0.12)
+			_post_grade_mat.set_shader_parameter("vignette_inner", 0.58)
+			_post_grade_mat.set_shader_parameter("vignette_outer", 1.28)
+			_post_grade_mat.set_shader_parameter("vignette_strength", 0.24)
+			_post_grade_mat.set_shader_parameter("vignette_color", Color(0.025, 0.03, 0.05))
+		"village_dusk":
+			_post_grade_mat.set_shader_parameter("contrast", 1.07)
+			_post_grade_mat.set_shader_parameter("saturation", 1.08)
+			_post_grade_mat.set_shader_parameter("shadow_tint", Color(0.09, 0.04, 0.10))
+			_post_grade_mat.set_shader_parameter("highlight_tint", Color(1.06, 0.90, 0.76))
+			_post_grade_mat.set_shader_parameter("tint_strength", 0.24)
+			_post_grade_mat.set_shader_parameter("vignette_inner", 0.48)
+			_post_grade_mat.set_shader_parameter("vignette_outer", 1.20)
+			_post_grade_mat.set_shader_parameter("vignette_strength", 0.40)
+			_post_grade_mat.set_shader_parameter("vignette_color", Color(0.045, 0.02, 0.04))
 		_:
 			# village_night
 			_post_grade_mat.set_shader_parameter("contrast", 1.07)

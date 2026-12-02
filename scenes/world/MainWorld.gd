@@ -68,6 +68,8 @@ func _ready() -> void:
 
 	set_quality_preset(GameManager.ultra_graphics)
 	SceneTransition.set_post_grade_preset("village_night")
+	if TimeOfDayManager != null and TimeOfDayManager.current_period != TimeOfDayManager.Period.NIGHT:
+		TimeOfDayManager.apply_to_scene(self, true)
 	var audio: Node = get_node_or_null("/root/AudioManager")
 	if audio != null:
 		audio.call("start_ambience", "rain_loop")
@@ -87,6 +89,16 @@ func _ready() -> void:
 		call_deferred("_run_qa_gate_6")
 	elif qa_gate == 7:
 		call_deferred("_run_qa_gate_sprint2")
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if preview_only or GameManager.title_preview_mode or GameManager.popup_open:
+		return
+	if GameManager.current_state == GameManager.GameState.EXPLORATION and event.is_action_pressed("cycle_time_of_day"):
+		if TimeOfDayManager != null:
+			AudioManager.play_sfx("ui_move")
+			TimeOfDayManager.cycle_period(false)
+			get_viewport().set_input_as_handled()
 
 
 func _place_player_at_spawn() -> void:

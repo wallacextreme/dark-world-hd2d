@@ -14,6 +14,9 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if base_energy <= 0.02:
+		light_energy = 0.0
+		return
 	_phase += delta * flicker_speed
 	var wave: float = sin(_phase) * 0.6 + sin(_phase * 2.37 + 1.1) * 0.4
 	light_energy = maxf(0.2, base_energy + wave * flicker_amplitude)
