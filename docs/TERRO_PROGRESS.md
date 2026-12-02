@@ -17,10 +17,30 @@
 | **Sessão 3** | **4** | Primeira Região do Fosso (Níveis 1–10 + Chefe R1) | ✅ Concluída | **Gate 4 APROVADO** (`--qa-gate=18`, `terro_fosso_floor_005.png`, `terro_fosso_boss_010.png`) | `349b95a` |
 | **Sessão 3** | **5** | Primeira Região da Torre (Níveis 1–10 + Bênçãos + Chefe R1) | ✅ Concluída | **Gate 5 APROVADO** (`--qa-gate=18`, `terro_torre_floor_005.png`, `terro_torre_boss_010.png`) | `02a6de4` |
 | **Sessão 4** | **6** | Integração Aditiva com BattleManager & Modificadores | ✅ Concluída | **Gate 6 APROVADO** (`terro_qa_gate6_7.gd` + `--qa-gate=19`) | `0ec3776` |
-| **Sessão 4** | **7** | Progressão Completa 300 Níveis, 30 Chefes & Recompensas | ✅ Concluída | **Gate 7 APROVADO** (`terro_qa_gate6_7.gd` 300/300 + 30/30 + `--qa-gate=19` screenshots) | HEAD (Etapa 7) |
-| **Sessão 5** | **8** | SaveManager v1→v2 Seguro, Atomicidade & Checkpoints | ⏳ Próxima | Gate 8 | — |
-| **Sessão 5** | **9** | Polimento Visual HD-2D, Áudio & Presets Ultra/Leve | ⏳ Pendente | Gate 9 | — |
-| Sessão 6 | 10 | QA Final, Screenshots, Exportação `.exe` & Relatório | ⏳ Pendente | Gate 10 | — |
+| **Sessão 4** | **7** | Progressão Completa 300 Níveis, 30 Chefes & Recompensas | ✅ Concluída | **Gate 7 APROVADO** (`terro_qa_gate6_7.gd` 300/300 + 30/30 + `--qa-gate=19` screenshots) | `03c8954` |
+| **Sessão 5** | **8** | SaveManager v1→v2 Seguro, Atomicidade & Checkpoints | ✅ Concluída | **Gate 8 APROVADO** (`terro_qa_gate8.tscn` + `--qa-gate=20` ret. `0.000m`) | `fb59bb6` |
+| **Sessão 5** | **9** | Polimento Visual HD-2D, Áudio & Presets Ultra/Leve | ✅ Concluída | **Gate 9 APROVADO** (`--qa-gate=20` Ultra `87.81ms` vs Leve `30.73ms` + screenshots) | HEAD (Etapa 9) |
+| **Sessão 6** | **10** | QA Final, Screenshots, Exportação `.exe` & Relatório | ⏳ Próxima | Gate 10 | — |
+
+---
+
+## Detalhamento — Sessão 5 (Concluída)
+
+### ETAPAS 8 & 9 — Save v1→v2 Atômico, Áudio Dedicado & Polimento HD-2D UHD 630 (Quality Gates 8 e 9 ✅)
+- [x] `autoload/SaveManager.gd` — `SAVE_VERSION = 2` com `migrate_save_dict()`, preservação integral de saves legados `v1` (`slot_1.json`), escrita atômica (`.tmp` + `.bak` + recuperação automática em corrupção), persistência de `terro_progress` e `world.terro_runtime`, restauração exata na retomada de andar e limpeza completa em `delete_slot()`
+- [x] `ui/SaveLoadMenu.gd` + `autoload/EventBus.gd` + `scenes/terro/TerroFloorScene.gd` — badge `Terro: Fosso X/150 • Torre Y/150` nos slots salvos, sinal `terro_checkpoint_reached` com toast ao alcançar andares múltiplos de 5 e restauração exata da posição do jogador ao recarregar dentro de `TerroFloorScene`
+- [x] `tools/generate_terro_music.py` — 3 trilhas WAV 16-bit estéreo em loop (`bgm_terro_sanctuary.wav`, `bgm_terro_fosso.wav`, `bgm_terro_torre.wav`) importadas na engine + crédito atualizado em `ASSETS_CREDITS.md`
+- [x] `scripts/terro/TerroCatalog.gd` + `autoload/AudioManager.gd` + `scenes/terro/TerroSanctuary.gd` + `scenes/terro/TerroFloorScene.gd` — remoção de referências quebradas (`bgm_outskirts`), 100% das 30 regiões mapeadas para `.wav` reais, retenção de BGM de área pós-combate em Terro e ambiência sutil `rain_loop` nos biomas úmidos do Fosso
+- [x] Polimento HD-2D & Presets UHD 630 (`TerroFloorScene.gd` + `TerroSanctuary.gd`): partículas atmosféricas `CPUParticles3D` por bioma seguindo o jogador, variação de `sun_light` sem blowout (`glow_bloom = 0.05`, `glow_hdr_threshold = 1.15`) e presets **Ultra** (`SDFGI + SSAO + Sombras + MSAA 2X`, `36` partículas) vs **Leve** (`SDFGI/SSAO/Sombras/MSAA off`, `14` partículas)
+- [x] `tools/terro_qa_gate8.tscn`: `ExitCode=0`, `0` erros — validou migração do backup real `v1` do usuário, escrita atômica `.bak`, recuperação de corrupção e áudio das 30 regiões
+- [x] `--qa-gate=20` (`--rendering-driver d3d12`): `ExitCode=0`, `0` erros — validou `bgm_terro_fosso` + Checkpoint 15, save v2 atômico + reload no Andar 15 com `pos_drift=0.000m`, benchmark UHD 630 (**Ultra `87.81 ms/frame` → Leve `30.73 ms/frame`**) e screenshots `terro_polish_fosso_ultra.png` e `terro_polish_torre_leve.png` inspecionadas
+- [x] Regressão pós-Sessão 5 (`terro_qa_gate1.gd`, `terro_qa_gate3.gd`, `terro_qa_gate6_7.gd`, `terro_qa_gate8.tscn`, `--qa-gate=12`, `16`, `17`, `18`, `19`) -> todos `ExitCode=0`, `0` erros; `slot_1.json` original restaurado intacto (`3265 bytes`)
+
+---
+
+## Próximo Passo — Sessão 6 (Etapa 10 — Encerramento & Build)
+Ao iniciar a próxima sessão:
+1. **ETAPA 10 — QA Final, Validação Ponta a Ponta, Documentação & Exportação `.exe`:** executar toda a matriz de Quality Gates (campanha `MainWorld`, Coliseu, UI/Mouse Hotfix v1.1 e todos os gates de Terro), exportar novo executável Windows (`Dark World HD-2D.exe`), validar inicialização no binário final, atualizar `PROGRESS.md`/`TERRO_PROGRESS.md` com o relatório final e preparar entrega limpa para publicação.
 
 ---
 
@@ -37,11 +57,6 @@
 - [x] Regressão pós-Sessão 4 (`terro_qa_gate1.gd`, `terro_qa_gate3.gd`, `--qa-gate=10`, `16`, `18`) -> todos `ExitCode=0`, `0` erros; `slot_1.json` intacto
 
 ---
-
-## Próximo Passo — Sessão 5 (Etapas 8 e 9)
-Ao iniciar a próxima sessão:
-1. **ETAPA 8 — SaveManager v1→v2 Seguro, Atomicidade & Checkpoints:** adicionar migração explícita e retrocompatível `version 1 -> 2` no `SaveManager.gd` persistindo `terro_progress` com escrita atômica (`.tmp` + backup `.bak`), restauração segura ao carregar saves legados `v1` (como `slot_1.json`), e fluxo completo de retomada via Checkpoint a cada 5 andares.
-2. **ETAPA 9 — Polimento Visual HD-2D, Áudio & Presets Ultra/Leve:** revisar iluminação, névoa/partículas por bioma nas regiões, BGM/SFX dedicados no Santuário/Fosso/Torre e benchmark/otimização dos presets Ultra e Leve na Intel UHD 630 (`--rendering-driver d3d12`).
 
 ---
 

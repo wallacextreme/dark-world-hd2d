@@ -23,6 +23,7 @@ var active_region: TerroRegionData = null
 var room_modules: Dictionary = {}
 var _mat_cache: Dictionary = {}
 var _transitioning: bool = false
+var _biome_particles: CPUParticles3D = null
 
 var _pending_encounter_node: TerroEnemyNode = null
 var _pending_encounter_id: String = ""
@@ -41,6 +42,11 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	if EventBus.battle_finished.is_connected(_on_battle_finished):
 		EventBus.battle_finished.disconnect(_on_battle_finished)
+
+
+func _process(_delta: float) -> void:
+	if _biome_particles != null and player != null and is_instance_valid(player):
+		_biome_particles.global_position = player.global_position + Vector3(0.0, 1.8, 0.0)
 
 
 func _get_active_expedition() -> Dictionary:
@@ -80,6 +86,7 @@ func _build_active_floor() -> void:
 	_apply_region_atmosphere()
 	_instantiate_rooms()
 	_spawn_gameplay_entities()
+	_build_biome_particles()
 	_place_player_at_entrance()
 
 	if hd2d_camera != null and player != null:
@@ -95,9 +102,25 @@ func _build_active_floor() -> void:
 
 	set_quality_preset(GameManager.ultra_graphics)
 	SceneTransition.set_post_grade_preset("terro_torre" if structure == TerroTypes.Structure.TORRE else "terro_fosso")
+	if TerroTypes.is_checkpoint_floor(floor_num):
+		var prev_ckpt: int = int(tr.get("last_checkpoint", 1))
+		if floor_num > prev_ckpt:
+			tr["last_checkpoint"] = floor_num
+			EventBus.terro_checkpoint_reached.emit(TerroTypes.structure_to_id(structure), floor_num)
+			SceneTransition.show_quest_toast("Checkpoint desbloqueado: %s Andar %d!" % [
+				TerroTypes.structure_display_name(structure), floor_num
+			])
 	if active_region != null:
-		AudioManager.stop_ambience()
-		AudioManager.play_bgm(active_region.bgm_id, 0.85, true)
+		if active_region.structure == TerroTypes.Structure.FOSSO and active_region.kit_id in ["fosso_kit_cavern", "fosso_kit_fungal", "fosso_kit_crypt"]:
+			AudioManager.set_ambience_volume(-18.0)
+			AudioManager.start_ambience("rain_loop")
+		else:
+			AudioManager.stop_ambience()
+		var bgm_target: String = active_region.bgm_id
+		var bgm_file: String = "res://assets/audio/music/%s.wav" % bgm_target
+		if not ResourceLoader.exists(bgm_file):
+			bgm_target = "bgm_terro_torre" if active_region.structure == TerroTypes.Structure.TORRE else "bgm_terro_fosso"
+		AudioManager.play_bgm(bgm_target, 0.85, true)
 	EventBus.terro_floor_entered.emit(TerroTypes.structure_to_id(structure), floor_num, active_floor_data.floor_seed)
 
 
@@ -124,14 +147,63 @@ func _apply_region_atmosphere() -> void:
 		return
 	var env: Environment = world_env.environment
 	var is_torre: bool = active_region.structure == TerroTypes.Structure.TORRE
+	var lpreset: String = active_region.lighting_preset
 	env.background_color = active_region.fog_color
 	env.fog_light_color = active_region.fog_color.lerp(active_region.palette_accent, 0.14)
 	env.fog_density = 0.008 if is_torre else 0.013
-	env.ambient_light_color = active_region.palette_secondary.lerp(Color.WHITE, 0.22 if is_torre else 0.12)
-	env.ambient_light_energy = 0.54 if is_torre else 0.40
+	env.ambient_light_color = active_region.palette_secondary.lerp(Color.WHITE, 0.24 if is_torre else 0.14)
+	env.ambient_light_energy = 0.56 if is_torre else 0.42
+	env.glow_enabled = true
+	env.glow_bloom = 0.05
+	env.glow_hdr_threshold = 1.15
 	if sun_light != null:
-		sun_light.light_color = Color("#fff0d4") if is_torre else Color("#b8ccff")
-		sun_light.light_energy = 0.62 if is_torre else 0.46
+		var base_sun: Color = Color("#fff0d4") if is_torre else Color("#b8ccff")
+		if "amber" in lpreset or "warm" in lpreset or "gold" in lpreset or "forge" in lpreset or "magma" in lpreset:
+			base_sun = base_sun.lerp(Color("#ffd699"), 0.45)
+		elif "indigo" in lpreset or "abyss" in lpreset or "void" in lpreset or "blue" in lpreset:
+			base_sun = base_sun.lerp(Color("#9bb8ff"), 0.40)
+		elif "biolum" in lpreset or "emerald" in lpreset or "aurora" in lpreset or "teal" in lpreset:
+			base_sun = base_sun.lerp(Color("#b6ffe2"), 0.35)
+		sun_light.light_color = base_sun
+		sun_light.light_energy = 0.64 if is_torre else 0.48
+
+
+func _build_biome_particles() -> void:
+	if _biome_particles != null:
+		_biome_particles.queue_free()
+		_biome_particles = null
+	if active_region == null:
+		return
+	var p: CPUParticles3D = CPUParticles3D.new()
+	p.name = "TerroBiomeParticles"
+	p.position = Vector3(0.0, 1.8, 0.0)
+	p.amount = 36 if is_ultra_preset else 14
+	p.lifetime = 2.6
+	p.preprocess = 1.0
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	p.emission_box_extents = Vector3(7.0, 1.3, 5.5)
+
+	var tag: String = active_region.particle_tag
+	var is_rising: bool = ("ember" in tag or "spark" in tag or "upward" in tag or "motes" in tag or "fireflies" in tag)
+	p.direction = Vector3(0.0, 1.0 if is_rising else -0.6, 0.0)
+	p.spread = 40.0
+	p.gravity = Vector3(0.0, 0.14 if is_rising else -0.10, 0.0)
+	p.initial_velocity_min = 0.18
+	p.initial_velocity_max = 0.48
+
+	var q: QuadMesh = QuadMesh.new()
+	q.size = Vector2(0.06, 0.06)
+	var pmat: StandardMaterial3D = StandardMaterial3D.new()
+	pmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var pcol: Color = active_region.palette_accent.lerp(Color.WHITE, 0.35)
+	pcol.a = 0.58
+	pmat.albedo_color = pcol
+	pmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	pmat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	q.material = pmat
+	p.mesh = q
+	add_child(p)
+	_biome_particles = p
 
 
 func _instantiate_rooms() -> void:
@@ -482,6 +554,19 @@ func _place_player_at_entrance() -> void:
 	if player == null:
 		return
 	player.random_encounters_enabled = false
+	if GameManager.has_pending_world_pos:
+		var target_pos: Vector3 = GameManager.pending_world_pos
+		GameManager.has_pending_world_pos = false
+		GameManager.pending_spawn_id = ""
+		var near_room: bool = false
+		for rm_var: Variant in room_modules.values():
+			var rm: TerroRoomModule = rm_var as TerroRoomModule
+			if rm != null and rm.global_position.distance_to(Vector3(target_pos.x, rm.global_position.y, target_pos.z)) <= 8.0:
+				near_room = true
+				break
+		if near_room:
+			player.global_position = target_pos
+			return
 	var ent_mod: TerroRoomModule = room_modules.get(active_floor_data.entrance_room_id) as TerroRoomModule
 	if ent_mod != null:
 		player.global_position = ent_mod.get_player_spawn_pos()
@@ -514,6 +599,10 @@ func _on_retreat_requested() -> void:
 func set_quality_preset(ultra: bool) -> void:
 	is_ultra_preset = ultra
 	GameManager.ultra_graphics = ultra
+	if get_viewport() != null:
+		get_viewport().msaa_3d = Viewport.MSAA_2X if ultra else Viewport.MSAA_DISABLED
+	if _biome_particles != null:
+		_biome_particles.amount = 36 if ultra else 14
 	if world_env == null or world_env.environment == null:
 		return
 	var env: Environment = world_env.environment
@@ -522,5 +611,7 @@ func set_quality_preset(ultra: bool) -> void:
 	env.ssao_enabled = ultra
 	env.volumetric_fog_enabled = false
 	env.glow_enabled = true
+	env.glow_bloom = 0.05
+	env.glow_hdr_threshold = 1.15
 	if sun_light != null:
 		sun_light.shadow_enabled = ultra

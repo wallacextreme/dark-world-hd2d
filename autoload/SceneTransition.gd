@@ -75,6 +75,9 @@ func _ready() -> void:
 		elif arg == "--qa-gate=19":
 			call_deferred("_run_qa_gate_19")
 			break
+		elif arg == "--qa-gate=20":
+			call_deferred("_run_qa_gate_20")
+			break
 
 
 func _build_camera_toast() -> void:
@@ -2380,4 +2383,86 @@ func _run_qa_gate_19() -> void:
 	assert(Engine.time_scale == 1.0, "time_scale != 1.0 after Aurelion!")
 	print("[QA19] Torre Floor 150 Supreme Boss Aurelion verified cleanly.")
 	print("GATE 19 TERRO 300-FLOOR PROGRESSION & SUPREME BOSSES COMPLETE.")
+	get_tree().quit(0)
+
+
+func _run_qa_gate_20() -> void:
+	await get_tree().process_frame
+	while get_tree().current_scene == null or get_tree().current_scene.name != "MainWorld":
+		await get_tree().process_frame
+	for _i: int in range(4):
+		await get_tree().process_frame
+
+	SaveManager.delete_slot(3)
+
+	# 1. Fosso Floor 15 (Bosque Fungico) -> BGM + Checkpoint 15 + Ultra preset benchmark
+	GameManager.terro_progress.start_expedition(TerroTypes.Structure.FOSSO, 15, 909015, "qa20_f15")
+	GameManager.terro_pending_launch = {"structure": int(TerroTypes.Structure.FOSSO), "floor_num": 15}
+	transition_to("res://scenes/terro/TerroFloorScene.tscn", "spawn_entrance", 0.18)
+	while get_tree().current_scene == null or get_tree().current_scene.name != "TerroFloorScene" or GameManager.current_state != GameManager.GameState.EXPLORATION:
+		await get_tree().process_frame
+	for _i: int in range(10):
+		await get_tree().process_frame
+
+	var f15: TerroFloorScene = get_tree().current_scene as TerroFloorScene
+	assert(AudioManager.get_current_bgm_id() == "bgm_terro_fosso", "Expected bgm_terro_fosso on Fosso Floor 15, got %s" % AudioManager.get_current_bgm_id())
+	var f_ckpt: int = int(GameManager.terro_progress.get_track(TerroTypes.Structure.FOSSO).get("last_checkpoint", 1))
+	assert(f_ckpt >= 15, "Checkpoint 15 not unlocked on Fosso Floor 15!")
+
+	f15.set_quality_preset(true)
+	var t_ultra_start: int = Time.get_ticks_usec()
+	for _i: int in range(30):
+		await get_tree().process_frame
+	var ultra_ms: float = float(Time.get_ticks_usec() - t_ultra_start) / (30.0 * 1000.0)
+	get_viewport().get_texture().get_image().save_png("res://tools/qa_screenshots/terro_polish_fosso_ultra.png")
+
+	# 2. Move player slightly, Save Slot 3 (v2 atomic), then Load Slot 3 & verify Floor 15 resume
+	if f15.player != null:
+		f15.player.global_position += Vector3(1.1, 0.0, 0.5)
+	var saved_pos: Vector3 = f15.player.global_position if f15.player != null else Vector3.ZERO
+	var saved_seed: int = f15.active_floor_data.floor_seed
+	var ok_save: bool = SaveManager.save_game(3)
+	assert(ok_save, "SaveManager.save_game(3) failed on TerroFloorScene!")
+	var slot_raw: Dictionary = SaveManager.call("_read_raw_slot", 3) as Dictionary
+	assert(int(slot_raw.get("save_version", 0)) == 2, "Expected save_version == 2 in Slot 3")
+	assert(int(((slot_raw.get("world", {}) as Dictionary).get("terro_runtime", {}) as Dictionary).get("floor_num", 0)) == 15, "Missing terro_runtime floor_num=15 in Slot 3")
+
+	var ok_load: bool = SaveManager.load_game(3)
+	assert(ok_load, "SaveManager.load_game(3) failed!")
+	while is_instance_valid(f15) or get_tree().current_scene == null or get_tree().current_scene.name != "TerroFloorScene" or GameManager.current_state != GameManager.GameState.EXPLORATION:
+		await get_tree().process_frame
+	for _i: int in range(10):
+		await get_tree().process_frame
+
+	var f15_resumed: TerroFloorScene = get_tree().current_scene as TerroFloorScene
+	assert(f15_resumed.active_floor_data != null and f15_resumed.active_floor_data.floor_num == 15, "Resumed Terro floor_num != 15!")
+	assert(f15_resumed.active_floor_data.floor_seed == saved_seed, "Resumed Terro floor_seed mismatch!")
+	var dist_pos: float = f15_resumed.player.global_position.distance_to(saved_pos)
+	assert(dist_pos <= 0.35, "Resumed player pos drift=%.2f" % dist_pos)
+	print("[QA20] Save v2 atomic write + Terro Floor 15 resume verified (seed=%d, pos_drift=%.3fm)." % [saved_seed, dist_pos])
+
+	# 3. Torre Floor 75 -> Leve preset benchmark & screenshot
+	GameManager.terro_progress.start_expedition(TerroTypes.Structure.TORRE, 75, 909075, "qa20_t75")
+	GameManager.terro_pending_launch = {"structure": int(TerroTypes.Structure.TORRE), "floor_num": 75}
+	transition_to("res://scenes/terro/TerroFloorScene.tscn", "spawn_entrance", 0.18)
+	while is_instance_valid(f15_resumed) or get_tree().current_scene == null or get_tree().current_scene.name != "TerroFloorScene" or GameManager.current_state != GameManager.GameState.EXPLORATION:
+		await get_tree().process_frame
+	for _i: int in range(10):
+		await get_tree().process_frame
+
+	var t75: TerroFloorScene = get_tree().current_scene as TerroFloorScene
+	t75.set_quality_preset(false)
+	assert(not t75.world_env.environment.sdfgi_enabled, "Leve preset left sdfgi enabled!")
+	assert(not t75.world_env.environment.ssao_enabled, "Leve preset left ssao enabled!")
+	assert(not t75.sun_light.shadow_enabled, "Leve preset left shadows enabled!")
+	var t_leve_start: int = Time.get_ticks_usec()
+	for _i: int in range(30):
+		await get_tree().process_frame
+	var leve_ms: float = float(Time.get_ticks_usec() - t_leve_start) / (30.0 * 1000.0)
+	get_viewport().get_texture().get_image().save_png("res://tools/qa_screenshots/terro_polish_torre_leve.png")
+
+	SaveManager.delete_slot(3)
+	GameManager.ultra_graphics = true
+	print("[QA20] Presets UHD 630 -> Ultra=%.2f ms/frame | Leve=%.2f ms/frame" % [ultra_ms, leve_ms])
+	print("GATE 20 TERRO SAVE V2 & HD-2D POLISH COMPLETE.")
 	get_tree().quit(0)

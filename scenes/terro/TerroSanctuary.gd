@@ -14,6 +14,7 @@ extends Node3D
 
 var is_ultra_preset: bool = true
 var _materials: DioramaMaterials = null
+var _ambient_particles: CPUParticles3D = null
 
 
 func _ready() -> void:
@@ -26,6 +27,7 @@ func _ready() -> void:
 	if interactables != null:
 		_materials.apply_recursive(interactables)
 
+	_build_sanctuary_particles()
 	_place_player_at_spawn()
 	if player != null:
 		player.random_encounters_enabled = false
@@ -45,7 +47,35 @@ func _ready() -> void:
 	set_quality_preset(GameManager.ultra_graphics)
 	SceneTransition.set_post_grade_preset("terro_sanctuary")
 	AudioManager.stop_ambience()
-	AudioManager.play_bgm("bgm_ruins", 0.9, true)
+	AudioManager.play_bgm("bgm_terro_sanctuary", 0.9, true)
+
+
+func _build_sanctuary_particles() -> void:
+	if _ambient_particles != null:
+		return
+	_ambient_particles = CPUParticles3D.new()
+	_ambient_particles.name = "SanctuaryMotes"
+	_ambient_particles.position = Vector3(0.0, 1.8, 0.0)
+	_ambient_particles.amount = 24
+	_ambient_particles.lifetime = 3.2
+	_ambient_particles.preprocess = 1.2
+	_ambient_particles.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	_ambient_particles.emission_box_extents = Vector3(8.5, 1.4, 6.5)
+	_ambient_particles.direction = Vector3(0.0, 1.0, 0.0)
+	_ambient_particles.spread = 35.0
+	_ambient_particles.gravity = Vector3(0.0, 0.08, 0.0)
+	_ambient_particles.initial_velocity_min = 0.12
+	_ambient_particles.initial_velocity_max = 0.34
+	var q: QuadMesh = QuadMesh.new()
+	q.size = Vector2(0.065, 0.065)
+	var pmat: StandardMaterial3D = StandardMaterial3D.new()
+	pmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	pmat.albedo_color = Color(0.86, 0.94, 1.0, 0.55)
+	pmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	pmat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	q.material = pmat
+	_ambient_particles.mesh = q
+	add_child(_ambient_particles)
 
 
 func _exit_tree() -> void:
@@ -97,6 +127,10 @@ func _on_expedition_launch_requested(structure_int: int, start_floor: int, resum
 func set_quality_preset(ultra: bool) -> void:
 	is_ultra_preset = ultra
 	GameManager.ultra_graphics = ultra
+	if get_viewport() != null:
+		get_viewport().msaa_3d = Viewport.MSAA_2X if ultra else Viewport.MSAA_DISABLED
+	if _ambient_particles != null:
+		_ambient_particles.amount = 24 if ultra else 10
 	if world_env == null or world_env.environment == null:
 		return
 	var env: Environment = world_env.environment
@@ -105,5 +139,7 @@ func set_quality_preset(ultra: bool) -> void:
 	env.ssao_enabled = ultra
 	env.volumetric_fog_enabled = false
 	env.glow_enabled = true
+	env.glow_bloom = 0.05
+	env.glow_hdr_threshold = 1.15
 	if sun_light != null:
 		sun_light.shadow_enabled = ultra

@@ -94,7 +94,7 @@ func set_ambience_volume(db: float) -> void:
 func play_bgm(track_id: String, crossfade_duration: float = 0.9, remember_as_area: bool = false) -> void:
 	if track_id.is_empty():
 		return
-	if remember_as_area or track_id in ["bgm_village", "bgm_interior", "bgm_ruins"]:
+	if remember_as_area or track_id in ["bgm_village", "bgm_interior", "bgm_ruins", "bgm_terro_sanctuary", "bgm_terro_fosso", "bgm_terro_torre"]:
 		_last_area_bgm_id = track_id
 
 	var active_player: AudioStreamPlayer = _bgm_player_a if _active_bgm_idx == 0 else _bgm_player_b
