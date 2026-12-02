@@ -15,8 +15,8 @@
 | **Sessão 1** | **2** | Sombras Dinâmicas dos `Sprite3D` & Ciclo Dia/Noite (`T` + `TimeOfDayManager`) | ✅ Concluída | **Gate 2 APROVADO** (`vfx_aaa_gate2.tscn` + Dusk `0.0%` / Day `0.436%` blowout + Regressão `--qa-gate=6,10,16,21` OK) | `90ebf37` |
 | **Sessão 2** | **3** | Sistema Boost (`BP`), Câmera Cinematográfica & `BREAK` Shatter + Hitstop | ✅ Concluída | **Gate 3 APROVADO** (`vfx_aaa_gate3.tscn`: Boost Lv.3, BREAK 2 escudos, Hitstop 0 leaks) | `f6fab14` |
 | **Sessão 2** | **4** | Poderes Latentes (`4` Heróis + Cut-In), Auras de Status & `BossSkillSequencer` | ✅ Concluída | **Gate 4 APROVADO** (`vfx_aaa_gate4.tscn` + Regressão `--qa-gate=6,10,13,15,16,19,21` OK) | `64d9030` |
-| **Sessão 3** | **5** | Estúdio 3D do Bestiário como Laboratório VFX Triple-A | ✅ Concluída | **Gate 5 APROVADO** (`--qa-gate=21` OK sob D3D12) | HEAD (Fase 5) |
-| **Sessão 3** | **6** | QA Visual AAA (`--qa-gate=22`), Regressão Total (`6..22`) & Reexportação `.EXE` | ⏳ Em andamento | Gate 6 | — |
+| **Sessão 3** | **5** | Estúdio 3D do Bestiário como Laboratório VFX Triple-A | ✅ Concluída | **Gate 5 APROVADO** (`--qa-gate=21` OK sob D3D12) | `4feed9b` |
+| **Sessão 3** | **6** | QA Visual AAA (`--qa-gate=22`), Regressão Total (`6..22`) & Reexportação `.EXE` | ✅ Concluída | **Gate 6 APROVADO** (`--qa-gate=6, 8..22` 16/16 OK + `.exe` v1.3.0.0) | HEAD (Fase 6) |
 
 ---
 
@@ -57,12 +57,15 @@
 
 ---
 
-## Detalhamento — Sessão 3 (Em Andamento — Fases 5 e 6)
+## Detalhamento — Sessão 3 (Concluída — Fases 5 e 6)
 
 ### FASE 5 — Laboratório VFX Triple-A no Estúdio 3D do Bestiário (`ui/BestiaryMenu.gd`)
 - [x] Adicionada aba **`Heróis`** (`HEROES`) com os 4 heróis (`vael`, `lyra`, `kael`, `sera`), preview 3D voltado para o marcador de alvo, magias características e disparo direto dos **4 Poderes Latentes** + `LatentCutIn` (`layer = 95`).
 - [x] Adicionada linha de controles VFX ao palco: seletor **`Boost: [0] [1] [2] [3]`**, botão **`▶ BREAK Shatter`** (`preview_break_shatter()`) e seletor cíclico **`Aura: ...`** (`cycle_studio_status_aura()`), além de sombras dinâmicas habilitadas na luz direcional do estúdio (`shadow_enabled = true`).
 - [x] Compatibilidade integral com o Bestiário clássico verificada via `--qa-gate=21` sob Direct3D 12 (`exit 0`, `GATE 21 BESTIARY STUDIO & VFX E2E COMPLETE.`).
 
-## Próximo Passo — Fase 6 (Sessão 3)
-1. **FASE 6:** Implementar e executar `--qa-gate=22` (8 capturas `vfx_aaa_*.png`, benchmark FPS UHD 630 Ultra vs Leve `F1`, auditoria Python `< 2.5%` white-blowout), bateria completa `--qa-gate=6, 8..22`, atualização de documentação e reexportação/smoke-test de `builds/DarkWorldHD2D_Windows/DarkWorldHD2D.exe`.
+### FASE 6 — QA Visual AAA (`--qa-gate=22`), Regressão (`6..22`) & Reexportação `.EXE`
+- [x] Implementado `--qa-gate=22` em `TitleScreen.gd` e `SceneTransition.gd` validando Ciclo Dia/Noite, Boost Lv.3 Ultra vs Leve (`F1`), BREAK Shatter 3D + Hitstop, Poderes Latentes + Cut-In, `BossSkillSequencer` (`Colosso Magitek MK-IV`), Laboratório VFX 3D do Bestiário, zero nós órfãos e saída segura para `user://qa_screenshots/` quando executado em build standalone.
+- [x] Auditoria visual e numérica das capturas `vfx_aaa_*.png` (`1280x720`): white-blowout entre `0.000%` e `0.472%` (`< 2.5%`); Benchmark Intel UHD 630 durante VFX pesado Lv.3: **Ultra = `5.6 FPS (179.59 ms/frame)`** vs **Leve (`F1`) = `21.9 FPS (45.59 ms/frame)`** (sem sombras dinâmicas no Leve).
+- [x] Regressão integral aprovada sob `--rendering-driver d3d12`: todos os **16 gates (`--qa-gate=6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22`)** encerraram com `exit 0`.
+- [x] Atualizados `PROGRESS.md`, `ARCHITECTURE.md`, `export_presets.cfg` (`1.3.0.0`) e `builds/DarkWorldHD2D_Windows/LEIA-ME.txt`, reexportado `builds/DarkWorldHD2D_Windows/DarkWorldHD2D.exe` e restaurado `slot_1.json` (`3265 bytes`).

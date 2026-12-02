@@ -83,6 +83,9 @@ func _ready() -> void:
 		elif arg == "--qa-gate=21":
 			call_deferred("_run_qa_gate_21")
 			break
+		elif arg == "--qa-gate=22":
+			call_deferred("_run_qa_gate_22")
+			break
 
 
 func _build_camera_toast() -> void:
@@ -2641,4 +2644,304 @@ func _run_qa_gate_21() -> void:
 	SaveManager.delete_slot(3)
 	print("[QA21] Studio showcase + Save v2 round-trip verified (restored kills=%d)." % int(stats_restored.get("total_kills", 0)))
 	print("GATE 21 BESTIARY STUDIO & VFX E2E COMPLETE.")
+	get_tree().quit(0)
+
+
+func _qa22_save_shot(filename: String) -> void:
+	var dir_path: String = "user://qa_screenshots" if OS.has_feature("standalone") else "res://tools/qa_screenshots"
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir_path))
+	get_viewport().get_texture().get_image().save_png("%s/%s" % [dir_path, filename])
+
+
+func _qa22_wait_turn(bm: BattleManager, max_frames: int = 420) -> bool:
+	var g: int = 0
+	while not bool(bm.get("_waiting_for_player_input")) and g < max_frames:
+		await get_tree().process_frame
+		g += 1
+	return bool(bm.get("_waiting_for_player_input"))
+
+
+func _qa22_hero_by_id(bm: BattleManager, hid: String) -> CombatantNode:
+	for h: CombatantNode in bm.heroes:
+		if h.hero_data != null and h.hero_data.id.to_lower() == hid:
+			return h
+	return bm.heroes[0] if not bm.heroes.is_empty() else null
+
+
+func _qa22_run_action_bench(bm: BattleManager, shot_name: String = "", shot_sec: float = -1.0, watch_cutin: bool = false, break_target: CombatantNode = null) -> Dictionary:
+	var sg: int = 0
+	while not bool(bm.get("_executing_action")) and sg < 30:
+		await get_tree().process_frame
+		sg += 1
+	var t_start_msec: int = Time.get_ticks_msec()
+	var t_bench_usec: int = 0
+	var bench_frames: int = 0
+	var f_idx: int = 0
+	var captured: bool = false
+	var shadow_seen: int = 0
+	while bool(bm.get("_executing_action")) and f_idx < 480:
+		await get_tree().process_frame
+		f_idx += 1
+		shadow_seen = maxi(shadow_seen, VFXController.get_active_shadow_light_count())
+		if f_idx == 2:
+			t_bench_usec = Time.get_ticks_usec()
+		elif f_idx > 2:
+			bench_frames += 1
+		if not captured and not shot_name.is_empty():
+			var elapsed_s: float = float(Time.get_ticks_msec() - t_start_msec) / 1000.0
+			if break_target != null:
+				if break_target.is_broken:
+					await get_tree().process_frame
+					_qa22_save_shot(shot_name)
+					captured = true
+			elif watch_cutin:
+				for ch: Node in bm.get_children():
+					if ch is LatentCutIn:
+						var band: Control = ch.get_node_or_null("CutInRoot/CutInBand") as Control
+						if band != null and band.modulate.a >= 0.65:
+							_qa22_save_shot(shot_name)
+							captured = true
+							break
+			elif shot_sec >= 0.0 and elapsed_s >= shot_sec:
+				_qa22_save_shot(shot_name)
+				captured = true
+	if not captured and not shot_name.is_empty():
+		_qa22_save_shot(shot_name)
+	var total_usec: int = maxi(1000, Time.get_ticks_usec() - (t_bench_usec if t_bench_usec > 0 else t_start_msec * 1000))
+	var avg_ms: float = float(total_usec) / (float(maxi(1, bench_frames)) * 1000.0)
+	var avg_fps: float = 1000.0 / maxf(0.1, avg_ms)
+	return {"ms": avg_ms, "fps": avg_fps, "max_shadows": shadow_seen}
+
+
+func _run_qa_gate_22() -> void:
+	await _ensure_main_world_ready()
+	GameManager.reset_for_new_game()
+	QuestManager.reset_for_new_game()
+	BestiaryManager.reset_defaults()
+	for _i: int in range(10):
+		await get_tree().process_frame
+
+	var world_scene: Node = get_tree().current_scene
+	assert(world_scene != null, "Gate 22: MainWorld missing!")
+
+	# 1. Day/Night Cycle on Village (Dusk & Day + restore Night)
+	TimeOfDayManager.set_period(TimeOfDayManager.Period.DUSK, true)
+	for _i: int in range(5):
+		await get_tree().process_frame
+	_qa22_save_shot("vfx_aaa_village_dusk.png")
+
+	TimeOfDayManager.set_period(TimeOfDayManager.Period.DAY, true)
+	for _i: int in range(5):
+		await get_tree().process_frame
+	_qa22_save_shot("vfx_aaa_village_day.png")
+
+	TimeOfDayManager.set_period(TimeOfDayManager.Period.NIGHT, true)
+	for _i: int in range(4):
+		await get_tree().process_frame
+
+	# 2. Combat: Boost Lv.3 Spell Ultra vs Leve (F1) Benchmark
+	var bm: BattleManager = world_scene.find_child("BattleManager", true, false) as BattleManager
+	var hud: BattleHUD = world_scene.find_child("BattleHUD", true, false) as BattleHUD
+	assert(bm != null and hud != null, "Gate 22: BattleManager or BattleHUD missing!")
+
+	bm.call("start_battle")
+	var bg: int = 0
+	while GameManager.current_state != GameManager.GameState.BATTLE and bg < 240:
+		await get_tree().process_frame
+		bg += 1
+	assert(GameManager.current_state == GameManager.GameState.BATTLE, "Gate 22: Failed to enter battle!")
+
+	for en: CombatantNode in bm.enemies:
+		en.max_hp = 3500
+		en.current_hp = 3500
+
+	assert(await _qa22_wait_turn(bm), "Gate 22: Timed out waiting for warmup Boost turn!")
+	if world_scene.has_method("set_quality_preset"):
+		world_scene.call("set_quality_preset", true)
+	var actor_warm: CombatantNode = bm.get("_pending_hero") as CombatantNode
+	actor_warm.boost_points = 3
+	hud.set_boost_selected_qa(3)
+	if actor_warm.hero_data != null and not actor_warm.hero_data.learned_spell_ids.has("fire"):
+		actor_warm.hero_data.learned_spell_ids.append("fire")
+	actor_warm.current_mp = maxi(actor_warm.current_mp, 20)
+	bm.submit_qa_command("magic", "fire", bm.enemies[0])
+	await _qa22_run_action_bench(bm)
+
+	assert(await _qa22_wait_turn(bm), "Gate 22: Timed out waiting for Ultra Boost turn!")
+	var actor_u: CombatantNode = bm.get("_pending_hero") as CombatantNode
+	actor_u.boost_points = 3
+	hud.set_boost_selected_qa(3)
+	if actor_u.hero_data != null and not actor_u.hero_data.learned_spell_ids.has("fire"):
+		actor_u.hero_data.learned_spell_ids.append("fire")
+	actor_u.current_mp = maxi(actor_u.current_mp, 20)
+	bm.submit_qa_command("magic", "fire", bm.enemies[0])
+	var ultra_bench: Dictionary = await _qa22_run_action_bench(bm, "vfx_aaa_boost_lv3_spell.png", 0.22)
+	assert(actor_u.boost_points == 0, "Gate 22: Expected Ultra Boost Lv.3 BP spent to 0!")
+
+	assert(await _qa22_wait_turn(bm), "Gate 22: Timed out waiting for Leve (F1) Boost turn!")
+	if world_scene.has_method("set_quality_preset"):
+		world_scene.call("set_quality_preset", false)
+	var actor_l: CombatantNode = bm.get("_pending_hero") as CombatantNode
+	actor_l.boost_points = 3
+	hud.set_boost_selected_qa(3)
+	if actor_l.hero_data != null and not actor_l.hero_data.learned_spell_ids.has("fire"):
+		actor_l.hero_data.learned_spell_ids.append("fire")
+	actor_l.current_mp = maxi(actor_l.current_mp, 20)
+	bm.submit_qa_command("magic", "fire", bm.enemies[0])
+	var light_bench: Dictionary = await _qa22_run_action_bench(bm)
+	assert(int(light_bench.get("max_shadows", 1)) == 0, "Gate 22: Leve (F1) spawned shadow-casting VFX light!")
+	if world_scene.has_method("set_quality_preset"):
+		world_scene.call("set_quality_preset", true)
+
+	# 3. BREAK Shatter 3D + Hitstop
+	assert(await _qa22_wait_turn(bm), "Gate 22: Timed out waiting for BREAK Shatter turn!")
+	var actor_brk: CombatantNode = bm.get("_pending_hero") as CombatantNode
+	var brk_target: CombatantNode = bm.enemies[0]
+	brk_target.max_hp = 3500
+	brk_target.current_hp = 3500
+	brk_target.shields = 2
+	brk_target.set_broken_state(false)
+	var atk_el: EquipmentData.Element = actor_brk.hero_data.get_attack_element()
+	if not brk_target.active_weaknesses.has(atk_el):
+		brk_target.active_weaknesses.append(atk_el)
+	actor_brk.boost_points = 3
+	hud.set_boost_selected_qa(1)
+	bm.submit_qa_command("attack", "", brk_target)
+	await _qa22_run_action_bench(bm, "vfx_aaa_break_shatter.png", -1.0, false, brk_target)
+	assert(brk_target.is_broken, "Gate 22: Multi-hit Boost attack failed to trigger BREAK!")
+	assert(is_equal_approx(Engine.time_scale, 1.0), "Gate 22: Hitstop left Engine.time_scale != 1.0!")
+
+	# 4. Latent Powers + Cut-In (Vael, Kael & Sera)
+	var h_vael: CombatantNode = _qa22_hero_by_id(bm, "vael")
+	var h_kael: CombatantNode = _qa22_hero_by_id(bm, "kael")
+	var h_sera: CombatantNode = _qa22_hero_by_id(bm, "sera")
+
+	assert(await _qa22_wait_turn(bm), "Gate 22: Timed out waiting for Vael Latent turn!")
+	brk_target.current_hp = 3500
+	brk_target.shields = 3
+	brk_target.set_broken_state(false)
+	h_vael.limit_gauge = 100.0
+	bm.set("_pending_hero", h_vael)
+	bm.submit_qa_command("limit", "", brk_target)
+	await _qa22_run_action_bench(bm, "vfx_aaa_latent_cutin_vael.png", 0.20, true)
+	assert(brk_target.shields == 0 and brk_target.is_broken, "Gate 22: Vael Latent did not strip 3 shields!")
+
+	assert(await _qa22_wait_turn(bm), "Gate 22: Timed out waiting for Kael Latent turn!")
+	brk_target.current_hp = 3500
+	h_kael.limit_gauge = 100.0
+	bm.set("_pending_hero", h_kael)
+	bm.submit_qa_command("limit", "", brk_target)
+	await _qa22_run_action_bench(bm)
+	assert(brk_target.def_debuff_turns >= 2, "Gate 22: Kael Latent did not apply DEF_DEBUFF!")
+
+	assert(await _qa22_wait_turn(bm), "Gate 22: Timed out waiting for Sera Latent turn!")
+	await h_kael.mark_dead()
+	h_vael.current_hp = maxi(1, h_vael.max_hp / 2)
+	h_sera.limit_gauge = 100.0
+	bm.set("_pending_hero", h_sera)
+	bm.submit_qa_command("limit", "", h_sera)
+	await _qa22_run_action_bench(bm, "vfx_aaa_latent_sera_divine.png", 0.45)
+	assert(not h_kael.is_dead and h_vael.def_buff_turns >= 2, "Gate 22: Sera Latent did not revive & buff!")
+
+	bm.set("_battle_active", false)
+	await bm.finish_battle_return(true)
+	for _i: int in range(12):
+		await get_tree().process_frame
+
+	# 5. BossSkillSequencer (Colosso Magitek MK-IV) + BOSS_OVERDRIVE
+	var boss_res: EnemyData = load("res://resources/enemies/colosso_magitek.tres") as EnemyData
+	assert(boss_res != null, "Gate 22: colosso_magitek.tres missing!")
+	bm.call("start_boss_battle", boss_res)
+	bg = 0
+	while GameManager.current_state != GameManager.GameState.BATTLE and bg < 240:
+		await get_tree().process_frame
+		bg += 1
+	var boss: CombatantNode = bm.get("_active_boss") as CombatantNode
+	assert(boss != null, "Gate 22: Active boss missing!")
+	for h: CombatantNode in bm.heroes:
+		h.max_hp = maxi(h.max_hp, 999)
+		h.current_hp = h.max_hp
+		h.atb = 0.0
+	boss.max_hp = 5000
+	boss.current_hp = 2000
+	boss.enter_phase2()
+	assert(boss.active_status_visual == "BOSS_OVERDRIVE", "Gate 22: Boss Phase 2 overdrive aura missing!")
+	boss.is_charging_ultimate = true
+	boss.set_charge_aura(true)
+	boss.atb = 99.5
+	if bool(bm.get("_waiting_for_player_input")):
+		bm.submit_qa_command("defend", "", null)
+		await _qa22_run_action_bench(bm)
+
+	var arena: Node3D = bm.get("_arena") as Node3D
+	var seq_seen: bool = false
+	var boss_shot_done: bool = false
+	var seq_start_ms: int = 0
+	var b_guard: int = 0
+	while b_guard < 420:
+		await get_tree().process_frame
+		b_guard += 1
+		var has_seq: bool = false
+		if arena != null:
+			for ch: Node in arena.get_children():
+				if ch is BossSkillSequencer:
+					has_seq = true
+					if not seq_seen:
+						seq_seen = true
+						seq_start_ms = Time.get_ticks_msec()
+					break
+		if seq_seen:
+			if not boss_shot_done and Time.get_ticks_msec() - seq_start_ms >= 980:
+				boss_shot_done = true
+				_qa22_save_shot("vfx_aaa_boss_choreography.png")
+			if not has_seq and not bool(bm.get("_executing_action")):
+				break
+		elif bool(bm.get("_waiting_for_player_input")):
+			bm.submit_qa_command("defend", "", null)
+	assert(seq_seen, "Gate 22: BossSkillSequencer did not execute!")
+	if not boss_shot_done:
+		_qa22_save_shot("vfx_aaa_boss_choreography.png")
+
+	bm.set("_battle_active", false)
+	await bm.finish_battle_return(true)
+	for _i: int in range(10):
+		await get_tree().process_frame
+	assert(bm.heroes.is_empty() and bm.enemies.is_empty(), "Gate 22: Orphan combatants remained after battle!")
+
+	# 6. Bestiary 3D VFX Lab (Heroes tab, Boost 3, Aura & BREAK Shatter)
+	var bm_ui: BestiaryMenu = get_global_menu("BestiaryMenu") as BestiaryMenu
+	assert(bm_ui != null, "Gate 22: BestiaryMenu missing!")
+	await bm_ui.open_menu(false)
+	bm_ui.set_studio_mode(true)
+	bm_ui.set_active_filter("HEROES")
+	bm_ui.select_hero("vael")
+	bm_ui.set_studio_boost(3)
+	var aura_applied: String = bm_ui.cycle_studio_status_aura()
+	assert(aura_applied != "NONE", "Gate 22: Bestiary Studio aura did not cycle!")
+	for _i: int in range(4):
+		await get_tree().process_frame
+	bm_ui.preview_break_shatter()
+	for _i: int in range(5):
+		await get_tree().process_frame
+	_qa22_save_shot("vfx_aaa_bestiary_lab.png")
+	var lab_guard: int = 0
+	while bool(bm_ui.get("_preview_busy")) and lab_guard < 180:
+		await get_tree().process_frame
+		lab_guard += 1
+	assert(bm_ui.get_vfx_child_count() == 0, "Gate 22: Bestiary Lab leaked VFX children!")
+	bm_ui.close_menu()
+	for _i: int in range(4):
+		await get_tree().process_frame
+	assert(bm_ui.get_viewport_update_mode() == SubViewport.UPDATE_DISABLED, "Gate 22: Bestiary SubViewport remained active!")
+
+	assert(GameManager.current_state == GameManager.GameState.EXPLORATION, "Gate 22: Expected EXPLORATION at end!")
+	assert(is_equal_approx(Engine.time_scale, 1.0), "Gate 22: Engine.time_scale != 1.0 at end!")
+	assert(VFXController.get_active_shadow_light_count() == 0, "Gate 22: Shadow light leaked at end!")
+	print("[QA22] UHD630 Benchmark | Ultra: %.1f FPS (%.2f ms/frame) | Leve(F1): %.1f FPS (%.2f ms/frame)" % [
+		float(ultra_bench.get("fps", 0.0)),
+		float(ultra_bench.get("ms", 0.0)),
+		float(light_bench.get("fps", 0.0)),
+		float(light_bench.get("ms", 0.0)),
+	])
+	print("GATE 22 VFX AAA COMPLETE.")
 	get_tree().quit(0)

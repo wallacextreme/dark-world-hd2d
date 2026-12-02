@@ -1145,7 +1145,7 @@ func _rebuild_hero_detail_and_stage(hcat: Dictionary) -> void:
 		["ATK", str(hd.get_total_ataque() if hd != null else 30)],
 		["MAG", str(hd.get_total_magia() if hd != null else 30)],
 		["DEF", str(hd.get_total_defesa() if hd != null else 20)],
-		["VEL", str(hd.velocidade if hd != null else 20)],
+		["VEL", str(hd.get_total_velocidade() if hd != null else 20)],
 		["NV", str(hd.level if hd != null else 1)],
 		["BOOST", "Lv.%d" % _studio_boost_level],
 		["AURA", STUDIO_AURAS[_studio_aura_idx]],

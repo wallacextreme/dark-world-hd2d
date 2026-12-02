@@ -367,8 +367,8 @@ func set_boost_visual(level: int) -> void:
 			_boost_aura_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			var smat: ShaderMaterial = ShaderMaterial.new()
 			smat.shader = VFXController.SHADER_EROSION
-			smat.set_shader_parameter("erosion_progress", 0.25)
-			smat.set_shader_parameter("opacity", 0.65)
+			smat.set_shader_parameter("erosion_progress", 0.38)
+			smat.set_shader_parameter("opacity", 0.36)
 			_boost_aura_mesh.material_override = smat
 			add_child(_boost_aura_mesh)
 
