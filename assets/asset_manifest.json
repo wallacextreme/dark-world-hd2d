@@ -525,5 +525,28 @@
       "hit": 5,
       "death": 6
     }
+  },
+  "arena_b6_phoenix": {
+    "path": "res://assets/sprites/arena_b6_phoenix_sheet_v2.png",
+    "emissive_path": "res://assets/sprites/arena_b6_phoenix_emissive_v2.png",
+    "width": 512,
+    "height": 896,
+    "frame_w": 128,
+    "frame_h": 128,
+    "hframes": 4,
+    "vframes": 7,
+    "rows": {
+      "idle": 0,
+      "move": 1,
+      "walk": 1,
+      "windup": 2,
+      "charge": 2,
+      "attack_phys": 3,
+      "attack": 3,
+      "attack_magic": 4,
+      "cast": 4,
+      "hit": 5,
+      "death": 6
+    }
   }
 }

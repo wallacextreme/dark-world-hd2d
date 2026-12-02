@@ -104,4 +104,4 @@ guaranteed_drop = ExtResource("1_a7s4c")
 enemy_attacks = Array[ExtResource("1_knqpq")]([SubResource("Resource_x10lb"), SubResource("Resource_nmprc"), SubResource("Resource_0wv6h"), SubResource("Resource_ism8n")])
 lore_entry = "Colosso Magitek MK-IV — Guardião do Reator Antigo. Criatura catalogada em Ruínas Magitek (Arquétipo Visual: magitek_automaton)."
 habitat_region = "Ruínas Magitek"
-visual_treatment_status = "MASTERPIECE"
+visual_treatment_status = "REMASTERED_3D"

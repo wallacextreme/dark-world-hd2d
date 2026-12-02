@@ -20,6 +20,9 @@ tools/qa_screenshots/
 __pycache__/
 *.py[cod]
 *$py.class
+tools/blender_creature_pipeline/_temp_renders/
+tools/blender_creature_pipeline/_bake_queue.json
+tools/blender_creature_pipeline/_last_run_report.json
 
 # OS & editor junk
 .DS_Store
@@ -28,5 +31,6 @@ desktop.ini
 *.log
 *.tmp
 *.bak
+*.blend1
 .env
 .env.*

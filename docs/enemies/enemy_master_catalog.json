@@ -409,7 +409,7 @@
       "boss_title": "Campeã Solar Imortal",
       "possui_fases": true,
       "phase2_shields": 18,
-      "sprite_key_atual": "arena_phoenix",
+      "sprite_key_atual": "arena_b6_phoenix",
       "sprite_key_alvo": "arena_b6_phoenix",
       "reutilizacao_sprite": {
         "compartilhado": true,
@@ -456,7 +456,7 @@
       ],
       "referencia_visual_pesquisada": "Wind Temple Boss 11 — Wind Slash & Posture [ff_resonance_wind_temple_boss_11]; Silhouette Studies (Bosses & Beasts) [silhouette_study_board]",
       "prioridade_remaster": "PILOT",
-      "estado_producao": "PENDING_BASELINE",
+      "estado_producao": "APPROVED",
       "ataques": [
         "Golpe Soberano de Soltravi",
         "Maré Elemental — Soltravi",
@@ -474,7 +474,10 @@
       "referencia_local_paths": [
         "references/enemy_visual_research/final_fantasy_resonance/ff_resonance_wind_temple_boss_11.png",
         "references/enemy_visual_research/silhouette_studies/silhouette_study_board.png"
-      ]
+      ],
+      "blender_blend": "assets/models/enemies_blend/arena_b6_phoenix/arena_b6_phoenix.blend",
+      "godot_glb": "assets/models/enemies/arena_b6_phoenix/arena_b6_phoenix.glb",
+      "sprite_key_baseline": "arena_phoenix"
     },
     {
       "id": "arena_spore",
@@ -748,7 +751,7 @@
       ],
       "referencia_visual_pesquisada": "Wind Temple Boss 01 — Stage & Tornado VFX [ff_resonance_wind_temple_boss_01]; OT2 Screenshot 24 — Giant Creature Silhouette [octopath_traveller_ii_screenshot_24]; Silhouette Studies (Bosses & Beasts) [silhouette_study_board]",
       "prioridade_remaster": "PILOT",
-      "estado_producao": "PENDING_BASELINE",
+      "estado_producao": "APPROVED",
       "ataques": [
         "Golpe Soberano de Colosso Magitek MK-IV",
         "Maré Elemental — Colosso Magitek MK-IV",
@@ -769,7 +772,10 @@
         "references/enemy_visual_research/bosses/ff_resonance_wind_temple_boss_01.png",
         "references/enemy_visual_research/bosses/octopath_traveller_ii_screenshot_24.png",
         "references/enemy_visual_research/silhouette_studies/silhouette_study_board.png"
-      ]
+      ],
+      "blender_blend": "assets/models/enemies_blend/colosso_magitek/colosso_magitek.blend",
+      "godot_glb": "assets/models/enemies/colosso_magitek/colosso_magitek.glb",
+      "sprite_key_baseline": "colosso_magitek"
     },
     {
       "id": "espectro_eter",
@@ -898,7 +904,7 @@
       ],
       "referencia_visual_pesquisada": "OT2 Screenshot 05 — Dusk Atmosphere & Sprites [octopath_traveller_ii_screenshot_05]; Silhouette Studies (Bosses & Beasts) [silhouette_study_board]",
       "prioridade_remaster": "PILOT",
-      "estado_producao": "PENDING_BASELINE",
+      "estado_producao": "APPROVED",
       "ataques": [
         "Mordida Voltaica",
         "Uivo de Sobrecarga"
@@ -914,7 +920,10 @@
       "referencia_local_paths": [
         "references/enemy_visual_research/octopath_traveler_ii/octopath_traveller_ii_screenshot_05.png",
         "references/enemy_visual_research/silhouette_studies/silhouette_study_board.png"
-      ]
+      ],
+      "blender_blend": "assets/models/enemies_blend/lobo_magitek/lobo_magitek.blend",
+      "godot_glb": "assets/models/enemies/lobo_magitek/lobo_magitek.glb",
+      "sprite_key_baseline": "lobo_magitek"
     },
     {
       "id": "mago_sombrio",
@@ -1185,7 +1194,7 @@
       ],
       "referencia_visual_pesquisada": "OT2 Screenshot 12 — Dungeon Enemy Framing [octopath_traveller_ii_screenshot_12]; Silhouette Studies (Bosses & Beasts) [silhouette_study_board]",
       "prioridade_remaster": "PILOT",
-      "estado_producao": "PENDING_BASELINE",
+      "estado_producao": "APPROVED",
       "ataques": [
         "Golpe Soberano de Vigia da Fenda",
         "Maré Elemental — Vigia da Fenda",
@@ -1204,7 +1213,10 @@
       "referencia_local_paths": [
         "references/enemy_visual_research/bestiary/octopath_traveller_ii_screenshot_12.png",
         "references/enemy_visual_research/silhouette_studies/silhouette_study_board.png"
-      ]
+      ],
+      "blender_blend": "assets/models/enemies_blend/terro_boss_fosso_r01/terro_boss_fosso_r01.blend",
+      "godot_glb": "assets/models/enemies/terro_boss_fosso_r01/terro_boss_fosso_r01.glb",
+      "sprite_key_baseline": "terro_boss_fosso_r01"
     },
     {
       "id": "terro_boss_fosso_r02",

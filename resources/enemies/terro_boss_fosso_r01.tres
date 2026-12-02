@@ -102,4 +102,4 @@ gold_reward = 480
 enemy_attacks = Array[ExtResource("1_1kaqs")]([SubResource("Resource_0cfsr"), SubResource("Resource_kkgyx"), SubResource("Resource_wnsfk"), SubResource("Resource_cpvht")])
 lore_entry = "Vigia da Fenda — Sentinela Litofágica do Limiar. Criatura catalogada em O Fosso — Região 1 (Arquétipo Visual: bio_cyan)."
 habitat_region = "O Fosso — Região 1"
-visual_treatment_status = "MASTERPIECE"
+visual_treatment_status = "REMASTERED_3D"

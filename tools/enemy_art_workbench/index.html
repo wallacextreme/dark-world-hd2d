@@ -390,7 +390,7 @@ async function selectCreature(eid) {
   }
 
   // 2. Baseline Sprite
-  const baseKey = c.sprite_key_atual || eid;
+  const baseKey = c.sprite_key_baseline || c.sprite_key_atual || eid;
   const baseUrl = `/tools/enemy_art_workbench/baseline_sprites/${baseKey}_sheet_v2.png`;
   STATE.activeBaseImg = await loadImg(baseUrl);
   document.getElementById("baseInfo").textContent = `sprite_key_atual: ${baseKey} (${c.resolucao_frame})${c.reutilizacao_sprite?.compartilhado ? " [Compartilhado]" : ""}`;
