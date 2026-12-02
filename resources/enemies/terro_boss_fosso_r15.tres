@@ -102,4 +102,4 @@ gold_reward = 4500
 enemy_attacks = Array[ExtResource("1_fwv1s")]([SubResource("Resource_b4twp"), SubResource("Resource_sfvkl"), SubResource("Resource_eqc40"), SubResource("Resource_ajqko")])
 lore_entry = "Malakor, Soberano do Abismo — Chefe Supremo das Profundezas de Terro. Criatura catalogada em O Fosso — Região 15 (Arquétipo Visual: void_sovereign)."
 habitat_region = "O Fosso — Região 15"
-visual_treatment_status = "MASTERPIECE"
+visual_treatment_status = "REMASTERED_3D"

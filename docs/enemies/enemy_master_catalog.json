@@ -1264,7 +1264,7 @@
       "boss_title": "Patriarca dos Esporos Abissais",
       "possui_fases": true,
       "phase2_shields": 8,
-      "sprite_key_atual": "arena_flora",
+      "sprite_key_atual": "terro_boss_fosso_r02",
       "sprite_key_alvo": "terro_boss_fosso_r02",
       "reutilizacao_sprite": {
         "compartilhado": true,
@@ -1305,7 +1305,7 @@
       ],
       "referencia_visual_pesquisada": "OT2 Screenshot 20 — Monster Battle Stage [octopath_traveller_ii_screenshot_20]",
       "prioridade_remaster": "TERRO_FOSSO",
-      "estado_producao": "PENDING_BASELINE",
+      "estado_producao": "APPROVED",
       "ataques": [
         "Golpe Soberano de Micélio Soberano",
         "Maré Elemental — Micélio Soberano",
@@ -1322,7 +1322,10 @@
       ],
       "referencia_local_paths": [
         "references/enemy_visual_research/creature_archetypes/octopath_traveller_ii_screenshot_20.png"
-      ]
+      ],
+      "sprite_key_baseline": "arena_flora",
+      "blender_blend": "assets/models/enemies_blend/terro_boss_fosso_r02/terro_boss_fosso_r02.blend",
+      "godot_glb": "assets/models/enemies/terro_boss_fosso_r02/terro_boss_fosso_r02.glb"
     },
     {
       "id": "terro_boss_fosso_r03",
@@ -1334,7 +1337,7 @@
       "boss_title": "Colosso Perfurador da Terceira Veia",
       "possui_fases": true,
       "phase2_shields": 9,
-      "sprite_key_atual": "arena_behemoth",
+      "sprite_key_atual": "terro_boss_fosso_r03",
       "sprite_key_alvo": "terro_boss_fosso_r03",
       "reutilizacao_sprite": {
         "compartilhado": true,
@@ -1376,7 +1379,7 @@
       ],
       "referencia_visual_pesquisada": "Wind Temple Boss 08 — Boss Creature Anatomy [ff_resonance_wind_temple_boss_08]",
       "prioridade_remaster": "TERRO_FOSSO",
-      "estado_producao": "PENDING_BASELINE",
+      "estado_producao": "APPROVED",
       "ataques": [
         "Golpe Soberano de Escavador Ferro-Negro",
         "Maré Elemental — Escavador Ferro-Negro",
@@ -1393,7 +1396,10 @@
       ],
       "referencia_local_paths": [
         "references/enemy_visual_research/bosses/ff_resonance_wind_temple_boss_08.png"
-      ]
+      ],
+      "sprite_key_baseline": "arena_behemoth",
+      "blender_blend": "assets/models/enemies_blend/terro_boss_fosso_r03/terro_boss_fosso_r03.blend",
+      "godot_glb": "assets/models/enemies/terro_boss_fosso_r03/terro_boss_fosso_r03.glb"
     },
     {
       "id": "terro_boss_fosso_r04",
@@ -1405,7 +1411,7 @@
       "boss_title": "Terror Submerso das Catacumbas",
       "possui_fases": true,
       "phase2_shields": 9,
-      "sprite_key_atual": "arena_leviathan",
+      "sprite_key_atual": "terro_boss_fosso_r04",
       "sprite_key_alvo": "terro_boss_fosso_r04",
       "reutilizacao_sprite": {
         "compartilhado": true,
@@ -1448,7 +1454,7 @@
       ],
       "referencia_visual_pesquisada": "Wind Temple Boss 20 — Monster Damage Reaction [ff_resonance_wind_temple_boss_20]",
       "prioridade_remaster": "TERRO_FOSSO",
-      "estado_producao": "PENDING_BASELINE",
+      "estado_producao": "APPROVED",
       "ataques": [
         "Golpe Soberano de Hidra das Eclusas",
         "Maré Elemental — Hidra das Eclusas",
@@ -1465,7 +1471,10 @@
       ],
       "referencia_local_paths": [
         "references/enemy_visual_research/final_fantasy_resonance/ff_resonance_wind_temple_boss_20.png"
-      ]
+      ],
+      "sprite_key_baseline": "arena_leviathan",
+      "blender_blend": "assets/models/enemies_blend/terro_boss_fosso_r04/terro_boss_fosso_r04.blend",
+      "godot_glb": "assets/models/enemies/terro_boss_fosso_r04/terro_boss_fosso_r04.glb"
     },
     {
       "id": "terro_boss_fosso_r05",
@@ -1477,7 +1486,7 @@
       "boss_title": "Guardião da Cidadela Sepultada",
       "possui_fases": true,
       "phase2_shields": 9,
-      "sprite_key_atual": "colosso_magitek",
+      "sprite_key_atual": "terro_boss_fosso_r05",
       "sprite_key_alvo": "terro_boss_fosso_r05",
       "reutilizacao_sprite": {
         "compartilhado": true,
@@ -1521,7 +1530,7 @@
       ],
       "referencia_visual_pesquisada": "Wind Temple Boss 08 — Boss Creature Anatomy [ff_resonance_wind_temple_boss_08]",
       "prioridade_remaster": "TERRO_FOSSO",
-      "estado_producao": "PENDING_BASELINE",
+      "estado_producao": "APPROVED",
       "ataques": [
         "Golpe Soberano de Thane Autômato Khazad",
         "Maré Elemental — Thane Autômato Khazad",
@@ -1538,7 +1547,10 @@
       ],
       "referencia_local_paths": [
         "references/enemy_visual_research/bosses/ff_resonance_wind_temple_boss_08.png"
-      ]
+      ],
+      "sprite_key_baseline": "colosso_magitek",
+      "blender_blend": "assets/models/enemies_blend/terro_boss_fosso_r05/terro_boss_fosso_r05.blend",
+      "godot_glb": "assets/models/enemies/terro_boss_fosso_r05/terro_boss_fosso_r05.glb"
     },
     {
       "id": "terro_boss_fosso_r06",
@@ -1550,7 +1562,7 @@
       "boss_title": "Mãe das Raízes Subterrâneas",
       "possui_fases": true,
       "phase2_shields": 10,
-      "sprite_key_atual": "arena_flora",
+      "sprite_key_atual": "terro_boss_fosso_r06",
       "sprite_key_alvo": "terro_boss_fosso_r06",
       "reutilizacao_sprite": {
         "compartilhado": true,
@@ -1591,7 +1603,7 @@
       ],
       "referencia_visual_pesquisada": "Wind Temple Boss 26 — Boss Finisher Framing [ff_resonance_wind_temple_boss_26]",
       "prioridade_remaster": "TERRO_FOSSO",
-      "estado_producao": "PENDING_BASELINE",
+      "estado_producao": "APPROVED",
       "ataques": [
         "Golpe Soberano de Arbórea Ancestral",
         "Maré Elemental — Arbórea Ancestral",
@@ -1608,7 +1620,10 @@
       ],
       "referencia_local_paths": [
         "references/enemy_visual_research/final_fantasy_resonance/ff_resonance_wind_temple_boss_26.png"
-      ]
+      ],
+      "sprite_key_baseline": "arena_flora",
+      "blender_blend": "assets/models/enemies_blend/terro_boss_fosso_r06/terro_boss_fosso_r06.blend",
+      "godot_glb": "assets/models/enemies/terro_boss_fosso_r06/terro_boss_fosso_r06.glb"
     },
     {
       "id": "terro_boss_fosso_r07",
@@ -1620,7 +1635,7 @@
       "boss_title": "Soberano do Mar de Cinzas",
       "possui_fases": true,
       "phase2_shields": 10,
-      "sprite_key_atual": "arena_drake",
+      "sprite_key_atual": "terro_boss_fosso_r07",
       "sprite_key_alvo": "terro_boss_fosso_r07",
       "reutilizacao_sprite": {
         "compartilhado": true,
@@ -1663,7 +1678,7 @@
       ],
       "referencia_visual_pesquisada": "Obsidian Crystal Dragon (Official Key Visual) [ffr_key_art_dragon]",
       "prioridade_remaster": "TERRO_FOSSO",
-      "estado_producao": "PENDING_BASELINE",
+      "estado_producao": "APPROVED",
       "ataques": [
         "Golpe Soberano de Ignisaur Cinzento",
         "Maré Elemental — Ignisaur Cinzento",
@@ -1680,7 +1695,10 @@
       ],
       "referencia_local_paths": [
         "references/enemy_visual_research/final_fantasy_resonance/ffr_key_art_dragon.png"
-      ]
+      ],
+      "sprite_key_baseline": "arena_drake",
+      "blender_blend": "assets/models/enemies_blend/terro_boss_fosso_r07/terro_boss_fosso_r07.blend",
+      "godot_glb": "assets/models/enemies/terro_boss_fosso_r07/terro_boss_fosso_r07.glb"
     },
     {
       "id": "terro_boss_fosso_r08",
@@ -1692,7 +1710,7 @@
       "boss_title": "Núcleo Ressonante das Veias",
       "possui_fases": true,
       "phase2_shields": 10,
-      "sprite_key_atual": "terro_boss_fosso_r01",
+      "sprite_key_atual": "terro_boss_fosso_r08",
       "sprite_key_alvo": "terro_boss_fosso_r08",
       "reutilizacao_sprite": {
         "compartilhado": true,
@@ -1732,7 +1750,7 @@
       ],
       "referencia_visual_pesquisada": "Wind Temple Boss 22 — Abyssal Rift & Chimera Lighting [ff_resonance_wind_temple_boss_22]",
       "prioridade_remaster": "TERRO_FOSSO",
-      "estado_producao": "PENDING_BASELINE",
+      "estado_producao": "APPROVED",
       "ataques": [
         "Golpe Soberano de Monólito Prismático",
         "Maré Elemental — Monólito Prismático",
@@ -1749,7 +1767,10 @@
       ],
       "referencia_local_paths": [
         "references/enemy_visual_research/bosses/ff_resonance_wind_temple_boss_22.png"
-      ]
+      ],
+      "sprite_key_baseline": "terro_boss_fosso_r01",
+      "blender_blend": "assets/models/enemies_blend/terro_boss_fosso_r08/terro_boss_fosso_r08.blend",
+      "godot_glb": "assets/models/enemies/terro_boss_fosso_r08/terro_boss_fosso_r08.glb"
     },
     {
       "id": "terro_boss_fosso_r09",
@@ -1761,7 +1782,7 @@
       "boss_title": "Monarca Imortal da Primeira Era",
       "possui_fases": true,
       "phase2_shields": 11,
-      "sprite_key_atual": "arena_leviathan",
+      "sprite_key_atual": "terro_boss_fosso_r09",
       "sprite_key_alvo": "terro_boss_fosso_r09",
       "reutilizacao_sprite": {
         "compartilhado": true,
@@ -1804,7 +1825,7 @@
       ],
       "referencia_visual_pesquisada": "OT2 Screenshot 12 — Dungeon Enemy Framing [octopath_traveller_ii_screenshot_12]",
       "prioridade_remaster": "TERRO_FOSSO",
-      "estado_producao": "PENDING_BASELINE",
+      "estado_producao": "APPROVED",
       "ataques": [
         "Golpe Soberano de Rei Espectral Vorath",
         "Maré Elemental — Rei Espectral Vorath",
@@ -1821,7 +1842,10 @@
       ],
       "referencia_local_paths": [
         "references/enemy_visual_research/bestiary/octopath_traveller_ii_screenshot_12.png"
-      ]
+      ],
+      "sprite_key_baseline": "arena_leviathan",
+      "blender_blend": "assets/models/enemies_blend/terro_boss_fosso_r09/terro_boss_fosso_r09.blend",
+      "godot_glb": "assets/models/enemies/terro_boss_fosso_r09/terro_boss_fosso_r09.glb"
     },
     {
       "id": "terro_boss_fosso_r10",
@@ -1833,7 +1857,7 @@
       "boss_title": "Quimera do Abismo Corrompido",
       "possui_fases": true,
       "phase2_shields": 11,
-      "sprite_key_atual": "arena_sandlion",
+      "sprite_key_atual": "terro_boss_fosso_r10",
       "sprite_key_alvo": "terro_boss_fosso_r10",
       "reutilizacao_sprite": {
         "compartilhado": true,
@@ -1875,7 +1899,7 @@
       ],
       "referencia_visual_pesquisada": "Wind Temple Boss 09 — Boss Wing/Maw Readability [ff_resonance_wind_temple_boss_09]",
       "prioridade_remaster": "TERRO_FOSSO",
-      "estado_producao": "PENDING_BASELINE",
+      "estado_producao": "APPROVED",
       "ataques": [
         "Golpe Soberano de Arauto da Fenda",
         "Maré Elemental — Arauto da Fenda",
@@ -1892,7 +1916,10 @@
       ],
       "referencia_local_paths": [
         "references/enemy_visual_research/bosses/ff_resonance_wind_temple_boss_09.png"
-      ]
+      ],
+      "sprite_key_baseline": "arena_sandlion",
+      "blender_blend": "assets/models/enemies_blend/terro_boss_fosso_r10/terro_boss_fosso_r10.blend",
+      "godot_glb": "assets/models/enemies/terro_boss_fosso_r10/terro_boss_fosso_r10.glb"
     },
     {
       "id": "terro_boss_fosso_r11",
@@ -1904,7 +1931,7 @@
       "boss_title": "Mestre da Forja Sepulcral",
       "possui_fases": true,
       "phase2_shields": 11,
-      "sprite_key_atual": "colosso_magitek",
+      "sprite_key_atual": "terro_boss_fosso_r11",
       "sprite_key_alvo": "terro_boss_fosso_r11",
       "reutilizacao_sprite": {
         "compartilhado": true,
@@ -1948,7 +1975,7 @@
       ],
       "referencia_visual_pesquisada": "Wind Temple Boss 14 — Heavy Impact Stance [ff_resonance_wind_temple_boss_14]",
       "prioridade_remaster": "TERRO_FOSSO",
-      "estado_producao": "PENDING_BASELINE",
+      "estado_producao": "APPROVED",
       "ataques": [
         "Golpe Soberano de Ferreiro de Cinzas",
         "Maré Elemental — Ferreiro de Cinzas",
@@ -1965,7 +1992,10 @@
       ],
       "referencia_local_paths": [
         "references/enemy_visual_research/final_fantasy_resonance/ff_resonance_wind_temple_boss_14.png"
-      ]
+      ],
+      "sprite_key_baseline": "colosso_magitek",
+      "blender_blend": "assets/models/enemies_blend/terro_boss_fosso_r11/terro_boss_fosso_r11.blend",
+      "godot_glb": "assets/models/enemies/terro_boss_fosso_r11/terro_boss_fosso_r11.glb"
     },
     {
       "id": "terro_boss_fosso_r12",
@@ -1977,7 +2007,7 @@
       "boss_title": "Resto Desperto dos Antigos Titãs",
       "possui_fases": true,
       "phase2_shields": 12,
-      "sprite_key_atual": "arena_drake",
+      "sprite_key_atual": "terro_boss_fosso_r12",
       "sprite_key_alvo": "terro_boss_fosso_r12",
       "reutilizacao_sprite": {
         "compartilhado": true,
@@ -2020,7 +2050,7 @@
       ],
       "referencia_visual_pesquisada": "Wind Temple Boss 20 — Monster Damage Reaction [ff_resonance_wind_temple_boss_20]; Material Studies (Armor, Bronze, Chitin & Organic) [material_study_board]",
       "prioridade_remaster": "TERRO_FOSSO",
-      "estado_producao": "PENDING_BASELINE",
+      "estado_producao": "APPROVED",
       "ataques": [
         "Golpe Soberano de Goliath Ossificado",
         "Maré Elemental — Goliath Ossificado",
@@ -2039,7 +2069,10 @@
       "referencia_local_paths": [
         "references/enemy_visual_research/final_fantasy_resonance/ff_resonance_wind_temple_boss_20.png",
         "references/enemy_visual_research/material_studies/material_study_board.png"
-      ]
+      ],
+      "sprite_key_baseline": "arena_drake",
+      "blender_blend": "assets/models/enemies_blend/terro_boss_fosso_r12/terro_boss_fosso_r12.blend",
+      "godot_glb": "assets/models/enemies/terro_boss_fosso_r12/terro_boss_fosso_r12.glb"
     },
     {
       "id": "terro_boss_fosso_r13",
@@ -2051,7 +2084,7 @@
       "boss_title": "Cérebro Visceral do Labirinto Vivo",
       "possui_fases": true,
       "phase2_shields": 12,
-      "sprite_key_atual": "arena_behemoth",
+      "sprite_key_atual": "terro_boss_fosso_r13",
       "sprite_key_alvo": "terro_boss_fosso_r13",
       "reutilizacao_sprite": {
         "compartilhado": true,
@@ -2093,7 +2126,7 @@
       ],
       "referencia_visual_pesquisada": "Wind Temple Boss 22 — Abyssal Rift & Chimera Lighting [ff_resonance_wind_temple_boss_22]; OT2 Screenshot 34 — Boss Confrontation [octopath_traveller_ii_screenshot_34]",
       "prioridade_remaster": "TERRO_FOSSO",
-      "estado_producao": "PENDING_BASELINE",
+      "estado_producao": "APPROVED",
       "ataques": [
         "Golpe Soberano de Núcleo Quimérico",
         "Maré Elemental — Núcleo Quimérico",
@@ -2112,7 +2145,10 @@
       "referencia_local_paths": [
         "references/enemy_visual_research/bosses/ff_resonance_wind_temple_boss_22.png",
         "references/enemy_visual_research/bosses/octopath_traveller_ii_screenshot_34.png"
-      ]
+      ],
+      "sprite_key_baseline": "arena_behemoth",
+      "blender_blend": "assets/models/enemies_blend/terro_boss_fosso_r13/terro_boss_fosso_r13.blend",
+      "godot_glb": "assets/models/enemies/terro_boss_fosso_r13/terro_boss_fosso_r13.glb"
     },
     {
       "id": "terro_boss_fosso_r14",
@@ -2124,7 +2160,7 @@
       "boss_title": "Manifestação Pura do Trauma do Mundo",
       "possui_fases": true,
       "phase2_shields": 12,
-      "sprite_key_atual": "arena_leviathan",
+      "sprite_key_atual": "terro_boss_fosso_r14",
       "sprite_key_alvo": "terro_boss_fosso_r14",
       "reutilizacao_sprite": {
         "compartilhado": true,
@@ -2167,7 +2203,7 @@
       ],
       "referencia_visual_pesquisada": "Obsidian Crystal Dragon (Official Key Visual) [ffr_key_art_dragon]",
       "prioridade_remaster": "TERRO_FOSSO",
-      "estado_producao": "PENDING_BASELINE",
+      "estado_producao": "APPROVED",
       "ataques": [
         "Golpe Soberano de Avatar da Cicatriz",
         "Maré Elemental — Avatar da Cicatriz",
@@ -2184,7 +2220,10 @@
       ],
       "referencia_local_paths": [
         "references/enemy_visual_research/final_fantasy_resonance/ffr_key_art_dragon.png"
-      ]
+      ],
+      "sprite_key_baseline": "arena_leviathan",
+      "blender_blend": "assets/models/enemies_blend/terro_boss_fosso_r14/terro_boss_fosso_r14.blend",
+      "godot_glb": "assets/models/enemies/terro_boss_fosso_r14/terro_boss_fosso_r14.glb"
     },
     {
       "id": "terro_boss_fosso_r15",
@@ -2236,7 +2275,7 @@
       ],
       "referencia_visual_pesquisada": "Obsidian Crystal Dragon (Official Key Visual) [ffr_key_art_dragon]; Wind Temple Boss 22 — Abyssal Rift & Chimera Lighting [ff_resonance_wind_temple_boss_22]; Lighting Studies (HD-2D Emissives & Rim Light) [lighting_study_board]",
       "prioridade_remaster": "SUPREME_BOSS",
-      "estado_producao": "PENDING_BASELINE",
+      "estado_producao": "APPROVED",
       "ataques": [
         "Golpe Soberano de Malakor",
         "Maré Elemental — Malakor",
@@ -2257,7 +2296,10 @@
         "references/enemy_visual_research/final_fantasy_resonance/ffr_key_art_dragon.png",
         "references/enemy_visual_research/bosses/ff_resonance_wind_temple_boss_22.png",
         "references/enemy_visual_research/lighting_studies/lighting_study_board.png"
-      ]
+      ],
+      "sprite_key_baseline": "terro_boss_fosso_r15",
+      "blender_blend": "assets/models/enemies_blend/terro_boss_fosso_r15/terro_boss_fosso_r15.blend",
+      "godot_glb": "assets/models/enemies/terro_boss_fosso_r15/terro_boss_fosso_r15.glb"
     },
     {
       "id": "terro_boss_torre_r01",
