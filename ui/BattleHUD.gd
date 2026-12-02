@@ -825,6 +825,15 @@ func _build_enemy_widgets() -> void:
 				info_row.add_child(w_icon)
 
 		vb.add_child(info_row)
+
+		var status_lbl: Label = Label.new()
+		status_lbl.text = ""
+		status_lbl.visible = false
+		status_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		status_lbl.add_theme_font_size_override("font_size", 10)
+		status_lbl.add_theme_color_override("font_color", Color("#f5d061"))
+		vb.add_child(status_lbl)
+
 		panel.add_child(vb)
 		enemy_overlay.add_child(panel)
 
@@ -833,6 +842,7 @@ func _build_enemy_widgets() -> void:
 			"hp": hp_bar,
 			"shields": s_lbl,
 			"break_lbl": brk_lbl,
+			"status_lbl": status_lbl,
 		}
 
 
@@ -856,6 +866,11 @@ func _update_enemy_widgets() -> void:
 		(refs["hp"] as ProgressBar).value = en.current_hp
 		(refs["shields"] as Label).text = str(en.shields)
 		(refs["break_lbl"] as Label).visible = en.is_broken
+		var st_lbl: Label = refs.get("status_lbl") as Label
+		if st_lbl != null:
+			var tags: String = _collect_status_tags(en)
+			st_lbl.text = tags
+			st_lbl.visible = not tags.is_empty()
 		if _menu_state == MenuState.TARGET and en == _hovered_combatant:
 			panel.self_modulate = Color(1.35, 1.25, 0.85, 1.0)
 		else:
@@ -902,6 +917,11 @@ func _update_boss_bar(boss: CombatantNode) -> void:
 	if boss_phase_badge != null:
 		boss_phase_badge.text = "FASE %d" % boss.boss_phase
 		boss_phase_badge.add_theme_color_override("font_color", Color("#ff483a") if boss.boss_phase >= 2 else Color("#6ec8ff"))
+	if boss_name_label != null:
+		var b_title: String = boss.enemy_data.boss_title if boss.enemy_data != null else ""
+		var base_bn: String = "%s — %s" % [boss.combatant_name, b_title] if not b_title.is_empty() else boss.combatant_name
+		var b_tags: String = _collect_status_tags(boss)
+		boss_name_label.text = "%s  %s" % [base_bn, b_tags] if not b_tags.is_empty() else base_bn
 	if boss.boss_phase != _rendered_boss_phase:
 		_rebuild_boss_weaknesses(boss)
 	if boss_charge_banner != null:
@@ -942,6 +962,23 @@ func _format_bp_pips(bp: int) -> String:
 	for i: int in range(5):
 		out += "◆" if i < clamped else "○"
 	return out
+
+
+func _collect_status_tags(c: CombatantNode) -> String:
+	var tags: PackedStringArray = PackedStringArray()
+	if c.def_buff_turns > 0:
+		tags.append("[DEF+]")
+	if c.atk_buff_turns > 0:
+		tags.append("[ATK+]")
+	if c.def_debuff_turns > 0:
+		tags.append("[DEF-]")
+	if c.status_burn_turns > 0:
+		tags.append("[QUEIM]")
+	if c.status_poison_turns > 0:
+		tags.append("[VEN]")
+	if c.status_regen_turns > 0:
+		tags.append("[REG]")
+	return " ".join(tags)
 
 
 func set_boost_selected_qa(boost_level: int) -> int:

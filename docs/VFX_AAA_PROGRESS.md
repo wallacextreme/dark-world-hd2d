@@ -13,8 +13,8 @@
 | **Sessão 1** | **0** | Auditoria Técnica (`docs/VFX_AAA_AUDIT.md`) | ✅ Concluída | **Gate 0 APROVADO** (0 arquivos de produção alterados) | `644eafa` |
 | **Sessão 1** | **1** | Malhas 3D Blender (`10 .glb`), Shaders VFX (`4`) & `VFXController.tscn` | ✅ Concluída | **Gate 1 APROVADO** (`vfx_aaa_gate1.tscn` + `bestiary_qa_gate2.tscn` OK) | `da335ca` |
 | **Sessão 1** | **2** | Sombras Dinâmicas dos `Sprite3D` & Ciclo Dia/Noite (`T` + `TimeOfDayManager`) | ✅ Concluída | **Gate 2 APROVADO** (`vfx_aaa_gate2.tscn` + Dusk `0.0%` / Day `0.436%` blowout + Regressão `--qa-gate=6,10,16,21` OK) | `90ebf37` |
-| **Sessão 2** | **3** | Sistema Boost (`BP`), Câmera Cinematográfica & `BREAK` Shatter + Hitstop | ✅ Concluída | **Gate 3 APROVADO** (`vfx_aaa_gate3.tscn`: Boost Lv.3, BREAK 2 escudos, Hitstop 0 leaks) | HEAD (Fase 3) |
-| **Sessão 2** | **4** | Poderes Latentes (`4` Heróis + Cut-In), Auras de Status & `BossSkillSequencer` | ⏳ Em andamento | Gate 4 | — |
+| **Sessão 2** | **3** | Sistema Boost (`BP`), Câmera Cinematográfica & `BREAK` Shatter + Hitstop | ✅ Concluída | **Gate 3 APROVADO** (`vfx_aaa_gate3.tscn`: Boost Lv.3, BREAK 2 escudos, Hitstop 0 leaks) | `f6fab14` |
+| **Sessão 2** | **4** | Poderes Latentes (`4` Heróis + Cut-In), Auras de Status & `BossSkillSequencer` | ✅ Concluída | **Gate 4 APROVADO** (`vfx_aaa_gate4.tscn` + Regressão `--qa-gate=6,10,13,15,16,19,21` OK) | HEAD (Fase 4) |
 | **Sessão 3** | **5** | Estúdio 3D do Bestiário como Laboratório VFX Triple-A | ⏳ Pendente | Gate 5 | — |
 | **Sessão 3** | **6** | QA Visual AAA (`--qa-gate=22`), Regressão Total (`6..22`) & Reexportação `.EXE` | ⏳ Pendente | Gate 6 | — |
 
@@ -38,7 +38,7 @@
 
 ---
 
-## Detalhamento — Sessão 2 (Em Andamento — Fases 3 e 4)
+## Detalhamento — Sessão 2 (Concluída — Fases 3 e 4)
 
 ### FASE 3 — Boost BP (`0..3`), Câmera Cinematográfica & `BREAK` Shatter 3D
 - [x] Gerados SFX originais em `assets/audio/` (`boost_charge_1..3.wav`, `break_shatter_aaa.wav`) via `tools/generate_vfx_sfx.py` com crédito `CC0 1.0` em `ASSETS_CREDITS.md`.
@@ -48,5 +48,13 @@
 - [x] Adicionado shatter 3D `break_shatter` + *hitstop* com *watchdog* de segurança em `BattleManager.gd` e guardião de cena em `EnemyVFXLibrary.gd`.
 - [x] Validado `tools/vfx_aaa_gate3.tscn` sob `--rendering-driver d3d12`: **0 erros**, `vfx_aaa_boost_lv3_spell.png` e `vfx_aaa_break_shatter.png` inspecionados visualmente, `Engine.time_scale == 1.0` e `0` luzes/nós vazados.
 
-## Próximo Passo — Fase 4 (Sessão 2)
-1. **FASE 4:** Upgrade em `sprite_flash.gdshader` (`hit_flash_*`, `rim_aura_*`), os **4 Poderes Latentes** com Cut-In em `CanvasLayer (layer = 25)`, `StatusAuraVisual.gd` e `BossSkillSequencer.tscn` via `AnimationPlayer` + Call Method Track.
+### FASE 4 — Poderes Latentes + Cut-In, Auras de Status & `BossSkillSequencer`
+- [x] Upgrade em `shaders/sprite_flash.gdshader` com uniforms `hit_flash_color`, `hit_flash_amount`, `rim_aura_color` e `rim_aura_strength` (sem afetar silhuetas do Bestiário) + método `set_rim_aura()` e `refresh_status_visuals()` em `scenes/battle/CombatantNode.gd`.
+- [x] Criados `ui/LatentCutIn.tscn` + `ui/LatentCutIn.gd` em `CanvasLayer (layer = 25, mouse_filter = IGNORE)` com retrato pixel art (`NEAREST`) e implementados os **4 Poderes Latentes** em `scenes/battle/BattleManager.gd`: **Vael** (*Lâminas da Fenda Sombria*, quebra 3 escudos ignorando fraqueza), **Lyra** (*Convergência Arcana*, +25% MP), **Kael** (*Instinto das Sombras*, `DEF -25%`), **Sera** (*Égide da Aurora Divina*, cura/revive + `DEF+` + dano radiante `2.2x`).
+- [x] Criado `scenes/vfx/StatusAuraVisual.gd` (`vfx_rune_disc.glb` + partículas leves respeitando preset `F1`), ticks de `BURN`/`POISON`/`REGEN` e badges em `ui/BattleHUD.gd` (`[DEF+]`, `[ATK+]`, `[DEF-]`, `[QUEIM]`, `[VEN]`, `[REG]`).
+- [x] Criados `scenes/battle/BossSkillSequencer.tscn` + `scenes/battle/BossSkillSequencer.gd` com `AnimationPlayer` + Call Method Track (`0.00s..1.65s`) integrado a `BattleManager._perform_boss_turn()` preservando interrupção por `BREAK!`.
+- [x] Validado `tools/vfx_aaa_gate4.tscn` sob `--rendering-driver d3d12` (**0 erros**, `vfx_aaa_latent_cutin_vael.png`, `vfx_aaa_latent_sera_divine.png` e `vfx_aaa_boss_choreography.png` inspecionados visualmente) e suíte completa de regressão `--qa-gate=6, 10, 13, 15, 16, 19, 21` aprovada com `exit 0`; save `slot_1.json` (`3265 bytes`) restaurado.
+
+## Próximo Passo — Sessão 3 (Fases 5 e 6)
+1. **FASE 5:** Transformar o **Estúdio 3D do Bestiário (`BestiaryMenu.tscn/.gd`)** em um **Laboratório VFX Triple-A** (botão/controle para disparar golpes e magias 3D + preview de Boost BP e câmera).
+2. **FASE 6:** QA Visual AAA (`--qa-gate=22`), bateria completa de regressão (`6..22`) e **reexportação final do `.EXE`**.

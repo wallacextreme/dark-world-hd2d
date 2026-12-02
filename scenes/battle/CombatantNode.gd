@@ -49,6 +49,8 @@ var _base_flip_h: bool = false
 var _quad_height: float = 2.0
 var _boost_aura_mesh: MeshInstance3D = null
 var _boost_light: OmniLight3D = null
+var _status_aura: StatusAuraVisual = null
+var active_status_visual: String = "NONE"
 
 
 func setup_hero(data: CharacterData, start_pos: Vector3) -> void:
@@ -63,6 +65,7 @@ func setup_hero(data: CharacterData, start_pos: Vector3) -> void:
 	status_burn_turns = 0
 	status_poison_turns = 0
 	status_regen_turns = 0
+	refresh_status_visuals()
 	boost_points = 1
 	selected_boost = 0
 	spent_bp_last_turn = false
@@ -95,6 +98,7 @@ func setup_enemy(data: EnemyData, start_pos: Vector3) -> void:
 	status_burn_turns = 0
 	status_poison_turns = 0
 	status_regen_turns = 0
+	refresh_status_visuals()
 	boost_points = 1
 	selected_boost = 0
 	spent_bp_last_turn = false
@@ -292,6 +296,35 @@ func tick_buffs() -> void:
 		status_poison_turns -= 1
 	if status_regen_turns > 0:
 		status_regen_turns -= 1
+	refresh_status_visuals()
+
+
+func refresh_status_visuals() -> void:
+	var next_key: String = "NONE"
+	if not is_dead:
+		if is_boss and boss_phase >= 2:
+			next_key = "BOSS_OVERDRIVE"
+		elif status_burn_turns > 0:
+			next_key = "BURN"
+		elif status_poison_turns > 0:
+			next_key = "POISON"
+		elif def_debuff_turns > 0:
+			next_key = "DEF_DEBUFF"
+		elif atk_buff_turns > 0:
+			next_key = "ATK_BUFF"
+		elif def_buff_turns > 0:
+			next_key = "DEF_BUFF"
+		elif status_regen_turns > 0:
+			next_key = "REGEN"
+	active_status_visual = next_key
+	if next_key == "NONE" and _status_aura == null:
+		return
+	if _status_aura == null:
+		_status_aura = StatusAuraVisual.new()
+		_status_aura.name = "StatusAuraVisual"
+		_status_aura.set_radius_scale(1.35 if is_boss else 0.85)
+		add_child(_status_aura)
+	_status_aura.set_status(next_key)
 
 
 func gain_turn_bp() -> void:
@@ -319,6 +352,7 @@ func set_boost_visual(level: int) -> void:
 			_boost_light.visible = false
 		if not is_charging_ultimate and limit_gauge < 100.0:
 			set_limit_aura(false)
+		set_rim_aura(0.0)
 		return
 
 	if AudioManager != null:
@@ -359,9 +393,11 @@ func set_boost_visual(level: int) -> void:
 		_boost_light.light_color = tier_col
 		_boost_light.light_energy = 0.8 + 0.75 * float(lv)
 		_boost_light.omni_range = 2.6 + 0.6 * float(lv)
-	if _shader_mat != null and limit_gauge < 100.0 and not is_charging_ultimate:
-		_shader_mat.set_shader_parameter("aura_color", tier_col)
-		_shader_mat.set_shader_parameter("aura_intensity", 0.75 + 0.25 * float(lv))
+	if _shader_mat != null:
+		set_rim_aura(1.1 + 0.45 * float(lv), tier_col)
+		if limit_gauge < 100.0 and not is_charging_ultimate:
+			_shader_mat.set_shader_parameter("aura_color", tier_col)
+			_shader_mat.set_shader_parameter("aura_intensity", 0.75 + 0.25 * float(lv))
 
 
 func get_head_world_pos() -> Vector3:
@@ -395,6 +431,7 @@ func enter_phase2() -> void:
 	speed_multiplier = 1.2
 	set_broken_state(false)
 	set_emissive_tint(Color(1.0, 0.28, 0.16, 1.0), 3.6)
+	refresh_status_visuals()
 
 
 func lunge_toward(target_pos: Vector3, step_dist: float = 0.95) -> void:
@@ -421,18 +458,24 @@ func play_telegraph_flash(duration: float = 0.25) -> void:
 		_shader_mat.set_shader_parameter("flash_amount", 0.0)
 
 
+func set_rim_aura(strength: float, color: Color = Color(0.35, 0.78, 1.0, 1.0)) -> void:
+	if _shader_mat != null:
+		_shader_mat.set_shader_parameter("rim_aura_strength", clampf(strength, 0.0, 4.0))
+		_shader_mat.set_shader_parameter("rim_aura_color", color)
+
+
 func play_hit_flash(color: Color = Color(1.0, 0.25, 0.25, 1.0)) -> void:
 	play_anim("hit")
 	if _shader_mat != null:
-		_shader_mat.set_shader_parameter("flash_color", color)
-		_shader_mat.set_shader_parameter("flash_amount", 0.85)
+		_shader_mat.set_shader_parameter("hit_flash_color", color)
+		_shader_mat.set_shader_parameter("hit_flash_amount", 0.88)
 	var shake_x: float = -0.18 if is_hero else 0.18
 	var tw: Tween = create_tween()
 	tw.tween_property(self, "global_position", home_position + Vector3(shake_x, 0.0, 0.0), 0.07)
 	tw.tween_property(self, "global_position", home_position, 0.10)
 	await tw.finished
 	if _shader_mat != null:
-		_shader_mat.set_shader_parameter("flash_amount", 0.0)
+		_shader_mat.set_shader_parameter("hit_flash_amount", 0.0)
 	if not is_dead:
 		play_anim("charge" if is_charging_ultimate else "idle")
 
@@ -453,6 +496,8 @@ func mark_dead() -> void:
 	is_dead = true
 	atb = 0.0
 	set_limit_aura(false)
+	set_rim_aura(0.0)
+	refresh_status_visuals()
 	var rows: Dictionary = _manifest_entry.get("rows", {})
 	if rows.has("death"):
 		play_anim("death")
@@ -470,6 +515,8 @@ func play_boss_collapse() -> void:
 	atb = 0.0
 	is_charging_ultimate = false
 	set_charge_aura(false)
+	set_rim_aura(0.0)
+	refresh_status_visuals()
 	var rows: Dictionary = _manifest_entry.get("rows", {})
 	if rows.has("death"):
 		play_anim("death")
@@ -496,6 +543,7 @@ func revive_full() -> void:
 	atb = randf_range(10.0, 30.0)
 	is_defending = false
 	set_broken_state(false)
+	refresh_status_visuals()
 	play_anim("idle")
 
 
@@ -510,5 +558,6 @@ func revive_with_ratio(hp_ratio: float = 0.5) -> int:
 	atb = randf_range(15.0, 35.0)
 	is_defending = false
 	set_broken_state(false)
+	refresh_status_visuals()
 	play_anim("idle")
 	return current_hp

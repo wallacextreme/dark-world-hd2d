@@ -16,8 +16,12 @@ uniform float cell_pixels = 64.0;
 
 uniform vec4 flash_color : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 uniform float flash_amount : hint_range(0.0, 1.0) = 0.0;
+uniform vec4 hit_flash_color : source_color = vec4(1.0, 0.92, 0.85, 1.0);
+uniform float hit_flash_amount : hint_range(0.0, 1.0) = 0.0;
 uniform vec4 aura_color : source_color = vec4(1.0, 0.82, 0.25, 1.0);
 uniform float aura_intensity : hint_range(0.0, 3.0) = 0.0;
+uniform vec4 rim_aura_color : source_color = vec4(0.35, 0.78, 1.0, 1.0);
+uniform float rim_aura_strength : hint_range(0.0, 4.0) = 0.0;
 uniform float broken_tint : hint_range(0.0, 1.0) = 0.0;
 uniform float alpha_scissor : hint_range(0.0, 1.0) = 0.5;
 
@@ -71,9 +75,12 @@ void fragment() {
 	vec2 px = cell_size / max(cell_pixels, 16.0);
 	float pulse = 0.72 + 0.28 * sin(TIME * 7.5);
 
+	float effective_rim = max(aura_intensity, rim_aura_strength);
+	vec3 rim_col = (rim_aura_strength > aura_intensity) ? rim_aura_color.rgb : aura_color.rgb;
+
 	if (tex.a < alpha_scissor) {
-		// Outside sprite: render ONLY golden outer outline when Limit Break aura is active!
-		if (aura_intensity > 0.0) {
+		// Outside sprite: render ONLY golden/status outer outline when aura or rim glow is active!
+		if (effective_rim > 0.0) {
 			float max_n = 0.0;
 			max_n = max(max_n, sample_cell_alpha(frame_uv + vec2(px.x, 0.0), cell_min, cell_max));
 			max_n = max(max_n, sample_cell_alpha(frame_uv - vec2(px.x, 0.0), cell_min, cell_max));
@@ -84,8 +91,8 @@ void fragment() {
 			max_n = max(max_n, sample_cell_alpha(frame_uv + vec2(px.x, -px.y), cell_min, cell_max));
 			max_n = max(max_n, sample_cell_alpha(frame_uv + vec2(-px.x, -px.y), cell_min, cell_max));
 			if (max_n >= alpha_scissor) {
-				ALBEDO = aura_color.rgb;
-				EMISSION = aura_color.rgb * (1.55 + 0.55 * pulse) * clamp(aura_intensity, 0.5, 1.5);
+				ALBEDO = rim_col;
+				EMISSION = rim_col * (1.35 + 0.45 * pulse) * clamp(effective_rim, 0.45, 2.2);
 				ROUGHNESS = 0.4;
 				SPECULAR = 0.2;
 			} else {
@@ -97,16 +104,18 @@ void fragment() {
 	} else {
 		// Inside sprite: preserve 100% of character pixel-art colors; only subtle rim glow on perimeter
 		vec3 base_col = mix(tex.rgb, tex.rgb * vec3(0.55, 0.62, 0.85), broken_tint * 0.7);
-		vec3 final_col = mix(base_col, flash_color.rgb, flash_amount);
+		float total_flash = clamp(flash_amount + hit_flash_amount, 0.0, 1.0);
+		vec3 active_flash_col = (hit_flash_amount > flash_amount) ? hit_flash_color.rgb : flash_color.rgb;
+		vec3 final_col = mix(base_col, active_flash_col, total_flash);
 
 		vec3 em = vec3(0.0);
 		if (has_emissive) {
 			vec4 em_sample = texture(emissive_tex, frame_uv);
 			em += em_sample.rgb * emissive_tint.rgb * em_sample.a * emissive_strength;
 		}
-		em += flash_color.rgb * flash_amount * 1.4;
+		em += active_flash_col * total_flash * 1.4;
 
-		if (aura_intensity > 0.0) {
+		if (effective_rim > 0.0) {
 			float min_n = min(
 				min(sample_cell_alpha(frame_uv + vec2(px.x, 0.0), cell_min, cell_max),
 					sample_cell_alpha(frame_uv - vec2(px.x, 0.0), cell_min, cell_max)),
@@ -114,7 +123,7 @@ void fragment() {
 					sample_cell_alpha(frame_uv - vec2(0.0, px.y), cell_min, cell_max))
 			);
 			float inner_rim = 1.0 - smoothstep(0.15, alpha_scissor, min_n);
-			em += aura_color.rgb * inner_rim * 0.75 * pulse * clamp(aura_intensity, 0.5, 1.5);
+			em += rim_col * inner_rim * 0.75 * pulse * clamp(effective_rim, 0.45, 2.2);
 		}
 
 		ALBEDO = final_col;
