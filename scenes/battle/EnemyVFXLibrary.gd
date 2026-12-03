@@ -145,6 +145,26 @@ const PRESETS: Dictionary = {
 		"light_energy": 9.0,
 		"default_sfx": "boss_ultimate",
 	},
+	"fx_ocular_beam": {
+		"title": "Raio Ocular Desintegrador",
+		"color": Color("#ff9838"),
+		"secondary": Color("#fff0a8"),
+		"is_projectile": true,
+		"aoe": true,
+		"trauma": 0.58,
+		"light_energy": 7.8,
+		"default_sfx": "boss_ultimate",
+	},
+	"fx_antimagic_cone": {
+		"title": "Cone de Supressão Ocular",
+		"color": Color("#b45eff"),
+		"secondary": Color("#ffd86b"),
+		"is_projectile": false,
+		"aoe": true,
+		"trauma": 0.44,
+		"light_energy": 5.6,
+		"default_sfx": "boss_roar",
+	},
 }
 
 

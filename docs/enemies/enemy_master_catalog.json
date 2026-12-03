@@ -3502,6 +3502,79 @@
       "spritesheet_atual": "res://assets/sprites/terro_boss_torre_r15_sheet_v2.png",
       "tipo_criatura": "Supreme Boss / Aurelion, Guardian of the Apex",
       "uso_coliseu_terro": "TERRO (A Torre)"
+    },
+    {
+      "animacoes_disponiveis": [
+        "attack",
+        "attack_magic",
+        "attack_phys",
+        "cast",
+        "charge",
+        "death",
+        "hit",
+        "idle",
+        "move",
+        "walk",
+        "windup"
+      ],
+      "arquivos_tres": [
+        "resources/enemies/observador.tres"
+      ],
+      "ataques": [
+        "Açoite dos Pedúnculos",
+        "Raio Ocular Desintegrador",
+        "Cone de Supressão Ocular",
+        "Juízo dos Onze Olhos"
+      ],
+      "blender_blend": "assets/3d/enemies/observador/observador.blend",
+      "boss_title": "Soberano dos Dez Olhos",
+      "categoria": "CAMPAIGN",
+      "cenas_e_scripts_uso": [
+        "autoload/BestiaryManager.gd",
+        "scenes/battle/BossSkillSequencer.gd",
+        "scenes/battle/CombatantNode.gd"
+      ],
+      "estado_producao": "APPROVED",
+      "estado_visual_atual": "MASTERPIECE",
+      "fraquezas": [
+        "Fire",
+        "Ice",
+        "Physical"
+      ],
+      "godot_glb": "assets/models/enemies/observador/observador.glb",
+      "id": "observador",
+      "is_boss": true,
+      "mapa_emissivo_atual": "res://assets/sprites/observador_emissive_v2.png",
+      "mapa_normal_atual": "res://assets/sprites/observador_normal_v2.png",
+      "model_blend_path": "assets/3d/enemies/observador/observador.blend",
+      "model_glb_path": "assets/models/enemies/observador/observador.glb",
+      "nome": "Observador Abissal",
+      "phase2_shields": 9,
+      "possui_fases": true,
+      "prioridade_remaster": "BOSS_FACTORY_PILOT",
+      "problemas_identificados": [],
+      "qualidade_estimada_baseline": 0,
+      "referencia_links": [],
+      "referencia_local_paths": [
+        "references/observador_ref.jpg"
+      ],
+      "referencia_visual_pesquisada": "Observador Abissal — Chefe Piloto Boss Factory v5.1 (10 pedúnculos oculares independentes + olho central + bocarra abissal)",
+      "regiao_habitat": "Abismo",
+      "remaster_arena_shot": "tools/qa_screenshots/remaster_observador.png",
+      "resolucao_alvo": "128x128",
+      "resolucao_frame": "128x128",
+      "reutilizacao_sprite": {
+        "compartilhado": false,
+        "justificativa": "Unico",
+        "outros_ids": [],
+        "qtd_compartilhando_mesma_key": 1
+      },
+      "sprite_key_alvo": "observador",
+      "sprite_key_atual": "observador",
+      "sprite_key_baseline": "observador",
+      "spritesheet_atual": "res://assets/sprites/observador_sheet_v2.png",
+      "tipo_criatura": "Aberration / Floating 10-Eyestalk Beholder-Archetype Boss",
+      "uso_coliseu_terro": "Boss Factory / Bestiário Studio"
     }
   ],
   "summary": {
@@ -3513,11 +3586,11 @@
       "sera",
       "vael"
     ],
-    "manifest_keys_total": 25.0,
+    "manifest_keys_total": 26,
     "shared_terro_entries": 35.0,
-    "total_bosses": 37.0,
-    "total_common": 8.0,
-    "total_enemy_tres": 45.0,
+    "total_bosses": 38,
+    "total_common": 8,
+    "total_enemy_tres": 46,
     "unique_sprite_keys_baseline": 19.0
   }
 }

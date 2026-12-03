@@ -7,6 +7,7 @@ controls, checks zero broken images, and saves workbench screenshot(s).
 """
 import functools
 import http.server
+import json
 import os
 import socketserver
 import sys
@@ -14,7 +15,16 @@ import threading
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+CATALOG_PATH = os.path.join(ROOT, "docs", "enemies", "enemy_master_catalog.json")
 SHOT_OUT = os.path.join(ROOT, "tools", "qa_screenshots", "workbench_before_remaster.png")
+
+
+def load_catalog_counts():
+    with open(CATALOG_PATH, "r", encoding="utf-8-sig") as f:
+        enemies = json.load(f).get("enemies", [])
+    total = len(enemies)
+    bosses = sum(1 for e in enemies if e.get("is_boss"))
+    return total, bosses
 
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
@@ -56,16 +66,17 @@ def main():
         for cat in ["CAMPAIGN", "COLOSSEUM", "FOSSO", "TORRE", "ALL"]:
             page.locator(f".cat-btn[data-cat='{cat}']").click()
             page.wait_for_timeout(120)
+        expected_total, expected_bosses = load_catalog_counts()
         boss_btn = page.locator("#btnFilterBoss")
         boss_btn.click()
         page.wait_for_timeout(120)
         boss_count = page.locator(".enemy-item").count()
-        assert boss_count == 37, f"Expected 37 bosses in filter, got {boss_count}"
+        assert boss_count == expected_bosses, f"Expected {expected_bosses} bosses in filter, got {boss_count}"
         boss_btn.click()
         page.wait_for_timeout(120)
 
         total_count = page.locator(".enemy-item").count()
-        assert total_count == 45, f"Expected 45 total enemies, got {total_count}"
+        assert total_count == expected_total, f"Expected {expected_total} total enemies, got {total_count}"
 
         # Navigate all 45 enemies and check loaded images
         for idx in range(total_count):
@@ -103,7 +114,7 @@ def main():
         b.close()
     httpd.shutdown()
 
-    print(f"WORKBENCH VERIFY ({mode}): visited={visited}/45, broken={len(broken_checks)}, console_errors={len(console_errors)}")
+    print(f"WORKBENCH VERIFY ({mode}): visited={visited}/{expected_total}, broken={len(broken_checks)}, console_errors={len(console_errors)}")
     if broken_checks:
         print("BROKEN:", broken_checks[:10])
         sys.exit(1)

@@ -106,6 +106,7 @@ var _preview_token: int = 0
 var _studio_boost_level: int = 0
 var _studio_aura_idx: int = 0
 var _view_mode_3d: bool = false
+var _glb_angle_mode: String = "auto"
 var _emissive_highlight: bool = false
 
 var _counter_label: Label = null
@@ -137,6 +138,8 @@ var _btn_test_break: Button = null
 var _btn_cycle_aura: Button = null
 var _btn_view_3d: Button = null
 var _btn_emissive_toggle: Button = null
+var _glb_angle_row: HBoxContainer = null
+var _glb_angle_buttons: Dictionary = {}
 
 var _detail_name: Label = null
 var _detail_sub: Label = null
@@ -157,7 +160,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if visible and _view_mode_3d and _preview_glb_node != null and is_instance_valid(_preview_glb_node):
+	if visible and _view_mode_3d and _glb_angle_mode == "auto" and _preview_glb_node != null and is_instance_valid(_preview_glb_node):
 		_preview_glb_node.rotate_y(delta * 0.65)
 
 
@@ -488,6 +491,30 @@ func _build_ui() -> void:
 	)
 	remaster_row.add_child(_btn_emissive_toggle)
 
+	_glb_angle_row = HBoxContainer.new()
+	_glb_angle_row.add_theme_constant_override("separation", 4)
+	_glb_angle_row.visible = false
+	center_vbox.add_child(_glb_angle_row)
+	for ang_spec: Dictionary in [
+		{"id": "auto", "label": "3D: Auto"},
+		{"id": "front", "label": "Frente"},
+		{"id": "back", "label": "Costas"},
+		{"id": "left", "label": "Esq"},
+		{"id": "right", "label": "Dir"},
+	]:
+		var aid: String = String(ang_spec["id"])
+		var abtn: Button = Button.new()
+		abtn.text = String(ang_spec["label"])
+		abtn.custom_minimum_size = Vector2(64, 24)
+		_wire_hover_focus(abtn)
+		abtn.pressed.connect(func() -> void:
+			set_view_3d_angle(aid)
+			if AudioManager != null:
+				AudioManager.play_sfx("ui_move")
+		)
+		_glb_angle_row.add_child(abtn)
+		_glb_angle_buttons[aid] = abtn
+
 	# Column 3: Detailed Dossier & Attacks
 	var right_panel: PanelContainer = PanelContainer.new()
 	right_panel.custom_minimum_size = Vector2(390, 0)
@@ -745,6 +772,29 @@ func toggle_view_mode_3d() -> void:
 	_rebuild_detail_and_stage()
 
 
+func set_view_mode_3d(enabled: bool) -> void:
+	if _view_mode_3d == enabled:
+		return
+	_view_mode_3d = enabled
+	_refresh_lab_buttons()
+	_rebuild_detail_and_stage()
+
+
+func set_view_3d_angle(mode: String) -> void:
+	_glb_angle_mode = mode
+	if _preview_glb_node != null and is_instance_valid(_preview_glb_node):
+		match mode:
+			"front":
+				_preview_glb_node.rotation_degrees.y = 0.0
+			"back":
+				_preview_glb_node.rotation_degrees.y = 180.0
+			"left":
+				_preview_glb_node.rotation_degrees.y = -90.0
+			"right":
+				_preview_glb_node.rotation_degrees.y = 90.0
+	_refresh_lab_buttons()
+
+
 func toggle_emissive_preview() -> void:
 	_emissive_highlight = not _emissive_highlight
 	_refresh_lab_buttons()
@@ -773,6 +823,12 @@ func _refresh_lab_buttons() -> void:
 	if _btn_emissive_toggle != null:
 		_btn_emissive_toggle.text = "Emissivo: Destaque" if _emissive_highlight else "Emissivo: Normal"
 		_btn_emissive_toggle.add_theme_color_override("font_color", Color("#f5d061") if _emissive_highlight else Color("#f5f2e8"))
+	if _glb_angle_row != null:
+		_glb_angle_row.visible = _view_mode_3d
+	for aid: Variant in _glb_angle_buttons.keys():
+		var abtn: Button = _glb_angle_buttons[aid] as Button
+		if abtn != null:
+			abtn.add_theme_color_override("font_color", Color("#f5d061") if String(aid) == _glb_angle_mode else Color("#f5f2e8"))
 
 
 func _refresh_list() -> void:
@@ -1130,6 +1186,7 @@ func _spawn_preview_combatant(ed: EnemyData, known: bool) -> void:
 						_preview_glb_node.scale = Vector3.ONE * scl_f
 						_stage_root.add_child(_preview_glb_node)
 						_preview_node.visible = false
+						set_view_3d_angle(_glb_angle_mode)
 		elif _emissive_highlight:
 			if _preview_node._shader_mat != null:
 				_preview_node._shader_mat.set_shader_parameter("flash_color", Color(0.03, 0.035, 0.055, 1.0))

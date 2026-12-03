@@ -350,7 +350,7 @@ function renderRoster() {
   const list = getFiltered();
   const approvedCount = STATE.catalog.filter(c => (STATE.scorecard[c.id]?.status === "APPROVED")).length;
   document.getElementById("globalStats").textContent =
-    `Catálogo: ${STATE.catalog.length}/45 | Exibindo: ${list.length} | Aprovadas: ${approvedCount}/45`;
+    `Catálogo: ${STATE.catalog.length}/${STATE.catalog.length} | Exibindo: ${list.length} | Aprovadas: ${approvedCount}/${STATE.catalog.length}`;
 
   const box = document.getElementById("roster");
   box.innerHTML = "";
@@ -395,7 +395,7 @@ async function selectCreature(eid) {
 
   // 1. Real Reference
   const refIds = STATE.manifestMapping[eid] || [];
-  const primaryRef = STATE.manifest[refIds[0]] || Object.values(STATE.manifest)[0];
+  const primaryRef = STATE.manifest[refIds[0]];
   if (primaryRef) {
     document.getElementById("refImg").src = "/" + primaryRef.local_path;
     document.getElementById("refCaption").textContent = `${primaryRef.game_name} — ${primaryRef.creature_name} (${primaryRef.width}x${primaryRef.height})`;
@@ -404,22 +404,32 @@ async function selectCreature(eid) {
       return r ? `<div><a href="${r.page_url}" target="_blank">${r.source_site}: ${r.creature_name}</a></div>` : "";
     }).join("");
     document.getElementById("refLinks").innerHTML = linksHtml;
+  } else if (c.referencia_local_paths && c.referencia_local_paths.length > 0) {
+    document.getElementById("refImg").src = "/" + c.referencia_local_paths[0];
+    document.getElementById("refCaption").textContent = `${c.nome} — Referência de Conceito Boss Factory`;
+    document.getElementById("refLinks").innerHTML = "";
   }
 
-  // 2. Baseline Sprite
+  // 2. Baseline Sprite (only fetch legacy baseline if creature had one)
   const baseKey = c.sprite_key_baseline || c.sprite_key_atual || eid;
-  const baseUrl = `/tools/enemy_art_workbench/baseline_sprites/${baseKey}_sheet_v2.png`;
-  STATE.activeBaseImg = await loadImg(baseUrl);
-  document.getElementById("baseInfo").textContent = `sprite_key_atual: ${baseKey} (${c.resolucao_frame})${c.reutilizacao_sprite?.compartilhado ? " [Compartilhado]" : ""}`;
+  if ((c.qualidade_estimada_baseline || 0) > 0) {
+    const baseUrl = `/tools/enemy_art_workbench/baseline_sprites/${baseKey}_sheet_v2.png`;
+    STATE.activeBaseImg = await loadImg(baseUrl);
+    document.getElementById("baseInfo").textContent = `sprite_key_atual: ${baseKey} (${c.resolucao_frame})${c.reutilizacao_sprite?.compartilhado ? " [Compartilhado]" : ""}`;
+  } else {
+    STATE.activeBaseImg = null;
+    document.getElementById("baseInfo").textContent = `Chefe Original Boss Factory (sem baseline 2D prévio)`;
+  }
 
   // 3. Remastered / Live Sprite & Emissive
-  const liveKey = c.estado_producao === "APPROVED" || c.estado_producao === "REMASTERED" ? (c.sprite_key_alvo || eid) : baseKey;
+  const isRemastered = (c.estado_producao === "APPROVED" || c.estado_producao === "REMASTERED");
+  const liveKey = isRemastered ? (c.sprite_key_alvo || eid) : baseKey;
   const remUrl = `/assets/sprites/${liveKey}_sheet_v2.png?v=${Date.now()}`;
   const emUrl = `/assets/sprites/${liveKey}_emissive_v2.png?v=${Date.now()}`;
   const nrmUrl = `/assets/sprites/${liveKey}_normal_v2.png?v=${Date.now()}`;
   STATE.activeRemasterImg = await loadImg(remUrl);
   STATE.activeEmissiveImg = await loadImg(emUrl);
-  STATE.activeNormalImg = await loadImg(nrmUrl);
+  STATE.activeNormalImg = isRemastered ? await loadImg(nrmUrl) : null;
   const nrmSec = document.getElementById("normalSection");
   if (STATE.activeNormalImg) {
     nrmSec.style.display = "block";

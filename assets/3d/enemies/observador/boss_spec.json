@@ -1,0 +1,45 @@
+{
+  "id": "observador",
+  "nome": "Observador Abissal",
+  "sprite_key": "observador",
+  "rig_profile": "tentacled_creature",
+  "is_boss": true,
+  "habitat_region": "Abismo",
+  "texel_meters_per_px": 0.05,
+  "oversample": 4,
+  "sheet_contract": {
+    "columns": 4,
+    "rows": 7,
+    "cell_w": 128,
+    "cell_h": 128,
+    "max_colors": 64,
+    "alpha_threshold": 140
+  },
+  "animations": [
+    "idle",
+    "move",
+    "windup",
+    "attack_phys",
+    "attack_magic",
+    "hit",
+    "death"
+  ],
+  "passes": [
+    "albedo",
+    "emissive",
+    "normal"
+  ],
+  "exports": {
+    "blend": "assets/3d/enemies/observador/observador.blend",
+    "glb": "assets/models/enemies/observador/observador.glb",
+    "albedo_sheet": "assets/sprites/observador_sheet_v2.png",
+    "emissive_sheet": "assets/sprites/observador_emissive_v2.png",
+    "normal_sheet": "assets/sprites/observador_normal_v2.png",
+    "resource_tres": "resources/enemies/observador.tres"
+  },
+  "anatomy_assertions": {
+    "central_eyes": 1,
+    "independent_tentacles": 10,
+    "secondary_eyes": 10
+  }
+}

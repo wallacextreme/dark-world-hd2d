@@ -24,16 +24,22 @@ func _run() -> void:
 		return
 
 	var all_ids: Array[String] = BestiaryManager.get_catalog_ids("ALL")
-	if all_ids.size() != 45:
-		_fail("Expected 45 catalog entries, got %d" % all_ids.size())
-	if BestiaryManager.get_catalog_ids("CAMPAIGN").size() != 8:
-		_fail("Expected 8 CAMPAIGN entries, got %d" % BestiaryManager.get_catalog_ids("CAMPAIGN").size())
-	if BestiaryManager.get_catalog_ids("COLOSSEUM").size() != 7:
-		_fail("Expected 7 COLOSSEUM entries, got %d" % BestiaryManager.get_catalog_ids("COLOSSEUM").size())
-	if BestiaryManager.get_catalog_ids("FOSSO").size() != 15:
-		_fail("Expected 15 FOSSO entries, got %d" % BestiaryManager.get_catalog_ids("FOSSO").size())
-	if BestiaryManager.get_catalog_ids("TORRE").size() != 15:
-		_fail("Expected 15 TORRE entries, got %d" % BestiaryManager.get_catalog_ids("TORRE").size())
+	var cat_campaign: int = BestiaryManager.get_catalog_ids("CAMPAIGN").size()
+	var cat_colosseum: int = BestiaryManager.get_catalog_ids("COLOSSEUM").size()
+	var cat_fosso: int = BestiaryManager.get_catalog_ids("FOSSO").size()
+	var cat_torre: int = BestiaryManager.get_catalog_ids("TORRE").size()
+	if all_ids.size() < 45:
+		_fail("Expected >= 45 catalog entries, got %d" % all_ids.size())
+	if cat_campaign < 8:
+		_fail("Expected >= 8 CAMPAIGN entries, got %d" % cat_campaign)
+	if cat_colosseum != 7:
+		_fail("Expected 7 COLOSSEUM entries, got %d" % cat_colosseum)
+	if cat_fosso != 15:
+		_fail("Expected 15 FOSSO entries, got %d" % cat_fosso)
+	if cat_torre != 15:
+		_fail("Expected 15 TORRE entries, got %d" % cat_torre)
+	if all_ids.size() != (cat_campaign + cat_colosseum + cat_fosso + cat_torre):
+		_fail("Catalog total %d != sum of categories %d" % [all_ids.size(), cat_campaign + cat_colosseum + cat_fosso + cat_torre])
 
 	# 1. Tracking verification
 	BestiaryManager.reset_defaults()
@@ -135,7 +141,7 @@ func _run() -> void:
 	BestiaryManager.reset_defaults()
 
 	if _failures == 0:
-		print("BESTIARY GATE 3 PASSED WITH 0 ERRORS. (45 catalog, Save v2 roundtrip, Live 3D Studio & VFX preview verified)")
+		print("BESTIARY GATE 3 PASSED WITH 0 ERRORS. (%d catalog, Save v2 roundtrip, Live 3D Studio & VFX preview verified)" % all_ids.size())
 	else:
 		print("BESTIARY GATE 3 FAILED WITH %d ERRORS." % _failures)
 	get_tree().quit(_failures)

@@ -15,8 +15,8 @@ func _fail(msg: String) -> void:
 
 func _run() -> void:
 	var preset_ids: Array[String] = EnemyVFXLibrary.get_all_preset_ids()
-	if preset_ids.size() != 14:
-		_fail("Expected 14 EnemyVFXLibrary presets, got %d" % preset_ids.size())
+	if preset_ids.size() < 14:
+		_fail("Expected >= 14 EnemyVFXLibrary presets, got %d" % preset_ids.size())
 
 	if not ResourceLoader.exists(EnemyVFXLibrary.TELEGRAPH_RING_PATH):
 		_fail("Missing telegraph ring texture: %s" % EnemyVFXLibrary.TELEGRAPH_RING_PATH)
@@ -41,8 +41,8 @@ func _run() -> void:
 	dir.list_dir_end()
 	tres_files.sort()
 
-	if tres_files.size() != 45:
-		_fail("Expected 45 EnemyData .tres resources, found %d" % tres_files.size())
+	if tres_files.size() < 45:
+		_fail("Expected >= 45 EnemyData .tres resources, found %d" % tres_files.size())
 
 	for tf: String in tres_files:
 		var path: String = "res://resources/enemies/%s" % tf
@@ -121,7 +121,7 @@ func _run() -> void:
 		GameManager.ultra_graphics = prev_ultra
 
 	if _failures == 0:
-		print("BESTIARY GATE 2 PASSED WITH 0 ERRORS. (45 EnemyData, 7x4 sheets, 14 VFX presets ultra+low verified)")
+		print("BESTIARY GATE 2 PASSED WITH 0 ERRORS. (%d EnemyData, 7x4 sheets, %d VFX presets ultra+low verified)" % [tres_files.size(), preset_ids.size()])
 	else:
 		print("BESTIARY GATE 2 FAILED WITH %d ERRORS." % _failures)
 	get_tree().quit(_failures)

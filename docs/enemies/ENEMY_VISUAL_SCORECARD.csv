@@ -44,3 +44,4 @@ terro_boss_torre_r12,Titã da Antigravidade,TORRE,true,95,48,0,0,0,0,0,0,0,0,0,0
 terro_boss_torre_r13,Paradoxo Dourado,TORRE,true,95,48,0,0,0,0,0,0,0,0,0,0,0,PENDING,Awaiting v4 Toon+AOV+NormalMap batch
 terro_boss_torre_r14,Regente da Coroa,TORRE,true,95,48,0,0,0,0,0,0,0,0,0,0,0,PENDING,Awaiting v4 Toon+AOV+NormalMap batch
 terro_boss_torre_r15,"Aurelion, Guardião do Ápice",TORRE,true,95,74,0,0,0,0,0,0,0,0,0,0,0,PENDING,Awaiting v4 Toon+AOV+NormalMap batch
+observador,Observador Abissal,CAMPAIGN,true,95,0,15,10,14,10,14,10,5,10,5,5,98,APPROVED,"v5.1 Boss Factory Pilot (128x128): Original 10-eyestalk aberration + central eye & fangs + PBR GLB + 3-pass AOV (43 colors, 4.28% emissive, 100% unit Normal Map) verified in Godot D3D12 (blow=0.09%)."
