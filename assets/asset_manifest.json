@@ -60,6 +60,7 @@
   "soldado_imperial": {
     "path": "res://assets/sprites/soldado_imperial_sheet_v2.png",
     "emissive_path": "res://assets/sprites/soldado_imperial_emissive_v2.png",
+    "normal_path": "res://assets/sprites/soldado_imperial_normal_v2.png",
     "width": 256,
     "height": 448,
     "frame_w": 64,
@@ -101,11 +102,13 @@
       "cast": 4,
       "hit": 5,
       "death": 6
-    }
+    },
+    "normal_path": "res://assets/sprites/lobo_magitek_normal_v2.png"
   },
   "colosso_magitek": {
     "path": "res://assets/sprites/colosso_magitek_sheet_v2.png",
     "emissive_path": "res://assets/sprites/colosso_magitek_emissive_v2.png",
+    "normal_path": "res://assets/sprites/colosso_magitek_normal_v2.png",
     "width": 512,
     "height": 896,
     "frame_w": 128,
@@ -147,7 +150,8 @@
       "cast": 4,
       "hit": 5,
       "death": 6
-    }
+    },
+    "normal_path": "res://assets/sprites/arqueiro_imperial_normal_v2.png"
   },
   "mago_sombrio": {
     "path": "res://assets/sprites/mago_sombrio_sheet_v2.png",
@@ -170,7 +174,8 @@
       "cast": 4,
       "hit": 5,
       "death": 6
-    }
+    },
+    "normal_path": "res://assets/sprites/mago_sombrio_normal_v2.png"
   },
   "automato_bronze": {
     "path": "res://assets/sprites/automato_bronze_sheet_v2.png",
@@ -193,11 +198,13 @@
       "cast": 4,
       "hit": 5,
       "death": 6
-    }
+    },
+    "normal_path": "res://assets/sprites/automato_bronze_normal_v2.png"
   },
   "espectro_eter": {
     "path": "res://assets/sprites/espectro_eter_sheet_v2.png",
     "emissive_path": "res://assets/sprites/espectro_eter_emissive_v2.png",
+    "normal_path": "res://assets/sprites/espectro_eter_normal_v2.png",
     "width": 256,
     "height": 448,
     "frame_w": 64,
@@ -285,7 +292,8 @@
       "cast": 4,
       "hit": 5,
       "death": 6
-    }
+    },
+    "normal_path": "res://assets/sprites/arena_spore_normal_v2.png"
   },
   "arena_drake": {
     "path": "res://assets/sprites/arena_drake_sheet_v2.png",
@@ -432,7 +440,8 @@
       "cast": 4,
       "hit": 5,
       "death": 6
-    }
+    },
+    "normal_path": "res://assets/sprites/terro_boss_fosso_r01_normal_v2.png"
   },
   "terro_boss_torre_r01": {
     "path": "res://assets/sprites/terro_boss_torre_r01_sheet_v2.png",
@@ -455,7 +464,8 @@
       "cast": 4,
       "hit": 5,
       "death": 6
-    }
+    },
+    "normal_path": "res://assets/sprites/terro_boss_torre_r01_normal_v2.png"
   },
   "terro_boss_fosso_r15": {
     "path": "res://assets/sprites/terro_boss_fosso_r15_sheet_v2.png",
@@ -478,7 +488,8 @@
       "cast": 4,
       "hit": 5,
       "death": 6
-    }
+    },
+    "normal_path": "res://assets/sprites/terro_boss_fosso_r15_normal_v2.png"
   },
   "terro_boss_torre_r15": {
     "path": "res://assets/sprites/terro_boss_torre_r15_sheet_v2.png",
@@ -524,7 +535,8 @@
       "cast": 4,
       "hit": 5,
       "death": 6
-    }
+    },
+    "normal_path": "res://assets/sprites/sentinela_magitek_normal_v2.png"
   },
   "arena_b6_phoenix": {
     "path": "res://assets/sprites/arena_b6_phoenix_sheet_v2.png",
@@ -547,7 +559,8 @@
       "cast": 4,
       "hit": 5,
       "death": 6
-    }
+    },
+    "normal_path": "res://assets/sprites/arena_b6_phoenix_normal_v2.png"
   },
   "arena_b1_behemoth": {
     "path": "res://assets/sprites/arena_b1_behemoth_sheet_v2.png",
@@ -570,7 +583,8 @@
       "cast": 4,
       "hit": 5,
       "death": 6
-    }
+    },
+    "normal_path": "res://assets/sprites/arena_b1_behemoth_normal_v2.png"
   },
   "arena_b2_flora": {
     "path": "res://assets/sprites/arena_b2_flora_sheet_v2.png",
@@ -593,7 +607,8 @@
       "cast": 4,
       "hit": 5,
       "death": 6
-    }
+    },
+    "normal_path": "res://assets/sprites/arena_b2_flora_normal_v2.png"
   },
   "arena_b3_drake": {
     "path": "res://assets/sprites/arena_b3_drake_sheet_v2.png",
@@ -616,7 +631,8 @@
       "cast": 4,
       "hit": 5,
       "death": 6
-    }
+    },
+    "normal_path": "res://assets/sprites/arena_b3_drake_normal_v2.png"
   },
   "arena_b4_sandlion": {
     "path": "res://assets/sprites/arena_b4_sandlion_sheet_v2.png",
@@ -639,7 +655,8 @@
       "cast": 4,
       "hit": 5,
       "death": 6
-    }
+    },
+    "normal_path": "res://assets/sprites/arena_b4_sandlion_normal_v2.png"
   },
   "arena_b5_leviathan": {
     "path": "res://assets/sprites/arena_b5_leviathan_sheet_v2.png",
@@ -662,7 +679,8 @@
       "cast": 4,
       "hit": 5,
       "death": 6
-    }
+    },
+    "normal_path": "res://assets/sprites/arena_b5_leviathan_normal_v2.png"
   },
   "terro_boss_fosso_r02": {
     "path": "res://assets/sprites/terro_boss_fosso_r02_sheet_v2.png",
@@ -685,7 +703,8 @@
       "cast": 4,
       "hit": 5,
       "death": 6
-    }
+    },
+    "normal_path": "res://assets/sprites/terro_boss_fosso_r02_normal_v2.png"
   },
   "terro_boss_fosso_r03": {
     "path": "res://assets/sprites/terro_boss_fosso_r03_sheet_v2.png",
@@ -708,7 +727,8 @@
       "cast": 4,
       "hit": 5,
       "death": 6
-    }
+    },
+    "normal_path": "res://assets/sprites/terro_boss_fosso_r03_normal_v2.png"
   },
   "terro_boss_fosso_r04": {
     "path": "res://assets/sprites/terro_boss_fosso_r04_sheet_v2.png",
@@ -731,7 +751,8 @@
       "cast": 4,
       "hit": 5,
       "death": 6
-    }
+    },
+    "normal_path": "res://assets/sprites/terro_boss_fosso_r04_normal_v2.png"
   },
   "terro_boss_fosso_r05": {
     "path": "res://assets/sprites/terro_boss_fosso_r05_sheet_v2.png",
@@ -754,7 +775,8 @@
       "cast": 4,
       "hit": 5,
       "death": 6
-    }
+    },
+    "normal_path": "res://assets/sprites/terro_boss_fosso_r05_normal_v2.png"
   },
   "terro_boss_fosso_r06": {
     "path": "res://assets/sprites/terro_boss_fosso_r06_sheet_v2.png",
@@ -777,7 +799,8 @@
       "cast": 4,
       "hit": 5,
       "death": 6
-    }
+    },
+    "normal_path": "res://assets/sprites/terro_boss_fosso_r06_normal_v2.png"
   },
   "terro_boss_fosso_r07": {
     "path": "res://assets/sprites/terro_boss_fosso_r07_sheet_v2.png",
@@ -800,7 +823,8 @@
       "cast": 4,
       "hit": 5,
       "death": 6
-    }
+    },
+    "normal_path": "res://assets/sprites/terro_boss_fosso_r07_normal_v2.png"
   },
   "terro_boss_fosso_r08": {
     "path": "res://assets/sprites/terro_boss_fosso_r08_sheet_v2.png",
@@ -823,7 +847,8 @@
       "cast": 4,
       "hit": 5,
       "death": 6
-    }
+    },
+    "normal_path": "res://assets/sprites/terro_boss_fosso_r08_normal_v2.png"
   },
   "terro_boss_fosso_r09": {
     "path": "res://assets/sprites/terro_boss_fosso_r09_sheet_v2.png",
@@ -846,7 +871,8 @@
       "cast": 4,
       "hit": 5,
       "death": 6
-    }
+    },
+    "normal_path": "res://assets/sprites/terro_boss_fosso_r09_normal_v2.png"
   },
   "terro_boss_fosso_r10": {
     "path": "res://assets/sprites/terro_boss_fosso_r10_sheet_v2.png",
@@ -869,7 +895,8 @@
       "cast": 4,
       "hit": 5,
       "death": 6
-    }
+    },
+    "normal_path": "res://assets/sprites/terro_boss_fosso_r10_normal_v2.png"
   },
   "terro_boss_fosso_r11": {
     "path": "res://assets/sprites/terro_boss_fosso_r11_sheet_v2.png",
@@ -892,7 +919,8 @@
       "cast": 4,
       "hit": 5,
       "death": 6
-    }
+    },
+    "normal_path": "res://assets/sprites/terro_boss_fosso_r11_normal_v2.png"
   },
   "terro_boss_fosso_r12": {
     "path": "res://assets/sprites/terro_boss_fosso_r12_sheet_v2.png",
@@ -915,7 +943,8 @@
       "cast": 4,
       "hit": 5,
       "death": 6
-    }
+    },
+    "normal_path": "res://assets/sprites/terro_boss_fosso_r12_normal_v2.png"
   },
   "terro_boss_fosso_r13": {
     "path": "res://assets/sprites/terro_boss_fosso_r13_sheet_v2.png",
@@ -938,7 +967,8 @@
       "cast": 4,
       "hit": 5,
       "death": 6
-    }
+    },
+    "normal_path": "res://assets/sprites/terro_boss_fosso_r13_normal_v2.png"
   },
   "terro_boss_fosso_r14": {
     "path": "res://assets/sprites/terro_boss_fosso_r14_sheet_v2.png",
@@ -961,7 +991,8 @@
       "cast": 4,
       "hit": 5,
       "death": 6
-    }
+    },
+    "normal_path": "res://assets/sprites/terro_boss_fosso_r14_normal_v2.png"
   },
   "terro_boss_torre_r02": {
     "path": "res://assets/sprites/terro_boss_torre_r02_sheet_v2.png",
@@ -984,7 +1015,8 @@
       "cast": 4,
       "hit": 5,
       "death": 6
-    }
+    },
+    "normal_path": "res://assets/sprites/terro_boss_torre_r02_normal_v2.png"
   },
   "terro_boss_torre_r03": {
     "path": "res://assets/sprites/terro_boss_torre_r03_sheet_v2.png",
@@ -1007,7 +1039,8 @@
       "cast": 4,
       "hit": 5,
       "death": 6
-    }
+    },
+    "normal_path": "res://assets/sprites/terro_boss_torre_r03_normal_v2.png"
   },
   "terro_boss_torre_r04": {
     "path": "res://assets/sprites/terro_boss_torre_r04_sheet_v2.png",

@@ -56,3 +56,17 @@ static func load_emissive_texture(key: String) -> Texture2D:
 	if path.is_empty() or not ResourceLoader.exists(path):
 		return null
 	return load(path) as Texture2D
+
+
+static func load_normal_texture(key: String) -> Texture2D:
+	var entry: Dictionary = get_entry(key)
+	var path: String = str(entry.get("normal_path", ""))
+	if path.is_empty():
+		var sprite_path: String = str(entry.get("path", ""))
+		if sprite_path.ends_with("_sheet_v2.png"):
+			path = sprite_path.replace("_sheet_v2.png", "_normal_v2.png")
+		else:
+			path = "res://assets/sprites/%s_normal_v2.png" % key
+	if path.is_empty() or not ResourceLoader.exists(path):
+		return null
+	return load(path) as Texture2D

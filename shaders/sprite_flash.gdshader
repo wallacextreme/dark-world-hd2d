@@ -3,7 +3,10 @@ render_mode cull_disabled, depth_draw_opaque, shadows_disabled;
 
 uniform sampler2D albedo_tex : source_color, filter_nearest;
 uniform sampler2D emissive_tex : source_color, filter_nearest;
+uniform sampler2D normal_tex : hint_normal, filter_nearest;
 uniform bool has_emissive = false;
+uniform bool has_normal_map = false;
+uniform float normal_depth : hint_range(0.0, 2.0) = 0.85;
 uniform vec4 emissive_tint : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 uniform float emissive_strength : hint_range(0.0, 6.0) = 2.6;
 
@@ -130,5 +133,9 @@ void fragment() {
 		EMISSION = em;
 		ROUGHNESS = 0.85;
 		SPECULAR = 0.15;
+		if (has_normal_map) {
+			NORMAL_MAP = texture(normal_tex, frame_uv).rgb;
+			NORMAL_MAP_DEPTH = normal_depth;
+		}
 	}
 }

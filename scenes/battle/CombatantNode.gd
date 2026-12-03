@@ -140,6 +140,10 @@ func _configure_visual(sprite_key: String, pixel_size: float) -> void:
 	_shader_mat.set_shader_parameter("has_emissive", em_tex != null)
 	if em_tex != null:
 		_shader_mat.set_shader_parameter("emissive_tex", em_tex)
+	var norm_tex: Texture2D = AssetManifest.load_normal_texture(sprite_key)
+	_shader_mat.set_shader_parameter("has_normal_map", norm_tex != null)
+	if norm_tex != null:
+		_shader_mat.set_shader_parameter("normal_tex", norm_tex)
 	_shader_mat.set_shader_parameter("hframes", int(_manifest_entry.get("hframes", 4)))
 	_shader_mat.set_shader_parameter("vframes", int(_manifest_entry.get("vframes", 5)))
 	_shader_mat.set_shader_parameter("cell_pixels", fw)

@@ -15,6 +15,8 @@ tools/downloads/*
 
 # Raw automated QA screenshot dumps (curated showcase images live in docs/screenshots/)
 tools/qa_screenshots/
+tools/qa_screenshots.zip
+tools/enemy_art_workbench/_tmp_aov/
 
 # Python caches
 __pycache__/

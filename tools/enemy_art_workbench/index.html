@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Dark World HD-2D — Bancada Visual de Criaturas (v3.0)</title>
+<title>Dark World HD-2D — Bancada Visual de Criaturas (v4.0 Toon+AOV)</title>
 <style>
   :root {
     --bg: #0b0e17;
@@ -84,7 +84,7 @@
 </head>
 <body>
 <header>
-  <h1>DARK WORLD HD-2D — BANCADA DE ARTE DE CRIATURAS (v3.0)</h1>
+  <h1>DARK WORLD HD-2D — BANCADA DE ARTE DE CRIATURAS (v4.0 Toon+AOV+Normal)</h1>
   <span class="stats-pill" id="globalStats">Carregando catálogo...</span>
   <div class="toolbar">
     <span>Zoom:</span>
@@ -164,6 +164,7 @@
           <span id="frameLabel" style="font-size:12px;">Q 1/4</span>
           <button id="btnNextFrame">Quadro ▶</button>
           <button id="btnToggleEmissive">Ver Emissivo</button>
+          <button id="btnToggleNormal">Ver Normal</button>
         </div>
         <div class="viewport-box" style="height:220px;"><canvas id="animCanvas" class="pixelated"></canvas></div>
         <h3>Arena Real de Combate / Bestiário</h3>
@@ -178,6 +179,11 @@
           <hr style="border-color:#252c3f;" />
           <div class="status-msg">Mapa Emissivo Sincronizado</div>
           <img id="fullEmissiveImg" class="pixelated" style="max-width:100%;" alt="Emissive" />
+          <div id="normalSection" style="display:none;">
+            <hr style="border-color:#252c3f;" />
+            <div class="status-msg">Mapa Normal em Espaço de Câmera (Iluminação Dinâmica Godot)</div>
+            <img id="fullNormalImg" class="pixelated" style="max-width:100%;" alt="Normal Map" />
+          </div>
         </div>
         <h3>Rubrica de Aprovação (100 Pontos)</h3>
         <table class="rubric-table" id="rubricTable"></table>
@@ -202,9 +208,11 @@ const STATE = {
   animCol: 0,
   animPlaying: true,
   showEmissive: false,
+  showNormal: false,
   activeRemasterImg: null,
   activeBaseImg: null,
   activeEmissiveImg: null,
+  activeNormalImg: null,
 };
 
 function parseCSV(text) {
@@ -312,7 +320,16 @@ function wireControls() {
   };
   document.getElementById("btnToggleEmissive").onclick = (e) => {
     STATE.showEmissive = !STATE.showEmissive;
+    if (STATE.showEmissive) STATE.showNormal = false;
     e.target.classList.toggle("active", STATE.showEmissive);
+    document.getElementById("btnToggleNormal").classList.toggle("active", STATE.showNormal);
+    drawAnimFrame();
+  };
+  document.getElementById("btnToggleNormal").onclick = (e) => {
+    STATE.showNormal = !STATE.showNormal;
+    if (STATE.showNormal) STATE.showEmissive = false;
+    e.target.classList.toggle("active", STATE.showNormal);
+    document.getElementById("btnToggleEmissive").classList.toggle("active", STATE.showEmissive);
     drawAnimFrame();
   };
 }
@@ -399,8 +416,17 @@ async function selectCreature(eid) {
   const liveKey = c.estado_producao === "APPROVED" || c.estado_producao === "REMASTERED" ? (c.sprite_key_alvo || eid) : baseKey;
   const remUrl = `/assets/sprites/${liveKey}_sheet_v2.png?v=${Date.now()}`;
   const emUrl = `/assets/sprites/${liveKey}_emissive_v2.png?v=${Date.now()}`;
+  const nrmUrl = `/assets/sprites/${liveKey}_normal_v2.png?v=${Date.now()}`;
   STATE.activeRemasterImg = await loadImg(remUrl);
   STATE.activeEmissiveImg = await loadImg(emUrl);
+  STATE.activeNormalImg = await loadImg(nrmUrl);
+  const nrmSec = document.getElementById("normalSection");
+  if (STATE.activeNormalImg) {
+    nrmSec.style.display = "block";
+    document.getElementById("fullNormalImg").src = nrmUrl;
+  } else {
+    nrmSec.style.display = "none";
+  }
 
   const hasBlend = (c.estado_producao === "APPROVED" || c.estado_producao === "REMASTERED");
   document.getElementById("remasterInfo").textContent = hasBlend
@@ -451,8 +477,10 @@ function drawPreviews() {
 function drawAnimFrame() {
   const c = STATE.activeRemasterImg;
   const em = STATE.activeEmissiveImg;
+  const nrm = STATE.activeNormalImg;
   const cvs = document.getElementById("animCanvas");
-  drawCell(cvs, STATE.showEmissive ? em : c, STATE.animRow, STATE.animCol, Math.max(2, STATE.zoom));
+  const tex = STATE.showEmissive ? em : (STATE.showNormal && nrm ? nrm : c);
+  drawCell(cvs, tex, STATE.animRow, STATE.animCol, Math.max(2, STATE.zoom));
   document.getElementById("frameLabel").textContent = `Q ${STATE.animCol + 1}/4`;
 }
 
