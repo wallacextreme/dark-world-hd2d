@@ -84,6 +84,7 @@
   "lobo_magitek": {
     "path": "res://assets/sprites/lobo_magitek_sheet_v2.png",
     "emissive_path": "res://assets/sprites/lobo_magitek_emissive_v2.png",
+    "normal_path": "res://assets/sprites/lobo_magitek_normal_v2.png",
     "width": 256,
     "height": 448,
     "frame_w": 64,
@@ -102,8 +103,7 @@
       "cast": 4,
       "hit": 5,
       "death": 6
-    },
-    "normal_path": "res://assets/sprites/lobo_magitek_normal_v2.png"
+    }
   },
   "colosso_magitek": {
     "path": "res://assets/sprites/colosso_magitek_sheet_v2.png",
@@ -132,6 +132,7 @@
   "arqueiro_imperial": {
     "path": "res://assets/sprites/arqueiro_imperial_sheet_v2.png",
     "emissive_path": "res://assets/sprites/arqueiro_imperial_emissive_v2.png",
+    "normal_path": "res://assets/sprites/arqueiro_imperial_normal_v2.png",
     "width": 256,
     "height": 448,
     "frame_w": 64,
@@ -150,8 +151,7 @@
       "cast": 4,
       "hit": 5,
       "death": 6
-    },
-    "normal_path": "res://assets/sprites/arqueiro_imperial_normal_v2.png"
+    }
   },
   "mago_sombrio": {
     "path": "res://assets/sprites/mago_sombrio_sheet_v2.png",
@@ -180,6 +180,7 @@
   "automato_bronze": {
     "path": "res://assets/sprites/automato_bronze_sheet_v2.png",
     "emissive_path": "res://assets/sprites/automato_bronze_emissive_v2.png",
+    "normal_path": "res://assets/sprites/automato_bronze_normal_v2.png",
     "width": 256,
     "height": 448,
     "frame_w": 64,
@@ -198,8 +199,7 @@
       "cast": 4,
       "hit": 5,
       "death": 6
-    },
-    "normal_path": "res://assets/sprites/automato_bronze_normal_v2.png"
+    }
   },
   "espectro_eter": {
     "path": "res://assets/sprites/espectro_eter_sheet_v2.png",
@@ -517,6 +517,7 @@
   "sentinela_magitek": {
     "path": "res://assets/sprites/sentinela_magitek_sheet_v2.png",
     "emissive_path": "res://assets/sprites/sentinela_magitek_emissive_v2.png",
+    "normal_path": "res://assets/sprites/sentinela_magitek_normal_v2.png",
     "width": 256,
     "height": 448,
     "frame_w": 64,
@@ -535,8 +536,7 @@
       "cast": 4,
       "hit": 5,
       "death": 6
-    },
-    "normal_path": "res://assets/sprites/sentinela_magitek_normal_v2.png"
+    }
   },
   "arena_b6_phoenix": {
     "path": "res://assets/sprites/arena_b6_phoenix_sheet_v2.png",

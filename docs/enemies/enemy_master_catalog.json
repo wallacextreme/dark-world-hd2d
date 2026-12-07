@@ -628,7 +628,7 @@
       ],
       "referencia_visual_pesquisada": "OT2 Screenshot 03 — Combat & Enemy Cluster [octopath_traveller_ii_screenshot_03]",
       "regiao_habitat": "Valenfort / Estrada do Crepúsculo / Ruínas",
-      "remaster_arena_shot": "tools/qa_screenshots/remaster_arqueiro_imperial.png",
+      "remaster_arena_shot": "tools/qa_screenshots/remaster_arena_arqueiro_imperial.png",
       "resolucao_alvo": "64x64",
       "resolucao_frame": "64x64",
       "reutilizacao_sprite": {
@@ -705,7 +705,7 @@
       ],
       "referencia_visual_pesquisada": "Wind Temple Boss 14 — Heavy Impact Stance [ff_resonance_wind_temple_boss_14]; OT2 Screenshot 28 — Armored & Bronze Enemy [octopath_traveller_ii_screenshot_28]; Material Studies (Armor, Bronze, Chitin & Organic) [material_study_board]",
       "regiao_habitat": "Valenfort / Estrada do Crepúsculo / Ruínas",
-      "remaster_arena_shot": "tools/qa_screenshots/remaster_automato_bronze.png",
+      "remaster_arena_shot": "tools/qa_screenshots/remaster_arena_automato_bronze.png",
       "resolucao_alvo": "64x64",
       "resolucao_frame": "64x64",
       "reutilizacao_sprite": {
@@ -956,7 +956,7 @@
       ],
       "referencia_visual_pesquisada": "OT2 Screenshot 05 — Dusk Atmosphere & Sprites [octopath_traveller_ii_screenshot_05]; Silhouette Studies (Bosses & Beasts) [silhouette_study_board]",
       "regiao_habitat": "Valenfort / Estrada do Crepúsculo / Ruínas",
-      "remaster_arena_shot": "tools/qa_screenshots/remaster_lobo_magitek.png",
+      "remaster_arena_shot": "tools/qa_screenshots/remaster_arena_lobo_magitek.png",
       "resolucao_alvo": "64x64",
       "resolucao_frame": "64x64",
       "reutilizacao_sprite": {
@@ -1109,7 +1109,7 @@
       ],
       "referencia_visual_pesquisada": "OT2 Screenshot 03 — Combat & Enemy Cluster [octopath_traveller_ii_screenshot_03]",
       "regiao_habitat": "Valenfort / Estrada do Crepúsculo / Ruínas",
-      "remaster_arena_shot": "tools/qa_screenshots/remaster_sentinela_magitek.png",
+      "remaster_arena_shot": "tools/qa_screenshots/remaster_arena_sentinela_magitek.png",
       "resolucao_alvo": "64x64",
       "resolucao_frame": "64x64",
       "reutilizacao_sprite": {
@@ -1191,7 +1191,7 @@
       ],
       "referencia_visual_pesquisada": "FFR Combat Lighting & Shadow Calibration [ff_resonance_gimme_ether_01]; OT2 Screenshot 03 — Combat & Enemy Cluster [octopath_traveller_ii_screenshot_03]",
       "regiao_habitat": "Valenfort / Estrada do Crepúsculo / Ruínas",
-      "remaster_arena_shot": "tools/qa_screenshots/remaster_soldado_imperial.png",
+      "remaster_arena_shot": "tools/qa_screenshots/remaster_arena_soldado_imperial.png",
       "resolucao_alvo": "64x64",
       "resolucao_frame": "64x64",
       "reutilizacao_sprite": {

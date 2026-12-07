@@ -196,6 +196,7 @@
 const STATE = {
   catalog: [],
   manifest: {},
+  remasterQueue: {},
   scorecard: {},
   filterCat: "ALL",
   onlyBoss: false,
@@ -236,10 +237,11 @@ function parseCSV(text) {
 }
 
 async function boot() {
-  const [catRes, manRes, scRes] = await Promise.all([
+  const [catRes, manRes, scRes, qRes] = await Promise.all([
     fetch("/docs/enemies/enemy_master_catalog.json"),
     fetch("/references/enemy_visual_research/SOURCE_MANIFEST.json"),
-    fetch("/docs/enemies/ENEMY_VISUAL_SCORECARD.csv")
+    fetch("/docs/enemies/ENEMY_VISUAL_SCORECARD.csv"),
+    fetch("/docs/ENEMY_REMASTER_45_QUEUE.json").catch(() => null)
   ]);
   const catJson = await catRes.json();
   STATE.catalog = catJson.enemies || [];
@@ -247,6 +249,10 @@ async function boot() {
   (manJson.references || []).forEach(r => { STATE.manifest[r.id] = r; });
   STATE.manifestMapping = manJson.dark_world_45_mapping || {};
   STATE.scorecard = parseCSV(await scRes.text());
+  if (qRes && qRes.ok) {
+    const qJson = await qRes.json();
+    (qJson.queue || []).forEach(q => { STATE.remasterQueue[q.id] = q; });
+  }
 
   const regSel = document.getElementById("regionFilter");
   const regions = [...new Set(STATE.catalog.map(c => c.regiao_habitat).filter(Boolean))].sort();
@@ -393,21 +399,28 @@ async function selectCreature(eid) {
   document.getElementById("cScorePill").textContent =
     `Baseline: ${sc.baseline_score || c.qualidade_estimada_baseline} | Remaster: ${sc.total_score || 0}/${sc.min_required || (c.is_boss ? 95 : 90)}`;
 
-  // 1. Real Reference
-  const refIds = STATE.manifestMapping[eid] || [];
-  const primaryRef = STATE.manifest[refIds[0]];
-  if (primaryRef) {
-    document.getElementById("refImg").src = "/" + primaryRef.local_path;
-    document.getElementById("refCaption").textContent = `${primaryRef.game_name} — ${primaryRef.creature_name} (${primaryRef.width}x${primaryRef.height})`;
-    const linksHtml = refIds.slice(0, 3).map(rid => {
-      const r = STATE.manifest[rid];
-      return r ? `<div><a href="${r.page_url}" target="_blank">${r.source_site}: ${r.creature_name}</a></div>` : "";
-    }).join("");
-    document.getElementById("refLinks").innerHTML = linksHtml;
-  } else if (c.referencia_local_paths && c.referencia_local_paths.length > 0) {
-    document.getElementById("refImg").src = "/" + c.referencia_local_paths[0];
-    document.getElementById("refCaption").textContent = `${c.nome} — Referência de Conceito Boss Factory`;
-    document.getElementById("refLinks").innerHTML = "";
+  // 1. Original 2D Concept Art (for v3 Organic Remastered) or Research Reference
+  const qItem = STATE.remasterQueue[eid];
+  if (qItem && qItem.status === "APPROVED_V3") {
+    document.getElementById("refImg").src = `/references/remaster_45_refs/${eid}/concept_master.png`;
+    document.getElementById("refCaption").textContent = `${c.nome} — Concept Art Original 2D (Batch ${qItem.batch} • Blender 5.3 Concept-to-3D)`;
+    document.getElementById("refLinks").innerHTML = `<div><a href="/references/remaster_45_refs/${eid}/ref_board.png" target="_blank">Ver Prancha de Estudo (${eid})</a></div>`;
+  } else {
+    const refIds = STATE.manifestMapping[eid] || [];
+    const primaryRef = STATE.manifest[refIds[0]];
+    if (primaryRef) {
+      document.getElementById("refImg").src = "/" + primaryRef.local_path;
+      document.getElementById("refCaption").textContent = `${primaryRef.game_name} — ${primaryRef.creature_name} (${primaryRef.width}x${primaryRef.height})`;
+      const linksHtml = refIds.slice(0, 3).map(rid => {
+        const r = STATE.manifest[rid];
+        return r ? `<div><a href="${r.page_url}" target="_blank">${r.source_site}: ${r.creature_name}</a></div>` : "";
+      }).join("");
+      document.getElementById("refLinks").innerHTML = linksHtml;
+    } else if (c.referencia_local_paths && c.referencia_local_paths.length > 0) {
+      document.getElementById("refImg").src = "/" + c.referencia_local_paths[0];
+      document.getElementById("refCaption").textContent = `${c.nome} — Referência de Conceito Boss Factory`;
+      document.getElementById("refLinks").innerHTML = "";
+    }
   }
 
   // 2. Baseline Sprite (only fetch legacy baseline if creature had one)

@@ -37,6 +37,7 @@ def update_manifest(ids: List[str], cell_sizes: Dict[str, int]) -> None:
         manifest[cid] = {
             "path": f"res://assets/sprites/{cid}_sheet_v2.png",
             "emissive_path": f"res://assets/sprites/{cid}_emissive_v2.png",
+            "normal_path": f"res://assets/sprites/{cid}_normal_v2.png",
             "width": fw * 4,
             "height": fw * 7,
             "frame_w": fw,

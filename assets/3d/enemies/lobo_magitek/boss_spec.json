@@ -1,0 +1,22 @@
+{
+  "id": "lobo_magitek",
+  "sprite_key": "lobo_magitek",
+  "is_boss": false,
+  "habitat_region": "Valenfort / Estrada do Crepúsculo / Ruínas",
+  "sheet_contract": {
+    "columns": 4,
+    "rows": 7,
+    "cell_w": 64,
+    "cell_h": 64,
+    "max_colors": 42,
+    "alpha_threshold": 135
+  },
+  "exports": {
+    "blend": "res://assets/3d/enemies/lobo_magitek/lobo_magitek.blend",
+    "glb": "res://assets/models/enemies/lobo_magitek/lobo_magitek.glb",
+    "resource_tres": "res://resources/enemies/lobo_magitek.tres",
+    "albedo_sheet": "res://assets/sprites/lobo_magitek_sheet_v2.png",
+    "emissive_sheet": "res://assets/sprites/lobo_magitek_emissive_v2.png",
+    "normal_sheet": "res://assets/sprites/lobo_magitek_normal_v2.png"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "arqueiro_imperial",
+  "sprite_key": "arqueiro_imperial",
+  "is_boss": false,
+  "habitat_region": "Valenfort / Estrada do Crepúsculo / Ruínas",
+  "sheet_contract": {
+    "columns": 4,
+    "rows": 7,
+    "cell_w": 64,
+    "cell_h": 64,
+    "max_colors": 42,
+    "alpha_threshold": 135
+  },
+  "exports": {
+    "blend": "res://assets/3d/enemies/arqueiro_imperial/arqueiro_imperial.blend",
+    "glb": "res://assets/models/enemies/arqueiro_imperial/arqueiro_imperial.glb",
+    "resource_tres": "res://resources/enemies/arqueiro_imperial.tres",
+    "albedo_sheet": "res://assets/sprites/arqueiro_imperial_sheet_v2.png",
+    "emissive_sheet": "res://assets/sprites/arqueiro_imperial_emissive_v2.png",
+    "normal_sheet": "res://assets/sprites/arqueiro_imperial_normal_v2.png"
+  }
+}

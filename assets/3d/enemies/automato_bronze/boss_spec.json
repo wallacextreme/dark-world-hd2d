@@ -1,0 +1,22 @@
+{
+  "id": "automato_bronze",
+  "sprite_key": "automato_bronze",
+  "is_boss": false,
+  "habitat_region": "Valenfort / Estrada do Crepúsculo / Ruínas",
+  "sheet_contract": {
+    "columns": 4,
+    "rows": 7,
+    "cell_w": 64,
+    "cell_h": 64,
+    "max_colors": 42,
+    "alpha_threshold": 135
+  },
+  "exports": {
+    "blend": "res://assets/3d/enemies/automato_bronze/automato_bronze.blend",
+    "glb": "res://assets/models/enemies/automato_bronze/automato_bronze.glb",
+    "resource_tres": "res://resources/enemies/automato_bronze.tres",
+    "albedo_sheet": "res://assets/sprites/automato_bronze_sheet_v2.png",
+    "emissive_sheet": "res://assets/sprites/automato_bronze_emissive_v2.png",
+    "normal_sheet": "res://assets/sprites/automato_bronze_normal_v2.png"
+  }
+}

@@ -1,0 +1,37 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://dvd5ijwvjyia2"
+path="res://.godot/imported/lobo_magitek_concept_emissive_mask.png-c8f6925d3ac64d6d58a7f4bceb31b25b.ctex"
+metadata={
+"vram_texture": false
+}
+generator_parameters={
+"md5": "72daae5fd3c5462cc05e39a44764abd7"
+}
+
+[deps]
+
+source_file="res://assets/models/enemies/lobo_magitek/lobo_magitek_concept_emissive_mask.png"
+dest_files=["res://.godot/imported/lobo_magitek_concept_emissive_mask.png-c8f6925d3ac64d6d58a7f4bceb31b25b.ctex"]
+
+[params]
+
+compress/mode=0
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+roughness/mode=0
+roughness/src_normal=""
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=1

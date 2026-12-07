@@ -1,0 +1,37 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://cqhi86xdho2lw"
+path="res://.godot/imported/arqueiro_imperial_concept_emissive_mask.png-4df57b3479e09a5958d1a0f7d966882f.ctex"
+metadata={
+"vram_texture": false
+}
+generator_parameters={
+"md5": "19aee1e37d2a88fdc45dd8ceaafa25a1"
+}
+
+[deps]
+
+source_file="res://assets/models/enemies/arqueiro_imperial/arqueiro_imperial_concept_emissive_mask.png"
+dest_files=["res://.godot/imported/arqueiro_imperial_concept_emissive_mask.png-4df57b3479e09a5958d1a0f7d966882f.ctex"]
+
+[params]
+
+compress/mode=0
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+roughness/mode=0
+roughness/src_normal=""
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=1

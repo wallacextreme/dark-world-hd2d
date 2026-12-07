@@ -1,0 +1,22 @@
+{
+  "id": "sentinela_magitek",
+  "sprite_key": "sentinela_magitek",
+  "is_boss": false,
+  "habitat_region": "Valenfort / Estrada do Crepúsculo / Ruínas",
+  "sheet_contract": {
+    "columns": 4,
+    "rows": 7,
+    "cell_w": 64,
+    "cell_h": 64,
+    "max_colors": 42,
+    "alpha_threshold": 135
+  },
+  "exports": {
+    "blend": "res://assets/3d/enemies/sentinela_magitek/sentinela_magitek.blend",
+    "glb": "res://assets/models/enemies/sentinela_magitek/sentinela_magitek.glb",
+    "resource_tres": "res://resources/enemies/sentinela_magitek.tres",
+    "albedo_sheet": "res://assets/sprites/sentinela_magitek_sheet_v2.png",
+    "emissive_sheet": "res://assets/sprites/sentinela_magitek_emissive_v2.png",
+    "normal_sheet": "res://assets/sprites/sentinela_magitek_normal_v2.png"
+  }
+}
