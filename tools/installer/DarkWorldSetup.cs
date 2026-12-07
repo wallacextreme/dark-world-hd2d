@@ -9,10 +9,10 @@ using System.Windows.Forms;
 using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Dark World HD-2D Setup")]
-[assembly: AssemblyProduct("Dark World HD-2D Installer v1.4.0")]
+[assembly: AssemblyProduct("Dark World HD-2D Installer v1.5.0")]
 [assembly: AssemblyCompany("Dark World Studio")]
-[assembly: AssemblyVersion("1.4.0.0")]
-[assembly: AssemblyFileVersion("1.4.0.0")]
+[assembly: AssemblyVersion("1.5.0.0")]
+[assembly: AssemblyFileVersion("1.5.0.0")]
 
 namespace DarkWorldInstaller
 {
@@ -31,7 +31,7 @@ namespace DarkWorldInstaller
 
         public SetupForm()
         {
-            Text = "Instalador — Dark World HD-2D v1.4.0";
+            Text = "Instalador — Dark World HD-2D v1.5.0";
             Size = new Size(560, 410);
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
@@ -42,7 +42,7 @@ namespace DarkWorldInstaller
 
             var lblTitle = new Label
             {
-                Text = "DARK WORLD HD-2D — v1.4.0",
+                Text = "DARK WORLD HD-2D — v1.5.0",
                 Font = new Font("Segoe UI", 16f, FontStyle.Bold),
                 ForeColor = Color.FromArgb(245, 208, 97),
                 Location = new Point(22, 18),
@@ -52,7 +52,7 @@ namespace DarkWorldInstaller
 
             var lblSub = new Label
             {
-                Text = "Blender 5.3 HD-2D v4 • Normal Maps 3D • Chefe Observador Abissal • Bestiário 3D\nInstalação limpa para Windows 64-bit (Forward+ Direct3D 12). Seu save em AppData é preservado.",
+                Text = "5 Heróis (Wallace Berserker) • Blender 5.3 HD-2D • Observador Abissal • Bestiário 3D\nInstalação limpa para Windows 64-bit (Forward+ Direct3D 12). Seu save em AppData é preservado.",
                 Font = new Font("Segoe UI", 9.2f),
                 ForeColor = Color.FromArgb(182, 190, 212),
                 Location = new Point(24, 54),
@@ -218,7 +218,7 @@ namespace DarkWorldInstaller
                 }
                 else
                 {
-                    MessageBox.Show("Dark World HD-2D v1.4.0 instalado em:\n" + destDir,
+                    MessageBox.Show("Dark World HD-2D v1.5.0 instalado em:\n" + destDir,
                         "Instalação Concluída", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
                 Close();
@@ -293,11 +293,11 @@ namespace DarkWorldInstaller
             onStatus("Criando atalhos...");
             onProgress(92);
             if (createDesktop)
-                CreateShortcut(desktopLnk, exePath, destDir, "Dark World HD-2D v1.4.0");
+                CreateShortcut(desktopLnk, exePath, destDir, "Dark World HD-2D v1.5.0");
             if (createStartMenu)
             {
                 Directory.CreateDirectory(startDir);
-                CreateShortcut(startLnk, exePath, destDir, "Dark World HD-2D v1.4.0");
+                CreateShortcut(startLnk, exePath, destDir, "Dark World HD-2D v1.5.0");
                 CreateShortcut(startUninstLnk, uninstallBat, destDir, "Desinstalar Dark World HD-2D");
             }
 
@@ -308,7 +308,7 @@ namespace DarkWorldInstaller
                     if (key != null)
                     {
                         key.SetValue("DisplayName", "Dark World HD-2D");
-                        key.SetValue("DisplayVersion", "1.4.0");
+                        key.SetValue("DisplayVersion", "1.5.0");
                         key.SetValue("Publisher", "Dark World Studio");
                         key.SetValue("InstallLocation", destDir);
                         key.SetValue("DisplayIcon", exePath);
