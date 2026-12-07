@@ -5,7 +5,7 @@ extends Control
 @onready var shop_list: VBoxContainer = $CenterPanel/Margin/RootVBox/Columns/LeftCol/ItemScroll/ShopButtons
 @onready var hero_toggle_btn: Button = $CenterPanel/Margin/RootVBox/Columns/CenterCol/HeroToggleButton
 @onready var preview_label: RichTextLabel = $CenterPanel/Margin/RootVBox/Columns/CenterCol/PreviewLabel
-@onready var party_cards: VBoxContainer = $CenterPanel/Margin/RootVBox/Columns/RightCol/PartyCards
+@onready var party_cards: VBoxContainer = $CenterPanel/Margin/RootVBox/Columns/RightCol/PartyScroll/PartyCards
 
 var _shop_title: String = "Forja Magitek"
 var _stock: Array[EquipmentData] = []
@@ -162,22 +162,38 @@ func _rebuild_party_cards() -> void:
 	for ch: CharacterData in GameManager.party:
 		var panel: PanelContainer = PanelContainer.new()
 		var margin: MarginContainer = MarginContainer.new()
-		margin.add_theme_constant_override("margin_left", 8)
+		margin.add_theme_constant_override("margin_left", 6)
 		margin.add_theme_constant_override("margin_right", 8)
-		margin.add_theme_constant_override("margin_top", 5)
-		margin.add_theme_constant_override("margin_bottom", 5)
+		margin.add_theme_constant_override("margin_top", 4)
+		margin.add_theme_constant_override("margin_bottom", 4)
+		var hb: HBoxContainer = HBoxContainer.new()
+		hb.add_theme_constant_override("separation", 6)
+
+		var hud_icon: TextureRect = TextureRect.new()
+		hud_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		hud_icon.custom_minimum_size = Vector2(34, 34)
+		hud_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		hud_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		var h_path: String = "res://assets/ui/portraits/hud_%s.png" % ch.id
+		var p_path: String = h_path if ResourceLoader.exists(h_path) else ("res://assets/ui/portraits/portrait_%s.png" % ch.id)
+		if ResourceLoader.exists(p_path):
+			hud_icon.texture = load(p_path) as Texture2D
+		hb.add_child(hud_icon)
+
 		var lbl: RichTextLabel = RichTextLabel.new()
+		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		lbl.bbcode_enabled = true
 		lbl.fit_content = true
 		lbl.scroll_active = false
-		lbl.custom_minimum_size = Vector2(248, 60)
-		lbl.add_theme_font_size_override("normal_font_size", 12)
-		lbl.add_theme_font_size_override("bold_font_size", 12)
+		lbl.custom_minimum_size = Vector2(188, 52)
+		lbl.add_theme_font_size_override("normal_font_size", 11)
+		lbl.add_theme_font_size_override("bold_font_size", 11)
 		lbl.text = (
 			"[b][color=#e6c878]%s[/color][/b] — %s\n" % [ch.nome, ch.classe]
 			+ "HP: %d/%d   MP: %d/%d\n" % [GameManager.get_hero_hp(ch), ch.max_hp, GameManager.get_hero_mp(ch), ch.max_mp]
 			+ "ATK %d | MAG %d | DEF %d | VEL %d" % [ch.get_total_ataque(), ch.get_total_magia(), ch.get_total_defesa(), ch.get_total_velocidade()]
 		)
-		margin.add_child(lbl)
+		hb.add_child(lbl)
+		margin.add_child(hb)
 		panel.add_child(margin)
 		party_cards.add_child(panel)

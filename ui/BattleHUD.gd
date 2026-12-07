@@ -687,11 +687,12 @@ func _build_party_cards() -> void:
 
 		var port_rect: TextureRect = TextureRect.new()
 		port_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		port_rect.custom_minimum_size = Vector2(28, 28)
+		port_rect.custom_minimum_size = Vector2(32, 32)
 		port_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		port_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		var hid: String = h.hero_data.id if h.hero_data != null else "vael"
-		var p_path: String = "res://assets/ui/portraits/portrait_%s.png" % hid
+		var h_path: String = "res://assets/ui/portraits/hud_%s.png" % hid
+		var p_path: String = h_path if ResourceLoader.exists(h_path) else ("res://assets/ui/portraits/portrait_%s.png" % hid)
 		if ResourceLoader.exists(p_path):
 			port_rect.texture = load(p_path) as Texture2D
 		row_hb.add_child(port_rect)
