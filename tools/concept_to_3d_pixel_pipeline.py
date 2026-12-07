@@ -62,6 +62,7 @@ ARCHETYPE_MAP = {
     "espectro_eter": "floating",
     "sentinela_magitek": "hover_mech",
     "automato_bronze": "heavy_mech",
+    "colosso_magitek": "heavy_mech",
 }
 
 
@@ -279,10 +280,14 @@ def _extract_emissive_mask(clean_rgba: Any, target_rgb_norm: Tuple[float, float,
     # Require high color saturation + bright luminance so steel/brass speculars never match
     chroma_ok = (sat >= 0.36) & (hue_sim >= 0.88) & (np.max(rgb, axis=2) >= 0.58)
     is_cyan_target = (tgt[1] > 0.65 and tgt[2] > 0.65 and tgt[0] < 0.55)
+    is_fire_target = (tgt[0] > 0.70 and tgt[2] < 0.45)
     if is_cyan_target:
         # True glowing cyan has strong Green+Blue over Red (excludes cobalt armor, patina verdigris & steel rim highlights)
         cyan_pop = (np.minimum(rgb[:, :, 1], rgb[:, :, 2]) - rgb[:, :, 0])
         chroma_ok = chroma_ok & (rgb[:, :, 1] >= 0.65) & (rgb[:, :, 2] >= 0.75) & (cyan_pop >= 0.34)
+    elif is_fire_target:
+        # True fiery magma/crimson glow has bright Red channel strongly above Blue (excludes warm brown bronze shadows)
+        chroma_ok = chroma_ok & (sat >= 0.38) & (rgb[:, :, 0] >= 0.72) & ((rgb[:, :, 0] - rgb[:, :, 2]) >= 0.32)
 
     score = np.where(mask & chroma_ok, (hue_sim ** 3) * sat * np.max(rgb, axis=2), 0.0)
     fg_area = max(1, int(np.sum(mask)))

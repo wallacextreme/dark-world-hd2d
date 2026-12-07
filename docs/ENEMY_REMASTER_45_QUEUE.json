@@ -309,11 +309,11 @@
       "emissive_phase1_color": "Color(0.32, 0.92, 1, 1)",
       "emissive_phase2_color": null,
       "status": "PENDING",
-      "visual_brief_pt": "Mago Sombrio da Bruma () — Valenfort / Estrada do Crepúsculo / Ruínas",
+      "visual_brief_pt": "Mago ocultista em vestes escuras violeta-índigo esfarrapadas, capuz profundo com olhos ciano brilhantes e cajado de obsidiana com cristal rúnico.",
       "concept_prompt_seed": "Dark fantasy HD-2D creature Mago Sombrio da Bruma  in Valenfort / Estrada do Crepúsculo / Ruínas",
       "reference_keywords": [
-        "dark fantasy monster Mago Sombrio da Bruma illustration",
-        "octopath style boss mago sombrio"
+        "dark wizard",
+        "hooded mage"
       ],
       "artifacts": {
         "ref_board": "references/remaster_45_refs/mago_sombrio/ref_board.png",
@@ -342,11 +342,11 @@
       "emissive_phase1_color": "Color(0.32, 0.92, 1, 1)",
       "emissive_phase2_color": null,
       "status": "PENDING",
-      "visual_brief_pt": "Espectro do Éter () — Valenfort / Estrada do Crepúsculo / Ruínas",
+      "visual_brief_pt": "Espectro flutuante em mortalhas etéreas índigo-violeta, máscara de ferro partida com órbitas ciano brilhantes e garras espectrais.",
       "concept_prompt_seed": "Dark fantasy HD-2D creature Espectro do Éter  in Valenfort / Estrada do Crepúsculo / Ruínas",
       "reference_keywords": [
-        "dark fantasy monster Espectro do Éter illustration",
-        "octopath style boss espectro eter"
+        "ghost wraith",
+        "ethereal spirit"
       ],
       "artifacts": {
         "ref_board": "references/remaster_45_refs/espectro_eter/ref_board.png",
@@ -375,11 +375,11 @@
       "emissive_phase1_color": "Color(0.32, 0.92, 1, 1)",
       "emissive_phase2_color": null,
       "status": "PENDING",
-      "visual_brief_pt": "Colosso Magitek MK-IV (Guardião do Reator Antigo) — Ruínas Magitek",
+      "visual_brief_pt": "Chefe colosso Magitek MK-IV blindado em ferro grafite e latão oxidado, canhão de éter no ombro, núcleo reator ciano no torso e manoplas hidráulicas.",
       "concept_prompt_seed": "Dark fantasy HD-2D creature Colosso Magitek MK-IV Guardião do Reator Antigo in Ruínas Magitek",
       "reference_keywords": [
-        "dark fantasy monster Colosso Magitek MK-IV illustration",
-        "octopath style boss colosso magitek"
+        "iron golem",
+        "steampunk robot"
       ],
       "artifacts": {
         "ref_board": "references/remaster_45_refs/colosso_magitek/ref_board.png",
@@ -408,11 +408,11 @@
       "emissive_phase1_color": "Color(0.32, 0.92, 1, 1)",
       "emissive_phase2_color": null,
       "status": "PENDING",
-      "visual_brief_pt": "Esporo Venenoso () — Coliseu / O Fosso (Bosque Fúngico)",
+      "visual_brief_pt": "Criatura fúngica monstruosa com chapéu venoso roxo-obsidiana gotejando esporos ciano bioluminescentes, boca dentada e pernas de raízes.",
       "concept_prompt_seed": "Dark fantasy HD-2D creature Esporo Venenoso  in Coliseu / O Fosso (Bosque Fúngico)",
       "reference_keywords": [
-        "dark fantasy monster Esporo Venenoso illustration",
-        "octopath style boss arena spore"
+        "giant mushroom",
+        "glowing fungus"
       ],
       "artifacts": {
         "ref_board": "references/remaster_45_refs/arena_spore/ref_board.png",
@@ -441,11 +441,11 @@
       "emissive_phase1_color": "Color(1, 0.35, 0.25, 1)",
       "emissive_phase2_color": null,
       "status": "PENDING",
-      "visual_brief_pt": "Gorgon Behemoth (Besta Blindada das Galerias) — Coliseu dos Campeões",
+      "visual_brief_pt": "Behemoth quadrúpede colossal com crânio de chifres de obsidiana, olhos e rachaduras de magma vermelho-laranja incandescente, placas de ferro e cauda com maça.",
       "concept_prompt_seed": "Dark fantasy HD-2D creature Gorgon Behemoth Besta Blindada das Galerias in Coliseu dos Campeões",
       "reference_keywords": [
-        "dark fantasy monster Gorgon Behemoth illustration",
-        "octopath style boss arena b1 behemoth"
+        "armored bull",
+        "horned beast"
       ],
       "artifacts": {
         "ref_board": "references/remaster_45_refs/arena_b1_behemoth/ref_board.png",
