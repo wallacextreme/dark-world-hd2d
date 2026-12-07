@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SpellData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/SpellData.gd" id="1_sp"]
+
+[resource]
+script = ExtResource("1_sp")
+id = "corte_sanguinario"
+nome = "Corte Sanguinário"
+descricao = "Sacrifica 15% do HP máx. (mín. 1 HP) para desferir um corte em área (160% ATK), alimentando a fúria do Sangue Indomável."
+mp_cost = 0
+power_multiplier = 1.6
+element = 0
+category = 0
+target_scope = 1
+hit_count = 1
+debuff_def_turns = 0
+unlock_level = 1
+allowed_heroes = Array[String](["wallace"])
+vfx_key = "blood_cleave"
+sfx_name = "hit_weakness"
+hp_cost_ratio = 0.15
+uses_physical_atk = true
+special_effect = "blood_sacrifice"

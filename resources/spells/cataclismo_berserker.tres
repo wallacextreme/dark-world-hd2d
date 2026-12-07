@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SpellData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/SpellData.gd" id="1_sp"]
+
+[resource]
+script = ExtResource("1_sp")
+id = "cataclismo_berserker"
+nome = "Cataclismo Berserker"
+descricao = "Exige Berserker ativo. Golpe supremo ígneo em área de 280% ATK + 25% extra por cada acúmulo de Sangue Indomável (até 530% em 1 HP)."
+mp_cost = 35
+power_multiplier = 2.8
+element = 1
+category = 0
+target_scope = 1
+hit_count = 1
+debuff_def_turns = 0
+unlock_level = 1
+allowed_heroes = Array[String](["wallace"])
+vfx_key = "cataclysm_berserker"
+sfx_name = "magic_meteor"
+requires_berserker = true
+uses_physical_atk = true
+special_effect = "cataclysm_berserker"

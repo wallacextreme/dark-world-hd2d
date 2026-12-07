@@ -18,3 +18,10 @@ enum TargetScope { SINGLE_ENEMY, ALL_ENEMIES, SINGLE_ALLY, ALL_ALLIES }
 @export var allowed_heroes: Array[String] = []
 @export var vfx_key: String = "fire"
 @export var sfx_name: String = "magic_fire"
+@export var hp_cost_ratio: float = 0.0
+@export var cooldown_turns: int = 0
+@export var requires_berserker: bool = false
+@export var ignores_def_ratio: float = 0.0
+@export var lifesteal_ratio: float = 0.0
+@export var uses_physical_atk: bool = false
+@export var special_effect: String = ""

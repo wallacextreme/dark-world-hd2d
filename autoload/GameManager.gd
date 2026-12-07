@@ -92,6 +92,7 @@ func _load_initial_data() -> void:
 		"res://resources/characters/lyra.tres",
 		"res://resources/characters/kael.tres",
 		"res://resources/characters/sera.tres",
+		"res://resources/characters/wallace.tres",
 	]
 	for path: String in char_paths:
 		if ResourceLoader.exists(path):
@@ -123,6 +124,8 @@ func _load_initial_data() -> void:
 		"fire", "thunder", "blizzard", "corte_flamejante", "cure",
 		"cura_total", "escudo_runico", "tempestade_arcana", "furia_glacial", "meteoro_runico",
 		"chama_fenix", "chuva_adagas", "quebra_armadura", "ressurreicao", "julgamento_solar",
+		"despertar_berserker", "machadada_brutal", "corte_sanguinario",
+		"brado_de_guerra", "sede_de_batalha", "cataclismo_berserker",
 	]
 	for sid: String in spell_ids:
 		var sp_path: String = "res://resources/spells/%s.tres" % sid

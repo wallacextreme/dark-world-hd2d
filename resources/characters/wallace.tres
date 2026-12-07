@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="CharacterData" load_steps=4 format=3]
+
+[ext_resource type="Resource" path="res://resources/items/machado_barbaro.tres" id="1_wb"]
+[ext_resource type="Resource" path="res://resources/items/couraca_peles_ferro.tres" id="2_wa"]
+[ext_resource type="Script" path="res://scripts/data/CharacterData.gd" id="3_cd"]
+
+[resource]
+script = ExtResource("3_cd")
+id = "wallace"
+nome = "Wallace"
+classe = "Bárbaro Berserker"
+level = 1
+current_exp = 0
+max_hp = 250
+max_mp = 28
+ataque_base = 24
+magia_base = 8
+defesa_base = 16
+velocidade_base = 15
+hp_growth = 34
+mp_growth = 4
+atk_growth = 5
+mag_growth = 2
+def_growth = 3
+vel_growth = 2
+learned_spell_ids = Array[String](["despertar_berserker", "machadada_brutal", "corte_sanguinario", "brado_de_guerra", "sede_de_batalha", "cataclismo_berserker"])
+sprite_key = "wallace"
+arma_equipada = ExtResource("1_wb")
+armadura_equipada = ExtResource("2_wa")

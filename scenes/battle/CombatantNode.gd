@@ -53,6 +53,16 @@ var _boost_light: OmniLight3D = null
 var _status_aura: StatusAuraVisual = null
 var active_status_visual: String = "NONE"
 
+# Berserker / Barbarian Hero State
+var is_berserker_active: bool = false
+var berserker_turns: int = 0
+var berserker_stacks: int = 0
+var berserker_multiplier: float = 1.0
+var berserker_guts_available: bool = false
+var taunt_turns: int = 0
+var fury_shield_hp: int = 0
+var skill_cooldowns: Dictionary = {}
+
 
 func setup_hero(data: CharacterData, start_pos: Vector3) -> void:
 	is_hero = true
@@ -66,6 +76,14 @@ func setup_hero(data: CharacterData, start_pos: Vector3) -> void:
 	status_burn_turns = 0
 	status_poison_turns = 0
 	status_regen_turns = 0
+	is_berserker_active = false
+	berserker_turns = 0
+	berserker_stacks = 0
+	berserker_multiplier = 1.0
+	berserker_guts_available = false
+	taunt_turns = 0
+	fury_shield_hp = 0
+	skill_cooldowns.clear()
 	refresh_status_visuals()
 	boost_points = 1
 	selected_boost = 0
@@ -99,6 +117,14 @@ func setup_enemy(data: EnemyData, start_pos: Vector3) -> void:
 	status_burn_turns = 0
 	status_poison_turns = 0
 	status_regen_turns = 0
+	is_berserker_active = false
+	berserker_turns = 0
+	berserker_stacks = 0
+	berserker_multiplier = 1.0
+	berserker_guts_available = false
+	taunt_turns = 0
+	fury_shield_hp = 0
+	skill_cooldowns.clear()
 	refresh_status_visuals()
 	boost_points = 1
 	selected_boost = 0
@@ -258,7 +284,10 @@ func get_manifest_entry() -> Dictionary:
 
 func get_speed() -> float:
 	if is_hero and hero_data != null:
-		return float(hero_data.get_total_velocidade())
+		var spd: float = float(hero_data.get_total_velocidade())
+		if is_berserker_active:
+			spd *= berserker_multiplier
+		return spd
 	if not is_hero and enemy_data != null:
 		return float(enemy_data.velocidade) * speed_multiplier
 	return 15.0
@@ -268,6 +297,8 @@ func get_attack() -> int:
 	var base_atk: int = 15
 	if is_hero and hero_data != null:
 		base_atk = hero_data.get_total_ataque()
+		if is_berserker_active:
+			base_atk = int(round(float(base_atk) * berserker_multiplier))
 	elif not is_hero and enemy_data != null:
 		base_atk = enemy_data.ataque
 	if atk_buff_turns > 0:
@@ -277,7 +308,10 @@ func get_attack() -> int:
 
 func get_magic() -> int:
 	if is_hero and hero_data != null:
-		return hero_data.get_total_magia()
+		var mag: int = hero_data.get_total_magia()
+		if is_berserker_active:
+			mag = int(round(float(mag) * berserker_multiplier))
+		return mag
 	if not is_hero and enemy_data != null:
 		return enemy_data.magia
 	return 15
@@ -287,6 +321,8 @@ func get_defense() -> int:
 	var base_def: int = 10
 	if is_hero and hero_data != null:
 		base_def = hero_data.get_total_defesa()
+		if is_berserker_active:
+			base_def = int(round(float(base_def) * berserker_multiplier))
 	elif not is_hero and enemy_data != null:
 		base_def = enemy_data.defesa
 	var mult: float = 1.0
@@ -295,6 +331,72 @@ func get_defense() -> int:
 	if def_debuff_turns > 0:
 		mult *= 0.75
 	return maxi(1, int(round(float(base_def) * mult)))
+
+
+func get_crit_chance() -> float:
+	var lv: int = hero_data.level if (is_hero and hero_data != null) else 1
+	var base_crit: float = 0.08 + 0.002 * float(maxi(0, lv - 1))
+	if is_berserker_active:
+		base_crit *= berserker_multiplier
+	return clampf(base_crit, 0.05, 0.75)
+
+
+func get_skill_cooldown(skill_id: String) -> int:
+	return int(skill_cooldowns.get(skill_id, 0))
+
+
+func set_skill_cooldown(skill_id: String, turns: int) -> void:
+	if turns <= 0:
+		skill_cooldowns.erase(skill_id)
+	else:
+		skill_cooldowns[skill_id] = turns
+
+
+func recalculate_berserker_state() -> void:
+	if not is_berserker_active or is_dead:
+		berserker_stacks = 0
+		berserker_multiplier = 1.0
+		return
+	if current_hp <= 1:
+		berserker_stacks = 10
+	else:
+		var hp_ratio: float = clampf(float(current_hp) / maxf(1.0, float(max_hp)), 0.0, 1.0)
+		berserker_stacks = clampi(int(floor((1.0 - hp_ratio) * 10.0)), 0, 9)
+	berserker_multiplier = 1.0 + float(berserker_stacks) * 0.10
+	var em_energy: float = 1.5 + float(berserker_stacks) * 0.35
+	set_emissive_tint(Color(1.0, 0.32, 0.16, 1.0), em_energy)
+	set_rim_aura(0.85 + float(berserker_stacks) * 0.24, Color(1.0, 0.28, 0.14, 1.0))
+
+
+func enter_berserker(duration_turns: int = 4) -> void:
+	is_berserker_active = true
+	berserker_turns = maxi(berserker_turns, duration_turns)
+	berserker_guts_available = true
+	def_debuff_turns = 0
+	if hero_data != null and hero_data.sprite_key == "wallace":
+		swap_sprite_sheet("wallace_berserker")
+	recalculate_berserker_state()
+	refresh_status_visuals()
+
+
+func exit_berserker() -> void:
+	if not is_berserker_active:
+		return
+	is_berserker_active = false
+	berserker_turns = 0
+	berserker_stacks = 0
+	berserker_multiplier = 1.0
+	berserker_guts_available = false
+	if hero_data != null and not hero_data.sprite_key.is_empty():
+		swap_sprite_sheet(hero_data.sprite_key)
+	set_emissive_tint(Color.WHITE, 1.0)
+	set_rim_aura(0.0)
+	refresh_status_visuals()
+
+
+func on_enemy_killed() -> void:
+	if is_berserker_active:
+		berserker_turns += 1
 
 
 func tick_buffs() -> void:
@@ -310,6 +412,20 @@ func tick_buffs() -> void:
 		status_poison_turns -= 1
 	if status_regen_turns > 0:
 		status_regen_turns -= 1
+	if taunt_turns > 0:
+		taunt_turns -= 1
+	for cd_key: String in skill_cooldowns.keys():
+		var next_cd: int = int(skill_cooldowns[cd_key]) - 1
+		if next_cd <= 0:
+			skill_cooldowns.erase(cd_key)
+		else:
+			skill_cooldowns[cd_key] = next_cd
+	if is_berserker_active:
+		berserker_turns -= 1
+		if berserker_turns <= 0:
+			exit_berserker()
+			return
+		recalculate_berserker_state()
 	refresh_status_visuals()
 
 
@@ -318,6 +434,8 @@ func refresh_status_visuals() -> void:
 	if not is_dead:
 		if is_boss and boss_phase >= 2:
 			next_key = "BOSS_OVERDRIVE"
+		elif is_berserker_active:
+			next_key = "BERSERK"
 		elif status_burn_turns > 0:
 			next_key = "BURN"
 		elif status_poison_turns > 0:
@@ -328,6 +446,8 @@ func refresh_status_visuals() -> void:
 			next_key = "ATK_BUFF"
 		elif def_buff_turns > 0:
 			next_key = "DEF_BUFF"
+		elif taunt_turns > 0:
+			next_key = "TAUNT"
 		elif status_regen_turns > 0:
 			next_key = "REGEN"
 	active_status_visual = next_key
@@ -366,7 +486,10 @@ func set_boost_visual(level: int) -> void:
 			_boost_light.visible = false
 		if not is_charging_ultimate and limit_gauge < 100.0:
 			set_limit_aura(false)
-		set_rim_aura(0.0)
+		if is_berserker_active:
+			recalculate_berserker_state()
+		else:
+			set_rim_aura(0.0)
 		return
 
 	if AudioManager != null:
@@ -509,6 +632,13 @@ func set_broken_state(broken: bool) -> void:
 func mark_dead() -> void:
 	is_dead = true
 	atb = 0.0
+	is_berserker_active = false
+	berserker_turns = 0
+	berserker_stacks = 0
+	berserker_multiplier = 1.0
+	berserker_guts_available = false
+	taunt_turns = 0
+	fury_shield_hp = 0
 	set_limit_aura(false)
 	set_rim_aura(0.0)
 	refresh_status_visuals()
@@ -554,6 +684,14 @@ func revive_full() -> void:
 	sprite_mesh.scale = Vector3.ONE
 	current_hp = max_hp
 	current_mp = max_mp
+	is_berserker_active = false
+	berserker_turns = 0
+	berserker_stacks = 0
+	berserker_multiplier = 1.0
+	taunt_turns = 0
+	fury_shield_hp = 0
+	if hero_data != null and not hero_data.sprite_key.is_empty():
+		_configure_visual(hero_data.sprite_key, _base_pixel_size)
 	atb = randf_range(10.0, 30.0)
 	is_defending = false
 	set_broken_state(false)
@@ -572,6 +710,7 @@ func revive_with_ratio(hp_ratio: float = 0.5) -> int:
 	atb = randf_range(15.0, 35.0)
 	is_defending = false
 	set_broken_state(false)
+	recalculate_berserker_state()
 	refresh_status_visuals()
 	play_anim("idle")
 	return current_hp

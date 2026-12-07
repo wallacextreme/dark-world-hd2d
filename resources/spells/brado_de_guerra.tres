@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SpellData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/SpellData.gd" id="1_sp"]
+
+[resource]
+script = ExtResource("1_sp")
+id = "brado_de_guerra"
+nome = "Brado de Guerra"
+descricao = "Provoca os inimigos por 2 turnos e cria um Escudo Temporário igual a 30% do HP perdido, mantendo seus acúmulos de Fúria intactos."
+mp_cost = 18
+power_multiplier = 1.0
+element = 0
+category = 2
+target_scope = 2
+hit_count = 1
+debuff_def_turns = 0
+unlock_level = 1
+allowed_heroes = Array[String](["wallace"])
+vfx_key = "war_cry"
+sfx_name = "boss_roar"
+special_effect = "war_cry_taunt"

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SpellData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/SpellData.gd" id="1_sp"]
+
+[resource]
+script = ExtResource("1_sp")
+id = "sede_de_batalha"
+nome = "Sede de Batalha"
+descricao = "Golpe feroz de 180% ATK em um inimigo que drena 25% do dano causado como HP."
+mp_cost = 22
+power_multiplier = 1.8
+element = 0
+category = 0
+target_scope = 0
+hit_count = 1
+debuff_def_turns = 0
+unlock_level = 1
+allowed_heroes = Array[String](["wallace"])
+vfx_key = "blood_cleave"
+sfx_name = "hit_weakness"
+lifesteal_ratio = 0.25
+uses_physical_atk = true
+special_effect = "lifesteal"

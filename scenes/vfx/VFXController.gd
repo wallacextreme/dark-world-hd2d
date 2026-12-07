@@ -420,6 +420,7 @@ static func _get_recipe(preset_id: String) -> Dictionary:
 		"latent_lyra": {"mesh": "vfx_energy_pillar.glb", "secondary_mesh": "vfx_rune_disc.glb", "shader_kind": "erosion", "flipbook": "fx_aether_beam", "core_color": Color("#d8f6ff"), "edge_color": Color("#5590ff"), "duration": 0.54, "sfx": "magic_meteor", "allow_shadow": true, "light_mult": 1.25},
 		"latent_kael": {"mesh": "vfx_slash_arc.glb", "secondary_mesh": "vfx_vortex_cone.glb", "shader_kind": "slash", "flipbook": "fx_arrow_volley", "core_color": Color("#ccfff0"), "edge_color": Color("#28e6b8"), "duration": 0.36, "sfx": "hit_weakness", "allow_shadow": true},
 		"latent_sera": {"mesh": "vfx_energy_pillar.glb", "secondary_mesh": "vfx_nova_dome.glb", "shader_kind": "erosion", "flipbook": "fx_celestial_judgment", "core_color": Color("#fff9dc"), "edge_color": Color("#ffcf56"), "duration": 0.54, "sfx": "phoenix_cry", "allow_shadow": true, "light_mult": 1.3},
+		"latent_wallace": {"mesh": "vfx_slash_arc.glb", "secondary_mesh": "vfx_shockwave_ring.glb", "shader_kind": "slash", "flipbook": "fx_heavy_slam", "core_color": Color("#ffe29a"), "edge_color": Color("#ff3820"), "duration": 0.44, "sfx": "boss_roar", "allow_shadow": true, "light_mult": 1.35},
 	}
 	if table.has(preset_id):
 		return table[preset_id] as Dictionary

@@ -1603,7 +1603,7 @@ func _run_qa_gate_15() -> void:
 	for _i: int in range(18):
 		await get_tree().process_frame
 
-	assert(GameManager.party.size() == 4, "Expected 4 heroes in party!")
+	assert(GameManager.party.size() >= 4, "Expected at least 4 heroes in party!")
 	assert(GameManager.party[0].id == "vael" and GameManager.party[1].id == "lyra" and GameManager.party[2].id == "kael" and GameManager.party[3].id == "sera")
 
 	# 1. Party Followers + Tab leader cycle in Valenfort Square

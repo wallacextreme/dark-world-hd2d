@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="EquipmentData" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/icons/icon_machado_berserker.png" id="1_wax1"]
+[ext_resource type="Script" path="res://scripts/data/EquipmentData.gd" id="2_eq1"]
+
+[resource]
+script = ExtResource("2_eq1")
+id = "machado_barbaro"
+nome = "Machado Duplo do Bárbaro"
+descricao = "Machado duplo de ferro rústico usado nas arenas do norte. Eleva o ataque bruto e sustenta golpes pesados."
+slot = 0
+bonus_ataque = 10
+bonus_magia = 0
+bonus_defesa = 2
+bonus_velocidade = 0
+elemento_ataque = 0
+price = 280
+icone = ExtResource("1_wax1")

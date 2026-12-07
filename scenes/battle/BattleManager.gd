@@ -274,6 +274,7 @@ func _spawn_combatants(enemy_list: Array[EnemyData]) -> void:
 				Vector3(0.80, 0.0, 1.20),
 				Vector3(1.60, 0.0, 2.40),
 				Vector3(2.40, 0.0, 3.60),
+				Vector3(-0.95, 0.0, 0.90),
 			]
 			pos = base_p + (offsets[i] if i < offsets.size() else Vector3(0.8 * float(i), 0.0, float(i) * 1.2))
 		var node: CombatantNode = COMBATANT_SCENE.instantiate() as CombatantNode
@@ -471,12 +472,14 @@ func _execute_action(act: Dictionary) -> void:
 				actor.current_hp -= status_dot
 				if actor.is_hero and actor.hero_data != null:
 					GameManager.set_hero_hp(actor.hero_data, actor.current_hp)
+					actor.recalculate_berserker_state()
 				_spawn_floating_number(status_dot, actor.get_head_world_pos() + Vector3(0.14, 0.10, 0.0), false, false, false)
 		if actor.status_regen_turns > 0 and actor.current_hp < actor.max_hp:
 			var status_hot: int = maxi(2, int(round(float(actor.max_hp) * 0.05)))
 			actor.current_hp = mini(actor.max_hp, actor.current_hp + status_hot)
 			if actor.is_hero and actor.hero_data != null:
 				GameManager.set_hero_hp(actor.hero_data, actor.current_hp)
+				actor.recalculate_berserker_state()
 			_spawn_floating_number(status_hot, actor.get_head_world_pos(), false, true, false)
 
 	if actor.is_hero and not applied_buff and act_type != "defend":
@@ -514,6 +517,12 @@ func _perform_hero_magic(hero: CombatantNode, skill_id: String, target: Combatan
 	if sp == null or hero.current_mp < sp.mp_cost:
 		hero.play_anim("idle")
 		return false
+	if hero.get_skill_cooldown(sp.id) > 0:
+		hero.play_anim("idle")
+		return false
+	if sp.requires_berserker and not hero.is_berserker_active:
+		hero.play_anim("idle")
+		return false
 
 	var boost_mults: Array[float] = [1.0, 1.35, 1.75, 2.25]
 	var b_lv: int = clampi(boost_level, 0, 3)
@@ -522,6 +531,48 @@ func _perform_hero_magic(hero: CombatantNode, skill_id: String, target: Combatan
 	hero.play_anim("cast")
 	hero.current_mp -= sp.mp_cost
 	GameManager.set_hero_mp(hero.hero_data, hero.current_mp)
+	if sp.cooldown_turns > 0:
+		hero.set_skill_cooldown(sp.id, sp.cooldown_turns)
+	if sp.hp_cost_ratio > 0.0:
+		var hp_cost: int = int(round(float(hero.max_hp) * sp.hp_cost_ratio))
+		hero.current_hp = maxi(1, hero.current_hp - hp_cost)
+		GameManager.set_hero_hp(hero.hero_data, hero.current_hp)
+		hero.recalculate_berserker_state()
+		_spawn_floating_text("-%d HP" % hp_cost, hero.get_head_world_pos(), Color("#ff6a55"), 18)
+
+	if sp.special_effect == "berserker_transform":
+		var dur: int = 4 + b_lv
+		hero.enter_berserker(dur)
+		if _camera != null:
+			_camera.trigger_screen_shake(0.28, 0.25)
+		await VFXController.play_effect(_arena, "latent_wallace", hero.get_center_world_pos(), hero.get_center_world_pos(), maxi(1, b_lv), {
+			"duration": 0.42,
+			"force_shadow": true,
+		})
+		if _hud != null:
+			_hud.show_phase_banner("%s: DESPERTAR BERSERKER! (%d TURNOS)" % [hero.combatant_name.to_upper(), dur], Color("#ff4a2e"))
+		if is_instance_valid(hero) and not hero.is_dead:
+			hero.play_anim("idle")
+		return true
+
+	if sp.special_effect == "war_cry_taunt":
+		var dur_t: int = 2 + b_lv
+		hero.taunt_turns = maxi(hero.taunt_turns, dur_t)
+		var missing_hp: int = maxi(0, hero.max_hp - hero.current_hp)
+		var shield_val: int = maxi(15, int(round(float(missing_hp) * 0.30 * b_pow)))
+		hero.fury_shield_hp = maxi(hero.fury_shield_hp, shield_val)
+		hero.refresh_status_visuals()
+		await VFXController.play_effect(_arena, "spell_buff", hero.get_center_world_pos(), hero.get_center_world_pos(), b_lv, {
+			"color": Color("#ff9c38"),
+			"sfx_id": "boss_roar",
+			"duration": 0.40,
+		})
+		_spawn_floating_text("ESCUDO +%d" % shield_val, hero.get_head_world_pos(), Color("#ffcf5a"), 20)
+		if _hud != null:
+			_hud.show_phase_banner("BRADO DE GUERRA! PROVOCAÇÃO + ESCUDO %d" % shield_val, Color("#ffcf5a"))
+		if is_instance_valid(hero) and not hero.is_dead:
+			hero.play_anim("idle")
+		return true
 
 	if sp.category == SpellData.Category.REVIVE:
 		var ally_target: CombatantNode = target if (target != null and target.is_hero) else null
@@ -542,6 +593,7 @@ func _perform_hero_magic(hero: CombatantNode, skill_id: String, target: Combatan
 			restored_hp = maxi(12, int(ceil(float(ally_target.max_hp) * 0.40 * b_pow)))
 			ally_target.current_hp = mini(ally_target.max_hp, ally_target.current_hp + restored_hp)
 			GameManager.set_hero_hp(ally_target.hero_data, ally_target.current_hp)
+			ally_target.recalculate_berserker_state()
 		_spawn_floating_number(restored_hp, ally_target.get_head_world_pos(), false, true, false)
 		EventBus.damage_dealt.emit(ally_target, restored_hp, false, true)
 		hero.play_anim("idle")
@@ -563,6 +615,7 @@ func _perform_hero_magic(hero: CombatantNode, skill_id: String, target: Combatan
 			var heal_amt: int = int(hero.get_magic() * sp.power_multiplier * b_pow + randf_range(8.0, 16.0))
 			h.current_hp = mini(h.max_hp, h.current_hp + heal_amt)
 			GameManager.set_hero_hp(h.hero_data, h.current_hp)
+			h.recalculate_berserker_state()
 			_spawn_floating_number(heal_amt, h.get_head_world_pos(), false, true, false)
 			EventBus.damage_dealt.emit(h, heal_amt, false, true)
 		hero.play_anim("idle")
@@ -634,6 +687,24 @@ func _perform_hero_magic(hero: CombatantNode, skill_id: String, target: Combatan
 		await SpellVFX.play_dagger_rain(_arena, target_centers[0], b_lv)
 	elif sp.vfx_key == "solar_judgment":
 		await SpellVFX.play_solar_judgment(_arena, target_centers, _camera, b_lv)
+	elif sp.vfx_key == "axe_cleave" or sp.vfx_key == "blood_cleave":
+		hero.play_anim("attack")
+		await hero.lunge_toward(targets[0].global_position, 1.0)
+		AudioManager.play_sfx(sp.sfx_name)
+		var cleave_col: Color = Color("#ff3a28") if sp.vfx_key == "blood_cleave" else Color("#ffae42")
+		await VFXController.play_effect(_arena, "latent_wallace", hero.get_center_world_pos(), target_centers[0], b_lv, {
+			"color": cleave_col,
+			"play_sfx": false,
+			"duration": 0.30,
+		})
+	elif sp.vfx_key == "cataclysm_berserker":
+		hero.play_anim("attack")
+		await hero.lunge_toward(target_centers[0], 0.9)
+		var avg_c: Vector3 = Vector3.ZERO
+		for tc: Vector3 in target_centers:
+			avg_c += tc
+		avg_c /= float(target_centers.size())
+		await SpellVFX.play_meteor(_arena, avg_c, target_centers, _camera, maxi(2, b_lv))
 	elif sp.vfx_key == "phoenix_flame":
 		var h_centers: Array[Vector3] = []
 		for hc: CombatantNode in heroes:
@@ -645,20 +716,36 @@ func _perform_hero_magic(hero: CombatantNode, skill_id: String, target: Combatan
 				var p_heal: int = maxi(10, int(ceil(float(hc.max_hp) * 0.35 * b_pow)))
 				hc.current_hp = mini(hc.max_hp, hc.current_hp + p_heal)
 				GameManager.set_hero_hp(hc.hero_data, hc.current_hp)
+				hc.recalculate_berserker_state()
 				_spawn_floating_number(p_heal, hc.get_head_world_pos(), false, true, false)
 				EventBus.damage_dealt.emit(hc, p_heal, false, true)
 
 	var stat_val: float = float(hero.get_magic())
-	if sp.vfx_key == "fire_slash":
-		stat_val = maxf(float(hero.get_attack()), float(hero.get_magic()))
-	elif sp.vfx_key == "dagger_rain" or sp.id == "quebra_armadura":
+	if sp.uses_physical_atk or sp.vfx_key == "dagger_rain" or sp.id == "quebra_armadura":
 		stat_val = float(hero.get_attack())
+	elif sp.vfx_key == "fire_slash":
+		stat_val = maxf(float(hero.get_attack()), float(hero.get_magic()))
 
+	var skill_mult: float = sp.power_multiplier * b_pow
+	if sp.special_effect == "cataclysm_berserker":
+		skill_mult = (sp.power_multiplier + 0.25 * float(hero.berserker_stacks)) * b_pow
+	var ig_def: float = sp.ignores_def_ratio if (sp.special_effect != "brutal_axe" or hero.is_berserker_active) else 0.0
+	var force_brk: bool = (sp.special_effect == "brutal_axe" and hero.is_berserker_active)
+
+	var total_dmg_dealt: int = 0
 	for _hit_i: int in range(maxi(1, sp.hit_count)):
 		for en: CombatantNode in targets:
 			if en.is_dead:
 				continue
-			await _apply_damage_to_enemy(hero, en, stat_val, sp.power_multiplier * b_pow, sp.element)
+			total_dmg_dealt += await _apply_damage_to_enemy(hero, en, stat_val, skill_mult, sp.element, ig_def, force_brk)
+
+	if sp.lifesteal_ratio > 0.0 and total_dmg_dealt > 0 and not hero.is_dead:
+		var ls_heal: int = maxi(1, int(round(float(total_dmg_dealt) * sp.lifesteal_ratio)))
+		hero.current_hp = mini(hero.max_hp, hero.current_hp + ls_heal)
+		GameManager.set_hero_hp(hero.hero_data, hero.current_hp)
+		hero.recalculate_berserker_state()
+		_spawn_floating_number(ls_heal, hero.get_head_world_pos(), false, true, false)
+		EventBus.damage_dealt.emit(hero, ls_heal, false, true)
 
 	if sp.debuff_def_turns > 0:
 		for en: CombatantNode in targets:
@@ -668,7 +755,7 @@ func _perform_hero_magic(hero: CombatantNode, skill_id: String, target: Combatan
 				if _hud != null:
 					_hud.show_phase_banner("%s: DEF -25%%!" % en.combatant_name.to_upper(), Color("#88e4ff"))
 
-	if sp.vfx_key == "fire_slash":
+	if sp.vfx_key in ["fire_slash", "axe_cleave", "blood_cleave", "cataclysm_berserker"]:
 		await hero.return_home()
 	hero.play_anim("idle")
 	return false
@@ -696,6 +783,10 @@ func _perform_limit_break(hero: CombatantNode) -> void:
 			power_title = "ÉGIDE DA AURORA DIVINA"
 			accent_col = Color("#ffd85a")
 			preset_id = "latent_sera"
+		"wallace":
+			power_title = "FÚRIA ANCESTRAL DO BERSERKER"
+			accent_col = Color("#ff3a24")
+			preset_id = "latent_wallace"
 		_:
 			power_title = "LÂMINAS DA FENDA SOMBRIA"
 			accent_col = Color("#ff6a3a")
@@ -759,6 +850,20 @@ func _perform_limit_break(hero: CombatantNode) -> void:
 			"force_shadow": true,
 			"duration": 0.52,
 		})
+	elif hero_id == "wallace":
+		if not hero.is_berserker_active:
+			hero.enter_berserker(4)
+		for w_i: int in range(3):
+			VFXController.play_effect(_arena, preset_id, hero.get_center_world_pos(), enemy_center, 3, {
+				"force_shadow": w_i == 0,
+				"play_sfx": w_i == 0,
+				"slash_yaw": -32.0 + float(w_i) * 32.0,
+				"slash_roll": 34.0 - float(w_i) * 34.0,
+				"duration": 0.42,
+			})
+			await get_tree().create_timer(0.10).timeout
+		if _camera != null:
+			_camera.trigger_screen_shake(0.45, 0.34)
 	else:
 		var party_center: Vector3 = hero.get_center_world_pos()
 		VFXController.play_effect(_arena, preset_id, party_center, party_center, 3, {
@@ -801,8 +906,8 @@ func _perform_limit_break(hero: CombatantNode) -> void:
 		if _hud != null:
 			_hud.show_phase_banner("CONVERGÊNCIA ARCANA! (+%d MP)" % mp_restore, Color("#5ad8ff"))
 
-	var dmg_mult: float = 2.9 if hero_id == "vael" else (2.65 if hero_id == "lyra" else (2.95 if hero_id == "kael" else 2.2))
-	var base_stat: float = float(hero.get_magic()) if hero_id == "lyra" else maxf(float(hero.get_attack()), float(hero.get_magic()))
+	var dmg_mult: float = 2.9 if hero_id == "vael" else (2.65 if hero_id == "lyra" else (2.95 if hero_id == "kael" else (3.1 if hero_id == "wallace" else 2.2)))
+	var base_stat: float = float(hero.get_magic()) if hero_id == "lyra" else (float(hero.get_attack()) if hero_id == "wallace" else maxf(float(hero.get_attack()), float(hero.get_magic())))
 	for en: CombatantNode in enemies:
 		if en.is_dead:
 			continue
@@ -831,6 +936,8 @@ func _perform_limit_break(hero: CombatantNode) -> void:
 		EventBus.damage_dealt.emit(en, dmg, true, false)
 		en.play_hit_flash(accent_col)
 		if en.current_hp <= 0:
+			if is_instance_valid(hero):
+				hero.on_enemy_killed()
 			if BestiaryManager != null and en.enemy_data != null:
 				BestiaryManager.record_defeat(en.enemy_data.id)
 			if en.is_boss:
@@ -841,7 +948,10 @@ func _perform_limit_break(hero: CombatantNode) -> void:
 			await _check_boss_phase2_trigger(en)
 
 	if is_instance_valid(hero):
-		hero.set_rim_aura(0.0)
+		if hero.is_berserker_active:
+			hero.recalculate_berserker_state()
+		else:
+			hero.set_rim_aura(0.0)
 	if is_instance_valid(_arena):
 		var cam_anchor: Marker3D = _arena.get_node_or_null("BattleCameraAnchor") as Marker3D
 		if _camera != null and cam_anchor != null:
@@ -930,6 +1040,7 @@ func _apply_attack_status_effect(atk: EnemyAttackData, attacker: CombatantNode, 
 				dot_p = mini(dot_p, target.current_hp - 1)
 				target.current_hp -= dot_p
 				GameManager.set_hero_hp(target.hero_data, target.current_hp)
+				target.recalculate_berserker_state()
 				_spawn_floating_number(dot_p, target.get_head_world_pos() + Vector3(0.18, 0.12, 0.0), false, false, false)
 		"BURN":
 			target.status_burn_turns = maxi(target.status_burn_turns, 3)
@@ -939,6 +1050,7 @@ func _apply_attack_status_effect(atk: EnemyAttackData, attacker: CombatantNode, 
 				dot_b = mini(dot_b, target.current_hp - 1)
 				target.current_hp -= dot_b
 				GameManager.set_hero_hp(target.hero_data, target.current_hp)
+				target.recalculate_berserker_state()
 				_spawn_floating_number(dot_b, target.get_head_world_pos() + Vector3(0.18, 0.12, 0.0), false, false, false)
 
 
@@ -1084,13 +1196,50 @@ func _apply_enemy_damage_to_hero(raw_power: float, target: CombatantNode, flash_
 		if mods.has(TerroTypes.EnemyModifier.CURSED) and target.current_mp > 0:
 			target.current_mp = maxi(0, target.current_mp - 2)
 			GameManager.set_hero_mp(target.hero_data, target.current_mp)
-	target.current_hp = maxi(0, target.current_hp - dmg)
-	GameManager.set_hero_hp(target.hero_data, target.current_hp)
+	await _apply_final_hero_damage(target, dmg, flash_col, 25.0)
+
+
+func _apply_final_hero_damage(target: CombatantNode, dmg: int, flash_col: Color, limit_gain: float = 25.0) -> void:
+	if target == null or target.is_dead:
+		return
+	var remaining_dmg: int = dmg
+	if target.fury_shield_hp > 0:
+		var absorbed: int = mini(target.fury_shield_hp, remaining_dmg)
+		target.fury_shield_hp -= absorbed
+		remaining_dmg -= absorbed
+		if remaining_dmg <= 0:
+			AudioManager.play_sfx("hit_normal")
+			_spawn_floating_text("ESCUDO! (%d)" % absorbed, target.get_head_world_pos(), Color("#ffd464"), 18)
+			await target.play_hit_flash(Color(1.0, 0.82, 0.35))
+			return
+
+	if target.is_berserker_active and target.berserker_guts_available and target.current_hp > 1 and (target.current_hp - remaining_dmg) <= 0:
+		target.berserker_guts_available = false
+		target.current_hp = 1
+		target.berserker_turns += 1
+		if target.hero_data != null:
+			GameManager.set_hero_hp(target.hero_data, 1)
+		target.recalculate_berserker_state()
+		AudioManager.play_sfx("boss_roar")
+		if _camera != null:
+			_camera.add_trauma(0.45)
+		_spawn_floating_text("INDOMÁVEL! +100%", target.get_head_world_pos(), Color("#ff5038"), 24)
+		if _hud != null:
+			_hud.show_phase_banner("%s: DETERMINAÇÃO IMORTAL! (+100%% / +1 TURNO)" % target.combatant_name.to_upper(), Color("#ff5038"))
+		EventBus.damage_dealt.emit(target, remaining_dmg, false, false)
+		_add_limit_gauge(target, 35.0)
+		await target.play_hit_flash(Color(1.0, 0.25, 0.15))
+		return
+
+	target.current_hp = maxi(0, target.current_hp - remaining_dmg)
+	if target.hero_data != null:
+		GameManager.set_hero_hp(target.hero_data, target.current_hp)
+	target.recalculate_berserker_state()
 	AudioManager.play_sfx("hit_normal")
-	_spawn_floating_number(dmg, target.get_head_world_pos(), false, false, false)
-	EventBus.damage_dealt.emit(target, dmg, false, false)
+	_spawn_floating_number(remaining_dmg, target.get_head_world_pos(), false, false, false)
+	EventBus.damage_dealt.emit(target, remaining_dmg, false, false)
 	if target.current_hp > 0:
-		_add_limit_gauge(target, 25.0)
+		_add_limit_gauge(target, limit_gain)
 	await target.play_hit_flash(flash_col)
 	if target.current_hp <= 0:
 		await target.mark_dead()
@@ -1112,15 +1261,7 @@ func _execute_boss_ultimate_impact(boss: CombatantNode, ult_atk: EnemyAttackData
 					var raw_aoe: float = (base_ult * ult_atk.power_multiplier) / float(ult_hits) - _hero_effective_defense(h) * 0.45
 					var mult_def: float = 0.5 if h.is_defending else 1.0
 					var dmg_aoe: int = maxi(8, int(raw_aoe * mult_def * randf_range(0.95, 1.05)))
-					h.current_hp = maxi(0, h.current_hp - dmg_aoe)
-					GameManager.set_hero_hp(h.hero_data, h.current_hp)
-					_spawn_floating_number(dmg_aoe, h.get_head_world_pos(), false, false, false)
-					EventBus.damage_dealt.emit(h, dmg_aoe, false, false)
-					if h.current_hp > 0:
-						_add_limit_gauge(h, 30.0)
-						await h.play_hit_flash(ult_col)
-					else:
-						await h.mark_dead()
+					await _apply_final_hero_damage(h, dmg_aoe, ult_col, 30.0)
 				if is_instance_valid(h) and not h.is_dead:
 					_apply_attack_status_effect(ult_atk, boss, h)
 		else:
@@ -1130,15 +1271,7 @@ func _execute_boss_ultimate_impact(boss: CombatantNode, ult_atk: EnemyAttackData
 				var raw_aoe: float = float(boss.get_magic()) * 1.75 - _hero_effective_defense(h) * 0.45
 				var mult_def: float = 0.5 if h.is_defending else 1.0
 				var dmg_aoe: int = maxi(8, int(raw_aoe * mult_def * randf_range(0.95, 1.05)))
-				h.current_hp = maxi(0, h.current_hp - dmg_aoe)
-				GameManager.set_hero_hp(h.hero_data, h.current_hp)
-				_spawn_floating_number(dmg_aoe, h.get_head_world_pos(), false, false, false)
-				EventBus.damage_dealt.emit(h, dmg_aoe, false, false)
-				if h.current_hp > 0:
-					_add_limit_gauge(h, 30.0)
-					await h.play_hit_flash(Color(1.0, 0.28, 0.20))
-				else:
-					await h.mark_dead()
+				await _apply_final_hero_damage(h, dmg_aoe, Color(1.0, 0.28, 0.20), 30.0)
 	done_flag[0] = true
 
 
@@ -1247,15 +1380,7 @@ func _perform_boss_turn(boss: CombatantNode) -> void:
 				var raw_b: float = per_hit_pwr - _hero_effective_defense(h) * (0.5 if norm_atk.target_scope == "SINGLE_ALLY" else 0.4)
 				var mult_def: float = 0.5 if h.is_defending else 1.0
 				var dmg_b: int = maxi(4, int(raw_b * mult_def * randf_range(0.92, 1.08)))
-				h.current_hp = maxi(0, h.current_hp - dmg_b)
-				GameManager.set_hero_hp(h.hero_data, h.current_hp)
-				_spawn_floating_number(dmg_b, h.get_head_world_pos(), false, false, false)
-				EventBus.damage_dealt.emit(h, dmg_b, false, false)
-				if h.current_hp > 0:
-					_add_limit_gauge(h, 25.0 if norm_atk.target_scope == "SINGLE_ALLY" else 20.0)
-					await h.play_hit_flash(hit_col)
-				else:
-					await h.mark_dead()
+				await _apply_final_hero_damage(h, dmg_b, hit_col, 25.0 if norm_atk.target_scope == "SINGLE_ALLY" else 20.0)
 			if not h.is_dead:
 				_apply_attack_status_effect(norm_atk, boss, h)
 
@@ -1274,18 +1399,9 @@ func _perform_boss_turn(boss: CombatantNode) -> void:
 		var raw: float = float(boss.get_attack()) * 1.25 - _hero_effective_defense(target) * 0.5
 		var mult_def: float = 0.5 if target.is_defending else 1.0
 		var dmg: int = maxi(4, int(raw * mult_def * randf_range(0.92, 1.08)))
-		target.current_hp = maxi(0, target.current_hp - dmg)
-		GameManager.set_hero_hp(target.hero_data, target.current_hp)
-		AudioManager.play_sfx("hit_normal")
 		if _camera != null:
 			_camera.add_trauma(0.35)
-		_spawn_floating_number(dmg, target.get_head_world_pos(), false, false, false)
-		EventBus.damage_dealt.emit(target, dmg, false, false)
-		if target.current_hp > 0:
-			_add_limit_gauge(target, 25.0)
-		await target.play_hit_flash(Color(1.0, 0.25, 0.25))
-		if target.current_hp <= 0:
-			await target.mark_dead()
+		await _apply_final_hero_damage(target, dmg, Color(1.0, 0.25, 0.25), 25.0)
 		await boss.return_home()
 		boss.play_anim("idle")
 	else:
@@ -1299,15 +1415,7 @@ func _perform_boss_turn(boss: CombatantNode) -> void:
 			var raw_p: float = float(boss.get_magic()) * 0.92 - _hero_effective_defense(h) * 0.4
 			var mult_def: float = 0.5 if h.is_defending else 1.0
 			var dmg_p: int = maxi(4, int(raw_p * mult_def * randf_range(0.92, 1.08)))
-			h.current_hp = maxi(0, h.current_hp - dmg_p)
-			GameManager.set_hero_hp(h.hero_data, h.current_hp)
-			_spawn_floating_number(dmg_p, h.get_head_world_pos(), false, false, false)
-			EventBus.damage_dealt.emit(h, dmg_p, false, false)
-			if h.current_hp > 0:
-				_add_limit_gauge(h, 20.0)
-				await h.play_hit_flash(Color(0.45, 0.88, 1.0))
-			else:
-				await h.mark_dead()
+			await _apply_final_hero_damage(h, dmg_p, Color(0.45, 0.88, 1.0), 20.0)
 		boss.play_anim("idle")
 
 
@@ -1316,8 +1424,10 @@ func _apply_damage_to_enemy(
 	enemy: CombatantNode,
 	atk_or_mag: float,
 	mult_skill: float,
-	elem: EquipmentData.Element
-) -> void:
+	elem: EquipmentData.Element,
+	ignore_def_ratio: float = 0.0,
+	force_shield_break: bool = false
+) -> int:
 	var weak_list: Array[EquipmentData.Element] = enemy.active_weaknesses if not enemy.active_weaknesses.is_empty() else (enemy.enemy_data.weaknesses if enemy.enemy_data != null else [])
 	var is_weak: bool = weak_list.has(elem)
 	if is_weak and BestiaryManager != null and enemy.enemy_data != null:
@@ -1334,15 +1444,17 @@ func _apply_damage_to_enemy(
 			stat_effective *= float(_terro_blessings.get("mag_mult", 1.0))
 		shield_break_step += int(_terro_blessings.get("extra_shield_break", 0))
 
-	var dmg: int = maxi(
-		1,
-		int((stat_effective * mult_skill - float(enemy.get_defense()) * 0.5) * mult_fraqueza * mult_break * randf_range(0.92, 1.08))
-	)
+	var eff_def: float = float(enemy.get_defense()) * clampf(1.0 - ignore_def_ratio, 0.0, 1.0)
+	var raw_dmg: float = (stat_effective * mult_skill - eff_def * 0.5) * mult_fraqueza * mult_break * randf_range(0.92, 1.08)
+	var is_crit: bool = (attacker != null and attacker.is_hero and randf() < attacker.get_crit_chance())
+	if is_crit:
+		raw_dmg *= 1.5
+	var dmg: int = maxi(1, int(raw_dmg))
 	enemy.current_hp = maxi(0, enemy.current_hp - dmg)
 
 	var triggered_break: bool = false
 	var interrupted_charge: bool = false
-	if is_weak and not enemy.is_broken and enemy.shields > 0:
+	if (is_weak or force_shield_break) and not enemy.is_broken and enemy.shields > 0:
 		enemy.shields = maxi(0, enemy.shields - shield_break_step)
 		SpellVFX.play_weakness_sparks(_arena, enemy.get_center_world_pos())
 		if enemy.shields == 0:
@@ -1360,7 +1472,7 @@ func _apply_damage_to_enemy(
 	else:
 		AudioManager.play_sfx("hit_weakness" if is_weak else "hit_normal")
 
-	_spawn_floating_number(dmg, enemy.get_head_world_pos(), is_weak, false, triggered_break)
+	_spawn_floating_number(dmg, enemy.get_head_world_pos(), is_weak or is_crit, false, triggered_break)
 	EventBus.damage_dealt.emit(enemy, dmg, is_weak, false)
 
 	if interrupted_charge and _hud != null:
@@ -1382,6 +1494,8 @@ func _apply_damage_to_enemy(
 
 	await enemy.play_hit_flash(Color(1.0, 0.85, 0.28) if is_weak else Color(1.0, 0.25, 0.25))
 	if enemy.current_hp <= 0:
+		if attacker != null and attacker.is_hero:
+			attacker.on_enemy_killed()
 		if BestiaryManager != null and enemy.enemy_data != null:
 			BestiaryManager.record_defeat(enemy.enemy_data.id)
 		if enemy.is_boss:
@@ -1390,6 +1504,7 @@ func _apply_damage_to_enemy(
 			await enemy.mark_dead()
 	else:
 		await _check_boss_phase2_trigger(enemy)
+	return dmg
 
 
 func _check_boss_phase2_trigger(enemy: CombatantNode) -> void:
@@ -1444,6 +1559,15 @@ func _spawn_floating_number(amount: int, world_pos: Vector3, is_weak: bool, is_h
 	_ui_layer.add_child(lbl)
 	var sp: Vector2 = _camera.unproject_position(world_pos)
 	lbl.setup(amount, sp, is_weak, is_heal, is_break)
+
+
+func _spawn_floating_text(msg: String, world_pos: Vector3, col: Color = Color("#ff5038"), font_sz: int = 22) -> void:
+	if _camera == null or _ui_layer == null:
+		return
+	var lbl: FloatingDamage = FLOATING_DMG_SCENE.instantiate() as FloatingDamage
+	_ui_layer.add_child(lbl)
+	var sp: Vector2 = _camera.unproject_position(world_pos)
+	lbl.setup_text(msg, sp, col, font_sz)
 
 
 func _check_battle_end() -> void:
@@ -1653,10 +1777,15 @@ func _first_alive(list: Array[CombatantNode]) -> CombatantNode:
 
 
 func _random_alive_hero() -> CombatantNode:
+	var taunters: Array[CombatantNode] = []
 	var alive: Array[CombatantNode] = []
 	for h: CombatantNode in heroes:
 		if not h.is_dead:
 			alive.append(h)
+			if h.taunt_turns > 0:
+				taunters.append(h)
+	if not taunters.is_empty():
+		return taunters[randi() % taunters.size()]
 	if alive.is_empty():
 		return null
 	return alive[randi() % alive.size()]

@@ -9,6 +9,8 @@ const STATUS_COLORS: Dictionary = {
 	"POISON": Color("#58d848"),
 	"REGEN": Color("#66f09a"),
 	"BOSS_OVERDRIVE": Color("#ff3328"),
+	"BERSERK": Color("#ff3820"),
+	"TAUNT": Color("#ffba3b"),
 }
 
 var _rune_mesh: MeshInstance3D = null

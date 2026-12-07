@@ -187,6 +187,7 @@ func show_command_for_hero(hero: CombatantNode) -> void:
 	_refresh_boost_row()
 	btn_attack.disabled = false
 	btn_magic.disabled = false
+	btn_magic.text = "Habilidades" if (hero.hero_data != null and hero.hero_data.id == "wallace") else "Magia"
 	btn_defend.disabled = false
 	var limit_full: bool = hero.limit_gauge >= 100.0
 	btn_limit.visible = limit_full
@@ -350,7 +351,7 @@ func _open_magic_submenu() -> void:
 	_target_buttons_map.clear()
 	is_in_submenu = true
 	submenu_panel.visible = true
-	submenu_title.text = "Magias (%s — %d MP)" % [_active_hero.combatant_name, _active_hero.current_mp]
+	submenu_title.text = ("Habilidades (%s — %d MP)" if (_active_hero.hero_data.id == "wallace") else "Magias (%s — %d MP)") % [_active_hero.combatant_name, _active_hero.current_mp]
 	_clear_submenu_buttons()
 
 	var hero_spells: Array[SpellData] = GameManager.get_hero_spells(_active_hero.hero_data)
@@ -361,12 +362,19 @@ func _open_magic_submenu() -> void:
 		var btn: Button = Button.new()
 		var scope_tag: String = " [Área]" if (sp.target_scope == SpellData.TargetScope.ALL_ENEMIES or sp.target_scope == SpellData.TargetScope.ALL_ALLIES) else ""
 		var hit_tag: String = " [%dx]" % sp.hit_count if sp.hit_count > 1 else ""
-		btn.text = "%s (%d MP)%s%s" % [sp.nome, sp.mp_cost, scope_tag, hit_tag]
+		var cost_tag: String = ("%d%% HP" % int(round(sp.hp_cost_ratio * 100.0))) if sp.hp_cost_ratio > 0.0 else ("%d MP" % sp.mp_cost)
+		var cd_rem: int = _active_hero.get_skill_cooldown(sp.id)
+		var req_tag: String = ""
+		if cd_rem > 0:
+			req_tag = " [CD %dT]" % cd_rem
+		elif sp.requires_berserker and not _active_hero.is_berserker_active:
+			req_tag = " [Requer Berserker]"
+		btn.text = "%s (%s)%s%s%s" % [sp.nome, cost_tag, scope_tag, hit_tag, req_tag]
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if sp.category == SpellData.Category.DAMAGE:
 			btn.icon = load(EquipmentData.element_icon_path(sp.element)) as Texture2D
-		btn.disabled = _active_hero.current_mp < sp.mp_cost
+		btn.disabled = (_active_hero.current_mp < sp.mp_cost) or (cd_rem > 0) or (sp.requires_berserker and not _active_hero.is_berserker_active)
 		_wire_button_hover(btn)
 		if not btn.disabled:
 			focus_candidates.append(btn)
@@ -374,8 +382,9 @@ func _open_magic_submenu() -> void:
 				first_enabled = btn
 
 		var sid: String = sp.id
+		var is_self_only: bool = (sp.special_effect == "berserker_transform" or sp.special_effect == "war_cry_taunt")
 		var needs_enemy_target: bool = (sp.category == SpellData.Category.DAMAGE and sp.target_scope == SpellData.TargetScope.SINGLE_ENEMY)
-		var needs_ally_target: bool = (sp.target_scope == SpellData.TargetScope.SINGLE_ALLY)
+		var needs_ally_target: bool = (not is_self_only and sp.target_scope == SpellData.TargetScope.SINGLE_ALLY)
 		var is_revive_spell: bool = (sp.category == SpellData.Category.REVIVE)
 		var sname: String = sp.nome
 		btn.pressed.connect(func() -> void:
@@ -662,16 +671,41 @@ func _build_party_cards() -> void:
 
 	for h: CombatantNode in _heroes:
 		var card: PanelContainer = PanelContainer.new()
-		card.custom_minimum_size = Vector2(468, 43)
+		card.custom_minimum_size = Vector2(468, 36)
+		var card_sb: StyleBoxFlat = StyleBoxFlat.new()
+		card_sb.bg_color = Color(0.07, 0.09, 0.14, 0.88)
+		card_sb.border_color = Color(0.56, 0.51, 0.42, 0.50)
+		card_sb.set_border_width_all(1)
+		card_sb.set_corner_radius_all(2)
+		card_sb.content_margin_left = 6
+		card_sb.content_margin_right = 6
+		card_sb.content_margin_top = 3
+		card_sb.content_margin_bottom = 3
+		card.add_theme_stylebox_override("panel", card_sb)
+		var row_hb: HBoxContainer = HBoxContainer.new()
+		row_hb.add_theme_constant_override("separation", 6)
+
+		var port_rect: TextureRect = TextureRect.new()
+		port_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		port_rect.custom_minimum_size = Vector2(28, 28)
+		port_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		port_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		var hid: String = h.hero_data.id if h.hero_data != null else "vael"
+		var p_path: String = "res://assets/ui/portraits/portrait_%s.png" % hid
+		if ResourceLoader.exists(p_path):
+			port_rect.texture = load(p_path) as Texture2D
+		row_hb.add_child(port_rect)
+
 		var vb: VBoxContainer = VBoxContainer.new()
+		vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		vb.add_theme_constant_override("separation", 2)
 
 		var top: HBoxContainer = HBoxContainer.new()
 		var name_lbl: Label = Label.new()
 		name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		name_lbl.add_theme_font_size_override("font_size", 13)
+		name_lbl.add_theme_font_size_override("font_size", 12)
 		var stats_lbl: Label = Label.new()
-		stats_lbl.add_theme_font_size_override("font_size", 12)
+		stats_lbl.add_theme_font_size_override("font_size", 11)
 		var lv_str: String = "Nv.%d" % h.hero_data.level if h.hero_data != null else "Nv.1"
 		var dead_str: String = " [CAÍDO]" if h.is_dead else ""
 		var buff_str: String = " [DEF+]" if h.def_buff_turns > 0 else ""
@@ -687,21 +721,22 @@ func _build_party_cards() -> void:
 		var atb_bar: ProgressBar = ProgressBar.new()
 		atb_bar.max_value = 100.0
 		atb_bar.show_percentage = false
-		atb_bar.custom_minimum_size = Vector2(165, 8)
+		atb_bar.custom_minimum_size = Vector2(150, 7)
 		atb_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		atb_bar.add_theme_stylebox_override("fill", _make_fill_box(Color("#4fb6e8")))
 
 		var lim_bar: ProgressBar = ProgressBar.new()
 		lim_bar.max_value = 100.0
 		lim_bar.show_percentage = false
-		lim_bar.custom_minimum_size = Vector2(130, 8)
+		lim_bar.custom_minimum_size = Vector2(120, 7)
 		lim_bar.add_theme_stylebox_override("fill", _make_fill_box(Color("#f2c94c")))
 
 		bars.add_child(atb_bar)
 		bars.add_child(lim_bar)
 		vb.add_child(top)
 		vb.add_child(bars)
-		card.add_child(vb)
+		row_hb.add_child(vb)
+		card.add_child(row_hb)
 		party_cards_box.add_child(card)
 
 		_hero_card_refs[h] = {
@@ -725,6 +760,12 @@ func _update_party_cards() -> void:
 		var lv_str: String = "Nv.%d" % h.hero_data.level if h.hero_data != null else "Nv.1"
 		var dead_str: String = " [CAÍDO]" if h.is_dead else ""
 		var status_str: String = ""
+		if h.is_berserker_active:
+			status_str += " [BERSERK x%d +%d%% %dT]" % [h.berserker_stacks, h.berserker_stacks * 10, h.berserker_turns]
+		if h.fury_shield_hp > 0:
+			status_str += " [ESC %d]" % h.fury_shield_hp
+		if h.taunt_turns > 0:
+			status_str += " [PROV]"
 		if h.def_buff_turns > 0:
 			status_str += " [DEF+]"
 		if h.atk_buff_turns > 0:
@@ -745,6 +786,8 @@ func _update_party_cards() -> void:
 		elif h.limit_gauge >= 100.0:
 			var pulse: float = 0.7 + 0.3 * sin(_limit_pulse_time)
 			name_lbl.add_theme_color_override("font_color", Color(1.0, 0.86 * pulse, 0.28))
+		elif h.is_berserker_active:
+			name_lbl.add_theme_color_override("font_color", Color("#ff5a38"))
 		elif h == _active_hero:
 			name_lbl.add_theme_color_override("font_color", Color("#e6c878"))
 		else:

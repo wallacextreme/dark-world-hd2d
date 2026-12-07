@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SpellData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/SpellData.gd" id="1_sp"]
+
+[resource]
+script = ExtResource("1_sp")
+id = "despertar_berserker"
+nome = "Despertar Berserker"
+descricao = "Libera a Fúria Ancestral por 4 turnos (+1 turno por abate). Concede +10% em todos os atributos por cada 10% de HP perdido e Determinação Imortal (sobrevive com 1 HP 1x)."
+mp_cost = 20
+power_multiplier = 1.0
+element = 1
+category = 3
+target_scope = 2
+hit_count = 1
+debuff_def_turns = 0
+unlock_level = 1
+allowed_heroes = Array[String](["wallace"])
+vfx_key = "berserker"
+sfx_name = "boss_roar"
+cooldown_turns = 5
+special_effect = "berserker_transform"

@@ -6,7 +6,7 @@ extends Control
 @onready var slot_info_label: RichTextLabel = $CenterPanel/Margin/RootVBox/Columns/LeftCol/SlotInfoLabel
 @onready var item_list: VBoxContainer = $CenterPanel/Margin/RootVBox/Columns/CenterCol/ItemScroll/ItemButtons
 @onready var preview_label: RichTextLabel = $CenterPanel/Margin/RootVBox/Columns/CenterCol/PreviewLabel
-@onready var party_cards: VBoxContainer = $CenterPanel/Margin/RootVBox/Columns/RightCol/PartyCards
+@onready var party_cards: VBoxContainer = $CenterPanel/Margin/RootVBox/Columns/RightCol/PartyScroll/PartyCards
 
 var _selected_hero_idx: int = 0
 var _hovered_item: EquipmentData = null
@@ -207,7 +207,7 @@ func _rebuild_party_cards() -> void:
 		lbl.bbcode_enabled = true
 		lbl.fit_content = true
 		lbl.scroll_active = false
-		lbl.custom_minimum_size = Vector2(228, 62)
+		lbl.custom_minimum_size = Vector2(228, 52)
 		lbl.add_theme_font_size_override("normal_font_size", 12)
 		lbl.add_theme_font_size_override("bold_font_size", 12)
 		var hp: int = GameManager.get_hero_hp(c)
