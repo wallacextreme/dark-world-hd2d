@@ -59,6 +59,15 @@ func _run_qa() -> void:
 	for _i: int in range(16):
 		await get_tree().process_frame
 
+	bm._action_queue.clear()
+	bm._ready_hero_queue.clear()
+	var wait_idle: int = 0
+	while bm._executing_action and wait_idle < 180:
+		bm._action_queue.clear()
+		bm._ready_hero_queue.clear()
+		await get_tree().process_frame
+		wait_idle += 1
+	bm.set_process(false)
 	bm._executing_action = true
 	bm._action_queue.clear()
 	bm._ready_hero_queue.clear()

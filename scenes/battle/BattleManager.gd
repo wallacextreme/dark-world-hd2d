@@ -261,22 +261,17 @@ func _begin_battle_sequence(enemy_list: Array[EnemyData], target_fov: float) -> 
 
 
 func _spawn_combatants(enemy_list: Array[EnemyData]) -> void:
+	var s0: Marker3D = _arena.get_node_or_null("HeroSlot0") as Marker3D
+	var base_p: Vector3 = s0.global_position if s0 != null else (_arena.global_position + Vector3(1.85, 0.0, -1.75))
+	var offsets: Array[Vector3] = [
+		Vector3(0.55, 0.0, 0.55),   # 0: Vael (Back-Top)
+		Vector3(1.35, 0.0, 1.45),   # 1: Lyra (Back-Mid)
+		Vector3(-0.10, 0.0, 2.25),  # 2: Kael (Front-Low)
+		Vector3(2.00, 0.0, 2.40),   # 3: Sera (Back-Low)
+		Vector3(-0.75, 0.0, 1.20),  # 4: Wallace (Front-Vanguard)
+	]
 	for i: int in range(GameManager.party.size()):
-		var slot: Marker3D = _arena.get_node_or_null("HeroSlot%d" % i) as Marker3D
-		var pos: Vector3
-		if slot != null:
-			pos = slot.global_position
-		else:
-			var s0: Marker3D = _arena.get_node_or_null("HeroSlot0") as Marker3D
-			var base_p: Vector3 = s0.global_position if s0 != null else (_arena.global_position + Vector3(2.4, 0.0, -1.2))
-			var offsets: Array[Vector3] = [
-				Vector3.ZERO,
-				Vector3(0.80, 0.0, 1.20),
-				Vector3(1.60, 0.0, 2.40),
-				Vector3(2.40, 0.0, 3.60),
-				Vector3(-0.95, 0.0, 0.90),
-			]
-			pos = base_p + (offsets[i] if i < offsets.size() else Vector3(0.8 * float(i), 0.0, float(i) * 1.2))
+		var pos: Vector3 = base_p + (offsets[i] if i < offsets.size() else Vector3(0.70 * float(i), 0.0, 0.85 * float(i)))
 		var node: CombatantNode = COMBATANT_SCENE.instantiate() as CombatantNode
 		_arena.add_child(node)
 		node.setup_hero(GameManager.party[i], pos)

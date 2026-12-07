@@ -8,7 +8,7 @@ signal lobby_requested
 enum MenuState { NONE, MAIN, MAGIC, TARGET }
 
 @onready var enemy_overlay: Control = $EnemyOverlay
-@onready var party_cards_box: VBoxContainer = $BottomRightPanel/Margin/PartyCards
+@onready var party_cards_box: BoxContainer = $BottomRightPanel/Margin/PartyCards
 @onready var command_panel: PanelContainer = $CommandPanel
 @onready var active_hero_label: Label = $CommandPanel/Margin/VBox/ActiveHeroLabel
 @onready var btn_attack: Button = $CommandPanel/Margin/VBox/BtnAttack
@@ -60,6 +60,9 @@ var _boost_row: HBoxContainer = null
 var _btn_boost_minus: Button = null
 var _btn_boost_plus: Button = null
 var _boost_value_label: Label = null
+var _btn_style_normal: StyleBoxFlat = null
+var _btn_style_hover: StyleBoxFlat = null
+var _btn_style_disabled: StyleBoxFlat = null
 
 
 func _resolve_submenu_buttons() -> VBoxContainer:
@@ -87,9 +90,7 @@ func _ready() -> void:
 		phase_banner.visible = false
 	if boss_hp_bar != null:
 		boss_hp_bar.add_theme_stylebox_override("fill", _make_fill_box(Color("#d94848")))
-	var br_panel: Control = get_node_or_null("BottomRightPanel") as Control
-	if br_panel != null:
-		br_panel.offset_left = -528
+	_apply_hud_panel_styles()
 	var footer_lbl: Label = get_node_or_null("FooterBar/FooterLabel") as Label
 	if footer_lbl != null:
 		footer_lbl.text = "[Mouse / Setas] Escolher  |  [Q/E] Boost BP  |  [Clique Esq. / Enter] Confirmar  |  [Dir. / Esc] Voltar"
@@ -181,6 +182,7 @@ func show_command_for_hero(hero: CombatantNode) -> void:
 	_target_buttons_map.clear()
 	is_in_submenu = false
 	submenu_panel.visible = false
+	command_panel.modulate.a = 1.0
 	command_panel.visible = true
 	active_hero_label.text = "%s — Turno" % hero.combatant_name
 
@@ -215,8 +217,9 @@ func _build_boost_row() -> void:
 	_btn_boost_minus = Button.new()
 	_btn_boost_minus.name = "BtnBoostMinus"
 	_btn_boost_minus.text = "- BP [Q]"
-	_btn_boost_minus.custom_minimum_size = Vector2(64, 24)
-	_btn_boost_minus.add_theme_font_size_override("font_size", 11)
+	_btn_boost_minus.custom_minimum_size = Vector2(54, 22)
+	_btn_boost_minus.add_theme_font_size_override("font_size", 10)
+	_apply_compact_button_style(_btn_boost_minus)
 	_wire_button_hover(_btn_boost_minus)
 	_btn_boost_minus.pressed.connect(func() -> void: _adjust_active_hero_boost(-1))
 	_boost_row.add_child(_btn_boost_minus)
@@ -225,7 +228,7 @@ func _build_boost_row() -> void:
 	_boost_value_label.name = "BoostValueLabel"
 	_boost_value_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_boost_value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_boost_value_label.add_theme_font_size_override("font_size", 12)
+	_boost_value_label.add_theme_font_size_override("font_size", 11)
 	_boost_value_label.add_theme_color_override("font_color", Color("#f5d061"))
 	_boost_value_label.text = "BP 0/1"
 	_boost_row.add_child(_boost_value_label)
@@ -233,8 +236,9 @@ func _build_boost_row() -> void:
 	_btn_boost_plus = Button.new()
 	_btn_boost_plus.name = "BtnBoostPlus"
 	_btn_boost_plus.text = "+ BP [E]"
-	_btn_boost_plus.custom_minimum_size = Vector2(64, 24)
-	_btn_boost_plus.add_theme_font_size_override("font_size", 11)
+	_btn_boost_plus.custom_minimum_size = Vector2(54, 22)
+	_btn_boost_plus.add_theme_font_size_override("font_size", 10)
+	_apply_compact_button_style(_btn_boost_plus)
 	_wire_button_hover(_btn_boost_plus)
 	_btn_boost_plus.pressed.connect(func() -> void: _adjust_active_hero_boost(1))
 	_boost_row.add_child(_btn_boost_plus)
@@ -293,6 +297,7 @@ func hide_command_menus() -> void:
 	_hovered_combatant = null
 	_target_buttons_map.clear()
 	is_in_submenu = false
+	command_panel.modulate.a = 1.0
 	command_panel.visible = false
 	submenu_panel.visible = false
 
@@ -350,6 +355,7 @@ func _open_magic_submenu() -> void:
 	_hovered_combatant = null
 	_target_buttons_map.clear()
 	is_in_submenu = true
+	command_panel.modulate.a = 1.0
 	submenu_panel.visible = true
 	submenu_title.text = ("Habilidades (%s — %d MP)" if (_active_hero.hero_data.id == "wallace") else "Magias (%s — %d MP)") % [_active_hero.combatant_name, _active_hero.current_mp]
 	_clear_submenu_buttons()
@@ -372,6 +378,8 @@ func _open_magic_submenu() -> void:
 		btn.text = "%s (%s)%s%s%s" % [sp.nome, cost_tag, scope_tag, hit_tag, req_tag]
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		btn.add_theme_font_size_override("font_size", 12)
+		_apply_compact_button_style(btn)
 		if sp.category == SpellData.Category.DAMAGE:
 			btn.icon = load(EquipmentData.element_icon_path(sp.element)) as Texture2D
 		btn.disabled = (_active_hero.current_mp < sp.mp_cost) or (cd_rem > 0) or (sp.requires_berserker and not _active_hero.is_berserker_active)
@@ -424,6 +432,7 @@ func _open_ally_target_submenu(title: String, allow_dead: bool = true) -> void:
 	_hovered_combatant = null
 	_target_buttons_map.clear()
 	is_in_submenu = true
+	command_panel.modulate.a = 0.60
 	submenu_panel.visible = true
 	submenu_title.text = "%s (Clique no Alvo)" % title
 	_clear_submenu_buttons()
@@ -444,6 +453,8 @@ func _open_ally_target_submenu(title: String, allow_dead: bool = true) -> void:
 		btn.text = "%s%s" % [h.combatant_name, status_tag]
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		btn.add_theme_font_size_override("font_size", 12)
+		_apply_compact_button_style(btn)
 		btn.disabled = h.is_dead and not allow_dead
 		var target_ref: CombatantNode = h
 		if not btn.disabled:
@@ -484,6 +495,7 @@ func _open_enemy_target_submenu(title: String) -> void:
 	_hovered_combatant = null
 	_target_buttons_map.clear()
 	is_in_submenu = true
+	command_panel.modulate.a = 0.60
 	submenu_panel.visible = true
 	submenu_title.text = "%s (Clique no Alvo)" % title
 	_clear_submenu_buttons()
@@ -498,6 +510,8 @@ func _open_enemy_target_submenu(title: String) -> void:
 		btn.text = "%s (%d/%d)%s" % [en.combatant_name, en.current_hp, en.max_hp, brk_txt]
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		btn.add_theme_font_size_override("font_size", 12)
+		_apply_compact_button_style(btn)
 		var target_ref: CombatantNode = en
 		_target_buttons_map[target_ref] = btn
 		focus_candidates.append(btn)
@@ -552,6 +566,7 @@ func _on_submenu_back() -> void:
 	_menu_state = MenuState.MAIN
 	is_in_submenu = false
 	submenu_panel.visible = false
+	command_panel.modulate.a = 1.0
 	if command_panel.visible:
 		var back_btn: Button = _last_main_button if (_last_main_button != null and not _last_main_button.disabled and _last_main_button.visible) else btn_attack
 		call_deferred("_focus_control_safe", back_btn)
@@ -664,6 +679,86 @@ func _clear_submenu_buttons() -> void:
 		c.queue_free()
 
 
+func _apply_hud_panel_styles() -> void:
+	var menu_sb: StyleBoxFlat = StyleBoxFlat.new()
+	menu_sb.bg_color = Color(0.05, 0.065, 0.105, 0.82)
+	menu_sb.border_color = Color(0.84, 0.78, 0.62, 0.78)
+	menu_sb.border_width_left = 1
+	menu_sb.border_width_right = 1
+	menu_sb.border_width_bottom = 1
+	menu_sb.border_width_top = 2
+	menu_sb.set_corner_radius_all(2)
+
+	if command_panel != null:
+		command_panel.add_theme_stylebox_override("panel", menu_sb)
+	if submenu_panel != null:
+		submenu_panel.add_theme_stylebox_override("panel", menu_sb.duplicate())
+
+	var br_panel: PanelContainer = get_node_or_null("BottomRightPanel") as PanelContainer
+	if br_panel != null:
+		var bar_sb: StyleBoxFlat = StyleBoxFlat.new()
+		bar_sb.bg_color = Color(0.04, 0.05, 0.085, 0.72)
+		bar_sb.border_color = Color(0.75, 0.69, 0.55, 0.60)
+		bar_sb.border_width_left = 1
+		bar_sb.border_width_right = 1
+		bar_sb.border_width_bottom = 1
+		bar_sb.border_width_top = 2
+		bar_sb.set_corner_radius_all(2)
+		br_panel.add_theme_stylebox_override("panel", bar_sb)
+
+	var footer_bar: PanelContainer = get_node_or_null("FooterBar") as PanelContainer
+	if footer_bar != null:
+		var f_sb: StyleBoxFlat = StyleBoxFlat.new()
+		f_sb.bg_color = Color(0.035, 0.045, 0.075, 0.76)
+		f_sb.border_color = Color(0.55, 0.52, 0.45, 0.40)
+		f_sb.set_border_width_all(1)
+		f_sb.set_corner_radius_all(2)
+		footer_bar.add_theme_stylebox_override("panel", f_sb)
+
+	_btn_style_normal = StyleBoxFlat.new()
+	_btn_style_normal.bg_color = Color(0.09, 0.11, 0.16, 0.84)
+	_btn_style_normal.border_color = Color(0.76, 0.71, 0.58, 0.50)
+	_btn_style_normal.set_border_width_all(1)
+	_btn_style_normal.set_corner_radius_all(2)
+	_btn_style_normal.content_margin_left = 8.0
+	_btn_style_normal.content_margin_right = 8.0
+	_btn_style_normal.content_margin_top = 3.0
+	_btn_style_normal.content_margin_bottom = 3.0
+
+	_btn_style_hover = StyleBoxFlat.new()
+	_btn_style_hover.bg_color = Color(0.24, 0.21, 0.13, 0.94)
+	_btn_style_hover.border_color = Color("#f5d061")
+	_btn_style_hover.set_border_width_all(2)
+	_btn_style_hover.set_corner_radius_all(2)
+	_btn_style_hover.content_margin_left = 8.0
+	_btn_style_hover.content_margin_right = 8.0
+	_btn_style_hover.content_margin_top = 3.0
+	_btn_style_hover.content_margin_bottom = 3.0
+
+	_btn_style_disabled = StyleBoxFlat.new()
+	_btn_style_disabled.bg_color = Color(0.06, 0.07, 0.10, 0.65)
+	_btn_style_disabled.border_color = Color(0.45, 0.43, 0.39, 0.35)
+	_btn_style_disabled.set_border_width_all(1)
+	_btn_style_disabled.set_corner_radius_all(2)
+	_btn_style_disabled.content_margin_left = 8.0
+	_btn_style_disabled.content_margin_right = 8.0
+	_btn_style_disabled.content_margin_top = 3.0
+	_btn_style_disabled.content_margin_bottom = 3.0
+
+	for b: Button in [btn_attack, btn_magic, btn_limit, btn_defend, btn_submenu_back]:
+		_apply_compact_button_style(b)
+
+
+func _apply_compact_button_style(btn: Button) -> void:
+	if btn == null or _btn_style_normal == null:
+		return
+	btn.add_theme_stylebox_override("normal", _btn_style_normal)
+	btn.add_theme_stylebox_override("hover", _btn_style_hover)
+	btn.add_theme_stylebox_override("focus", _btn_style_hover)
+	btn.add_theme_stylebox_override("pressed", _btn_style_hover)
+	btn.add_theme_stylebox_override("disabled", _btn_style_disabled)
+
+
 func _build_party_cards() -> void:
 	_hero_card_refs.clear()
 	for c: Node in party_cards_box.get_children():
@@ -671,23 +766,30 @@ func _build_party_cards() -> void:
 
 	for h: CombatantNode in _heroes:
 		var card: PanelContainer = PanelContainer.new()
-		card.custom_minimum_size = Vector2(468, 36)
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		card.custom_minimum_size = Vector2(0, 68)
+		card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var card_sb: StyleBoxFlat = StyleBoxFlat.new()
-		card_sb.bg_color = Color(0.07, 0.09, 0.14, 0.88)
-		card_sb.border_color = Color(0.56, 0.51, 0.42, 0.50)
+		card_sb.bg_color = Color(0.065, 0.085, 0.135, 0.84)
+		card_sb.border_color = Color(0.56, 0.51, 0.42, 0.52)
 		card_sb.set_border_width_all(1)
 		card_sb.set_corner_radius_all(2)
 		card_sb.content_margin_left = 6
 		card_sb.content_margin_right = 6
-		card_sb.content_margin_top = 3
-		card_sb.content_margin_bottom = 3
+		card_sb.content_margin_top = 4
+		card_sb.content_margin_bottom = 4
 		card.add_theme_stylebox_override("panel", card_sb)
+
 		var row_hb: HBoxContainer = HBoxContainer.new()
+		row_hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row_hb.add_theme_constant_override("separation", 6)
 
 		var port_rect: TextureRect = TextureRect.new()
+		port_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		port_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		port_rect.custom_minimum_size = Vector2(32, 32)
+		port_rect.custom_minimum_size = Vector2(42, 42)
+		port_rect.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		port_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		port_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		var hid: String = h.hero_data.id if h.hero_data != null else "vael"
@@ -698,54 +800,100 @@ func _build_party_cards() -> void:
 		row_hb.add_child(port_rect)
 
 		var vb: VBoxContainer = VBoxContainer.new()
+		vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		vb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		vb.add_theme_constant_override("separation", 2)
 
-		var top: HBoxContainer = HBoxContainer.new()
+		var row1: HBoxContainer = HBoxContainer.new()
+		row1.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row1.add_theme_constant_override("separation", 4)
 		var name_lbl: Label = Label.new()
+		name_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		name_lbl.clip_text = true
+		name_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		name_lbl.add_theme_font_size_override("font_size", 12)
-		var stats_lbl: Label = Label.new()
-		stats_lbl.add_theme_font_size_override("font_size", 11)
-		var lv_str: String = "Nv.%d" % h.hero_data.level if h.hero_data != null else "Nv.1"
-		var dead_str: String = " [CAÍDO]" if h.is_dead else ""
-		var buff_str: String = " [DEF+]" if h.def_buff_turns > 0 else ""
-		name_lbl.text = "%s (%s)%s%s" % [h.combatant_name, lv_str, dead_str, buff_str]
-		var exp_cur: int = h.hero_data.current_exp if h.hero_data != null else 0
-		var exp_nxt: int = h.hero_data.get_exp_for_next_level() if h.hero_data != null else 100
-		stats_lbl.text = "HP %d/%d  MP %d/%d  EXP %d/%d" % [h.current_hp, h.max_hp, h.current_mp, h.max_mp, exp_cur, exp_nxt]
-		top.add_child(name_lbl)
-		top.add_child(stats_lbl)
+		var status_lbl: Label = Label.new()
+		status_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		status_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		status_lbl.add_theme_font_size_override("font_size", 10)
+		row1.add_child(name_lbl)
+		row1.add_child(status_lbl)
+
+		var row2: HBoxContainer = HBoxContainer.new()
+		row2.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row2.add_theme_constant_override("separation", 6)
+		var hp_lbl: Label = Label.new()
+		hp_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		hp_lbl.add_theme_font_size_override("font_size", 11)
+		var mp_lbl: Label = Label.new()
+		mp_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		mp_lbl.add_theme_font_size_override("font_size", 11)
+		mp_lbl.add_theme_color_override("font_color", Color("#8ed8ff"))
+		var r2_spacer: Control = Control.new()
+		r2_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		r2_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var bp_lbl: Label = Label.new()
+		bp_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bp_lbl.add_theme_font_size_override("font_size", 10)
+		bp_lbl.add_theme_color_override("font_color", Color("#f5d061"))
+		row2.add_child(hp_lbl)
+		row2.add_child(mp_lbl)
+		row2.add_child(r2_spacer)
+		row2.add_child(bp_lbl)
+
+		var hp_fill: StyleBoxFlat = _make_fill_box(Color("#48b878"))
+		var hp_bar: ProgressBar = ProgressBar.new()
+		hp_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		hp_bar.max_value = maxf(1.0, float(h.max_hp))
+		hp_bar.value = float(h.current_hp)
+		hp_bar.show_percentage = false
+		hp_bar.custom_minimum_size = Vector2(0, 4)
+		hp_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		hp_bar.add_theme_stylebox_override("fill", hp_fill)
 
 		var bars: HBoxContainer = HBoxContainer.new()
-		bars.add_theme_constant_override("separation", 8)
+		bars.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bars.add_theme_constant_override("separation", 5)
 		var atb_bar: ProgressBar = ProgressBar.new()
+		atb_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		atb_bar.max_value = 100.0
 		atb_bar.show_percentage = false
-		atb_bar.custom_minimum_size = Vector2(150, 7)
+		atb_bar.custom_minimum_size = Vector2(0, 5)
 		atb_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		atb_bar.add_theme_stylebox_override("fill", _make_fill_box(Color("#4fb6e8")))
 
 		var lim_bar: ProgressBar = ProgressBar.new()
+		lim_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		lim_bar.max_value = 100.0
 		lim_bar.show_percentage = false
-		lim_bar.custom_minimum_size = Vector2(120, 7)
+		lim_bar.custom_minimum_size = Vector2(58, 5)
 		lim_bar.add_theme_stylebox_override("fill", _make_fill_box(Color("#f2c94c")))
 
 		bars.add_child(atb_bar)
 		bars.add_child(lim_bar)
-		vb.add_child(top)
+		vb.add_child(row1)
+		vb.add_child(row2)
+		vb.add_child(hp_bar)
 		vb.add_child(bars)
 		row_hb.add_child(vb)
 		card.add_child(row_hb)
 		party_cards_box.add_child(card)
 
 		_hero_card_refs[h] = {
+			"style": card_sb,
 			"name": name_lbl,
-			"stats": stats_lbl,
+			"status": status_lbl,
+			"hp_lbl": hp_lbl,
+			"mp_lbl": mp_lbl,
+			"bp_lbl": bp_lbl,
+			"hp_bar": hp_bar,
+			"hp_fill": hp_fill,
 			"atb": atb_bar,
 			"limit": lim_bar,
 		}
+	_update_party_cards()
 
 
 func _update_party_cards() -> void:
@@ -753,46 +901,95 @@ func _update_party_cards() -> void:
 		if not _hero_card_refs.has(h):
 			continue
 		var refs: Dictionary = _hero_card_refs[h] as Dictionary
+		var card_sb: StyleBoxFlat = refs["style"] as StyleBoxFlat
 		var name_lbl: Label = refs["name"] as Label
-		var stats_lbl: Label = refs["stats"] as Label
+		var status_lbl: Label = refs["status"] as Label
+		var hp_lbl: Label = refs["hp_lbl"] as Label
+		var mp_lbl: Label = refs["mp_lbl"] as Label
+		var bp_lbl: Label = refs["bp_lbl"] as Label
+		var hp_bar: ProgressBar = refs["hp_bar"] as ProgressBar
+		var hp_fill: StyleBoxFlat = refs["hp_fill"] as StyleBoxFlat
 		var atb_bar: ProgressBar = refs["atb"] as ProgressBar
 		var lim_bar: ProgressBar = refs["limit"] as ProgressBar
 
 		var lv_str: String = "Nv.%d" % h.hero_data.level if h.hero_data != null else "Nv.1"
-		var dead_str: String = " [CAÍDO]" if h.is_dead else ""
-		var status_str: String = ""
-		if h.is_berserker_active:
-			status_str += " [BERSERK x%d +%d%% %dT]" % [h.berserker_stacks, h.berserker_stacks * 10, h.berserker_turns]
-		if h.fury_shield_hp > 0:
-			status_str += " [ESC %d]" % h.fury_shield_hp
-		if h.taunt_turns > 0:
-			status_str += " [PROV]"
-		if h.def_buff_turns > 0:
-			status_str += " [DEF+]"
-		if h.atk_buff_turns > 0:
-			status_str += " [ATK+]"
-		if h.status_burn_turns > 0:
-			status_str += " [QUEIM]"
-		if h.status_poison_turns > 0:
-			status_str += " [VEN]"
-		if h.status_regen_turns > 0:
-			status_str += " [REG]"
-		name_lbl.text = "%s (%s)%s%s" % [h.combatant_name, lv_str, dead_str, status_str]
-		var bp_str: String = _format_bp_pips(h.boost_points)
-		stats_lbl.text = "HP %d/%d  MP %d/%d  BP %s" % [h.current_hp, h.max_hp, h.current_mp, h.max_mp, bp_str]
+		name_lbl.text = "%s %s" % [h.combatant_name, lv_str]
+
+		var tags: PackedStringArray = PackedStringArray()
+		if h.is_dead:
+			tags.append("CAÍDO")
+		else:
+			if h.is_berserker_active:
+				tags.append("BRK x%d %dT" % [h.berserker_stacks, h.berserker_turns])
+			if h.fury_shield_hp > 0:
+				tags.append("ESC %d" % h.fury_shield_hp)
+			if h.taunt_turns > 0:
+				tags.append("PROV")
+			if h.def_buff_turns > 0:
+				tags.append("DEF+")
+			if h.atk_buff_turns > 0:
+				tags.append("ATK+")
+			if h.status_burn_turns > 0:
+				tags.append("QUEIM")
+			if h.status_poison_turns > 0:
+				tags.append("VEN")
+			if h.status_regen_turns > 0:
+				tags.append("REG")
+		status_lbl.text = " ".join(tags)
+		status_lbl.visible = not tags.is_empty()
+		if h.is_dead:
+			status_lbl.add_theme_color_override("font_color", Color("#e06060"))
+		elif h.is_berserker_active:
+			status_lbl.add_theme_color_override("font_color", Color("#ff5a38"))
+		else:
+			status_lbl.add_theme_color_override("font_color", Color("#f5d061"))
+
+		hp_lbl.text = "HP %d/%d" % [h.current_hp, h.max_hp]
+		mp_lbl.text = "MP %d/%d" % [h.current_mp, h.max_mp]
+		bp_lbl.text = _format_bp_pips(h.boost_points)
+
+		var hp_ratio: float = clampf(float(h.current_hp) / maxf(1.0, float(h.max_hp)), 0.0, 1.0)
+		hp_bar.max_value = maxf(1.0, float(h.max_hp))
+		hp_bar.value = float(h.current_hp)
+		if h.is_dead or hp_ratio <= 0.25:
+			hp_fill.bg_color = Color("#e04848")
+			hp_lbl.add_theme_color_override("font_color", Color("#ff7070"))
+		elif hp_ratio <= 0.50:
+			hp_fill.bg_color = Color("#e8a838")
+			hp_lbl.add_theme_color_override("font_color", Color("#ffd070"))
+		else:
+			hp_fill.bg_color = Color("#48b878")
+			hp_lbl.add_theme_color_override("font_color", Color("#f5f2e8"))
+
 		atb_bar.value = h.atb
 		lim_bar.value = h.limit_gauge
+
 		if h.is_dead:
 			name_lbl.add_theme_color_override("font_color", Color(0.55, 0.45, 0.45))
+			card_sb.bg_color = Color(0.08, 0.05, 0.06, 0.72)
+			card_sb.border_color = Color(0.45, 0.28, 0.28, 0.55)
+			card_sb.set_border_width_all(1)
+		elif h == _active_hero:
+			name_lbl.add_theme_color_override("font_color", Color("#f5d061"))
+			card_sb.bg_color = Color(0.11, 0.135, 0.21, 0.92)
+			card_sb.border_color = Color("#f5d061")
+			card_sb.set_border_width_all(2)
+		elif h.is_berserker_active:
+			name_lbl.add_theme_color_override("font_color", Color("#ff5a38"))
+			card_sb.bg_color = Color(0.16, 0.06, 0.06, 0.90)
+			card_sb.border_color = Color("#ff4a2e")
+			card_sb.set_border_width_all(2)
 		elif h.limit_gauge >= 100.0:
 			var pulse: float = 0.7 + 0.3 * sin(_limit_pulse_time)
 			name_lbl.add_theme_color_override("font_color", Color(1.0, 0.86 * pulse, 0.28))
-		elif h.is_berserker_active:
-			name_lbl.add_theme_color_override("font_color", Color("#ff5a38"))
-		elif h == _active_hero:
-			name_lbl.add_theme_color_override("font_color", Color("#e6c878"))
+			card_sb.bg_color = Color(0.065, 0.085, 0.135, 0.84)
+			card_sb.border_color = Color(0.95, 0.80, 0.35, 0.75)
+			card_sb.set_border_width_all(1)
 		else:
 			name_lbl.add_theme_color_override("font_color", Color("#f2efe6"))
+			card_sb.bg_color = Color(0.065, 0.085, 0.135, 0.84)
+			card_sb.border_color = Color(0.56, 0.51, 0.42, 0.52)
+			card_sb.set_border_width_all(1)
 
 
 func _clear_enemy_widgets() -> void:

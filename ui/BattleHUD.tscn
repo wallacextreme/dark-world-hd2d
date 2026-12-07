@@ -22,12 +22,12 @@ mouse_filter = 2
 [node name="BossBarPanel" type="PanelContainer" parent="."]
 visible = false
 layout_mode = 0
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -290.0
+anchor_left = 0.0
+anchor_right = 0.0
+offset_left = 18.0
 offset_top = 14.0
-offset_right = 290.0
-offset_bottom = 108.0
+offset_right = 560.0
+offset_bottom = 104.0
 
 [node name="Margin" type="MarginContainer" parent="BossBarPanel"]
 layout_mode = 2
@@ -108,12 +108,12 @@ theme_override_constants/separation = 5
 [node name="BossChargeBanner" type="PanelContainer" parent="."]
 visible = false
 layout_mode = 0
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -280.0
-offset_top = 114.0
-offset_right = 280.0
-offset_bottom = 148.0
+anchor_left = 0.0
+anchor_right = 0.0
+offset_left = 18.0
+offset_top = 110.0
+offset_right = 560.0
+offset_bottom = 142.0
 
 [node name="ChargeLabel" type="Label" parent="BossChargeBanner"]
 layout_mode = 2
@@ -128,9 +128,9 @@ layout_mode = 0
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -240.0
-offset_top = 156.0
+offset_top = 152.0
 offset_right = 240.0
-offset_bottom = 194.0
+offset_bottom = 190.0
 
 [node name="PhaseText" type="Label" parent="PhaseBanner"]
 layout_mode = 2
@@ -141,72 +141,82 @@ horizontal_alignment = 1
 
 [node name="CommandPanel" type="PanelContainer" parent="."]
 layout_mode = 0
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 24.0
-offset_top = -278.0
-offset_right = 262.0
-offset_bottom = -46.0
+anchor_left = 1.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = -236.0
+offset_top = 14.0
+offset_right = -16.0
+offset_bottom = 220.0
 
 [node name="Margin" type="MarginContainer" parent="CommandPanel"]
 layout_mode = 2
-theme_override_constants/margin_left = 10
-theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 10
-theme_override_constants/margin_bottom = 8
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 6
 
 [node name="VBox" type="VBoxContainer" parent="CommandPanel/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 
 [node name="ActiveHeroLabel" type="Label" parent="CommandPanel/Margin/VBox"]
 layout_mode = 2
+theme_override_font_sizes/font_size = 13
 theme_override_colors/font_color = Color(0.960784, 0.815686, 0.380392, 1)
 text = "Vael — Turno"
 
 [node name="BtnAttack" type="Button" parent="CommandPanel/Margin/VBox"]
 layout_mode = 2
+theme_override_font_sizes/font_size = 13
 text = "Atacar"
 alignment = 0
 
 [node name="BtnMagic" type="Button" parent="CommandPanel/Margin/VBox"]
 layout_mode = 2
+theme_override_font_sizes/font_size = 13
 text = "Magia"
 alignment = 0
 
 [node name="BtnLimit" type="Button" parent="CommandPanel/Margin/VBox"]
 layout_mode = 2
+theme_override_font_sizes/font_size = 13
 theme_override_colors/font_color = Color(1, 0.87451, 0.352941, 1)
 text = "★ LIMIT BREAK"
 alignment = 0
 
 [node name="BtnDefend" type="Button" parent="CommandPanel/Margin/VBox"]
 layout_mode = 2
+theme_override_font_sizes/font_size = 13
 text = "Defender"
 alignment = 0
 
 [node name="SubmenuPanel" type="PanelContainer" parent="."]
 layout_mode = 0
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 272.0
-offset_top = -246.0
-offset_right = 616.0
-offset_bottom = -46.0
+anchor_left = 1.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = -566.0
+offset_top = 14.0
+offset_right = -244.0
+offset_bottom = 220.0
 
 [node name="Margin" type="MarginContainer" parent="SubmenuPanel"]
 layout_mode = 2
-theme_override_constants/margin_left = 10
-theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 10
-theme_override_constants/margin_bottom = 8
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 6
 
 [node name="VBox" type="VBoxContainer" parent="SubmenuPanel/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 
 [node name="SubmenuTitle" type="Label" parent="SubmenuPanel/Margin/VBox"]
 layout_mode = 2
+theme_override_font_sizes/font_size = 13
 theme_override_colors/font_color = Color(0.960784, 0.815686, 0.380392, 1)
 text = "Submenu"
 
@@ -219,51 +229,53 @@ horizontal_scroll_mode = 0
 [node name="SubmenuButtons" type="VBoxContainer" parent="SubmenuPanel/Margin/VBox/SubmenuScroll"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 5
+theme_override_constants/separation = 3
 
 [node name="BtnBack" type="Button" parent="SubmenuPanel/Margin/VBox"]
 layout_mode = 2
+theme_override_font_sizes/font_size = 12
 text = "Voltar [Esc / Botão Dir.]"
 
 [node name="BottomRightPanel" type="PanelContainer" parent="."]
 layout_mode = 0
-anchor_left = 1.0
+anchor_left = 0.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -528.0
-offset_top = -268.0
-offset_right = -24.0
-offset_bottom = -46.0
+offset_left = 16.0
+offset_top = -118.0
+offset_right = -16.0
+offset_bottom = -36.0
 mouse_filter = 2
 
 [node name="Margin" type="MarginContainer" parent="BottomRightPanel"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 8
+theme_override_constants/margin_left = 6
 theme_override_constants/margin_top = 4
-theme_override_constants/margin_right = 8
+theme_override_constants/margin_right = 6
 theme_override_constants/margin_bottom = 4
 
-[node name="PartyCards" type="VBoxContainer" parent="BottomRightPanel/Margin"]
+[node name="PartyCards" type="HBoxContainer" parent="BottomRightPanel/Margin"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 3
+theme_override_constants/separation = 6
 
 [node name="FooterBar" type="PanelContainer" parent="."]
 layout_mode = 0
+anchor_left = 0.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 24.0
-offset_top = -38.0
-offset_right = -24.0
-offset_bottom = -8.0
+offset_left = 16.0
+offset_top = -32.0
+offset_right = -16.0
+offset_bottom = -6.0
 mouse_filter = 2
 
 [node name="FooterLabel" type="Label" parent="FooterBar"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 12
 theme_override_colors/font_color = Color(0.8, 0.78, 0.72, 1)
 text = "[Mouse / Setas] Escolher  |  [Clique Esq. / Enter] Confirmar (ou clique no Alvo 3D)  |  [Clique Dir. / Esc] Voltar"
 horizontal_alignment = 1
