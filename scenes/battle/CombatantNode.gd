@@ -46,6 +46,7 @@ var _anim_timer: float = 0.0
 var _anim_frame: int = 0
 var _manual_override: bool = false
 var _base_flip_h: bool = false
+var _base_pixel_size: float = 0.035
 var _quad_height: float = 2.0
 var _boost_aura_mesh: MeshInstance3D = null
 var _boost_light: OmniLight3D = null
@@ -123,11 +124,13 @@ func setup_enemy(data: EnemyData, start_pos: Vector3) -> void:
 
 
 func _configure_visual(sprite_key: String, pixel_size: float) -> void:
+	_base_pixel_size = pixel_size
 	_manifest_entry = AssetManifest.get_entry(sprite_key)
 	var fw: float = float(_manifest_entry.get("frame_w", 64))
 	var fh: float = float(_manifest_entry.get("frame_h", 64))
+	var effective_ps: float = pixel_size * (128.0 / fw) if (is_boss and fw > 128.0) else pixel_size
 	var q: QuadMesh = QuadMesh.new()
-	q.size = Vector2(fw * pixel_size, fh * pixel_size)
+	q.size = Vector2(fw * effective_ps, fh * effective_ps)
 	_quad_height = q.size.y
 	sprite_mesh.mesh = q
 	sprite_mesh.position = Vector3(0.0, q.size.y * 0.5, 0.0)
@@ -153,6 +156,13 @@ func _configure_visual(sprite_key: String, pixel_size: float) -> void:
 	sprite_mesh.material_override = _shader_mat
 	if not EventBus.camera_mode_changed.is_connected(_on_camera_mode_changed):
 		EventBus.camera_mode_changed.connect(_on_camera_mode_changed)
+
+
+func swap_sprite_sheet(new_sprite_key: String) -> void:
+	## Swap active spritesheet (e.g., Phase-2 boss metamorphosis) while preserving current combatant height.
+	_configure_visual(new_sprite_key, _base_pixel_size)
+	_anim_frame = 0
+	play_state(_current_anim)
 
 
 func _on_camera_mode_changed(mode_int: int, _yaw_deg: float) -> void:
