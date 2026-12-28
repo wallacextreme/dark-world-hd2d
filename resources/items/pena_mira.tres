@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EquipmentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EquipmentData.gd" id="1_3bu6d"]
+
+[resource]
+script = ExtResource("1_3bu6d")
+id = "pena_mira"
+nome = "Pena de Mira"
+descricao = "O bico de prata ainda guarda um pingo de tinta."
+slot = 2
+bonus_ataque = 0
+bonus_magia = 9
+bonus_defesa = 2
+bonus_velocidade = 5
+elemento_ataque = 0
+price = 420

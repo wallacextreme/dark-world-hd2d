@@ -27,6 +27,86 @@ func _spawn_glb(parent: Node3D, owner_node: Node, path: String, node_name: Strin
 	return inst
 
 
+func _set_shadow_recursive(node: Node, enabled: bool) -> void:
+	if node is GeometryInstance3D:
+		(node as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if enabled else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for ch: Node in node.get_children():
+		_set_shadow_recursive(ch, enabled)
+
+
+func _spawn_multimesh_glb(parent: Node3D, owner_node: Node, path: String, group_name: String, transforms: Array[Transform3D], include_collisions: bool = false) -> void:
+	if transforms.is_empty():
+		return
+	var scene: PackedScene = load(path) as PackedScene
+	var proto: Node3D = scene.instantiate() as Node3D
+	var mesh_entries: Array[Dictionary] = []
+	var col_entries: Array[Dictionary] = []
+	var stack: Array[Dictionary] = [{"node": proto, "xf": Transform3D.IDENTITY}]
+	while not stack.is_empty():
+		var item: Dictionary = stack.pop_back()
+		var n: Node = item["node"] as Node
+		var xf: Transform3D = item["xf"] as Transform3D
+		if n is Node3D and n != proto:
+			xf = xf * (n as Node3D).transform
+		if n is MeshInstance3D and (n as MeshInstance3D).mesh != null:
+			mesh_entries.append({"name": n.name, "mesh": (n as MeshInstance3D).mesh, "xf": xf})
+		elif include_collisions and n is CollisionShape3D and (n as CollisionShape3D).shape != null:
+			col_entries.append({"shape": (n as CollisionShape3D).shape, "xf": xf})
+		for ch: Node in n.get_children():
+			stack.append({"node": ch, "xf": xf})
+	proto.free()
+
+	for entry: Dictionary in mesh_entries:
+		var mmi: MultiMeshInstance3D = MultiMeshInstance3D.new()
+		var mname: String = str(entry["name"])
+		mmi.name = "%s_%s" % [group_name, mname]
+		var nlow: String = mname.to_lower()
+		if "conduitcyan" in nlow or "glow" in nlow or "lamp_glass" in nlow:
+			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var mm: MultiMesh = MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = entry["mesh"] as Mesh
+		mm.instance_count = transforms.size()
+		var local_xf: Transform3D = entry["xf"] as Transform3D
+		for i: int in range(transforms.size()):
+			mm.set_instance_transform(i, transforms[i] * local_xf)
+		mmi.multimesh = mm
+		parent.add_child(mmi)
+		mmi.owner = owner_node
+
+	if include_collisions and not col_entries.is_empty():
+		var sb: StaticBody3D = StaticBody3D.new()
+		sb.name = "%s_Collision" % group_name
+		parent.add_child(sb)
+		sb.owner = owner_node
+		for i: int in range(transforms.size()):
+			for ci: int in range(col_entries.size()):
+				var cs: CollisionShape3D = CollisionShape3D.new()
+				cs.name = "Col_%d_%d" % [i, ci]
+				cs.shape = col_entries[ci]["shape"] as Shape3D
+				cs.transform = transforms[i] * (col_entries[ci]["xf"] as Transform3D)
+				sb.add_child(cs)
+				cs.owner = owner_node
+
+
+func _add_merged_boxes(parent: Node3D, owner_node: Node, node_name: String, boxes: Array[Array], mat: Material) -> void:
+	var st: SurfaceTool = SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for b_cfg: Array in boxes:
+		var box: BoxMesh = BoxMesh.new()
+		box.size = b_cfg[1] as Vector3
+		var xf: Transform3D = Transform3D(Basis.IDENTITY, b_cfg[0] as Vector3)
+		st.append_from(box, 0, xf)
+	var mesh: ArrayMesh = st.commit()
+	var mi: MeshInstance3D = MeshInstance3D.new()
+	mi.name = node_name
+	mi.mesh = mesh
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mi)
+	mi.owner = owner_node
+
+
 func _add_slab(parent: Node3D, owner_node: Node, node_name: String, pos: Vector3, sz: Vector3, mat: Material, with_col: bool = true) -> void:
 	if with_col:
 		var sb: StaticBody3D = StaticBody3D.new()
@@ -196,23 +276,61 @@ func _add_arena(parent: Node3D, owner_node: Node, arena_name: String, pos: Vecto
 
 	var akey: OmniLight3D = OmniLight3D.new()
 	akey.name = "ArenaKeyLight"
-	akey.position = Vector3(0.0, 3.6, 3.0)
-	akey.light_color = Color("#9fd8ff")
-	akey.light_energy = 1.15
-	akey.omni_range = 12.0
+	akey.position = Vector3(2.0, 3.4, 2.8)
+	akey.light_color = Color("#ffcf94")
+	akey.light_energy = 1.65
+	akey.omni_range = 13.0
 	akey.shadow_enabled = false
 	arena.add_child(akey)
 	akey.owner = owner_node
 
 	var enemy_fill: OmniLight3D = OmniLight3D.new()
 	enemy_fill.name = "ArenaEnemyFillLight"
-	enemy_fill.position = Vector3(-1.4, 2.3, 2.3)
-	enemy_fill.light_color = Color("#dceeff")
-	enemy_fill.light_energy = 1.55
-	enemy_fill.omni_range = 8.5
+	enemy_fill.position = Vector3(-1.4, 2.4, 2.5)
+	enemy_fill.light_color = Color("#ffd8a6")
+	enemy_fill.light_energy = 1.95
+	enemy_fill.omni_range = 9.5
 	enemy_fill.shadow_enabled = false
 	arena.add_child(enemy_fill)
 	enemy_fill.owner = owner_node
+
+	var rim: OmniLight3D = OmniLight3D.new()
+	rim.name = "ArenaRimLight"
+	rim.position = Vector3(0.0, 3.6, -3.2)
+	rim.light_color = Color("#58cfff")
+	rim.light_energy = 1.10
+	rim.omni_range = 14.0
+	rim.shadow_enabled = false
+	arena.add_child(rim)
+	rim.owner = owner_node
+
+	if is_boss_arena:
+		for g_cfg: Array in [
+			["BattleGodRay_0", Vector3(-2.4, 5.2, -2.6), Vector3(-18.0, 0.0, 14.0), 0.75, 2.1, 7.6],
+			["BattleGodRay_1", Vector3(2.6, 5.2, -2.4), Vector3(-16.0, 0.0, -12.0), 0.72, 2.0, 7.6],
+		]:
+			var gmi: MeshInstance3D = MeshInstance3D.new()
+			gmi.name = str(g_cfg[0])
+			var gcyl: CylinderMesh = CylinderMesh.new()
+			gcyl.top_radius = float(g_cfg[3])
+			gcyl.bottom_radius = float(g_cfg[4])
+			gcyl.height = float(g_cfg[5])
+			gcyl.radial_segments = 16
+			gcyl.rings = 1
+			gcyl.cap_top = false
+			gcyl.cap_bottom = false
+			gmi.mesh = gcyl
+			gmi.position = g_cfg[1] as Vector3
+			gmi.rotation_degrees = g_cfg[2] as Vector3
+			gmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			var gsmat: ShaderMaterial = ShaderMaterial.new()
+			gsmat.shader = load("res://shaders/god_ray.gdshader") as Shader
+			gsmat.set_shader_parameter("ray_color", Color(0.62, 0.86, 1.0))
+			gsmat.set_shader_parameter("ray_alpha", 0.085)
+			gsmat.set_shader_parameter("edge_power", 2.6)
+			gmi.material_override = gsmat
+			arena.add_child(gmi)
+			gmi.owner = owner_node
 	return arena
 
 
@@ -223,8 +341,14 @@ func _add_omni(parent: Node3D, owner_node: Node, node_name: String, pos: Vector3
 	omni.light_color = col
 	omni.light_energy = energy
 	omni.omni_range = rng
+	omni.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID
 	omni.shadow_enabled = shadows
 	omni.shadow_bias = 0.05
+	if shadows:
+		omni.distance_fade_enabled = true
+		omni.distance_fade_begin = 20.0
+		omni.distance_fade_shadow = 16.0
+		omni.distance_fade_length = 5.0
 	parent.add_child(omni)
 	omni.owner = owner_node
 
@@ -252,7 +376,11 @@ func _build_magitek_ruins() -> void:
 	env.ssao_radius = 0.85
 	env.ssao_intensity = 1.60
 	env.ssr_enabled = true
+	env.ssr_max_steps = 24
 	env.sdfgi_enabled = true
+	env.sdfgi_cascades = 2
+	env.sdfgi_min_cell_size = 0.35
+	env.sdfgi_use_occlusion = true
 	env.volumetric_fog_enabled = false
 	we.environment = env
 	root.add_child(we)
@@ -265,6 +393,9 @@ func _build_magitek_ruins() -> void:
 	sun.light_energy = 0.42
 	sun.shadow_enabled = true
 	sun.shadow_bias = 0.05
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	sun.directional_shadow_max_distance = 30.0
+	sun.directional_shadow_split_1 = 0.40
 	sun.rotation_degrees = Vector3(-52.0, -24.0, 0.0)
 	root.add_child(sun)
 	sun.owner = root
@@ -288,9 +419,15 @@ func _build_magitek_ruins() -> void:
 	wet_mat.set_shader_parameter("albedo_tex", load("res://assets/textures/ruins_floor_tile.png"))
 	wet_mat.set_shader_parameter("normal_tex", load("res://assets/textures/ruins_floor_tile_normal.png"))
 	wet_mat.set_shader_parameter("roughness_tex", load("res://assets/textures/ruins_floor_tile_roughness.png"))
+	if ResourceLoader.exists("res://assets/textures/noise_cobble_lut.png"):
+		wet_mat.set_shader_parameter("noise_lut", load("res://assets/textures/noise_cobble_lut.png"))
+		wet_mat.set_shader_parameter("use_noise_lut", true)
 	wet_mat.set_shader_parameter("uv_scale", Vector2(4.0, 10.0))
 	wet_mat.set_shader_parameter("puddle_threshold", 0.56)
 	_add_slab(geo, root, "WetRuinsStrip", Vector3(0.0, -0.24, 3.0), Vector3(5.2, 0.5, 22.0), wet_mat, false)
+	var wet_strip: GeometryInstance3D = geo.get_node_or_null("WetRuinsStrip") as GeometryInstance3D
+	if wet_strip != null:
+		wet_strip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 	# Perimeter walls (Cutaway south front!)
 	_add_slab(geo, root, "RuinsStoneBackWall", Vector3(0.0, wall_h * 0.5, -24.0), Vector3(w, wall_h, 0.55), placeholder, true)
@@ -309,21 +446,23 @@ func _build_magitek_ruins() -> void:
 	var seal_door: Node3D = _spawn_glb(geo, root, "res://assets/models/ruins/magitek_seal_door.glb", "MagitekSealDoor", Vector3(0.0, 0.0, -3.8))
 	var door_blocker: StaticBody3D = _add_wall_blocker(geo, root, "DoorBlocker", Vector3(0.0, 1.5, -3.8), Vector3(3.2, 3.0, 0.6))
 
-	# Pitch-black Cutaway Caps & Outer Cutaway Skirt (ZERO gray void!)
-	_add_slab(geo, root, "CutawayCapBack", Vector3(0.0, wall_h + 0.06, -24.0), Vector3(w + 0.8, 0.14, 0.7), placeholder, false)
-	_add_slab(geo, root, "CutawayCapLeft", Vector3(-8.0, wall_h + 0.06, center_z), Vector3(0.7, 0.14, d + 0.8), placeholder, false)
-	_add_slab(geo, root, "CutawayCapRight", Vector3(8.0, wall_h + 0.06, center_z), Vector3(0.7, 0.14, d + 0.8), placeholder, false)
-	_add_slab(geo, root, "CutawayCapDiv1L", Vector3(-5.2, wall_h + 0.06, 9.8), Vector3(5.4, 0.14, 0.75), placeholder, false)
-	_add_slab(geo, root, "CutawayCapDiv1R", Vector3(5.2, wall_h + 0.06, 9.8), Vector3(5.4, 0.14, 0.75), placeholder, false)
-	_add_slab(geo, root, "CutawayCapDiv2L", Vector3(-5.2, wall_h + 0.06, -3.8), Vector3(5.4, 0.14, 0.9), placeholder, false)
-	_add_slab(geo, root, "CutawayCapDiv2R", Vector3(5.2, wall_h + 0.06, -3.8), Vector3(5.4, 0.14, 0.9), placeholder, false)
-	_add_slab(geo, root, "CutawayCapFront", Vector3(0.0, 0.10, 18.2), Vector3(w + 1.2, 0.24, 0.45), placeholder, false)
-
-	_add_slab(geo, root, "CutawaySkirtSouth", Vector3(0.0, 0.0, 22.35), Vector3(w + 20.0, 0.12, 8.0), placeholder, false)
-	_add_slab(geo, root, "CutawaySkirtSouthDrop", Vector3(0.0, -1.75, 18.42), Vector3(w + 20.0, 3.5, 0.18), placeholder, false)
-	_add_slab(geo, root, "CutawaySkirtNorth", Vector3(0.0, 0.0, -28.25), Vector3(w + 20.0, 0.12, 8.0), placeholder, false)
-	_add_slab(geo, root, "CutawaySkirtWest", Vector3(-12.25, 0.0, center_z), Vector3(8.0, 0.12, d + 16.0), placeholder, false)
-	_add_slab(geo, root, "CutawaySkirtEast", Vector3(12.25, 0.0, center_z), Vector3(8.0, 0.12, d + 16.0), placeholder, false)
+	# Pitch-black Cutaway Caps & Outer Cutaway Skirt merged into 1 draw call (13 -> 1!)
+	var cutaway_boxes: Array[Array] = [
+		[Vector3(0.0, wall_h + 0.06, -24.0), Vector3(w + 0.8, 0.14, 0.7)],
+		[Vector3(-8.0, wall_h + 0.06, center_z), Vector3(0.7, 0.14, d + 0.8)],
+		[Vector3(8.0, wall_h + 0.06, center_z), Vector3(0.7, 0.14, d + 0.8)],
+		[Vector3(-5.2, wall_h + 0.06, 9.8), Vector3(5.4, 0.14, 0.75)],
+		[Vector3(5.2, wall_h + 0.06, 9.8), Vector3(5.4, 0.14, 0.75)],
+		[Vector3(-5.2, wall_h + 0.06, -3.8), Vector3(5.4, 0.14, 0.9)],
+		[Vector3(5.2, wall_h + 0.06, -3.8), Vector3(5.4, 0.14, 0.9)],
+		[Vector3(0.0, 0.10, 18.2), Vector3(w + 1.2, 0.24, 0.45)],
+		[Vector3(0.0, 0.0, 22.35), Vector3(w + 20.0, 0.12, 8.0)],
+		[Vector3(0.0, -1.75, 18.42), Vector3(w + 20.0, 3.5, 0.18)],
+		[Vector3(0.0, 0.0, -28.25), Vector3(w + 20.0, 0.12, 8.0)],
+		[Vector3(-12.25, 0.0, center_z), Vector3(8.0, 0.12, d + 16.0)],
+		[Vector3(12.25, 0.0, center_z), Vector3(8.0, 0.12, d + 16.0)],
+	]
+	_add_merged_boxes(geo, root, "CutawayMerged", cutaway_boxes, placeholder)
 
 	# 4 Giant Spinning Gears
 	var gear_script: Script = load("res://scenes/dungeon/SpinGear.gd") as Script
@@ -339,7 +478,8 @@ func _build_magitek_ruins() -> void:
 		gear.set("spin_speed", float(ginfo[2]))
 		gear.set("spin_axis", Vector3(0.0, 0.0, 1.0))
 
-	# Magitek Pillars & Steam Vents
+	# Magitek Pillars batched into MultiMeshInstance3D (30 -> 3 draw calls!) + Steam Vents
+	var pillar_xfs: Array[Transform3D] = []
 	for ppos: Vector3 in [
 		Vector3(-6.8, 0.0, 16.5), Vector3(6.8, 0.0, 16.5),
 		Vector3(-6.8, 0.0, 6.0), Vector3(6.8, 0.0, 6.0),
@@ -347,7 +487,8 @@ func _build_magitek_ruins() -> void:
 		Vector3(-6.8, 0.0, -12.0), Vector3(6.8, 0.0, -12.0),
 		Vector3(-6.8, 0.0, -21.0), Vector3(6.8, 0.0, -21.0),
 	]:
-		_spawn_glb(geo, root, "res://assets/models/ruins/magitek_pillar.glb", "Pillar_%d_%d" % [int(ppos.x), int(ppos.z)], ppos)
+		pillar_xfs.append(Transform3D(Basis.IDENTITY, ppos))
+	_spawn_multimesh_glb(geo, root, "res://assets/models/ruins/magitek_pillar.glb", "RuinsPillarsMM", pillar_xfs, true)
 
 	for vpos: Vector3 in [
 		Vector3(-5.8, 0.0, 11.4), Vector3(5.8, 0.0, 11.4),
@@ -358,7 +499,46 @@ func _build_magitek_ruins() -> void:
 	# Boss Reactor Dais at North Chamber
 	_spawn_glb(geo, root, "res://assets/models/ruins/boss_reactor_dais.glb", "BossReactorDais", Vector3(0.0, 0.0, -17.5))
 
-	# Contact AO & Moss Decals in Magitek Ruins
+	# Battle Kit Architectural Depth batched into MultiMeshInstance3D (21 -> 3 draw calls!)
+	var buttress_xfs: Array[Transform3D] = []
+	for b_wall: Array in [
+		["Buttress_BackL", Vector3(-3.2, 0.0, -23.6), Vector3.ZERO],
+		["Buttress_BackC", Vector3(0.0, 0.0, -23.6), Vector3.ZERO],
+		["Buttress_BackR", Vector3(3.2, 0.0, -23.6), Vector3.ZERO],
+		["Buttress_SideW1", Vector3(-7.6, 0.0, -17.0), Vector3(0, 90, 0)],
+		["Buttress_SideE1", Vector3(7.6, 0.0, -17.0), Vector3(0, -90, 0)],
+		["Buttress_SideW2", Vector3(-7.6, 0.0, 1.5), Vector3(0, 90, 0)],
+		["Buttress_SideE2", Vector3(7.6, 0.0, 1.5), Vector3(0, -90, 0)],
+	]:
+		var rot_v: Vector3 = b_wall[2] as Vector3
+		var basis: Basis = Basis.from_euler(Vector3(deg_to_rad(rot_v.x), deg_to_rad(rot_v.y), deg_to_rad(rot_v.z)))
+		buttress_xfs.append(Transform3D(basis, b_wall[1] as Vector3))
+	_spawn_multimesh_glb(geo, root, "res://assets/models/battle_kit/battle_wall_buttress.glb", "RuinsButtressesMM", buttress_xfs, false)
+
+	for br_pos: Array in [
+		["RuinsBrazier_BossL", Vector3(-4.6, 0.0, -19.8)],
+		["RuinsBrazier_BossR", Vector3(4.6, 0.0, -19.8)],
+		["RuinsBrazier_ArenaL", Vector3(-4.6, 0.0, -0.5)],
+		["RuinsBrazier_ArenaR", Vector3(4.6, 0.0, -0.5)],
+	]:
+		_spawn_glb(geo, root, "res://assets/models/battle_kit/battle_brazier_magitek.glb", str(br_pos[0]), br_pos[1] as Vector3)
+		_add_omni(geo, root, "%sLight" % str(br_pos[0]), (br_pos[1] as Vector3) + Vector3(0.0, 1.85, 0.25), Color("#ff9838"), 1.65, 8.8, false)
+
+	for c_cfg: Array in [
+		["RuinsCrystal_BossNW", Vector3(-5.8, 0.0, -21.8), Vector3(0, 28, 0)],
+		["RuinsCrystal_BossNE", Vector3(5.8, 0.0, -21.8), Vector3(0, -35, 0)],
+		["RuinsCrystal_ArenaW", Vector3(-6.0, 0.0, 4.2), Vector3(0, 50, 0)],
+	]:
+		_spawn_glb(geo, root, "res://assets/models/battle_kit/battle_crystal_cluster.glb", str(c_cfg[0]), c_cfg[1] as Vector3, c_cfg[2] as Vector3)
+
+	for db_cfg: Array in [
+		["RuinsDebris_BossW", Vector3(-5.4, 0.0, -14.2), Vector3(0, 18, 0)],
+		["RuinsDebris_BossE", Vector3(5.6, 0.0, -14.5), Vector3(0, -40, 0)],
+		["RuinsDebris_ArenaE", Vector3(5.2, 0.0, 4.8), Vector3(0, 24, 0)],
+	]:
+		_set_shadow_recursive(_spawn_glb(geo, root, "res://assets/models/battle_kit/battle_stone_debris.glb", str(db_cfg[0]), db_cfg[1] as Vector3, db_cfg[2] as Vector3), false)
+
+	# Contact AO, Arcane Seal, Cracks & Moss Decals in Magitek Ruins
 	for dcfg: Array in [
 		["AO_Tablet", Vector3(2.4, 0.0, 13.6), Vector3(1.8, 0.35, 1.8), "res://assets/textures/decals/decal_ao_round.png", Vector3.ZERO],
 		["AO_LeverW", Vector3(-5.2, 0.0, 3.0), Vector3(1.5, 0.35, 1.5), "res://assets/textures/decals/decal_ao_round.png", Vector3.ZERO],
@@ -366,10 +546,17 @@ func _build_magitek_ruins() -> void:
 		["AO_LeverC", Vector3(0.0, 0.0, -0.5), Vector3(1.5, 0.35, 1.5), "res://assets/textures/decals/decal_ao_round.png", Vector3.ZERO],
 		["AO_HealCrystal", Vector3(0.0, 0.0, -9.2), Vector3(2.2, 0.35, 2.2), "res://assets/textures/decals/decal_ao_round.png", Vector3.ZERO],
 		["AO_SaveCrystal", Vector3(3.8, 0.0, -9.2), Vector3(1.8, 0.35, 1.8), "res://assets/textures/decals/decal_ao_round.png", Vector3.ZERO],
+		["AO_BossBrazierL", Vector3(-4.6, 0.0, -19.8), Vector3(1.8, 0.35, 1.8), "res://assets/textures/decals/decal_ao_round.png", Vector3.ZERO],
+		["AO_BossBrazierR", Vector3(4.6, 0.0, -19.8), Vector3(1.8, 0.35, 1.8), "res://assets/textures/decals/decal_ao_round.png", Vector3.ZERO],
+		["Seal_ArenaMid", Vector3(0.0, 0.0, 1.8), Vector3(5.4, 0.35, 5.4), "res://assets/textures/decals/decal_arcane_seal.png", Vector3.ZERO],
+		["Crack_BossW", Vector3(-3.6, 0.0, -14.8), Vector3(2.8, 0.35, 2.8), "res://assets/textures/decals/decal_battle_crack.png", Vector3.ZERO],
+		["Crack_BossE", Vector3(3.8, 0.0, -15.4), Vector3(2.4, 0.35, 2.4), "res://assets/textures/decals/decal_battle_crack.png", Vector3.ZERO],
+		["Damp_BossS", Vector3(0.8, 0.0, -13.0), Vector3(5.0, 0.35, 3.6), "res://assets/textures/decals/decal_damp_stain.png", Vector3.ZERO],
 		["Moss_Div1L", Vector3(-5.0, 0.0, 10.6), Vector3(4.5, 0.35, 2.2), "res://assets/textures/decals/decal_moss_grime.png", Vector3.ZERO],
 		["Moss_Div1R", Vector3(5.0, 0.0, 10.6), Vector3(4.5, 0.35, 2.2), "res://assets/textures/decals/decal_moss_grime.png", Vector3.ZERO],
 		["AO_RuinsWallW", Vector3(-7.4, 0.0, 8.0), Vector3(16.0, 0.35, 1.1), "res://assets/textures/decals/decal_ao_wall_seam.png", Vector3(0, 90, 0)],
 		["AO_RuinsWallE", Vector3(7.4, 0.0, 8.0), Vector3(16.0, 0.35, 1.1), "res://assets/textures/decals/decal_ao_wall_seam.png", Vector3(0, -90, 0)],
+		["AO_RuinsWallBack", Vector3(0.0, 0.0, -23.4), Vector3(15.5, 0.35, 1.2), "res://assets/textures/decals/decal_ao_wall_seam.png", Vector3.ZERO],
 	]:
 		var rd_tex: String = str(dcfg[3])
 		if ResourceLoader.exists(rd_tex):
@@ -380,15 +567,19 @@ func _build_magitek_ruins() -> void:
 			rd.rotation_degrees = dcfg[4] as Vector3
 			rd.texture_albedo = load(rd_tex) as Texture2D
 			rd.albedo_mix = 0.88
+			rd.distance_fade_enabled = true
+			rd.distance_fade_begin = 20.0
+			rd.distance_fade_length = 5.0
 			geo.add_child(rd)
 			rd.owner = root
 
-	# Rising Steam / Magitek Dust Motes
+	# Rising Steam / Magitek Dust Motes (soft radial texture, zero square artifacts!)
 	var dust: GPUParticles3D = GPUParticles3D.new()
 	dust.name = "RuinsSteamMotes"
 	dust.position = Vector3(0.0, 1.5, -2.0)
 	dust.amount = 65
 	dust.lifetime = 5.5
+	dust.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var pmat: ParticleProcessMaterial = ParticleProcessMaterial.new()
 	pmat.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
 	pmat.emission_box_extents = Vector3(6.8, 1.4, 18.0)
@@ -397,27 +588,36 @@ func _build_magitek_ruins() -> void:
 	pmat.spread = 180.0
 	pmat.initial_velocity_min = 0.04
 	pmat.initial_velocity_max = 0.14
-	pmat.color = Color(0.56, 0.90, 1.0)
+	var d_grad: Gradient = Gradient.new()
+	d_grad.set_color(0, Color(0.56, 0.90, 1.0, 0.0))
+	d_grad.add_point(0.28, Color(0.56, 0.90, 1.0, 0.45))
+	d_grad.add_point(0.72, Color(0.95, 0.80, 0.56, 0.28))
+	d_grad.set_color(d_grad.get_point_count() - 1, Color(0.56, 0.90, 1.0, 0.0))
+	var d_gtex: GradientTexture1D = GradientTexture1D.new()
+	d_gtex.gradient = d_grad
+	pmat.color_ramp = d_gtex
 	dust.process_material = pmat
 	var qm: QuadMesh = QuadMesh.new()
-	qm.size = Vector2(0.06, 0.06)
+	qm.size = Vector2(0.11, 0.11)
 	var dmat: StandardMaterial3D = StandardMaterial3D.new()
 	dmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	dmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	dmat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	dmat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	dmat.albedo_color = Color(0.56, 0.90, 1.0, 0.85)
+	dmat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	dmat.vertex_color_use_as_albedo = true
+	if ResourceLoader.exists("res://assets/textures/vfx/soft_mote.png"):
+		dmat.albedo_texture = load("res://assets/textures/vfx/soft_mote.png") as Texture2D
 	qm.material = dmat
 	dust.draw_pass_1 = qm
 	root.add_child(dust)
 	dust.owner = root
 
 	# Lighting (Strictly <= 3 shadowed lights total: Sun + GalleryKeyLight + ReactorBossLight!)
-	_add_omni(geo, root, "EntranceLight", Vector3(0.0, 3.0, 14.0), Color("#6ec8ff"), 2.0, 12.0, false)
-	_add_omni(geo, root, "GalleryKeyLight", Vector3(0.0, 3.8, 2.5), Color("#78d4ff"), 2.4, 16.0, true)
+	_add_omni(geo, root, "EntranceLight", Vector3(0.0, 3.0, 14.0), Color("#7ac4ff"), 1.65, 12.0, false)
+	_add_omni(geo, root, "GalleryKeyLight", Vector3(0.0, 3.8, 2.5), Color("#8ec8ff"), 1.95, 16.0, true)
 	_add_omni(geo, root, "ChestAlcoveLight", Vector3(-4.8, 2.4, -14.8), Color("#ffd278"), 1.8, 8.5, false)
-	_add_omni(geo, root, "CrystalGlowLight", Vector3(0.0, 2.4, -9.2), Color("#46e0ff"), 1.8, 8.5, false)
-	_add_omni(geo, root, "ReactorBossLight", Vector3(0.0, 4.2, -16.5), Color("#3cb8ff"), 2.4, 15.0, true)
+	_add_omni(geo, root, "CrystalGlowLight", Vector3(0.0, 2.4, -9.2), Color("#46d4ff"), 1.6, 8.5, false)
+	_add_omni(geo, root, "ReactorBossLight", Vector3(0.0, 4.2, -16.5), Color("#62c4ff"), 1.85, 15.0, true)
 
 	# Conduits connecting Levers -> Seal Door
 	var conduits_w: Array[NodePath] = []

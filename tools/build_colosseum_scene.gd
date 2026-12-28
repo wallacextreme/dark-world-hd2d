@@ -544,7 +544,7 @@ func _build_colosseum_arena() -> void:
 			geo.add_child(ad)
 			ad.owner = root
 
-	# Golden Arena Dust Motes
+	# Golden Arena Dust Motes (soft radial texture, zero square artifacts!)
 	var motes: GPUParticles3D = GPUParticles3D.new()
 	motes.name = "ArenaDustMotes"
 	motes.position = Vector3(0.0, 2.2, 0.0)
@@ -556,15 +556,25 @@ func _build_colosseum_arena() -> void:
 	pmat.gravity = Vector3(0.0, 0.08, 0.0)
 	pmat.initial_velocity_min = 0.05
 	pmat.initial_velocity_max = 0.16
-	pmat.color = Color(1.0, 0.86, 0.45, 0.75)
+	var m_grad: Gradient = Gradient.new()
+	m_grad.set_color(0, Color(1.0, 0.86, 0.45, 0.0))
+	m_grad.add_point(0.30, Color(1.0, 0.88, 0.50, 0.46))
+	m_grad.add_point(0.75, Color(1.0, 0.82, 0.42, 0.30))
+	m_grad.set_color(m_grad.get_point_count() - 1, Color(1.0, 0.80, 0.40, 0.0))
+	var m_gtex: GradientTexture1D = GradientTexture1D.new()
+	m_gtex.gradient = m_grad
+	pmat.color_ramp = m_gtex
 	motes.process_material = pmat
 	var qm: QuadMesh = QuadMesh.new()
-	qm.size = Vector2(0.06, 0.06)
+	qm.size = Vector2(0.11, 0.11)
 	var qmat: StandardMaterial3D = StandardMaterial3D.new()
 	qmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	qmat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	qmat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	qmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	qmat.albedo_color = Color(1.0, 0.88, 0.52, 0.60)
+	qmat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	qmat.vertex_color_use_as_albedo = true
+	if ResourceLoader.exists("res://assets/textures/vfx/soft_mote.png"):
+		qmat.albedo_texture = load("res://assets/textures/vfx/soft_mote.png") as Texture2D
 	qm.material = qmat
 	motes.draw_pass_1 = qm
 	geo.add_child(motes)

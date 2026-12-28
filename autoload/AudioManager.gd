@@ -4,6 +4,7 @@ const SFX_POOL_SIZE: int = 8
 const SETTINGS_PATH: String = "user://settings.cfg"
 
 var _sfx_players: Array[AudioStreamPlayer] = []
+var _closing := false
 var _sfx_cursor: int = 0
 var _ambience_player: AudioStreamPlayer = null
 var _bgm_player_a: AudioStreamPlayer = null
@@ -26,6 +27,7 @@ var bus_volumes_linear: Dictionary = {
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	get_tree().auto_accept_quit = false
 	for i: int in range(SFX_POOL_SIZE):
 		var player: AudioStreamPlayer = AudioStreamPlayer.new()
 		player.name = "SFX_%d" % i
@@ -55,7 +57,60 @@ func _ready() -> void:
 	call_deferred("load_settings")
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and is_inside_tree():
+		quit_game()
+
+
+func quit_game() -> void:
+	if _closing: return
+	_closing = true
+	var tree := get_tree()
+	if _release_audio():
+		# Allow both the mixer and main thread to retire the last voices.
+		var deadline := Time.get_ticks_msec() + 120
+		var previous := AudioServer.get_time_since_last_mix()
+		var buffers := 0
+		while buffers < 2 and Time.get_ticks_msec() < deadline:
+			await tree.process_frame
+			var elapsed := AudioServer.get_time_since_last_mix()
+			if elapsed < previous: buffers += 1
+			previous = elapsed
+		await tree.process_frame
+	tree.quit()
+
+
+func _release_audio() -> bool:
+	# Stop both sides of a crossfade as well as ambient and one-shot voices.
+	if _bgm_tween != null and _bgm_tween.is_valid():
+		_bgm_tween.kill()
+	_bgm_tween = null
+	for child in get_children():
+		if child is AudioStreamPlayer:
+			child.stop()
+			child.stream = null
+	var had_audio := not _stream_cache.is_empty()
+	_stream_cache.clear()
+	return had_audio
+
+
+func _exit_tree() -> void:
+	# Direct SceneTree.quit() from tests leaves no process frames to await.
+	if _release_audio():
+		# The mixer retires stopped playbacks on its next buffers. Bound the
+		# wait even when an audio device has already disconnected.
+		var deadline := Time.get_ticks_msec() + 120
+		var previous := AudioServer.get_time_since_last_mix()
+		var buffers := 0
+		while buffers < 2 and Time.get_ticks_msec() < deadline:
+			OS.delay_msec(1)
+			var elapsed := AudioServer.get_time_since_last_mix()
+			if elapsed < previous: buffers += 1
+			previous = elapsed
+
+
 func play_sfx(sfx_name: String, pitch_scale: float = 1.0, volume_offset_db: float = 0.0) -> void:
+	if _closing: return
 	var path: String = "res://assets/audio/%s.wav" % sfx_name
 	var stream: AudioStream = _get_stream(path)
 	if stream == null:
@@ -69,6 +124,7 @@ func play_sfx(sfx_name: String, pitch_scale: float = 1.0, volume_offset_db: floa
 
 
 func start_ambience(track_name: String = "rain_loop") -> void:
+	if _closing: return
 	var path: String = "res://assets/audio/%s.wav" % track_name
 	var stream: AudioStream = _get_stream(path)
 	if stream == null:
@@ -92,6 +148,7 @@ func set_ambience_volume(db: float) -> void:
 
 
 func play_bgm(track_id: String, crossfade_duration: float = 0.9, remember_as_area: bool = false) -> void:
+	if _closing: return
 	if track_id.is_empty():
 		return
 	if remember_as_area or track_id in ["bgm_village", "bgm_interior", "bgm_ruins", "bgm_terro_sanctuary", "bgm_terro_fosso", "bgm_terro_torre"]:

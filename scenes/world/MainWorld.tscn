@@ -1,203 +1,328 @@
-[gd_scene load_steps=108 format=3]
+[gd_scene load_steps=133 format=4]
 
-[ext_resource type="Script" path="res://scenes/world/MainWorld.gd" id="1_aliin"]
-[ext_resource type="Shader" path="res://shaders/wet_cobblestone.gdshader" id="2_ht8lg"]
-[ext_resource type="Texture2D" path="res://assets/textures/cobblestone.png" id="3_oso4y"]
-[ext_resource type="Texture2D" path="res://assets/textures/cobblestone_normal.png" id="4_r5fhg"]
-[ext_resource type="Texture2D" path="res://assets/textures/cobblestone_roughness.png" id="5_tdh16"]
-[ext_resource type="Texture2D" path="res://assets/textures/stone_wall.png" id="6_65j7d"]
-[ext_resource type="Texture2D" path="res://assets/textures/stone_wall_normal.png" id="7_6ph8i"]
-[ext_resource type="Shader" path="res://shaders/realistic_water.gdshader" id="8_3uo41"]
-[ext_resource type="Texture2D" path="res://assets/textures/water_normal_a.png" id="9_xkuxe"]
-[ext_resource type="Texture2D" path="res://assets/textures/water_normal_b.png" id="10_ikxrd"]
-[ext_resource type="PackedScene" path="res://assets/models/stone_bridge.glb" id="11_mdu0u"]
-[ext_resource type="PackedScene" path="res://assets/models/interiors/stone_fountain.glb" id="12_ytpqs"]
-[ext_resource type="PackedScene" path="res://assets/models/interiors/village_gate.glb" id="13_sgn4m"]
-[ext_resource type="PackedScene" path="res://assets/models/house_a.glb" id="14_c7io6"]
-[ext_resource type="PackedScene" path="res://assets/models/house_b.glb" id="15_50goq"]
-[ext_resource type="PackedScene" path="res://assets/models/interiors/anvil.glb" id="16_3is10"]
-[ext_resource type="PackedScene" path="res://assets/models/props_barrel_crate.glb" id="17_yqd8y"]
-[ext_resource type="PackedScene" path="res://assets/models/shop_sign.glb" id="18_w6psr"]
-[ext_resource type="PackedScene" path="res://assets/models/tree_stylized.glb" id="19_y3jg1"]
-[ext_resource type="Texture2D" path="res://assets/textures/decals/decal_ao_round.png" id="20_qskac"]
-[ext_resource type="Texture2D" path="res://assets/textures/decals/decal_moss_grime.png" id="21_qpq5v"]
-[ext_resource type="Texture2D" path="res://assets/textures/decals/decal_ao_wall_seam.png" id="22_2oo47"]
-[ext_resource type="PackedScene" path="res://assets/models/street_lamp.glb" id="23_o7jj4"]
-[ext_resource type="Script" path="res://scripts/world/FlickerLight.gd" id="24_aav7w"]
-[ext_resource type="PackedScene" path="res://scenes/world/DoorPortal.tscn" id="25_t1ser"]
-[ext_resource type="Script" path="res://scenes/world/DoorPortal.gd" id="26_wdy3a"]
-[ext_resource type="PackedScene" path="res://scenes/world/TreasureChest.tscn" id="27_dra4k"]
-[ext_resource type="Script" path="res://scenes/world/TreasureChest.gd" id="28_omcew"]
-[ext_resource type="PackedScene" path="res://scenes/world/SaveCrystal.tscn" id="29_1uant"]
-[ext_resource type="Script" path="res://scenes/world/SaveCrystal.gd" id="30_dvika"]
-[ext_resource type="Script" path="res://scenes/battle/BattleManager.gd" id="31_jo2vq"]
-[ext_resource type="PackedScene" path="res://scenes/characters/Player.tscn" id="32_u1xiv"]
-[ext_resource type="Script" path="res://scenes/characters/Player.gd" id="33_lkoh8"]
-[ext_resource type="Script" path="res://scenes/characters/HD2DCamera.gd" id="34_3ijyc"]
-[ext_resource type="PackedScene" path="res://scenes/characters/NPC.tscn" id="35_4ya2c"]
-[ext_resource type="Script" path="res://scenes/characters/NPC.gd" id="36_33m5x"]
-[ext_resource type="PackedScene" path="res://ui/BattleHUD.tscn" id="37_8ucql"]
-[ext_resource type="Theme" path="res://ui/hd2d_theme.tres" id="38_ugstd"]
-[ext_resource type="Script" path="res://ui/BattleHUD.gd" id="39_jk007"]
-[ext_resource type="PackedScene" path="res://ui/EquipmentMenu.tscn" id="40_qmuum"]
-[ext_resource type="Script" path="res://ui/EquipmentMenu.gd" id="41_xqsif"]
-[ext_resource type="PackedScene" path="res://ui/ShopMenu.tscn" id="42_0wrcj"]
-[ext_resource type="Script" path="res://ui/ShopMenu.gd" id="43_pyql5"]
-[ext_resource type="PackedScene" path="res://ui/WorldMap.tscn" id="44_ngq3m"]
-[ext_resource type="Script" path="res://ui/WorldMap.gd" id="45_yeyvh"]
-[ext_resource type="PackedScene" path="res://ui/NotificationPopup.tscn" id="46_ejanx"]
-[ext_resource type="Script" path="res://ui/NotificationPopup.gd" id="47_284yy"]
-[ext_resource type="PackedScene" path="res://ui/DebugOverlay.tscn" id="48_pfk0o"]
-[ext_resource type="Script" path="res://ui/DebugOverlay.gd" id="49_h8rcb"]
+[ext_resource type="Script" path="res://scenes/world/MainWorld.gd" id="1_mdu0u"]
+[ext_resource type="Shader" path="res://shaders/wet_cobblestone.gdshader" id="2_ytpqs"]
+[ext_resource type="Texture2D" path="res://assets/textures/cobblestone.png" id="3_sgn4m"]
+[ext_resource type="Texture2D" path="res://assets/textures/noise_cobble_lut.png" id="4_c7io6"]
+[ext_resource type="Texture2D" path="res://assets/textures/cobblestone_normal.png" id="5_50goq"]
+[ext_resource type="Texture2D" path="res://assets/textures/cobblestone_roughness.png" id="6_3is10"]
+[ext_resource type="Texture2D" path="res://assets/textures/stone_wall.png" id="7_yqd8y"]
+[ext_resource type="Texture2D" path="res://assets/textures/stone_wall_normal.png" id="8_w6psr"]
+[ext_resource type="Shader" path="res://shaders/realistic_water.gdshader" id="9_y3jg1"]
+[ext_resource type="Texture2D" path="res://assets/textures/water_normal_a.png" id="10_qskac"]
+[ext_resource type="Texture2D" path="res://assets/textures/water_normal_b.png" id="11_qpq5v"]
+[ext_resource type="PackedScene" path="res://assets/models/stone_bridge.glb" id="12_2oo47"]
+[ext_resource type="PackedScene" path="res://assets/models/interiors/stone_fountain.glb" id="13_o7jj4"]
+[ext_resource type="PackedScene" path="res://assets/models/interiors/village_gate.glb" id="14_aav7w"]
+[ext_resource type="PackedScene" path="res://assets/models/house_a.glb" id="15_t1ser"]
+[ext_resource type="PackedScene" path="res://assets/models/house_b.glb" id="16_wdy3a"]
+[ext_resource type="PackedScene" path="res://assets/models/interiors/anvil.glb" id="17_dra4k"]
+[ext_resource type="PackedScene" path="res://assets/models/props_barrel_crate.glb" id="18_omcew"]
+[ext_resource type="PackedScene" path="res://assets/models/shop_sign.glb" id="19_1uant"]
+[ext_resource type="PackedScene" path="res://assets/models/tree_stylized.glb" id="20_dvika"]
+[ext_resource type="Texture2D" path="res://assets/textures/decals/decal_ao_round.png" id="21_jo2vq"]
+[ext_resource type="Texture2D" path="res://assets/textures/decals/decal_moss_grime.png" id="22_u1xiv"]
+[ext_resource type="Texture2D" path="res://assets/textures/decals/decal_ao_wall_seam.png" id="23_lkoh8"]
+[ext_resource type="PackedScene" path="res://assets/models/battle_kit/battle_brazier_magitek.glb" id="24_3ijyc"]
+[ext_resource type="PackedScene" path="res://assets/models/battle_kit/battle_pillar_ruined.glb" id="25_4ya2c"]
+[ext_resource type="PackedScene" path="res://assets/models/battle_kit/battle_low_wall_bevel.glb" id="26_33m5x"]
+[ext_resource type="PackedScene" path="res://assets/models/battle_kit/battle_stone_debris.glb" id="27_8ucql"]
+[ext_resource type="PackedScene" path="res://assets/models/battle_kit/battle_crystal_cluster.glb" id="28_ugstd"]
+[ext_resource type="Texture2D" path="res://assets/textures/decals/decal_arena_scuff.png" id="29_jk007"]
+[ext_resource type="Texture2D" path="res://assets/textures/decals/decal_battle_crack.png" id="30_qmuum"]
+[ext_resource type="Texture2D" path="res://assets/textures/decals/decal_damp_stain.png" id="31_xqsif"]
+[ext_resource type="Script" path="res://scripts/world/FlickerLight.gd" id="32_0wrcj"]
+[ext_resource type="Texture2D" path="res://assets/textures/vfx/soft_mote.png" id="33_pyql5"]
+[ext_resource type="PackedScene" path="res://scenes/world/DoorPortal.tscn" id="34_ngq3m"]
+[ext_resource type="Script" path="res://scenes/world/DoorPortal.gd" id="35_yeyvh"]
+[ext_resource type="PackedScene" path="res://scenes/world/TreasureChest.tscn" id="36_ejanx"]
+[ext_resource type="Script" path="res://scenes/world/TreasureChest.gd" id="37_284yy"]
+[ext_resource type="PackedScene" path="res://scenes/world/SaveCrystal.tscn" id="38_pfk0o"]
+[ext_resource type="Script" path="res://scenes/world/SaveCrystal.gd" id="39_h8rcb"]
+[ext_resource type="Shader" path="res://shaders/god_ray.gdshader" id="40_n35ya"]
+[ext_resource type="Script" path="res://scenes/battle/BattleManager.gd" id="41_yeg8y"]
+[ext_resource type="PackedScene" path="res://scenes/characters/Player.tscn" id="42_lwsdl"]
+[ext_resource type="Script" path="res://scenes/characters/Player.gd" id="43_mve0i"]
+[ext_resource type="Script" path="res://scenes/characters/HD2DCamera.gd" id="44_jxbhi"]
+[ext_resource type="PackedScene" path="res://scenes/characters/NPC.tscn" id="45_di6ym"]
+[ext_resource type="Script" path="res://scenes/characters/NPC.gd" id="46_ygbvo"]
+[ext_resource type="PackedScene" path="res://ui/BattleHUD.tscn" id="47_uu2f3"]
+[ext_resource type="Theme" path="res://ui/hd2d_theme.tres" id="48_x7wuu"]
+[ext_resource type="Script" path="res://ui/BattleHUD.gd" id="49_7aelp"]
+[ext_resource type="PackedScene" path="res://ui/EquipmentMenu.tscn" id="50_a8jhf"]
+[ext_resource type="Script" path="res://ui/EquipmentMenu.gd" id="51_b3ue4"]
+[ext_resource type="PackedScene" path="res://ui/ShopMenu.tscn" id="52_weqqo"]
+[ext_resource type="Script" path="res://ui/ShopMenu.gd" id="53_crtk5"]
+[ext_resource type="PackedScene" path="res://ui/WorldMap.tscn" id="54_n124n"]
+[ext_resource type="Script" path="res://ui/WorldMap.gd" id="55_5mbph"]
+[ext_resource type="PackedScene" path="res://ui/NotificationPopup.tscn" id="56_b1bio"]
+[ext_resource type="Script" path="res://ui/NotificationPopup.gd" id="57_jndsf"]
+[ext_resource type="PackedScene" path="res://ui/DebugOverlay.tscn" id="58_1rxx1"]
+[ext_resource type="Script" path="res://ui/DebugOverlay.gd" id="59_2v4ua"]
 
-[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_n35ya"]
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_yjf42"]
 sky_top_color = Color(0.04, 0.06, 0.14, 1)
 sky_horizon_color = Color(0.13, 0.18, 0.3, 1)
 ground_bottom_color = Color(0.02, 0.03, 0.06, 1)
 ground_horizon_color = Color(0.08, 0.11, 0.19, 1)
 
-[sub_resource type="Sky" id="Sky_yeg8y"]
-sky_material = SubResource("ProceduralSkyMaterial_n35ya")
+[sub_resource type="Sky" id="Sky_qpd17"]
+sky_material = SubResource("ProceduralSkyMaterial_yjf42")
 
-[sub_resource type="Environment" id="Environment_lwsdl"]
+[sub_resource type="Environment" id="Environment_ugkgx"]
 background_mode = 2
-sky = SubResource("Sky_yeg8y")
+sky = SubResource("Sky_qpd17")
 ambient_light_source = 3
 ambient_light_energy = 0.3
 tonemap_mode = 3
 tonemap_exposure = 0.96
 ssr_enabled = true
+ssr_max_steps = 24
 ssao_enabled = true
 ssao_radius = 0.9
 ssao_intensity = 1.55
 sdfgi_enabled = true
-sdfgi_use_occlusion = true
+sdfgi_cascades = 2
+sdfgi_min_cell_size = 0.35
 glow_enabled = true
-glow_intensity = 0.36
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.29, 0.34, 0.52, 1)
+fog_density = 0.53
+fog_depth_begin = 12.5
+fog_depth_end = 32.0
+glow_intensity = 0.68
 glow_bloom = 0.09
-glow_hdr_threshold = 1.26
+glow_hdr_threshold = 0.99
 volumetric_fog_enabled = true
 volumetric_fog_density = 0.015
 volumetric_fog_albedo = Color(0.35, 0.46, 0.68, 1)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_mve0i"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_56jwq"]
 render_priority = 0
-shader = ExtResource("2_ht8lg")
-shader_parameter/albedo_tex = ExtResource("3_oso4y")
-shader_parameter/normal_tex = ExtResource("4_r5fhg")
-shader_parameter/roughness_tex = ExtResource("5_tdh16")
+shader = ExtResource("2_ytpqs")
+shader_parameter/albedo_tex = ExtResource("3_sgn4m")
+shader_parameter/normal_tex = ExtResource("5_50goq")
+shader_parameter/roughness_tex = ExtResource("6_3is10")
+shader_parameter/noise_lut = ExtResource("4_c7io6")
+shader_parameter/use_noise_lut = true
+shader_parameter/enable_ripples = true
 shader_parameter/uv_scale = Vector2(22, 16)
-shader_parameter/normal_strength = 0.45
-shader_parameter/base_roughness = null
-shader_parameter/puddle_threshold = 0.64
-shader_parameter/puddle_softness = 0.1
-shader_parameter/rain_ripple_strength = null
+shader_parameter/use_world_space = true
+shader_parameter/world_tile_scale = 0.34
+shader_parameter/plaza_inlay = true
+shader_parameter/normal_strength = 0.4
+shader_parameter/base_roughness = 0.84
+shader_parameter/puddle_threshold = 0.625
+shader_parameter/puddle_softness = 0.12
+shader_parameter/rain_ripple_strength = 0.028
+shader_parameter/macro_warm_tint = Color(1.06, 0.99, 0.91, 1)
+shader_parameter/macro_cool_tint = Color(0.9, 0.94, 1.02, 1)
 
-[sub_resource type="BoxMesh" id="BoxMesh_jxbhi"]
-size = Vector3(33, 0.5, 24)
+[sub_resource type="BoxMesh" id="BoxMesh_jj3en"]
+size = Vector3(57, 0.5, 24)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_di6ym"]
-size = Vector3(33, 0.5, 24)
+[sub_resource type="BoxShape3D" id="BoxShape3D_tgn5j"]
+size = Vector3(57, 0.5, 24)
 
-[sub_resource type="BoxMesh" id="BoxMesh_ygbvo"]
-size = Vector3(15.8, 0.5, 24)
+[sub_resource type="BoxMesh" id="BoxMesh_qbq25"]
+size = Vector3(35.8, 0.5, 24)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_uu2f3"]
-size = Vector3(15.8, 0.5, 24)
+[sub_resource type="BoxShape3D" id="BoxShape3D_4bl2f"]
+size = Vector3(35.8, 0.5, 24)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_x7wuu"]
-albedo_texture = ExtResource("6_65j7d")
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_u4gvr"]
+albedo_texture = ExtResource("7_yqd8y")
 normal_enabled = true
 normal_scale = 0.35
-normal_texture = ExtResource("7_6ph8i")
+normal_texture = ExtResource("8_w6psr")
 uv1_scale = Vector3(6, 6, 1)
 texture_filter = 0
 
-[sub_resource type="BoxMesh" id="BoxMesh_7aelp"]
+[sub_resource type="BoxMesh" id="BoxMesh_d0g5n"]
 size = Vector3(64, 0.5, 16)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_a8jhf"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_oealp"]
 size = Vector3(64, 0.5, 16)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_b3ue4"]
-albedo_texture = ExtResource("6_65j7d")
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qyssl"]
+albedo_texture = ExtResource("7_yqd8y")
 normal_enabled = true
 normal_scale = 0.35
-normal_texture = ExtResource("7_6ph8i")
+normal_texture = ExtResource("8_w6psr")
 uv1_scale = Vector3(6, 6, 1)
 texture_filter = 0
 
-[sub_resource type="BoxMesh" id="BoxMesh_weqqo"]
+[sub_resource type="BoxMesh" id="BoxMesh_3dvu2"]
 size = Vector3(6.2, 0.5, 36)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_crtk5"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_2uto7"]
 size = Vector3(6.2, 0.5, 36)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_n124n"]
-albedo_texture = ExtResource("6_65j7d")
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_33dax"]
+albedo_texture = ExtResource("7_yqd8y")
 normal_enabled = true
 normal_scale = 0.35
-normal_texture = ExtResource("7_6ph8i")
+normal_texture = ExtResource("8_w6psr")
 uv1_scale = Vector3(6, 6, 1)
 texture_filter = 0
 
-[sub_resource type="BoxMesh" id="BoxMesh_5mbph"]
+[sub_resource type="BoxMesh" id="BoxMesh_wcd5l"]
 size = Vector3(0.45, 1.7, 34)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_b1bio"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_wenar"]
 size = Vector3(0.45, 1.7, 34)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jndsf"]
-albedo_texture = ExtResource("6_65j7d")
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_85t58"]
+albedo_texture = ExtResource("7_yqd8y")
 normal_enabled = true
 normal_scale = 0.35
-normal_texture = ExtResource("7_6ph8i")
+normal_texture = ExtResource("8_w6psr")
 uv1_scale = Vector3(6, 6, 1)
 texture_filter = 0
 
-[sub_resource type="BoxMesh" id="BoxMesh_1rxx1"]
+[sub_resource type="BoxMesh" id="BoxMesh_peqse"]
 size = Vector3(0.45, 1.7, 34)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_2v4ua"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_wspto"]
 size = Vector3(0.45, 1.7, 34)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_yjf42"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vovat"]
 render_priority = 0
-shader = ExtResource("8_3uo41")
-shader_parameter/normal_map_a = ExtResource("9_xkuxe")
-shader_parameter/normal_map_b = ExtResource("10_ikxrd")
-shader_parameter/shallow_color = null
-shader_parameter/deep_color = null
-shader_parameter/foam_color = null
-shader_parameter/wave_speed = null
-shader_parameter/wave_height = null
-shader_parameter/refraction_strength = null
-shader_parameter/foam_depth_threshold = null
+shader = ExtResource("9_y3jg1")
+shader_parameter/normal_map_a = ExtResource("10_qskac")
+shader_parameter/normal_map_b = ExtResource("11_qpq5v")
+shader_parameter/shallow_color = Color(0.03, 0.09, 0.15, 1)
+shader_parameter/deep_color = Color(0.01, 0.025, 0.06, 1)
+shader_parameter/foam_color = Color(0.48, 0.6, 0.74, 1)
+shader_parameter/wave_speed = 0.07
+shader_parameter/wave_height = 0.025
+shader_parameter/refraction_strength = 0.018
+shader_parameter/foam_depth_threshold = 0.36
 
-[sub_resource type="PlaneMesh" id="PlaneMesh_qpd17"]
+[sub_resource type="PlaneMesh" id="PlaneMesh_j2p15"]
 size = Vector2(5.2, 34)
 subdivide_width = 16
 subdivide_depth = 52
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_ugkgx"]
-size = Vector3(56, 3.5, 0.5)
+[sub_resource type="BoxShape3D" id="BoxShape3D_clhiv"]
+size = Vector3(100, 3.5, 0.5)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_56jwq"]
-size = Vector3(56, 3.5, 0.5)
+[sub_resource type="BoxShape3D" id="BoxShape3D_3jch3"]
+size = Vector3(100, 3.5, 0.5)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_jj3en"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_nuqy6"]
 size = Vector3(0.5, 3.5, 24)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_tgn5j"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_rxelw"]
 size = Vector3(0.5, 3.5, 24)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_qbq25"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_0io6b"]
 size = Vector3(5.2, 2.5, 4)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_4bl2f"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_7suoa"]
 size = Vector3(5.2, 2.5, 11.4)
 
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_u4gvr"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_p50il"]
+resource_name = "Lamp_Iron"
+cull_mode = 2
+albedo_color = Color(0.381092, 0.395881, 0.436627, 1)
+metallic = 0.75
+roughness = 0.45
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_2405l"]
+_surfaces = [{
+"aabb": AABB(-0.28, -1.49012e-09, -0.28, 1.06785, 3.3065, 0.56),
+"format": 34896613377,
+"index_count": 996,
+"index_data": PackedByteArray("AAABAAIAAwAAAAIAAAAEAAEAAwACAAUAAQAFAAIAAAADAAYABgADAAUAAAAGAAQAAQAHAAUABgAFAAcABAAHAAEABAAGAAcACACQAAoACACRAJAADAAKAJAAkQAMAJAAkgAIAAoAkgCRAAgAkgAKAJMAkQAJAAwADQCSAJMAlACRAJIAlACSAA0ADQCTAAsACgALAJMAlAANAAsADwAKAAwACgAPAAsACQCVAAwADwAMAJUACQCWAJUAlgAPAJUAkQCWAAkAkQCUAJYAlgAOAA8AlgCUAA4ACwAPAJcAlAALAJcADgCXAA8ADgCUAJcAmAARAJkAmAAQABEAmgCZABEAEACaABEAEwCYAJkAEwAQAJgAEwCZABIAmQCbABIAmgCbAJkAnAATABIAnAASAJsAEACdAJoAFgATAJwAFgCcAJsAEwAUABAAFAATABYAEAAUAJ0AnQAVAJoAnQAUABUAngCaABUAmwCaAJ4AFACeABUAFgCbABcAmwCeABcAFAAWAJ8AFACfAJ4AnwAWABcAnwAXAJ4AoAAZAKEAoAAYABkAogChABkAGACiABkAGwCgAKEAGwAYAKAAGwChABoAoQCjABoAogCjAKEApAAbABoApAAaAKMAHgAbAKQAHgAYABsAHgCkAKMAGAClAKIAHgCjAB0AGAAcAKUAGAAeABwApQAfAKIApQAcAB8AowCiAKYApgCiAB8AowCmAB0AHACmAB8ApwAeAB0AHAAeAKcApwAdAKYAHACnAKYAIAAhACIAIAAjACEAIwAkACEAJAAiACEAIAAlACMAIwAlACQAJgAgACIAJQAnACQAJgAiACgAJQApACcAKgAgACYAKgAlACAAKgAmACgAJQAqACkAJAArACIAIgArACgAKwAkACcAKgAoACsAKQArACcAKQAqACsALAAtAC4ALAAvAC0ALwAwAC0AMAAuAC0ALAAxAC8ALwAxADAAMgAsAC4AMQAzADAAMgAuADQAMQA1ADMANgAsADIAMQAsADYANgAyADQAMQA2ADUALgAwADcALgA3ADQANwAwADMANgA0ADcANQA3ADMANQA2ADcAqAA5AKkAPQCoAKkAPQCpADoAOQA6AKkAqgCoAD0AqgA9ADoAqAA4ADkAOACrADkAqACsADgAOACsAKsAqgCsAKgAPAA5AKsAPAA6ADkArAA8AKsAqgA6AK0ArAA7ADwAPwCqAK0ArACqAK4ArgCqAD8ArACuADsAOwCvADwAOwCuAK8AOgA8AD4AOgA+AK0APgA8AK8APwCtAD4ArgA+AK8ArgA/AD4AQABBAEIAsABAAEIAsABCALEAQQCxAEIARQBAALAARQCwALEAQABGAEEARQCxAEMAQACyAEYAsgBAAEUARgCzAEEARgCyALMAQQBEALEARABBALMAsQBEAEMAsgBEALMARwBFAEMAsgBFAEcARwBDAEQAsgBHAEQASAC0AEoASAC1ALQASQBKALQAtQBJALQATQBIAEoATQC1AEgATQBKAE4AtQBLAEkAtgBNAE4AtQBNAE8ATwBNALYAtQBPAEsASwBMAEkASwBPAEwASgBJALcASgC3AE4AtwBJAEwAtgBOALcATwC3AEwATwC2ALcAuABRALkAUwC4ALkAUwC5AFIAUQBSALkAugBTAFIAugC4AFMAugBSALsAUgBVALsAUQBVAFIAVgC6ALsAVgC7AFUAvAC6AFYAvAC4ALoAvABWAFUAuABQAFEAvABVAL0AuAC+AFAAuAC8AL4AUAC/AFEAUAC+AL8AVQBRAFcAVwBRAL8AVQBXAL0AvgBXAL8AVAC8AL0AvgC8AFQAVAC9AFcAvgBUAFcAwABZAMEAwABYAFkAWABbAFkAWwDBAFkAwABeAFgAWABeAFsAXQDAAMEAXgDCAFsAXQDBAFoAXgDDAMIAXwDAAF0AXwBeAMAAXwBdAFoAXgBfAMMAWwBcAMEAwQBcAFoAXABbAMIAXwBaAFwAwwBcAMIAwwBfAFwAYABhAGIAYwBgAGIAYABkAGEAYwBiAGUAYQBlAGIAYABjAGYAZgBjAGUAYABmAGQAYQBnAGUAZgBlAGcAZABnAGEAZABmAGcAaADEAGoAaADFAMQAxQBsAMQAbABqAMQAaABpAMUAxQBpAGwAawBoAGoAaQBvAGwAawBqAG0AaQBuAG8AxgBoAGsAaQBoAMYAxgBrAG0AaQDGAG4AagBsAMcAagDHAG0AxwBsAG8AxgBtAMcAbgDHAG8AbgDGAMcAcABxAHIAcABzAHEAdAByAHEAcwB0AHEAdQBwAHIAcwBwAHUAdAB2AHIAdQByAHYAcwB3AHQAcwB1AHcAdwB2AHQAdwB1AHYAeAB5AHoAeAB7AHkAfAB6AHkAewB8AHkAfQB4AHoAewB4AH0AfAB+AHoAfQB6AH4AewB/AHwAewB9AH8AfwB+AHwAfwB9AH4AgACBAIIAgACDAIEAhACCAIEAgwCEAIEAhQCAAIIAgwCAAIUAhACGAIIAhQCCAIYAgwCHAIQAgwCFAIcAhwCGAIQAhwCFAIYAiACJAIoAiACLAIkAjACKAIkAiwCMAIkAjQCIAIoAiwCIAI0AjACOAIoAjQCKAI4AiwCPAIwAiwCNAI8AjwCOAIwAjwCNAI4A"),
+"lods": [0.114091, PackedByteArray("AAABAAIAAwAAAAIAAAAEAAEAAwACAAUAAQAFAAIAAAADAAYABgADAAUAAAAGAAQAAQAHAAUABgAFAAcABAAHAAEABAAGAAcACAAJAAoACAAKAAsACQAMAAoADQAIAAsADQAJAAgACQAOAAwACQANAA4ADwAKAAwACgAPAAsADgAPAAwADQALAA8ADgANAA8AEAARABIAEwAQABIAEAAUABEAEwAUABAAFAAVABEAFAATABYAFAAWABUAEwASABcAEQAXABIAFgATABcAFwARABUAFgAXABUAGAAZABoAGwAYABoAGAAcABkAGwAaAB0AGQAdABoAHgAYABsAGAAeABwAHgAbAB0AHAAfABkAHAAeAB8AHQAZAB8AHgAdAB8AIAAhACIAIAAjACEAIwAkACEAJAAiACEAIAAlACMAIwAlACQAJgAgACIAJQAnACQAJgAiACgAJQApACcAKgAgACYAKgAlACAAKgAmACgAJQAqACkAJAArACIAIgArACgAKwAkACcAKgAoACsAKQArACcAKQAqACsALAAtAC4ALAAvAC0ALwAwAC0AMAAuAC0ALAAxAC8ALwAxADAAMgAsAC4AMQAzADAAMgAuADQAMQA1ADMANgAsADIAMQAsADYANgAyADQAMQA2ADUALgAwADcALgA3ADQANwAwADMANgA0ADcANQA3ADMANQA2ADcAOAA5ADoAOAA7ADkAPAA6ADkAOwA8ADkAPQA4ADoAPQA7ADgAOgA8AD4APQA6AD4AOwA/ADwAOwA9AD8APwA+ADwAPwA9AD4AQABBAEIAQQBDAEIAQABCAEMAQQBEAEMARQBAAEMAQABGAEEARwBFAEMARwBAAEUARwBDAEQAQABHAEYARwBEAEEARgBHAEEASABJAEoASABLAEkASgBJAEwASwBMAEkATQBIAEoATQBLAEgASgBMAE4ATQBKAE4ATQBOAEwASwBPAEwATwBNAEwASwBNAE8AUABRAFIAUwBQAFIAUABUAFEAUwBSAFUAUQBVAFIAVgBQAFMAUABWAFQAVgBTAFUAVABXAFEAVABWAFcAVQBRAFcAVgBVAFcAWABZAFoAWwBaAFkAWABbAFkAWwBcAFoAXQBYAFoAWABeAFsAXwBdAFoAXwBYAF0AXwBaAFwAXwBeAFgAXwBcAFsAXgBfAFsAYABhAGIAYwBgAGIAYABkAGEAYwBiAGUAYQBlAGIAYABjAGYAZgBjAGUAYABmAGQAYQBnAGUAZgBlAGcAZABnAGEAZABmAGcAaABpAGoAaQBoAGsAawBoAGoAaQBsAGoAawBqAG0AaQBrAG4AagBvAG0AawBtAG8AagBsAG8AbgBrAG8AaQBvAGwAaQBuAG8AcABxAHIAcABzAHEAdAByAHEAcwB0AHEAdQBwAHIAcwBwAHUAdAB2AHIAdQByAHYAcwB3AHQAcwB1AHcAdwB2AHQAdwB1AHYAeAB5AHoAeAB7AHkAfAB6AHkAewB8AHkAfQB4AHoAewB4AH0AfAB+AHoAfQB6AH4AewB/AHwAewB9AH8AfwB+AHwAfwB9AH4AgACBAIIAgACDAIEAhACCAIEAgwCEAIEAhQCAAIIAgwCAAIUAhACGAIIAhQCCAIYAgwCHAIQAgwCFAIcAhwCGAIQAhwCFAIYAiACJAIoAiACLAIkAjACKAIkAiwCMAIkAjQCIAIoAiwCIAI0AjACOAIoAjQCKAI4AiwCPAIwAiwCNAI8AjwCOAIwAjwCNAI4A")],
+"name": "Lamp_Iron",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 200,
+"vertex_data": PackedByteArray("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")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_j3hsj"]
+resource_name = "street_lamp_Lamp_Post-col"
+_surfaces = [{
+"aabb": AABB(-0.28, -1.49012e-09, -0.28, 1.06785, 3.3065, 0.56),
+"attribute_data": PackedByteArray("k+r7KR/v5BST6uQUH+/7KciNWHQ2clh0yI3nbzZy528qoH63kZtkrG1kZKzUX363uWbyrMRuTJw6kUycRZnyrEWZ8qy5ZvKsOpFMnMRuTJwqoH631F9+t5GbZKxtZGSsIKlFBbrTOARX0hwCg6phB/9/jCCqeR4S/38eEqp5jCD/f4wgVIYeEv9/HhJUhowgKqB+t9RffreRm2SsbWRkrDZyWHQ2cudvyI3nb8iNWHRFmfKsOpFMnMRuTJy5ZvKsyI1YdMiN5282cudvNnJYdNRffrcqoH63bWRkrJGbZKyRmxOubWTpwG1kE66Rm+nAooyFnp2IVRlhd1UZXHOFnqKMhZ5cc4WenYhVGWF3VRnUX4GsKqB6wiqggazUX3rCH+/7KZPq5BQf7+QUk+r7KVxzhZ5hd1UZnYhVGaKMhZ65ZvKsRZnyrMRuTJw6kUycp4NmEVd86gWng+oFV3xmEUWZ3K65ZiDARZkgwLlm3K7EbmC9OpGbsTqRYL3EbpuxkcacCGPvTg5v56wRhc4+BVxzhZ6ijIWeYXdVGZ2IVRmdiG+6YXeMtJ2IjLRhd2+6AI9mEeuEyA6QqOoFfJ5MA6KMGiGijKkcXHOpHFxzGiGijBohXHMaIaKMqRxcc6kcoozPu1xzLbNcc8+7oowts/9//bmqeT62qnm9uFSGPrZUhr24/3/+tFxzGiFcc6kcooypHKKMGiE2clh0yI1YdDZy52/IjedvAI9mEZCo6gV8nkwD64TIDsiNM7w2csiyNnIzvMiNyLI2cjO8yI3IssiNM7w2csiykcacCG/nrBFj704Ohc4+BVSGjCD/fx4SVIYeEv9/jCBccxohoowaIVxzqRyijKkckcY+tm/nvbhv5z62kca9uKKMLbNcc8+7oozPu1xzLbOng4wgV3weEqeDHhJXfIwgV3yMIKeDHhJXfB4Sp4OMIFxzz7uijC2zoozPu1xzLbP//xwX2+PnCpnY5wp1vBwXMvn7Kb/95BQy+eQUv/37Kap5jCD/fx4SqnkeEv9/jCCqeT62/3/9uap5vbhUhj62/3/+tFSGvbiQqL24fJ4+tpCoPrZ8nr24//8cF3W8HBfb4+cKmdjnCld8yA6ng0wDV3xMA6eDyA6DqmEHV9IcArrTOAQgqUUFg6o+trrTvbi60z62g6q9uACPPrbrhL24AI+9uOuEPrYgqUUF9NAAAFfSHAK9pygD7fHdLYfK3S176W0p+NJtKVd8YQdXfCgDr3hFBU+HRQWng2EHp4MoA72nvbj00D629NC9uL2nPrZ+kxwXv3znCj+D5wqAbBwX7fHdLXvpbSn40m0ph8rdLb2nKANX0hwC9NAAACCpRQVXfAAAV3w4BK94HAJPhxwCp4MAAKeDOASZm/spDJfkFJmb5BQMl/spp4OcCFd8PgVXfJwIp4M+BYXOvbhj7z62Y++9uIXOPrZei90tf3ltKX+GbSmgdN0tRYL7Kbl95BRFguQUuX37KVd8rBGng04Op4OsEVd8Tg4y+be2v/1FuL/9t7Yy+UW4dbwmvv//1bB1vNWw//8mvoBsHBc/g+cKv3znCn6THBe//be2MvlFuDL5t7a//UW4DJf7KZmb5BQMl+QUmZv7KdvjmriZ2GG22+NhtpnYmri5ffspRYLkFLl95BRFgvsph8pgu+3xm7OHypuz7fFgu6B03S1/hm0pf3ltKV6L3S2//fspMvnkFL/95BQy+fspk+oQrh/vnq8f7xCuk+qer3vptrn40kW1e+lFtfjStrkf7xCuk+qer5PqEK4f756vDJf7KZmb5BQMl+QUmZv7KVTN+ynh0eQUVM3kFOHR+ymZm/spDJfkFJmb5BQMl/sp4dH7KVTN5BTh0eQUVM37KVTNEK7h0Z6v4dEQrlTNnq/h0RCuVM2er1TNEK7h0Z6vuX37KUWC5BS5feQURYL7KbW++ylCw+QUtb7kFELD+ylFgvspuX3kFEWC5BS5ffspQsP7KbW+5BRCw+QUtb77KbW+t7ZCw0W4QsO3trW+RbhCw7e2tb5FuLW+t7ZCw0W4ZWT7KfJo5BRlZOQU8mj7KVTN+ynh0eQUVM3kFOHR+ynyaPspZWTkFPJo5BRlZPsp4dH7KVTN5BTh0eQUVM37KVTNXb/h0evA4dFdv1TN68Dh0V2/VM3rwFTNXb/h0evAZWT7KfJo5BRlZOQU8mj7KZPq+ykf7+QUk+rkFB/v+ynyaPspZWTkFPJo5BRlZPspH+/7KZPq5BQf7+QUk+r7KZPqXb8f7+vAH+9dv5Pq68Af712/k+rrwJPqXb8f7+vA/3/nb/9/WHT/f363/39krP9/8qz/f0yc/39MnP9/8qz/f2Ss/39+t/9/TJz/f/Ks/39+t/9/ZKz/f2Ss/39+t/9/WHT/f+dv/3/yrP9/TJz/f363/39krP9/8qz/f0yc/39YdP9/52//f2Ss/39+t/2mfrf/fyyqAVl+t/9/z8T/f+dv/39YdP9/frf/f2Ss/3+Fnv9/VRn/f1UZ/3+Fnv9/ZKz/f363/3/0p32tfreBUn63/38Hx/9/hZ7/f1UZ/39MnP9/8qy9o363/3+zw/9/SKtBXH63/3/yrP9/TJz/f1UZ/3+Fnv9/hZ7/f1UZ/39MnP9/8qygZ363/3/Rv16Yfrf/fyuv/39YdP9/529p6/0Pi8rtBv9/VRn/f4WeLox+t/9/VLP/f6e70HN+t4ajmwT2iRcQ/3+Fnv9/VRn/fxoh/3+pHP9/qRz/fxoh/39VGf9/hZ7ekX63/3+YvSBufrf/f2Ox/38aIf9/qRz/f+dv/39YdPaJFxCGo5sEfpN+t/9/Jr6AbH63/3/VsP9/WHT/f+dv/3+pHP9/GiH/fxoh/3+pHP9/52//f1h0/38mvn6TfreAbH63/3/VsIvK7QZp6/0P/3+pHP9/GiH/f2Ox3pF+t/9/mL0gbn63/38aIf9/qRz/f6kc/38aIf9/mL3ekX63IG5+t/9/Y7E63hwXOt7nCvaJFxCGo5sEhqP9uYaj/rQ63ucKOt4cF4ajmwT2iRcQ9on9ufaJ/rQ63m0pOt7dLTre3S063m0pi8rtBmnr/Q+veO0GT4ftBmnr/Q+Lyu0Gr3j9D0+H/Q863hwXOt7nCjrez8Q63iyqOt7nCjreHBc63ra5Ot5FtTre3S063m0pOt5Dvzreua863m0pOt7dLTre7rs63g2z"),
+"format": 34896613399,
+"index_count": 996,
+"index_data": PackedByteArray("AAABAAIAAAADAAEABACwAQYABACxAbABsgEJALMBsgEIAAkAtAENALUBtAEMAA0AEAC2ARIAEAC3AbYBFAC4ARYAFAC5AbgBDwC6AQ4ADwC7AboBGAAZABoAGAAbABkAvAEXAL0BvAEVABcAHAAdAB4AHAAfAB0AIAAhACIAIAAjACEAJAC+ASYAJAC/Ab4BwAEpAMEBwAEoACkAwgEtAMMBwgEsAC0AxAEnAMUBxAElACcAxgETAMcBxgERABMAyAExAMkByAEwADEANADKATYANADLAcoBzAHNATgAzAHOAc0BzQHOAToAzgHMAc8BzwHMATsAzgHPATkAKwDQASoAKwDRAdAB0gE3ANMB0gE1ADcA1AE9ANUB1AE8AD0AQADWAUIAQADXAdYBCwDYAQoACwDZAdgBRABGANoBRABFAEYARgBFANsBRQBEAEcARwBEANwBRQBHAN0BSABJAEoASABLAEkA3gFNAN8B3gFMAE0AUADgAVIAUADhAeABVABVAFYAVABXAFUAWABaAOIBWABZAFoAWgBZAOMBWQBYAFsAWwBYAOQBWQBbAOUB5gFTAOcB5gFRAFMATwDoAU4ATwDpAegB6gFDAOsB6gFBAEMALwDsAS4ALwDtAewB7gHvAVwA7gHwAe8B7wHwAV4A8AHuAfEB8QHuAV8A8AHxAV0A8gEHAPMB8gEFAAcAYAD0AWIAYAD1AfQBZAD2AWYAZAD3AfYBaABqAPgBaABpAGoAagBpAPkBaQBoAGsAawBoAPoBaQBrAPsBbAD8AW4AbAD9AfwB/gFnAP8B/gFlAGcAAAJxAAECAAJwAHEAdAACAnYAdAADAgICPwAEAj4APwAFAgQCBgIHAngABgIIAgcCBwIIAnoACAIGAgkCCQIGAnsACAIJAnkAfAB9AH4AfQB8AH8AfwB8AIAAfQB/AIEACgKDAAsCCgKCAIMAhgAMAogAhgANAgwCDgKLAA8CDgKKAIsAEAIRAo4AEAISAhECEQISApAAEgIQAhMCEwIQApEAEgITAo8AFAKJABUCFAKHAIkAhQAWAoQAhQAXAhYCGAJ3ABkCGAJ1AHcAMwAaAjIAMwAbAhoCkgCUABwCkgCTAJQAlACTAB0CkwCSAJUAlQCSAB4CkwCVAB8CIAKXACECIAKWAJcAmgCbAJwAmgCdAJsAngAiAqAAngAjAiICogCjAKQAogClAKMAJAIlAqYAJAImAiUCJQImAqgAJgIkAicCJwIkAqkAJgInAqcAKAKhACkCKAKfAKEAqgCrAKwAqgCtAKsArgCvALAArgCxAK8AcwAqAnIAcwArAioCsgC0ACwCsgCzALQAtACzAC0CswCyALUAtQCyAC4CswC1AC8CMAK3ADECMAK2ALcAugC7ALwAugC9ALsAvgC/AMAAvgDBAL8AwgDDAMQAwwDCAMUAxQDCAMYAwwDFAMcAMgJvADMCMgJtAG8AywDIADQCyADLADUCNQLLAMkAyAA1AsoAzAA2As4AzAA3AjYC0ADRANIA0ADTANEA1ADVANYA1ADXANUA2ADZANoA2ADbANkAjQA4AowAjQA5AjgC3AA6At4AOgLcAN8A3wDcADsCOgLfAN0A4ADhAOIA4ADjAOEA5AA8AuYA5AA9AjwC6ADpAOoA6QDoAOsA6wDoAOwA6QDrAO0A7gDvAPAA7gDxAO8A8gDzAPQA8gD1APMAPgL3AD8CPgL2APcA+gD7APwA+gD9APsA/gD/AAAB/wD+AAEBAQH+AAIB/wABAQMBQAJhAEECQAJjAGEABAEFAQYBBAEHAQUBCAFCAgoBQgIIAQsBCwEIAUMCQgILAQkBDAENAQ4BDAEPAQ0BEAERARIBEAETAREBFAEVARYBFAEXARUBmQBEApgAmQBFAkQCGwEYAUYCGAEbAUcCRwIbARkBGAFHAhoBSALPAEkCSALNAM8AHAEdAR4BHAEfAR0BIwEgAUoCIAEjAUsCSwIjASEBIAFLAiIBJAElASYBJAEnASUBKAEpASoBKAErASkBLAEtAS4BLAEvAS0BuQBMArgAuQBNAkwCMwEwAU4CMAEzAU8CTwIzATEBMAFPAjIBUALnAFECUALlAOcANAE1ATYBNAE3ATUBOwE4AVICOAE7AVMCUwI7ATkBOAFTAjoBPAE9AT4BPAE/AT0BQAFBAUIBQAFDAUEBRAFFAUYBRAFHAUUB+QBUAvgA+QBVAlQCSwFIAVYCSAFLAVcCVwJLAUkBSAFXAkoBTAFNAU4BTAFPAU0BUAFRAVIBUAFTAVEBVAFVAVYBVAFXAVUBWAFZAVoBWAFbAVkBXAFdAV4BXAFfAV0BYAFhAWIBYAFjAWEBZAFlAWYBZAFnAWUBaAFpAWoBaAFrAWkBbAFtAW4BbAFvAW0BcAFxAXIBcAFzAXEBdAF1AXYBdAF3AXUBeAF5AXoBeAF7AXkBfAF9AX4BfAF/AX0BgAGBAYIBgAGDAYEBhAGFAYYBhAGHAYUBiAGJAYoBiAGLAYkBjAGNAY4BjAGPAY0BkAGRAZIBkAGTAZEBlAGVAZYBlAGXAZUBmAGZAZoBmAGbAZkBnAGdAZ4BnAGfAZ0BoAGhAaIBoAGjAaEBpAGlAaYBpAGnAaUBqAGpAaoBqAGrAakBrAGtAa4BrAGvAa0B"),
+"lods": [0.114091, PackedByteArray("AAABAAIAAAADAAEABAAFAAYABQAHAAYACAAJAAoACwAIAAoADAANAA4ADwAMAA4AEAARABIAEQATABIAFAAVABYAFQAXABYAGAAZABoAGAAbABkAHAAdAB4AHAAfAB0AIAAhACIAIAAjACEAJAAlACYAJQAnACYAKAApACoAKwAoACoALAAtAC4ALwAsAC4AMAAxADIAMwAwADIANAA1ADYANQA3ADYAOAA5ADoAOQA4ADsAPAA9AD4APwA8AD4AQABBAEIAQQBDAEIARABFAEYARQBEAEcASABJAEoASABLAEkATABNAE4ATwBMAE4AUABRAFIAUQBTAFIAVABVAFYAVABXAFUAWABZAFoAWQBYAFsAXABdAF4AXQBcAF8AYABhAGIAYABjAGEAZABlAGYAZQBnAGYAaABpAGoAaQBoAGsAbABtAG4AbQBvAG4AcABxAHIAcwBwAHIAdAB1AHYAdQB3AHYAeAB5AHoAeQB4AHsAfAB9AH4AfQB8AH8AfwB8AIAAfQB/AIEAggCDAIQAhQCCAIQAhgCHAIgAhwCJAIgAigCLAIwAjQCKAIwAjgCPAJAAjwCOAJEAkgCTAJQAkwCSAJUAlgCXAJgAmQCWAJgAmgCbAJwAmgCdAJsAngCfAKAAnwChAKAAogCjAKQAogClAKMApgCnAKgApwCmAKkAqgCrAKwAqgCtAKsArgCvALAArgCxAK8AsgCzALQAswCyALUAtgC3ALgAuQC2ALgAugC7ALwAugC9ALsAvgC/AMAAvgDBAL8AwgDDAMQAwwDCAMUAxQDCAMYAwwDFAMcAyADJAMoAyADLAMkAzADNAM4AzQDPAM4A0ADRANIA0ADTANEA1ADVANYA1ADXANUA2ADZANoA2ADbANkA3ADdAN4A3QDcAN8A4ADhAOIA4ADjAOEA5ADlAOYA5QDnAOYA6ADpAOoA6QDoAOsA6wDoAOwA6QDrAO0A7gDvAPAA7gDxAO8A8gDzAPQA8gD1APMA9gD3APgA+QD2APgA+gD7APwA+gD9APsA/gD/AAAB/wD+AAEBAQH+AAIB/wABAQMBBAEFAQYBBAEHAQUBCAEJAQoBCQEIAQsBDAENAQ4BDAEPAQ0BEAERARIBEAETAREBFAEVARYBFAEXARUBGAEZARoBGAEbARkBHAEdAR4BHAEfAR0BIAEhASIBIAEjASEBJAElASYBJAEnASUBKAEpASoBKAErASkBLAEtAS4BLAEvAS0BMAExATIBMAEzATEBNAE1ATYBNAE3ATUBOAE5AToBOAE7ATkBPAE9AT4BPAE/AT0BQAFBAUIBQAFDAUEBRAFFAUYBRAFHAUUBSAFJAUoBSAFLAUkBTAFNAU4BTAFPAU0BUAFRAVIBUAFTAVEBVAFVAVYBVAFXAVUBWAFZAVoBWAFbAVkBXAFdAV4BXAFfAV0BYAFhAWIBYAFjAWEBZAFlAWYBZAFnAWUBaAFpAWoBaAFrAWkBbAFtAW4BbAFvAW0BcAFxAXIBcAFzAXEBdAF1AXYBdAF3AXUBeAF5AXoBeAF7AXkBfAF9AX4BfAF/AX0BgAGBAYIBgAGDAYEBhAGFAYYBhAGHAYUBiAGJAYoBiAGLAYkBjAGNAY4BjAGPAY0BkAGRAZIBkAGTAZEBlAGVAZYBlAGXAZUBmAGZAZoBmAGbAZkBnAGdAZ4BnAGfAZ0BoAGhAaIBoAGjAaEBpAGlAaYBpAGnAaUBqAGpAaoBqAGrAakBrAGtAa4BrAGvAa0B")],
+"material": SubResource("StandardMaterial3D_p50il"),
+"name": "Lamp_Iron",
+"primitive": 3,
+"uv_scale": Vector4(1.57569, 4.61299, 0, 0),
+"vertex_count": 600,
+"vertex_data": PackedByteArray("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kZSBlYx3kfmRlIGVjHeR+ZGUKMSMd5H5bWsoxCvOyPBIkkyiK87A37XtTKKMd5H5bWs7DNNRi+ltazsM01GL6ZGU1jvTUYvpbWvWOyvOM8aRpIOfK84BwP+/g58rzgHA/z+lFivOM8ZtW6UWILFU9pGUhZWf4a/pkZSFlSCxVPaRlGATILFU9m1rYBOf4a/pbWsHECCxVPZtawcQn+Gv6ZGUh8Sf4a/pbWuHxCvOwN+17UyiK87I8EiSTKIrzsDfte3/PyvOwN9JEv8/K87I8LZtNhorzsDfSRI2GivOyPBIkv+/K87I8LZt/78rzgHA/7+DnyvOM8aRpIOfK84BwP+//z8rzgHA/z//PyvOM8ZtW6UWK84BwP8/pRYrzjPGkaT/vyvOM8ZtW/+/////f////3////9/////f/9/AAD/fwAA/38AAP9/AAAp6eqBKenqgRT+KWkU/ilpv6nxzb+p8c0Nsr8pDbK/KVCTvAfkmh8QUJO8B+SaHxD3kMsG0pdIDveQywbSl0gO8gFpifIBaYnyAWmJ8gFpif9/////f////3////9////y5P9/8uT/f/Lk/3/y5P9/iK37JfqlddKIrfsl+qV10v9/////f////38AAP9/AADn6DiC5+g4gsX96GjF/ehowur/f8Lq/3///zyV//88lVX5mTB3+wNKVfmZMHf7A0r+//9//v//f////3////9/pOokgKTqJIDa/6Vq2v+kagCFLAQshP36AIUsBCyE/foAAP9/AAD/fwAA/38AAP9//3////9/////f////3///x6CRQEegkUBbIGSAGyBkgBP+DAwwfqWSU/4MDDB+pZJO2aHMztmhzM7ZoczO2aHMwAA/38AAP9/AAD/fwAA/3/+//9//v//f/7//3/+//9/XDZdwaLJoT5cNl3BosmhPnr/EDOm/4VMev8QM6b/hUz///9/////f////3////9/WE9LO6aws8RYT0s7prCzxMLq/3/C6v9///88lf//PJX/fwAA/3////9/AAD/f///AAD/fwAA/38AAP9/AAD/fwAA/38AAP9/AAD/fwAA/38AAP9/AAD/f/9/AAD/fwAA/38AAP9/AAC6TP9///9Es7pM/3///0SzdgPRmXYD0ZmI/C1miPwtZgAA/38AAP9/AAD/fwAA/3////9/////f////3////9/VBY8fFQWPHyq6cKDqunCg/9/AAD/fwAA/38AAP9/AAC6TP9///9Es7pM/3///0Sz/jR+mv40fpr+NH6a/jR+mgAA/38AAP9/AAD/fwAA/3//fwAA/38AAP9/AAD/fwAA/z//f/8//3//P/9//z//f////3/+//9//v//f////38P3rqID966iET3D15E9w9e////f////3////9/////f///DJv//wyb//8Mm///DJv+//9/////f/7//3/+//9/////f/7//393zDtmd8w7ZnfMO2Z3zDtmfs+yPrK+f7B+z7I+sr5/sIrtxTaK7cU2iu3FNortxTbkHUho5B1IaOQdSGjkHUhonQvFaJ0LxWidC8VonQvFaIczw5mHM8OZhzPDmYczw5ka4raXGuK2lxritpca4raXtMrrOuu6SbW0yus667pJtVxDRnlcQ0Z5XENGeVxDRnlcQ0Z5XENGeWH0OZdh9DmXYfQ5l2H0OZditDEaYrQxGmK0MRpitDEaAN+KhwDfiod0+ABfdPgAXw3+lXYN/pV2Df6Vdg3+lXY5l50LOZedCzmXnQs5l50LOZedCzmXnQv/fwAA/38AAP9/AAD/fwAAx+xkNsfsZDbH7GQ2x+xkNgDLgGUAy4BlAMuAZQDLgGWfr88Xn6/PF5+vzxefr88X/38AAP9/AAD/fwAA/38AAIBl/jSAZf40gGX+NIBl/jQAAP9/AAD/fwAA/38AAP9/AAD/fwAA/38AAP9/AAD/fxntjDYZ7Yw2Ge2MNhntjDb///9/////f////3////9//z//f/8//3//P/9//z//f/7//3/+//9//v//f/7//3//P/9//z//f/8//3//P/9/AAD/fwAA/38AAP9/AAD/f3vvvTd77703e++9N3vvvTf/f////3////9/////f///AAD/fwAA/38AAP9/AAD/f////3/+//9//v//f////3////9/////f////3////9//z//f/8//3//P/9//z//f////3////9/////f////3//fwAA/38AAP9/AAD/fwAA/3////9/////f////3///wAA/38AAP9/AAD/fwAA/3////9/////f////3////9//z//f/8//3//P/9//z//f////3////9/////f////3//fwAA/38AAP9/AAD/fwAA/3////9/////f////3///wAA/38AAP9/AAD/fwAA/3////9/////f////3////9//z//f/8//3//P/9//z//f////3////9/////f////3//fwAA/38AAP9/AAD/fwAA/3////9/////f////3///wAA/38AAP9/AAD/fwAA/3////9/////f////3////9//z//f/8//3//P/9//z//f////3////9/////f////3//fwAA/38AAP9/AAD/fwAA/3////9/////f////3///wAA/38AAP9/AAD/fwAA/3////9/////f////3////9//38AAP9/AAAp6eqBKenqgb+p8c2/qfHNUJO8B1CTvAf3kMsG95DLBg2yvykNsr8p0pdIDtKXSA6IrfsliK37Jf9/////f///5+g4gufoOIL6pXXS+qV10uSaHxDkmh8Qwur/f8Lq/39V+ZkwVfmZMP///3////9/////f////3//fwAA/38AAHf7A0p3+wNKpOokgKTqJIAAhSwEAIUsBBT+KWkU/ilpAAD/fwAA/38AAP9/AAD/fx6CRQEegkUBT/gwME/4MDAAAP9/AAD/fwAA/38AAP9/wfqWScH6lklsgZIAbIGSACyE/foshP36xf3oaMX96Gj///9/////f////3////9//38AAP9/AABcNl3BXDZdwXr/EDN6/xAz////f////3////9/////f1hPSztYT0s7pv+FTKb/hUzC6v9/wur/f/9/AAD/fwAA2v+katr/pGoAAP9/AAD/fwAA/38AAP9//38AAP9/AAC6TP9/ukz/f3YD0Zl2A9GZAAD/fwAA/38AAP9/AAD/f///RLP//0Sz/38AAP9/AAD/f////3//////PJX//zyV////f////3////9/////f1QWPHxUFjx8ukz/f7pM/38AAP9/AAD/fwAA/38AAP9///9Es///RLP//zyV//88lf///3/+//9//v//f////38P3rqID966iKaws8SmsLPEd8w7ZnfMO2Z+z7I+fs+yPoj8LWaI/C1mhzPDmYczw5m0yus6tMrrOgDfiocA34qHosmhPqLJoT7H7GQ2x+xkNqrpwoOq6cKDgGX+NIBl/jSyvn+wsr5/sAAA/38AAP9/RPcPXkT3D17///9/////f+u6SbXrukm1AAD/fwAA/390+ABfdPgAX////3////9/")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_2405l")
+
+[sub_resource type="MultiMesh" id="MultiMesh_5cyqk"]
+transform_format = 1
+instance_count = 9
+mesh = SubResource("ArrayMesh_j3hsj")
+buffer = PackedFloat32Array(1, 0, 0, -19.5, 0, 1, 0, 0, 0, 0, 1, -3.4, 1, 0, 0, -11.5, 0, 1, 0, 0, 0, 0, 1, -3.4, 1, 0, 0, -3.8, 0, 1, 0, 0, 0, 0, 1, -3.2, 1, 0, 0, 2.8, 0, 1, 0, 0, 0, 0, 1, 2.8, 1, 0, 0, 6.2, 0, 1, 0, 0, 0, 0, 1, -2.2, 1, 0, 0, 13.2, 0, 1, 0, 0, 0, 0, 1, -2.2, 1, 0, 0, 19.5, 0, 1, 0, 0, 0, 0, 1, -3.4, 1, 0, 0, -4.2, 0, 1, 0, 0, 0, 0, 1, 9.8, 1, 0, 0, 2.6, 0, 1, 0, 0, 0, 0, 1, 9.8)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_i2owv"]
+resource_name = "Lamp_Emissive"
+cull_mode = 2
+albedo_color = Color(1, 0.865042, 0.601243, 1)
+roughness = 0.15
+emission_enabled = true
+emission = Color(1, 0.809468, 0.506386, 1)
+emission_energy_multiplier = 3.6
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_o3yy6"]
+_surfaces = [{
+"aabb": AABB(0.458756, 2.58, -0.14, 0.242487, 0.32, 0.28),
+"format": 34896613377,
+"index_count": 60,
+"index_data": PackedByteArray("CAABAAkACAAAAAEAAwAJAAEAAAADAAEABgAIAAkABgAAAAgABgAJAAIAAAAFAAMABwAGAAIAAAAGAAoACgAGAAcAAAAKAAUABQALAAMABQAKAAsACQADAAQACQAEAAIABAADAAsABwACAAQACgAEAAsACgAHAAQA"),
+"lods": [0.061032, PackedByteArray("AAABAAIAAwACAAEAAAADAAEAAgADAAQAAAAFAAMABgAAAAIABQAHAAMABwAEAAMAAAAHAAUABwACAAQAAAAGAAcABwAGAAIA")],
+"name": "Lamp_Emissive",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 12,
+"vertex_data": PackedByteArray("//8AAP8/AAC17f//JEkAAEkS//8kSQAAte3//9q2AABJEv//2rYAAP//AAD/vwAAAAAAAP8/AAAAAAAA/78AAP9/AAAAAAAA/3///0kSAAD/fwAA//8AAP9///+17QAA")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_wb7pg"]
+resource_name = "street_lamp_Lamp_Glass"
+_surfaces = [{
+"aabb": AABB(0.458756, 2.58, -0.14, 0.242487, 0.32, 0.28),
+"attribute_data": PackedByteArray("//+OFdX8AADl1gAAvNOOFcaMjhULdQAA84oAADhzjhX//44VvNOOFdX8AADl1gAA1fxox+XWUr/V/FK/5dZoxzhzjhXzigAAC3UAAMaMjhX//6a+vNMUyP//FMi806a+3emOFd3pAADd6QAA3emOFd3pjhXd6QAA3elIu93pc8vd6QAA3emOFd3p77nd6cvM"),
+"format": 34896613399,
+"index_count": 60,
+"index_data": PackedByteArray("GAABABkAGAAAAAEABAAFAAYABAAHAAUACAAaAAoACAAbABoAHAALAB0AHAAJAAsADAAeAA4AHgAMAA8ADwAMAB8AHgAPAA0AEAARABIAEAATABEAAwAgAAIAAwAhACAAFwAUACIAFAAXACMAIwAXABUAFAAjABYA"),
+"lods": [0.061032, PackedByteArray("AAABAAIAAwAAAAIABAAFAAYABAAHAAUACAAJAAoACQALAAoADAANAA4ADQAMAA8AEAARABIAEAATABEAFAAVABYAFAAXABUA")],
+"material": SubResource("StandardMaterial3D_i2owv"),
+"name": "Lamp_Emissive",
+"primitive": 3,
+"uv_scale": Vector4(1.40249, 3.8, 0, 0),
+"vertex_count": 36,
+"vertex_data": PackedByteArray("//8AAP8/IAK17f//JEkgAkkS//8kSSACAAAAAP8/IAL//wAA/z8GwLXt///atgbAte3//yRJBsD//wAA/78GwP//AAD/v3GVAAAAAP+/cZW17f//2rZxlUkS///atnGVte3//9q2/79JEv//JEn/v7Xt//8kSf+/SRL//9q2/78AAAAA/7+OAUkS//8kSY4BSRL//9q2jgEAAAAA/z+OAf//AAD/P/8/AAAAAP+//z///wAA/7//PwAAAAD/P/8//38AAAAAIAL/f///SRIgAv9///+17XGV/38AAP//cZX/fwAA//9xlf9///+17XGV/3///0kS/7//f///te3/v/9///9JEiAC/38AAAAAIAL/fwAAAAD/P/9/AAD///8/X+S5gF/kuYBE/2BkRP9gZI+GSAOPhkgDj4ZIA4+GSAOBjnELcYt88YGOcQtxi3zx////f/7//3/+//9/////f0r+JT9K/iU/Sv4lP0r+JT8AAP9/AAD/fwAA/38AAP9/X+S5gF/kuYCBjnELgY5xC3GLfPFxi3zx////f////39E/2BkRP9gZAAA/38AAP9/")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_o3yy6")
+
+[sub_resource type="MultiMesh" id="MultiMesh_yg4o0"]
+transform_format = 1
+instance_count = 9
+mesh = SubResource("ArrayMesh_wb7pg")
+buffer = PackedFloat32Array(1, 0, 0, -19.5, 0, 1, 0, 0, 0, 0, 1, -3.4, 1, 0, 0, -11.5, 0, 1, 0, 0, 0, 0, 1, -3.4, 1, 0, 0, -3.8, 0, 1, 0, 0, 0, 0, 1, -3.2, 1, 0, 0, 2.8, 0, 1, 0, 0, 0, 0, 1, 2.8, 1, 0, 0, 6.2, 0, 1, 0, 0, 0, 0, 1, -2.2, 1, 0, 0, 13.2, 0, 1, 0, 0, 0, 0, 1, -2.2, 1, 0, 0, 19.5, 0, 1, 0, 0, 0, 0, 1, -3.4, 1, 0, 0, -4.2, 0, 1, 0, 0, 0, 0, 1, 9.8, 1, 0, 0, 2.6, 0, 1, 0, 0, 0, 0, 1, 9.8)
+
+[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_q20es"]
+data = PackedVector3Array(0.656, 2.55, -0.169885, 0.684, 2.93, -0.169885, 0.656, 2.93, -0.169885, 0.656, 2.55, -0.169885, 0.684, 2.55, -0.169885, 0.684, 2.93, -0.169885, 0.0848528, 1.21, -0.0848528, 0.12, 1.29, 0, 0.0848528, 1.29, -0.0848528, 0.0848528, 1.21, -0.0848528, 0.12, 1.21, 0, 0.12, 1.29, 0, 0, -1.49012e-09, -0.28, 0.169706, 0.2, -0.169706, 0, 0.2, -0.24, 0, -1.49012e-09, -0.28, 0.19799, -1.49012e-09, -0.19799, 0.169706, 0.2, -0.169706, 0, 0.19, 0.22, -0.106066, 0.49, 0.106066, 0, 0.49, 0.15, 0, 0.19, 0.22, -0.155563, 0.19, 0.155563, -0.106066, 0.49, 0.106066, 0.155563, 0.19, -0.155563, 0.15, 0.49, 0, 0.106066, 0.49, -0.106066, 0.155563, 0.19, -0.155563, 0.22, 0.19, 0, 0.15, 0.49, 0, 0.19799, -1.49012e-09, -0.19799, 0.24, 0.2, 0, 0.169706, 0.2, -0.169706, 0.19799, -1.49012e-09, -0.19799, 0.28, -1.49012e-09, 0, 0.24, 0.2, 0, 0.155563, 0.19, 0.155563, 0, 0.49, 0.15, 0.106066, 0.49, 0.106066, 0.155563, 0.19, 0.155563, 0, 0.19, 0.22, 0, 0.49, 0.15, 0.253156, 3.21153, -0.045, 0.515379, 3.23045, -0.0225, 0.506844, 3.26847, -0.045, 0.253156, 3.21153, -0.045, 0.261691, 3.1735, -0.0225, 0.515379, 3.23045, -0.0225, 0.28, -1.49012e-09, 0, 0.169706, 0.2, 0.169706, 0.24, 0.2, 0, 0.28, -1.49012e-09, 0, 0.19799, -1.49012e-09, 0.19799, 0.169706, 0.2, 0.169706, 0, 2.72, 0.045, -0.0389711, 2.98, 0.0225, 0, 2.98, 0.045, 0, 2.72, 0.045, -0.0389711, 2.72, 0.0225, -0.0389711, 2.98, 0.0225, 0, 2.72, -0.045, 0.0389711, 2.98, -0.0225, 0, 2.98, -0.045, 0, 2.72, -0.045, 0.0389711, 2.72, -0.0225, 0.0389711, 2.98, -0.0225, 0.19799, -1.49012e-09, 0.19799, 0, 0.2, 0.24, 0.169706, 0.2, 0.169706, 0.19799, -1.49012e-09, 0.19799, 0, -1.49012e-09, 0.28, 0, 0.2, 0.24, 0, 1.21, 0.12, -0.0848528, 1.29, 0.0848528, 0, 1.29, 0.12, 0, 1.21, 0.12, -0.0848528, 1.21, 0.0848528, -0.0848528, 1.29, 0.0848528, 0, 0.19, -0.22, 0.106066, 0.49, -0.106066, 0, 0.49, -0.15, 0, 0.19, -0.22, 0.155563, 0.19, -0.155563, 0.106066, 0.49, -0.106066, 0, -1.49012e-09, 0.28, -0.169706, 0.2, 0.169706, 0, 0.2, 0.24, 0, -1.49012e-09, 0.28, -0.19799, -1.49012e-09, 0.19799, -0.169706, 0.2, 0.169706, 0.22, 0.19, 0, 0.106066, 0.49, 0.106066, 0.15, 0.49, 0, 0.22, 0.19, 0, 0.155563, 0.19, 0.155563, 0.106066, 0.49, 0.106066, 0, 1.21, -0.12, 0.0848528, 1.29, -0.0848528, 0, 1.29, -0.12, 0, 1.21, -0.12, 0.0848528, 1.21, -0.0848528, 0.0848528, 1.29, -0.0848528, -0.19799, -1.49012e-09, 0.19799, -0.24, 0.2, 0, -0.169706, 0.2, 0.169706, -0.19799, -1.49012e-09, 0.19799, -0.28, -1.49012e-09, 0, -0.24, 0.2, 0, 0.24, 0.2, 0, 0, 0.2, -0.24, 0.169706, 0.2, -0.169706, 0, 0.2, -0.24, -0.24, 0.2, 0, -0.169706, 0.2, -0.169706, -0.24, 0.2, 0, 0, 0.2, 0.24, -0.169706, 0.2, 0.169706, 0, 0.2, 0.24, 0.24, 0.2, 0, 0.169706, 0.2, 0.169706, 0.24, 0.2, 0, -0.24, 0.2, 0, 0, 0.2, -0.24, -0.24, 0.2, 0, 0.24, 0.2, 0, 0, 0.2, 0.24, 0.0848528, 1.21, 0.0848528, 0, 1.29, 0.12, 0.0848528, 1.29, 0.0848528, 0.0848528, 1.21, 0.0848528, 0, 1.21, 0.12, 0, 1.29, 0.12, -0.28, -1.49012e-09, 0, -0.169706, 0.2, -0.169706, -0.24, 0.2, 0, -0.28, -1.49012e-09, 0, -0.19799, -1.49012e-09, -0.19799, -0.169706, 0.2, -0.169706, 0, 0.45, -0.11, 0.053033, 2.85, -0.053033, 0, 2.85, -0.075, 0, 0.45, -0.11, 0.0777817, 0.45, -0.0777817, 0.053033, 2.85, -0.053033, 0.0777817, 0.45, 0.0777817, 0, 2.85, 0.075, 0.053033, 2.85, 0.053033, 0.0777817, 0.45, 0.0777817, 0, 0.45, 0.11, 0, 2.85, 0.075, -0.19799, -1.49012e-09, -0.19799, 0, 0.2, -0.24, -0.169706, 0.2, -0.169706, -0.19799, -1.49012e-09, -0.19799, 0, -1.49012e-09, -0.28, 0, 0.2, -0.24, -0.19799, -1.49012e-09, -0.19799, 0.19799, -1.49012e-09, -0.19799, 0, -1.49012e-09, -0.28, 0.19799, -1.49012e-09, -0.19799, 0.19799, -1.49012e-09, 0.19799, 0.28, -1.49012e-09, 0, 0.19799, -1.49012e-09, 0.19799, -0.19799, -1.49012e-09, 0.19799, 0, -1.49012e-09, 0.28, -0.19799, -1.49012e-09, 0.19799, -0.19799, -1.49012e-09, -0.19799, -0.28, -1.49012e-09, 0, -0.19799, -1.49012e-09, -0.19799, 0.19799, -1.49012e-09, 0.19799, 0.19799, -1.49012e-09, -0.19799, 0.19799, -1.49012e-09, 0.19799, -0.19799, -1.49012e-09, -0.19799, -0.19799, -1.49012e-09, 0.19799, 0.684, 2.55, -0.141885, 0.656, 2.93, -0.141885, 0.684, 2.93, -0.141885, 0.684, 2.55, -0.141885, 0.656, 2.55, -0.141885, 0.656, 2.93, -0.141885, 0.11, 0.45, 0, 0.053033, 2.85, 0.053033, 0.075, 2.85, 0, 0.11, 0.45, 0, 0.0777817, 0.45, 0.0777817, 0.053033, 2.85, 0.053033, -0.155563, 0.19, 0.155563, -0.15, 0.49, 0, -0.106066, 0.49, 0.106066, -0.155563, 0.19, 0.155563, -0.22, 0.19, 0, -0.15, 0.49, 0, 0.0923501, 2.99292, -0.0225, 0.249699, 3.19991, 0.0225, 0.249699, 3.19991, -0.0225, 0.0923501, 2.99292, -0.0225, 0.0923501, 2.99292, 0.0225, 0.249699, 3.19991, 0.0225, 0.155563, 0.19, -0.155563, 0.155563, 0.19, 0.155563, 0.22, 0.19, 0, 0.155563, 0.19, 0.155563, -0.155563, 0.19, 0.155563, 0, 0.19, 0.22, -0.155563, 0.19, 0.155563, -0.155563, 0.19, -0.155563, -0.22, 0.19, 0, -0.155563, 0.19, -0.155563, 0.155563, 0.19, -0.155563, 0, 0.19, -0.22, 0.155563, 0.19, -0.155563, -0.155563, 0.19, 0.155563, 0.155563, 0.19, 0.155563, -0.155563, 0.19, 0.155563, 0.155563, 0.19, -0.155563, -0.155563, 0.19, -0.155563, -0.22, 0.19, 0, -0.106066, 0.49, -0.106066, -0.15, 0.49, 0, -0.22, 0.19, 0, -0.155563, 0.19, -0.155563, -0.106066, 0.49, -0.106066, 0.0777817, 0.45, -0.0777817, 0.075, 2.85, 0, 0.053033, 2.85, -0.053033, 0.0777817, 0.45, -0.0777817, 0.11, 0.45, 0, 0.075, 2.85, 0, 0, 0.45, 0.11, -0.053033, 2.85, 0.053033, 0, 2.85, 0.075, 0, 0.45, 0.11, -0.0777817, 0.45, 0.0777817, -0.053033, 2.85, 0.053033, -0.155563, 0.19, -0.155563, 0, 0.49, -0.15, -0.106066, 0.49, -0.106066, -0.155563, 0.19, -0.155563, 0, 0.19, -0.22, 0, 0.49, -0.15, -0.15, 0.49, 0, 0, 0.49, 0.15, -0.106066, 0.49, 0.106066, 0, 0.49, 0.15, 0.15, 0.49, 0, 0.106066, 0.49, 0.106066, 0.15, 0.49, 0, 0, 0.49, -0.15, 0.106066, 0.49, -0.106066, 0, 0.49, -0.15, -0.15, 0.49, 0, -0.106066, 0.49, -0.106066, -0.15, 0.49, 0, 0.15, 0.49, 0, 0, 0.49, 0.15, 0.15, 0.49, 0, -0.15, 0.49, 0, 0, 0.49, -0.15, 0.12, 1.21, 0, 0.0848528, 1.29, 0.0848528, 0.12, 1.29, 0, 0.12, 1.21, 0, 0.0848528, 1.21, 0.0848528, 0.0848528, 1.29, 0.0848528, 0.43437, 3.15134, 0.0225, 0.66115, 3.01834, 0.045, 0.636669, 2.98801, 0.0225, 0.43437, 3.15134, 0.0225, 0.45885, 3.18166, 0.045, 0.66115, 3.01834, 0.045, -0.0777817, 0.45, 0.0777817, -0.075, 2.85, 0, -0.053033, 2.85, 0.053033, -0.0777817, 0.45, 0.0777817, -0.11, 0.45, 0, -0.075, 2.85, 0, 0.053033, 2.85, 0.053033, 0.053033, 2.85, -0.053033, 0.075, 2.85, 0, 0.053033, 2.85, -0.053033, -0.053033, 2.85, -0.053033, 0, 2.85, -0.075, -0.053033, 2.85, -0.053033, -0.053033, 2.85, 0.053033, -0.075, 2.85, 0, -0.053033, 2.85, 0.053033, 0.053033, 2.85, 0.053033, 0, 2.85, 0.075, 0.053033, 2.85, 0.053033, -0.053033, 2.85, -0.053033, 0.053033, 2.85, -0.053033, -0.053033, 2.85, -0.053033, 0.053033, 2.85, 0.053033, -0.053033, 2.85, 0.053033, 0.0923501, 2.99292, 0.0225, 0.218674, 3.22349, 0.045, 0.249699, 3.19991, 0.0225, 0.0923501, 2.99292, 0.0225, 0.0613258, 3.01651, 0.045, 0.218674, 3.22349, 0.045, -0.11, 0.45, 0, -0.053033, 2.85, -0.053033, -0.075, 2.85, 0, -0.11, 0.45, 0, -0.0777817, 0.45, -0.0777817, -0.053033, 2.85, -0.053033, 0, 2.71, -0.11, 0.0777817, 2.79, -0.0777817, 0, 2.79, -0.11, 0, 2.71, -0.11, 0.0777817, 2.71, -0.0777817, 0.0777817, 2.79, -0.0777817, 0.0777817, 2.71, 0.0777817, 0, 2.79, 0.11, 0.0777817, 2.79, 0.0777817, 0.0777817, 2.71, 0.0777817, 0, 2.71, 0.11, 0, 2.79, 0.11, -0.0777817, 0.45, -0.0777817, 0, 2.85, -0.075, -0.053033, 2.85, -0.053033, -0.0777817, 0.45, -0.0777817, 0, 0.45, -0.11, 0, 2.85, -0.075, 0.11, 0.45, 0, 0, 0.45, 0.11, 0.0777817, 0.45, 0.0777817, 0, 0.45, 0.11, -0.11, 0.45, 0, -0.0777817, 0.45, 0.0777817, -0.11, 0.45, 0, 0, 0.45, -0.11, -0.0777817, 0.45, -0.0777817, 0, 0.45, -0.11, 0.11, 0.45, 0, 0.0777817, 0.45, -0.0777817, 0.11, 0.45, 0, -0.11, 0.45, 0, 0, 0.45, 0.11, -0.11, 0.45, 0, 0.11, 0.45, 0, 0, 0.45, -0.11, 0, 2.72, 0.045, -0.0389711, 2.72, -0.0225, -0.0389711, 2.72, 0.0225, -0.0389711, 2.72, -0.0225, 0.0389711, 2.72, -0.0225, 0, 2.72, -0.045, 0.0389711, 2.72, -0.0225, 0, 2.72, 0.045, 0.0389711, 2.72, 0.0225, -0.0389711, 2.72, -0.0225, 0, 2.72, 0.045, 0.0389711, 2.72, -0.0225, 0.11, 2.71, 0, 0.0777817, 2.79, 0.0777817, 0.11, 2.79, 0, 0.11, 2.71, 0, 0.0777817, 2.71, 0.0777817, 0.0777817, 2.79, 0.0777817, -0.0848528, 1.21, 0.0848528, -0.12, 1.29, 0, -0.0848528, 1.29, 0.0848528, -0.0848528, 1.21, 0.0848528, -0.12, 1.21, 0, -0.12, 1.29, 0, 0.0613258, 3.01651, -0.045, 0.249699, 3.19991, -0.0225, 0.218674, 3.22349, -0.045, 0.0613258, 3.01651, -0.045, 0.0923501, 2.99292, -0.0225, 0.249699, 3.19991, -0.0225, 0.12, 1.21, 0, 0, 1.21, 0.12, 0.0848528, 1.21, 0.0848528, 0, 1.21, 0.12, -0.12, 1.21, 0, -0.0848528, 1.21, 0.0848528, -0.12, 1.21, 0, 0, 1.21, -0.12, -0.0848528, 1.21, -0.0848528, 0, 1.21, -0.12, 0.12, 1.21, 0, 0.0848528, 1.21, -0.0848528, 0.12, 1.21, 0, -0.12, 1.21, 0, 0, 1.21, 0.12, -0.12, 1.21, 0, 0.12, 1.21, 0, 0, 1.21, -0.12, -0.12, 1.21, 0, -0.0848528, 1.29, -0.0848528, -0.12, 1.29, 0, -0.12, 1.21, 0, -0.0848528, 1.21, -0.0848528, -0.0848528, 1.29, -0.0848528, 0.0777817, 2.71, -0.0777817, 0.11, 2.79, 0, 0.0777817, 2.79, -0.0777817, 0.0777817, 2.71, -0.0777817, 0.11, 2.71, 0, 0.11, 2.79, 0, 0, 2.71, 0.11, -0.0777817, 2.79, 0.0777817, 0, 2.79, 0.11, 0, 2.71, 0.11, -0.0777817, 2.71, 0.0777817, -0.0777817, 2.79, 0.0777817, -0.0848528, 1.21, -0.0848528, 0, 1.29, -0.12, -0.0848528, 1.29, -0.0848528, -0.0848528, 1.21, -0.0848528, 0, 1.21, -0.12, 0, 1.29, -0.12, -0.0848528, 1.29, 0.0848528, 0.0848528, 1.29, 0.0848528, 0, 1.29, 0.12, 0.0848528, 1.29, 0.0848528, 0.0848528, 1.29, -0.0848528, 0.12, 1.29, 0, 0.0848528, 1.29, -0.0848528, -0.0848528, 1.29, -0.0848528, 0, 1.29, -0.12, -0.0848528, 1.29, -0.0848528, -0.0848528, 1.29, 0.0848528, -0.12, 1.29, 0, -0.0848528, 1.29, 0.0848528, 0.0848528, 1.29, -0.0848528, 0.0848528, 1.29, 0.0848528, 0.0848528, 1.29, -0.0848528, -0.0848528, 1.29, 0.0848528, -0.0848528, 1.29, -0.0848528, 0.45885, 3.18166, -0.045, 0.636669, 2.98801, -0.0225, 0.66115, 3.01834, -0.045, 0.45885, 3.18166, -0.045, 0.43437, 3.15134, -0.0225, 0.636669, 2.98801, -0.0225, 0.0389711, 2.72, 0.0225, 0, 2.98, 0.045, 0.0389711, 2.98, 0.0225, 0.0389711, 2.72, 0.0225, 0, 2.72, 0.045, 0, 2.98, 0.045, -0.0777817, 2.71, 0.0777817, -0.11, 2.79, 0, -0.0777817, 2.79, 0.0777817, -0.0777817, 2.71, 0.0777817, -0.11, 2.71, 0, -0.11, 2.79, 0, 0.43437, 3.15134, -0.0225, 0.636669, 2.98801, 0.0225, 0.636669, 2.98801, -0.0225, 0.43437, 3.15134, -0.0225, 0.43437, 3.15134, 0.0225, 0.636669, 2.98801, 0.0225, 0, 2.71, -0.11, 0.11, 2.71, 0, 0.0777817, 2.71, -0.0777817, 0.11, 2.71, 0, 0, 2.71, 0.11, 0.0777817, 2.71, 0.0777817, 0, 2.71, 0.11, -0.11, 2.71, 0, -0.0777817, 2.71, 0.0777817, -0.11, 2.71, 0, 0, 2.71, -0.11, -0.0777817, 2.71, -0.0777817, 0, 2.71, -0.11, 0, 2.71, 0.11, 0.11, 2.71, 0, 0, 2.71, 0.11, 0, 2.71, -0.11, -0.11, 2.71, 0, -0.11, 2.71, 0, -0.0777817, 2.79, -0.0777817, -0.11, 2.79, 0, -0.11, 2.71, 0, -0.0777817, 2.71, -0.0777817, -0.0777817, 2.79, -0.0777817, 0.0389711, 2.72, -0.0225, 0.0389711, 2.98, 0.0225, 0.0389711, 2.98, -0.0225, 0.0389711, 2.72, -0.0225, 0.0389711, 2.72, 0.0225, 0.0389711, 2.98, 0.0225, -0.0389711, 2.72, 0.0225, -0.0389711, 2.98, -0.0225, -0.0389711, 2.98, 0.0225, -0.0389711, 2.72, 0.0225, -0.0389711, 2.72, -0.0225, -0.0389711, 2.98, -0.0225, -0.0777817, 2.71, -0.0777817, 0, 2.79, -0.11, -0.0777817, 2.79, -0.0777817, -0.0777817, 2.71, -0.0777817, 0, 2.71, -0.11, 0, 2.79, -0.11, -0.0777817, 2.79, 0.0777817, 0.0777817, 2.79, 0.0777817, 0, 2.79, 0.11, 0.0777817, 2.79, 0.0777817, 0.0777817, 2.79, -0.0777817, 0.11, 2.79, 0, 0.0777817, 2.79, -0.0777817, -0.0777817, 2.79, -0.0777817, 0, 2.79, -0.11, -0.0777817, 2.79, -0.0777817, -0.0777817, 2.79, 0.0777817, -0.11, 2.79, 0, -0.0777817, 2.79, 0.0777817, 0.0777817, 2.79, -0.0777817, 0.0777817, 2.79, 0.0777817, 0.0777817, 2.79, -0.0777817, -0.0777817, 2.79, 0.0777817, -0.0777817, 2.79, -0.0777817, 0.58, 2.89, -0.24, 0.614641, 3.11, -0.02, 0.58, 3.11, -0.04, 0.58, 2.89, -0.24, 0.787846, 2.89, -0.12, 0.614641, 3.11, -0.02, 0.746, 2.55, -0.014, 0.774, 2.93, -0.014, 0.746, 2.93, -0.014, 0.746, 2.55, -0.014, 0.774, 2.55, -0.014, 0.774, 2.93, -0.014, -0.0389711, 2.72, -0.0225, 0, 2.98, -0.045, -0.0389711, 2.98, -0.0225, -0.0389711, 2.72, -0.0225, 0, 2.72, -0.045, 0, 2.98, -0.045, -0.0389711, 2.98, -0.0225, 0, 2.98, 0.045, -0.0389711, 2.98, 0.0225, 0, 2.98, 0.045, 0.0389711, 2.98, -0.0225, 0.0389711, 2.98, 0.0225, 0.0389711, 2.98, -0.0225, -0.0389711, 2.98, -0.0225, 0, 2.98, -0.045, 0, 2.98, 0.045, -0.0389711, 2.98, -0.0225, 0.0389711, 2.98, -0.0225, 0.0613258, 3.01651, 0.045, 0.18765, 3.24708, 0.0225, 0.218674, 3.22349, 0.045, 0.0613258, 3.01651, 0.045, 0.0303015, 3.04009, 0.0225, 0.18765, 3.24708, 0.0225, 0.18765, 3.24708, 0.0225, 0.249699, 3.19991, 0.0225, 0.218674, 3.22349, 0.045, 0.249699, 3.19991, 0.0225, 0.218674, 3.22349, -0.045, 0.249699, 3.19991, -0.0225, 0.218674, 3.22349, -0.045, 0.18765, 3.24708, 0.0225, 0.18765, 3.24708, -0.0225, 0.249699, 3.19991, 0.0225, 0.18765, 3.24708, 0.0225, 0.218674, 3.22349, -0.045, 0.787846, 2.89, 0.12, 0.58, 3.11, 0.04, 0.614641, 3.11, 0.02, 0.787846, 2.89, 0.12, 0.58, 2.89, 0.24, 0.58, 3.11, 0.04, 0.0303015, 3.04009, 0.0225, 0.18765, 3.24708, -0.0225, 0.18765, 3.24708, 0.0225, 0.0303015, 3.04009, 0.0225, 0.0303015, 3.04009, -0.0225, 0.18765, 3.24708, -0.0225, 0.261691, 3.1735, 0.0225, 0.506844, 3.26847, 0.045, 0.515379, 3.23045, 0.0225, 0.261691, 3.1735, 0.0225, 0.253156, 3.21153, 0.045, 0.506844, 3.26847, 0.045, 0.261691, 3.1735, -0.0225, 0.515379, 3.23045, 0.0225, 0.515379, 3.23045, -0.0225, 0.261691, 3.1735, -0.0225, 0.261691, 3.1735, 0.0225, 0.515379, 3.23045, 0.0225, 0.0303015, 3.04009, -0.0225, 0.218674, 3.22349, -0.045, 0.18765, 3.24708, -0.0225, 0.0303015, 3.04009, -0.0225, 0.0613258, 3.01651, -0.045, 0.218674, 3.22349, -0.045, 0.0923501, 2.99292, -0.0225, 0.0613258, 3.01651, 0.045, 0.0923501, 2.99292, 0.0225, 0.0613258, 3.01651, 0.045, 0.0303015, 3.04009, -0.0225, 0.0303015, 3.04009, 0.0225, 0.0303015, 3.04009, -0.0225, 0.0923501, 2.99292, -0.0225, 0.0613258, 3.01651, -0.045, 0.0613258, 3.01651, 0.045, 0.0923501, 2.99292, -0.0225, 0.0303015, 3.04009, -0.0225, 0.253156, 3.21153, 0.045, 0.498309, 3.3065, 0.0225, 0.506844, 3.26847, 0.045, 0.253156, 3.21153, 0.045, 0.244621, 3.24955, 0.0225, 0.498309, 3.3065, 0.0225, 0.701244, 2.48, 0.07, 0.58, 2.56, 0.08, 0.649282, 2.56, 0.04, 0.701244, 2.48, 0.07, 0.58, 2.48, 0.14, 0.58, 2.56, 0.08, 0.261691, 3.1735, 0.0225, 0.244621, 3.24955, 0.0225, 0.253156, 3.21153, 0.045, 0.244621, 3.24955, 0.0225, 0.253156, 3.21153, -0.045, 0.244621, 3.24955, -0.0225, 0.253156, 3.21153, -0.045, 0.261691, 3.1735, 0.0225, 0.261691, 3.1735, -0.0225, 0.244621, 3.24955, 0.0225, 0.261691, 3.1735, 0.0225, 0.253156, 3.21153, -0.045, 0.244621, 3.24955, 0.0225, 0.498309, 3.3065, -0.0225, 0.498309, 3.3065, 0.0225, 0.244621, 3.24955, 0.0225, 0.244621, 3.24955, -0.0225, 0.498309, 3.3065, -0.0225, 0.787846, 2.89, -0.12, 0.614641, 3.11, 0.02, 0.614641, 3.11, -0.02, 0.787846, 2.89, -0.12, 0.787846, 2.89, 0.12, 0.614641, 3.11, 0.02, 0.58, 2.48, -0.14, 0.649282, 2.56, -0.04, 0.58, 2.56, -0.08, 0.58, 2.48, -0.14, 0.701244, 2.48, -0.07, 0.649282, 2.56, -0.04, 0.244621, 3.24955, -0.0225, 0.506844, 3.26847, -0.045, 0.498309, 3.3065, -0.0225, 0.244621, 3.24955, -0.0225, 0.253156, 3.21153, -0.045, 0.506844, 3.26847, -0.045, 0.498309, 3.3065, 0.0225, 0.515379, 3.23045, 0.0225, 0.506844, 3.26847, 0.045, 0.515379, 3.23045, 0.0225, 0.506844, 3.26847, -0.045, 0.515379, 3.23045, -0.0225, 0.506844, 3.26847, -0.045, 0.498309, 3.3065, 0.0225, 0.498309, 3.3065, -0.0225, 0.515379, 3.23045, 0.0225, 0.498309, 3.3065, 0.0225, 0.506844, 3.26847, -0.045, 0.45885, 3.18166, 0.045, 0.68563, 3.04866, 0.0225, 0.66115, 3.01834, 0.045, 0.45885, 3.18166, 0.045, 0.483331, 3.21198, 0.0225, 0.68563, 3.04866, 0.0225, 0.684, 2.55, -0.169885, 0.684, 2.93, -0.141885, 0.684, 2.93, -0.169885, 0.684, 2.55, -0.169885, 0.684, 2.55, -0.141885, 0.684, 2.93, -0.141885, 0.43437, 3.15134, -0.0225, 0.45885, 3.18166, 0.045, 0.43437, 3.15134, 0.0225, 0.45885, 3.18166, 0.045, 0.483331, 3.21198, -0.0225, 0.483331, 3.21198, 0.0225, 0.483331, 3.21198, -0.0225, 0.43437, 3.15134, -0.0225, 0.45885, 3.18166, -0.045, 0.45885, 3.18166, 0.045, 0.43437, 3.15134, -0.0225, 0.483331, 3.21198, -0.0225, 0.483331, 3.21198, 0.0225, 0.68563, 3.04866, -0.0225, 0.68563, 3.04866, 0.0225, 0.483331, 3.21198, 0.0225, 0.483331, 3.21198, -0.0225, 0.68563, 3.04866, -0.0225, 0.701244, 2.48, -0.07, 0.649282, 2.56, 0.04, 0.649282, 2.56, -0.04, 0.701244, 2.48, -0.07, 0.701244, 2.48, 0.07, 0.649282, 2.56, 0.04, 0.774, 2.55, -0.014, 0.774, 2.93, 0.014, 0.774, 2.93, -0.014, 0.774, 2.55, -0.014, 0.774, 2.55, 0.014, 0.774, 2.93, 0.014, 0.483331, 3.21198, -0.0225, 0.66115, 3.01834, -0.045, 0.68563, 3.04866, -0.0225, 0.483331, 3.21198, -0.0225, 0.45885, 3.18166, -0.045, 0.66115, 3.01834, -0.045, 0.68563, 3.04866, 0.0225, 0.636669, 2.98801, 0.0225, 0.66115, 3.01834, 0.045, 0.636669, 2.98801, 0.0225, 0.66115, 3.01834, -0.045, 0.636669, 2.98801, -0.0225, 0.66115, 3.01834, -0.045, 0.68563, 3.04866, 0.0225, 0.68563, 3.04866, -0.0225, 0.636669, 2.98801, 0.0225, 0.68563, 3.04866, 0.0225, 0.66115, 3.01834, -0.045, 0.58, 2.89, 0.24, 0.545359, 3.11, 0.02, 0.58, 3.11, 0.04, 0.58, 2.89, 0.24, 0.372154, 2.89, 0.12, 0.545359, 3.11, 0.02, 0.746, 2.55, -0.014, 0.774, 2.55, 0.014, 0.774, 2.55, -0.014, 0.746, 2.55, -0.014, 0.746, 2.55, 0.014, 0.774, 2.55, 0.014, 0.787846, 2.89, 0.12, 0.372154, 2.89, 0.12, 0.58, 2.89, 0.24, 0.372154, 2.89, 0.12, 0.58, 2.89, -0.24, 0.372154, 2.89, -0.12, 0.58, 2.89, -0.24, 0.787846, 2.89, 0.12, 0.787846, 2.89, -0.12, 0.372154, 2.89, 0.12, 0.787846, 2.89, 0.12, 0.58, 2.89, -0.24, 0.372154, 2.89, 0.12, 0.545359, 3.11, -0.02, 0.545359, 3.11, 0.02, 0.372154, 2.89, 0.12, 0.372154, 2.89, -0.12, 0.545359, 3.11, -0.02, 0.774, 2.93, -0.014, 0.746, 2.93, 0.014, 0.746, 2.93, -0.014, 0.774, 2.93, -0.014, 0.774, 2.93, 0.014, 0.746, 2.93, 0.014, 0.656, 2.55, -0.141885, 0.656, 2.93, -0.169885, 0.656, 2.93, -0.141885, 0.656, 2.55, -0.141885, 0.656, 2.55, -0.169885, 0.656, 2.93, -0.169885, 0.372154, 2.89, -0.12, 0.58, 3.11, -0.04, 0.545359, 3.11, -0.02, 0.372154, 2.89, -0.12, 0.58, 2.89, -0.24, 0.58, 3.11, -0.04, 0.545359, 3.11, 0.02, 0.614641, 3.11, 0.02, 0.58, 3.11, 0.04, 0.614641, 3.11, 0.02, 0.58, 3.11, -0.04, 0.614641, 3.11, -0.02, 0.58, 3.11, -0.04, 0.545359, 3.11, 0.02, 0.545359, 3.11, -0.02, 0.614641, 3.11, 0.02, 0.545359, 3.11, 0.02, 0.58, 3.11, -0.04, 0.58, 2.48, 0.14, 0.510718, 2.56, 0.04, 0.58, 2.56, 0.08, 0.58, 2.48, 0.14, 0.458756, 2.48, 0.07, 0.510718, 2.56, 0.04, 0.746, 2.55, 0.014, 0.746, 2.93, -0.014, 0.746, 2.93, 0.014, 0.746, 2.55, 0.014, 0.746, 2.55, -0.014, 0.746, 2.93, -0.014, 0.701244, 2.48, 0.07, 0.458756, 2.48, 0.07, 0.58, 2.48, 0.14, 0.458756, 2.48, 0.07, 0.58, 2.48, -0.14, 0.458756, 2.48, -0.07, 0.58, 2.48, -0.14, 0.701244, 2.48, 0.07, 0.701244, 2.48, -0.07, 0.458756, 2.48, 0.07, 0.701244, 2.48, 0.07, 0.58, 2.48, -0.14, 0.458756, 2.48, 0.07, 0.510718, 2.56, -0.04, 0.510718, 2.56, 0.04, 0.458756, 2.48, 0.07, 0.458756, 2.48, -0.07, 0.510718, 2.56, -0.04, 0.774, 2.55, 0.014, 0.746, 2.93, 0.014, 0.774, 2.93, 0.014, 0.774, 2.55, 0.014, 0.746, 2.55, 0.014, 0.746, 2.93, 0.014, 0.656, 2.55, -0.169885, 0.684, 2.55, -0.141885, 0.684, 2.55, -0.169885, 0.656, 2.55, -0.169885, 0.656, 2.55, -0.141885, 0.684, 2.55, -0.141885, 0.458756, 2.48, -0.07, 0.58, 2.56, -0.08, 0.510718, 2.56, -0.04, 0.458756, 2.48, -0.07, 0.58, 2.48, -0.14, 0.58, 2.56, -0.08, 0.510718, 2.56, 0.04, 0.649282, 2.56, 0.04, 0.58, 2.56, 0.08, 0.649282, 2.56, 0.04, 0.58, 2.56, -0.08, 0.649282, 2.56, -0.04, 0.58, 2.56, -0.08, 0.510718, 2.56, 0.04, 0.510718, 2.56, -0.04, 0.649282, 2.56, 0.04, 0.510718, 2.56, 0.04, 0.58, 2.56, -0.08, 0.684, 2.93, -0.169885, 0.656, 2.93, -0.141885, 0.656, 2.93, -0.169885, 0.684, 2.93, -0.169885, 0.684, 2.93, -0.141885, 0.656, 2.93, -0.141885, 0.476, 2.55, -0.141885, 0.476, 2.93, -0.169885, 0.476, 2.93, -0.141885, 0.476, 2.55, -0.141885, 0.476, 2.55, -0.169885, 0.476, 2.93, -0.169885, 0.476, 2.55, -0.169885, 0.504, 2.93, -0.169885, 0.476, 2.93, -0.169885, 0.476, 2.55, -0.169885, 0.504, 2.55, -0.169885, 0.504, 2.93, -0.169885, 0.504, 2.55, -0.169885, 0.504, 2.93, -0.141885, 0.504, 2.93, -0.169885, 0.504, 2.55, -0.169885, 0.504, 2.55, -0.141885, 0.504, 2.93, -0.141885, 0.504, 2.55, -0.141885, 0.476, 2.93, -0.141885, 0.504, 2.93, -0.141885, 0.504, 2.55, -0.141885, 0.476, 2.55, -0.141885, 0.476, 2.93, -0.141885, 0.476, 2.55, -0.169885, 0.504, 2.55, -0.141885, 0.504, 2.55, -0.169885, 0.476, 2.55, -0.169885, 0.476, 2.55, -0.141885, 0.504, 2.55, -0.141885, 0.504, 2.93, -0.169885, 0.476, 2.93, -0.141885, 0.476, 2.93, -0.169885, 0.504, 2.93, -0.169885, 0.504, 2.93, -0.141885, 0.476, 2.93, -0.141885, 0.386, 2.55, 0.014, 0.386, 2.93, -0.014, 0.386, 2.93, 0.014, 0.386, 2.55, 0.014, 0.386, 2.55, -0.014, 0.386, 2.93, -0.014, 0.386, 2.55, -0.014, 0.414, 2.93, -0.014, 0.386, 2.93, -0.014, 0.386, 2.55, -0.014, 0.414, 2.55, -0.014, 0.414, 2.93, -0.014, 0.414, 2.55, -0.014, 0.414, 2.93, 0.014, 0.414, 2.93, -0.014, 0.414, 2.55, -0.014, 0.414, 2.55, 0.014, 0.414, 2.93, 0.014, 0.414, 2.55, 0.014, 0.386, 2.93, 0.014, 0.414, 2.93, 0.014, 0.414, 2.55, 0.014, 0.386, 2.55, 0.014, 0.386, 2.93, 0.014, 0.386, 2.55, -0.014, 0.414, 2.55, 0.014, 0.414, 2.55, -0.014, 0.386, 2.55, -0.014, 0.386, 2.55, 0.014, 0.414, 2.55, 0.014, 0.414, 2.93, -0.014, 0.386, 2.93, 0.014, 0.386, 2.93, -0.014, 0.414, 2.93, -0.014, 0.414, 2.93, 0.014, 0.386, 2.93, 0.014, 0.476, 2.55, 0.169885, 0.476, 2.93, 0.141885, 0.476, 2.93, 0.169885, 0.476, 2.55, 0.169885, 0.476, 2.55, 0.141885, 0.476, 2.93, 0.141885, 0.476, 2.55, 0.141885, 0.504, 2.93, 0.141885, 0.476, 2.93, 0.141885, 0.476, 2.55, 0.141885, 0.504, 2.55, 0.141885, 0.504, 2.93, 0.141885, 0.504, 2.55, 0.141885, 0.504, 2.93, 0.169885, 0.504, 2.93, 0.141885, 0.504, 2.55, 0.141885, 0.504, 2.55, 0.169885, 0.504, 2.93, 0.169885, 0.504, 2.55, 0.169885, 0.476, 2.93, 0.169885, 0.504, 2.93, 0.169885, 0.504, 2.55, 0.169885, 0.476, 2.55, 0.169885, 0.476, 2.93, 0.169885, 0.476, 2.55, 0.141885, 0.504, 2.55, 0.169885, 0.504, 2.55, 0.141885, 0.476, 2.55, 0.141885, 0.476, 2.55, 0.169885, 0.504, 2.55, 0.169885, 0.504, 2.93, 0.141885, 0.476, 2.93, 0.169885, 0.476, 2.93, 0.141885, 0.504, 2.93, 0.141885, 0.504, 2.93, 0.169885, 0.476, 2.93, 0.169885, 0.656, 2.55, 0.169885, 0.656, 2.93, 0.141885, 0.656, 2.93, 0.169885, 0.656, 2.55, 0.169885, 0.656, 2.55, 0.141885, 0.656, 2.93, 0.141885, 0.656, 2.55, 0.141885, 0.684, 2.93, 0.141885, 0.656, 2.93, 0.141885, 0.656, 2.55, 0.141885, 0.684, 2.55, 0.141885, 0.684, 2.93, 0.141885, 0.684, 2.55, 0.141885, 0.684, 2.93, 0.169885, 0.684, 2.93, 0.141885, 0.684, 2.55, 0.141885, 0.684, 2.55, 0.169885, 0.684, 2.93, 0.169885, 0.684, 2.55, 0.169885, 0.656, 2.93, 0.169885, 0.684, 2.93, 0.169885, 0.684, 2.55, 0.169885, 0.656, 2.55, 0.169885, 0.656, 2.93, 0.169885, 0.656, 2.55, 0.141885, 0.684, 2.55, 0.169885, 0.684, 2.55, 0.141885, 0.656, 2.55, 0.141885, 0.656, 2.55, 0.169885, 0.684, 2.55, 0.169885, 0.684, 2.93, 0.141885, 0.656, 2.93, 0.169885, 0.656, 2.93, 0.141885, 0.684, 2.93, 0.141885, 0.684, 2.93, 0.169885, 0.656, 2.93, 0.169885)
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_cmede"]
 emission_shape = 3
 emission_box_extents = Vector3(26, 0.5, 14)
 direction = Vector3(-0.14, -1, 0.05)
@@ -206,32 +331,80 @@ initial_velocity_min = 12.0
 initial_velocity_max = 15.0
 gravity = Vector3(0, -4, 0)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_d0g5n"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_doun7"]
 transparency = 1
 shading_mode = 0
 albedo_color = Color(0.68, 0.8, 0.98, 0.28)
+billboard_mode = 2
 
-[sub_resource type="BoxMesh" id="BoxMesh_oealp"]
-material = SubResource("StandardMaterial3D_d0g5n")
-size = Vector3(0.008, 0.34, 0.008)
+[sub_resource type="QuadMesh" id="QuadMesh_wm4mr"]
+material = SubResource("StandardMaterial3D_doun7")
+size = Vector2(0.014, 0.36)
 
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_qyssl"]
+[sub_resource type="Gradient" id="Gradient_d0y0l"]
+offsets = PackedFloat32Array(0, 0.28, 0.72, 1)
+colors = PackedColorArray(1, 0.82, 0.5, 0, 1, 0.84, 0.54, 0.46, 1, 0.78, 0.46, 0.34, 1, 0.76, 0.44, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_v4jl0"]
+gradient = SubResource("Gradient_d0y0l")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_7d6sl"]
 emission_shape = 3
 emission_box_extents = Vector3(24, 1.6, 10)
 direction = Vector3(0.2, 0.4, 0)
-initial_velocity_min = 0.15
-initial_velocity_max = 0.45
-gravity = Vector3(0, 0.05, 0)
+initial_velocity_min = 0.14
+initial_velocity_max = 0.38
+gravity = Vector3(0, 0.04, 0)
+color_ramp = SubResource("GradientTexture1D_v4jl0")
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3dvu2"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ws7pv"]
 transparency = 1
+blend_mode = 1
 shading_mode = 0
-albedo_color = Color(1, 0.84, 0.52, 0.55)
-billboard_mode = 1
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("33_pyql5")
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
 
-[sub_resource type="QuadMesh" id="QuadMesh_2uto7"]
-material = SubResource("StandardMaterial3D_3dvu2")
-size = Vector2(0.06, 0.06)
+[sub_resource type="QuadMesh" id="QuadMesh_qalbe"]
+material = SubResource("StandardMaterial3D_ws7pv")
+size = Vector2(0.11, 0.11)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bi38d"]
+render_priority = 0
+shader = ExtResource("40_n35ya")
+shader_parameter/ray_color = Color(1, 0.82, 0.5, 1)
+shader_parameter/ray_alpha = 0.075
+shader_parameter/edge_power = 2.6
+shader_parameter/dust_speed = 0.18
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_84fsm"]
+top_radius = 0.9
+bottom_radius = 2.2
+height = 7.6
+radial_segments = 16
+rings = 1
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_6wpbb"]
+render_priority = 0
+shader = ExtResource("40_n35ya")
+shader_parameter/ray_color = Color(1, 0.84, 0.56, 1)
+shader_parameter/ray_alpha = 0.065
+shader_parameter/edge_power = 2.6
+shader_parameter/dust_speed = 0.18
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_qbdou"]
+top_radius = 0.8
+bottom_radius = 2.0
+height = 7.8
+radial_segments = 16
+rings = 1
+cap_top = false
+cap_bottom = false
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_11n68"]
 content_margin_left = 8.0
@@ -368,7 +541,7 @@ RichTextLabel/colors/font_shadow_color = Color(0, 0, 0, 0.88)
 RichTextLabel/font_sizes/bold_font_size = 15
 RichTextLabel/font_sizes/normal_font_size = 14
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_33dax"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ac2cb"]
 content_margin_left = 8.0
 content_margin_top = 6.0
 content_margin_right = 8.0
@@ -384,7 +557,7 @@ corner_radius_top_right = 2
 corner_radius_bottom_right = 2
 corner_radius_bottom_left = 2
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wcd5l"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6o7bq"]
 content_margin_left = 8.0
 content_margin_top = 6.0
 content_margin_right = 8.0
@@ -400,7 +573,7 @@ corner_radius_top_right = 2
 corner_radius_bottom_right = 2
 corner_radius_bottom_left = 2
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wenar"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_m5yw3"]
 content_margin_left = 8.0
 content_margin_top = 6.0
 content_margin_right = 8.0
@@ -416,7 +589,7 @@ corner_radius_top_right = 2
 corner_radius_bottom_right = 2
 corner_radius_bottom_left = 2
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_85t58"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qssfo"]
 content_margin_left = 8.0
 content_margin_top = 6.0
 content_margin_right = 8.0
@@ -432,7 +605,7 @@ corner_radius_top_right = 2
 corner_radius_bottom_right = 2
 corner_radius_bottom_left = 2
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_peqse"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cc5t4"]
 content_margin_left = 8.0
 content_margin_top = 6.0
 content_margin_right = 8.0
@@ -448,7 +621,7 @@ corner_radius_top_right = 2
 corner_radius_bottom_right = 2
 corner_radius_bottom_left = 2
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wspto"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_g5vy7"]
 content_margin_left = 8.0
 content_margin_top = 6.0
 content_margin_right = 8.0
@@ -464,7 +637,7 @@ corner_radius_top_right = 1
 corner_radius_bottom_right = 1
 corner_radius_bottom_left = 1
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vovat"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5bchq"]
 content_margin_left = 8.0
 content_margin_top = 6.0
 content_margin_right = 8.0
@@ -476,7 +649,7 @@ corner_radius_top_right = 1
 corner_radius_bottom_right = 1
 corner_radius_bottom_left = 1
 
-[sub_resource type="Theme" id="Theme_j2p15"]
+[sub_resource type="Theme" id="Theme_3j70q"]
 Button/colors/font_color = Color(0.96, 0.95, 0.91, 1)
 Button/colors/font_disabled_color = Color(0.55, 0.54, 0.5, 0.85)
 Button/colors/font_focus_color = Color(0.960784, 0.815686, 0.380392, 1)
@@ -484,26 +657,26 @@ Button/colors/font_hover_color = Color(0.960784, 0.815686, 0.380392, 1)
 Button/colors/font_hover_pressed_color = Color(1, 0.976471, 0.901961, 1)
 Button/colors/font_pressed_color = Color(1, 0.976471, 0.901961, 1)
 Button/font_sizes/font_size = 15
-Button/styles/disabled = SubResource("StyleBoxFlat_33dax")
-Button/styles/focus = SubResource("StyleBoxFlat_wcd5l")
-Button/styles/hover = SubResource("StyleBoxFlat_wenar")
-Button/styles/normal = SubResource("StyleBoxFlat_85t58")
-Button/styles/pressed = SubResource("StyleBoxFlat_wcd5l")
+Button/styles/disabled = SubResource("StyleBoxFlat_ac2cb")
+Button/styles/focus = SubResource("StyleBoxFlat_6o7bq")
+Button/styles/hover = SubResource("StyleBoxFlat_m5yw3")
+Button/styles/normal = SubResource("StyleBoxFlat_qssfo")
+Button/styles/pressed = SubResource("StyleBoxFlat_6o7bq")
 Label/colors/font_color = Color(0.96, 0.95, 0.91, 1)
 Label/colors/font_shadow_color = Color(0, 0, 0, 0.88)
 Label/constants/shadow_offset_x = 1
 Label/constants/shadow_offset_y = 1
 Label/font_sizes/font_size = 15
-Panel/styles/panel = SubResource("StyleBoxFlat_peqse")
-PanelContainer/styles/panel = SubResource("StyleBoxFlat_peqse")
-ProgressBar/styles/background = SubResource("StyleBoxFlat_wspto")
-ProgressBar/styles/fill = SubResource("StyleBoxFlat_vovat")
+Panel/styles/panel = SubResource("StyleBoxFlat_cc5t4")
+PanelContainer/styles/panel = SubResource("StyleBoxFlat_cc5t4")
+ProgressBar/styles/background = SubResource("StyleBoxFlat_g5vy7")
+ProgressBar/styles/fill = SubResource("StyleBoxFlat_5bchq")
 RichTextLabel/colors/default_color = Color(0.96, 0.95, 0.91, 1)
 RichTextLabel/colors/font_shadow_color = Color(0, 0, 0, 0.88)
 RichTextLabel/font_sizes/bold_font_size = 15
 RichTextLabel/font_sizes/normal_font_size = 14
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_clhiv"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cjvfy"]
 content_margin_left = 8.0
 content_margin_top = 6.0
 content_margin_right = 8.0
@@ -519,7 +692,7 @@ corner_radius_top_right = 2
 corner_radius_bottom_right = 2
 corner_radius_bottom_left = 2
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3jch3"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3j316"]
 content_margin_left = 8.0
 content_margin_top = 6.0
 content_margin_right = 8.0
@@ -535,7 +708,7 @@ corner_radius_top_right = 2
 corner_radius_bottom_right = 2
 corner_radius_bottom_left = 2
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_nuqy6"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_nx7kt"]
 content_margin_left = 8.0
 content_margin_top = 6.0
 content_margin_right = 8.0
@@ -551,7 +724,7 @@ corner_radius_top_right = 2
 corner_radius_bottom_right = 2
 corner_radius_bottom_left = 2
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rxelw"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_a4ka2"]
 content_margin_left = 8.0
 content_margin_top = 6.0
 content_margin_right = 8.0
@@ -567,7 +740,7 @@ corner_radius_top_right = 2
 corner_radius_bottom_right = 2
 corner_radius_bottom_left = 2
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0io6b"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_8pxsu"]
 content_margin_left = 8.0
 content_margin_top = 6.0
 content_margin_right = 8.0
@@ -583,7 +756,7 @@ corner_radius_top_right = 2
 corner_radius_bottom_right = 2
 corner_radius_bottom_left = 2
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7suoa"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_evxtr"]
 content_margin_left = 8.0
 content_margin_top = 6.0
 content_margin_right = 8.0
@@ -599,7 +772,7 @@ corner_radius_top_right = 1
 corner_radius_bottom_right = 1
 corner_radius_bottom_left = 1
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5cyqk"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0qkqj"]
 content_margin_left = 8.0
 content_margin_top = 6.0
 content_margin_right = 8.0
@@ -611,7 +784,7 @@ corner_radius_top_right = 1
 corner_radius_bottom_right = 1
 corner_radius_bottom_left = 1
 
-[sub_resource type="Theme" id="Theme_yg4o0"]
+[sub_resource type="Theme" id="Theme_2th7t"]
 Button/colors/font_color = Color(0.96, 0.95, 0.91, 1)
 Button/colors/font_disabled_color = Color(0.55, 0.54, 0.5, 0.85)
 Button/colors/font_focus_color = Color(0.960784, 0.815686, 0.380392, 1)
@@ -619,30 +792,30 @@ Button/colors/font_hover_color = Color(0.960784, 0.815686, 0.380392, 1)
 Button/colors/font_hover_pressed_color = Color(1, 0.976471, 0.901961, 1)
 Button/colors/font_pressed_color = Color(1, 0.976471, 0.901961, 1)
 Button/font_sizes/font_size = 15
-Button/styles/disabled = SubResource("StyleBoxFlat_clhiv")
-Button/styles/focus = SubResource("StyleBoxFlat_3jch3")
-Button/styles/hover = SubResource("StyleBoxFlat_nuqy6")
-Button/styles/normal = SubResource("StyleBoxFlat_rxelw")
-Button/styles/pressed = SubResource("StyleBoxFlat_3jch3")
+Button/styles/disabled = SubResource("StyleBoxFlat_cjvfy")
+Button/styles/focus = SubResource("StyleBoxFlat_3j316")
+Button/styles/hover = SubResource("StyleBoxFlat_nx7kt")
+Button/styles/normal = SubResource("StyleBoxFlat_a4ka2")
+Button/styles/pressed = SubResource("StyleBoxFlat_3j316")
 Label/colors/font_color = Color(0.96, 0.95, 0.91, 1)
 Label/colors/font_shadow_color = Color(0, 0, 0, 0.88)
 Label/constants/shadow_offset_x = 1
 Label/constants/shadow_offset_y = 1
 Label/font_sizes/font_size = 15
-Panel/styles/panel = SubResource("StyleBoxFlat_0io6b")
-PanelContainer/styles/panel = SubResource("StyleBoxFlat_0io6b")
-ProgressBar/styles/background = SubResource("StyleBoxFlat_7suoa")
-ProgressBar/styles/fill = SubResource("StyleBoxFlat_5cyqk")
+Panel/styles/panel = SubResource("StyleBoxFlat_8pxsu")
+PanelContainer/styles/panel = SubResource("StyleBoxFlat_8pxsu")
+ProgressBar/styles/background = SubResource("StyleBoxFlat_evxtr")
+ProgressBar/styles/fill = SubResource("StyleBoxFlat_0qkqj")
 RichTextLabel/colors/default_color = Color(0.96, 0.95, 0.91, 1)
 RichTextLabel/colors/font_shadow_color = Color(0, 0, 0, 0.88)
 RichTextLabel/font_sizes/bold_font_size = 15
 RichTextLabel/font_sizes/normal_font_size = 14
 
 [node name="MainWorld" type="Node3D"]
-script = ExtResource("1_aliin")
+script = ExtResource("1_mdu0u")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = SubResource("Environment_lwsdl")
+environment = SubResource("Environment_ugkgx")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.882948, 0.314138, -0.348885, 0, 0.743145, 0.669131, 0.469472, -0.590807, 0.656158, 0, 0, 0)
@@ -651,304 +824,484 @@ light_energy = 0.58
 shadow_enabled = true
 shadow_bias = 0.06
 shadow_normal_bias = 1.2
+directional_shadow_mode = 1
+directional_shadow_split_1 = 0.38
+directional_shadow_fade_start = 0.82
+directional_shadow_max_distance = 32.0
 
 [node name="VillageGeometry" type="Node3D" parent="."]
 
 [node name="CobblestoneWestPlaza" type="StaticBody3D" parent="VillageGeometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, -0.25, 2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.5, -0.25, 2)
 
 [node name="CobblestoneWestPlazaMesh" type="MeshInstance3D" parent="VillageGeometry/CobblestoneWestPlaza"]
-material_override = SubResource("ShaderMaterial_mve0i")
-mesh = SubResource("BoxMesh_jxbhi")
+material_override = SubResource("ShaderMaterial_56jwq")
+mesh = SubResource("BoxMesh_jj3en")
 
 [node name="Collision" type="CollisionShape3D" parent="VillageGeometry/CobblestoneWestPlaza"]
-shape = SubResource("BoxShape3D_di6ym")
+shape = SubResource("BoxShape3D_tgn5j")
 
 [node name="CobblestoneEastCanal" type="StaticBody3D" parent="VillageGeometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.1, -0.25, 2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.1, -0.25, 2)
 
 [node name="CobblestoneEastCanalMesh" type="MeshInstance3D" parent="VillageGeometry/CobblestoneEastCanal"]
-material_override = SubResource("ShaderMaterial_mve0i")
-mesh = SubResource("BoxMesh_ygbvo")
+material_override = SubResource("ShaderMaterial_56jwq")
+mesh = SubResource("BoxMesh_qbq25")
 
 [node name="Collision" type="CollisionShape3D" parent="VillageGeometry/CobblestoneEastCanal"]
-shape = SubResource("BoxShape3D_uu2f3")
+shape = SubResource("BoxShape3D_4bl2f")
 
 [node name="BackdropGround" type="StaticBody3D" parent="VillageGeometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.35, -14)
 
 [node name="BackdropGroundMesh" type="MeshInstance3D" parent="VillageGeometry/BackdropGround"]
-material_override = SubResource("StandardMaterial3D_x7wuu")
-mesh = SubResource("BoxMesh_7aelp")
+material_override = SubResource("StandardMaterial3D_u4gvr")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_d0g5n")
 
 [node name="Collision" type="CollisionShape3D" parent="VillageGeometry/BackdropGround"]
-shape = SubResource("BoxShape3D_a8jhf")
+shape = SubResource("BoxShape3D_oealp")
 
 [node name="CanalBed" type="StaticBody3D" parent="VillageGeometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.6, -1.85, 1)
 
 [node name="CanalBedMesh" type="MeshInstance3D" parent="VillageGeometry/CanalBed"]
-material_override = SubResource("StandardMaterial3D_b3ue4")
-mesh = SubResource("BoxMesh_weqqo")
+material_override = SubResource("StandardMaterial3D_qyssl")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_3dvu2")
 
 [node name="Collision" type="CollisionShape3D" parent="VillageGeometry/CanalBed"]
-shape = SubResource("BoxShape3D_crtk5")
+shape = SubResource("BoxShape3D_2uto7")
 
 [node name="CanalWallWest" type="StaticBody3D" parent="VillageGeometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.92, -0.85, 1)
 
 [node name="CanalWallWestMesh" type="MeshInstance3D" parent="VillageGeometry/CanalWallWest"]
-material_override = SubResource("StandardMaterial3D_n124n")
-mesh = SubResource("BoxMesh_5mbph")
+material_override = SubResource("StandardMaterial3D_33dax")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_wcd5l")
 
 [node name="Collision" type="CollisionShape3D" parent="VillageGeometry/CanalWallWest"]
-shape = SubResource("BoxShape3D_b1bio")
+shape = SubResource("BoxShape3D_wenar")
 
 [node name="CanalWallEast" type="StaticBody3D" parent="VillageGeometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.28, -0.85, 1)
 
 [node name="CanalWallEastMesh" type="MeshInstance3D" parent="VillageGeometry/CanalWallEast"]
-material_override = SubResource("StandardMaterial3D_jndsf")
-mesh = SubResource("BoxMesh_1rxx1")
+material_override = SubResource("StandardMaterial3D_85t58")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_peqse")
 
 [node name="Collision" type="CollisionShape3D" parent="VillageGeometry/CanalWallEast"]
-shape = SubResource("BoxShape3D_2v4ua")
+shape = SubResource("BoxShape3D_wspto")
 
 [node name="CanalWater" type="MeshInstance3D" parent="VillageGeometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.6, -0.52, 1)
-material_override = SubResource("ShaderMaterial_yjf42")
-mesh = SubResource("PlaneMesh_qpd17")
+material_override = SubResource("ShaderMaterial_vovat")
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_j2p15")
 
 [node name="WallNorth" type="StaticBody3D" parent="VillageGeometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1.5, -5.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 1.5, -5.6)
 
 [node name="Collision" type="CollisionShape3D" parent="VillageGeometry/WallNorth"]
-shape = SubResource("BoxShape3D_ugkgx")
+shape = SubResource("BoxShape3D_clhiv")
 
 [node name="WallSouth" type="StaticBody3D" parent="VillageGeometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1.5, 13)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 1.5, 13)
 
 [node name="Collision" type="CollisionShape3D" parent="VillageGeometry/WallSouth"]
-shape = SubResource("BoxShape3D_56jwq")
+shape = SubResource("BoxShape3D_3jch3")
 
 [node name="WallWest" type="StaticBody3D" parent="VillageGeometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.2, 1.5, 2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49.2, 1.5, 2)
 
 [node name="Collision" type="CollisionShape3D" parent="VillageGeometry/WallWest"]
-shape = SubResource("BoxShape3D_jj3en")
+shape = SubResource("BoxShape3D_nuqy6")
 
 [node name="WallEast" type="StaticBody3D" parent="VillageGeometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.5, 1.5, 2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.5, 1.5, 2)
 
 [node name="Collision" type="CollisionShape3D" parent="VillageGeometry/WallEast"]
-shape = SubResource("BoxShape3D_tgn5j")
+shape = SubResource("BoxShape3D_rxelw")
 
 [node name="CanalGuardN" type="StaticBody3D" parent="VillageGeometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.6, 1, -3.9)
 
 [node name="Collision" type="CollisionShape3D" parent="VillageGeometry/CanalGuardN"]
-shape = SubResource("BoxShape3D_qbq25")
+shape = SubResource("BoxShape3D_0io6b")
 
 [node name="CanalGuardS" type="StaticBody3D" parent="VillageGeometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.6, 1, 7.6)
 
 [node name="Collision" type="CollisionShape3D" parent="VillageGeometry/CanalGuardS"]
-shape = SubResource("BoxShape3D_4bl2f")
+shape = SubResource("BoxShape3D_7suoa")
 
-[node name="StoneBridge" type="Node3D" parent="VillageGeometry" instance=ExtResource("11_mdu0u")]
+[node name="StoneBridge" type="Node3D" parent="VillageGeometry" instance=ExtResource("12_2oo47")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.6, -0.34, 0)
 
-[node name="PlazaFountain" type="Node3D" parent="VillageGeometry" instance=ExtResource("12_ytpqs")]
+[node name="PlazaFountain" type="Node3D" parent="VillageGeometry" instance=ExtResource("13_o7jj4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0, -0.6)
 
-[node name="SouthGateArch" type="Node3D" parent="VillageGeometry" instance=ExtResource("13_sgn4m")]
+[node name="SouthGateArch" type="Node3D" parent="VillageGeometry" instance=ExtResource("14_aav7w")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0, 11.8)
 
-[node name="House_Blacksmith" type="Node3D" parent="VillageGeometry" instance=ExtResource("14_c7io6")]
+[node name="House_Blacksmith" type="Node3D" parent="VillageGeometry" instance=ExtResource("15_t1ser")]
 transform = Transform3D(0.997564, 0, 0.0697565, 0, 1, 0, -0.0697565, 0, 0.997564, -20.5, 0, -7.2)
 
-[node name="House_Inn" type="Node3D" parent="VillageGeometry" instance=ExtResource("15_50goq")]
+[node name="House_Inn" type="Node3D" parent="VillageGeometry" instance=ExtResource("16_wdy3a")]
 transform = Transform3D(0.999391, 0, -0.0348995, 0, 1, 0, 0.0348995, 0, 0.999391, -12.5, 0, -7.4)
 
-[node name="House_CentralNorth" type="Node3D" parent="VillageGeometry" instance=ExtResource("14_c7io6")]
+[node name="House_CentralNorth" type="Node3D" parent="VillageGeometry" instance=ExtResource("15_t1ser")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0, -7.6)
 
-[node name="House_Library" type="Node3D" parent="VillageGeometry" instance=ExtResource("15_50goq")]
+[node name="House_Library" type="Node3D" parent="VillageGeometry" instance=ExtResource("16_wdy3a")]
 transform = Transform3D(0.99863, 0, 0.052336, 0, 1, 0, -0.052336, 0, 0.99863, 17.8, 0, -7.4)
 
-[node name="House_EastEnd" type="Node3D" parent="VillageGeometry" instance=ExtResource("14_c7io6")]
+[node name="House_EastEnd" type="Node3D" parent="VillageGeometry" instance=ExtResource("15_t1ser")]
 transform = Transform3D(0.992546, 0, -0.121869, 0, 1, 0, 0.121869, 0, 0.992546, 23.8, 0, -6.8)
 
-[node name="DistantHouse1" type="Node3D" parent="VillageGeometry" instance=ExtResource("15_50goq")]
+[node name="DistantHouse1" type="Node3D" parent="VillageGeometry" instance=ExtResource("16_wdy3a")]
 transform = Transform3D(0.990268, 0, 0.139173, 0, 1, 0, -0.139173, 0, 0.990268, -16, 0.3, -13.6)
 
-[node name="DistantHouse2" type="Node3D" parent="VillageGeometry" instance=ExtResource("15_50goq")]
+[node name="DistantHouse2" type="Node3D" parent="VillageGeometry" instance=ExtResource("16_wdy3a")]
 transform = Transform3D(0.997564, 0, -0.0697565, 0, 1, 0, 0.0697565, 0, 0.997564, -4.2, 0.4, -14)
 
-[node name="DistantHouse3" type="Node3D" parent="VillageGeometry" instance=ExtResource("14_c7io6")]
+[node name="DistantHouse3" type="Node3D" parent="VillageGeometry" instance=ExtResource("15_t1ser")]
 transform = Transform3D(0.987688, 0, -0.156434, 0, 1, 0, 0.156434, 0, 0.987688, 14.5, 0.3, -13.4)
 
-[node name="ForegroundRoofLeft" type="Node3D" parent="VillageGeometry" instance=ExtResource("14_c7io6")]
+[node name="ForegroundRoofLeft" type="Node3D" parent="VillageGeometry" instance=ExtResource("15_t1ser")]
 transform = Transform3D(0.992546, 0, 0.121869, 0, 1, 0, -0.121869, 0, 0.992546, -7.4, -4.1, 13.5)
 
-[node name="ForegroundRoofRight" type="Node3D" parent="VillageGeometry" instance=ExtResource("15_50goq")]
+[node name="ForegroundRoofRight" type="Node3D" parent="VillageGeometry" instance=ExtResource("16_wdy3a")]
 transform = Transform3D(0.994522, 0, -0.104528, 0, 1, 0, 0.104528, 0, 0.994522, 5.6, -4.5, 13.5)
 
-[node name="OutdoorSmithAnvil" type="Node3D" parent="VillageGeometry" instance=ExtResource("16_3is10")]
+[node name="OutdoorSmithAnvil" type="Node3D" parent="VillageGeometry" instance=ExtResource("17_dra4k")]
 transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -17.4, 0, -3.9)
 
-[node name="Props_PlazaW" type="Node3D" parent="VillageGeometry" instance=ExtResource("17_yqd8y")]
+[node name="Props_PlazaW" type="Node3D" parent="VillageGeometry" instance=ExtResource("18_omcew")]
 transform = Transform3D(0.951057, 0, 0.309017, 0, 1, 0, -0.309017, 0, 0.951057, -5.8, 0, -3.5)
 
-[node name="Props_Smith" type="Node3D" parent="VillageGeometry" instance=ExtResource("17_yqd8y")]
+[node name="Props_Smith" type="Node3D" parent="VillageGeometry" instance=ExtResource("18_omcew")]
 transform = Transform3D(0.970296, 0, -0.241922, 0, 1, 0, 0.241922, 0, 0.970296, -22.8, 0, -3.8)
 
-[node name="Props_EastTerrace" type="Node3D" parent="VillageGeometry" instance=ExtResource("17_yqd8y")]
+[node name="Props_EastTerrace" type="Node3D" parent="VillageGeometry" instance=ExtResource("18_omcew")]
 transform = Transform3D(0.927184, 0, -0.374607, 0, 1, 0, 0.374607, 0, 0.927184, 22.4, 0, -3.6)
 
-[node name="ShopSign_Inn" type="Node3D" parent="VillageGeometry" instance=ExtResource("18_w6psr")]
+[node name="ShopSign_Inn" type="Node3D" parent="VillageGeometry" instance=ExtResource("19_1uant")]
 transform = Transform3D(0.994522, 0, 0.104528, 0, 1, 0, -0.104528, 0, 0.994522, -14.6, 0, -4.4)
 
-[node name="ShopSign_Smith" type="Node3D" parent="VillageGeometry" instance=ExtResource("18_w6psr")]
+[node name="ShopSign_Smith" type="Node3D" parent="VillageGeometry" instance=ExtResource("19_1uant")]
 transform = Transform3D(0.990268, 0, -0.139173, 0, 1, 0, 0.139173, 0, 0.990268, -18.2, 0, -4.4)
 
-[node name="ShopSign_Lib" type="Node3D" parent="VillageGeometry" instance=ExtResource("18_w6psr")]
+[node name="ShopSign_Lib" type="Node3D" parent="VillageGeometry" instance=ExtResource("19_1uant")]
 transform = Transform3D(0.994522, 0, -0.104528, 0, 1, 0, 0.104528, 0, 0.994522, 15.2, 0, -4.4)
 
-[node name="Tree_West" type="Node3D" parent="VillageGeometry" instance=ExtResource("19_y3jg1")]
+[node name="Tree_West" type="Node3D" parent="VillageGeometry" instance=ExtResource("20_dvika")]
 transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, -24, 0, 2.2)
 
-[node name="Tree_PlazaSW" type="Node3D" parent="VillageGeometry" instance=ExtResource("19_y3jg1")]
+[node name="Tree_PlazaSW" type="Node3D" parent="VillageGeometry" instance=ExtResource("20_dvika")]
 transform = Transform3D(0.906308, 0, -0.422618, 0, 1, 0, 0.422618, 0, 0.906308, -6.2, 0, 7.6)
 
-[node name="Tree_CanalN" type="Node3D" parent="VillageGeometry" instance=ExtResource("19_y3jg1")]
+[node name="Tree_CanalN" type="Node3D" parent="VillageGeometry" instance=ExtResource("20_dvika")]
 transform = Transform3D(0.766044, 0, -0.642788, 0, 1, 0, 0.642788, 0, 0.766044, 4.5, 0, -4.6)
 
-[node name="Tree_East" type="Node3D" parent="VillageGeometry" instance=ExtResource("19_y3jg1")]
+[node name="Tree_East" type="Node3D" parent="VillageGeometry" instance=ExtResource("20_dvika")]
 transform = Transform3D(0.422618, 0, 0.906308, 0, 1, 0, -0.906308, 0, 0.422618, 24.5, 0, 4.5)
 
 [node name="AO_Fountain" type="Decal" parent="VillageGeometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0, -0.6)
 size = Vector3(4.6, 0.35, 4.6)
-texture_albedo = ExtResource("20_qskac")
+texture_albedo = ExtResource("21_jo2vq")
 albedo_mix = 0.85
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_length = 6.0
 
 [node name="Moss_Fountain" type="Decal" parent="VillageGeometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0, -0.6)
 size = Vector3(4.9, 0.35, 4.9)
-texture_albedo = ExtResource("21_qpq5v")
+texture_albedo = ExtResource("22_u1xiv")
 albedo_mix = 0.85
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_length = 6.0
 
 [node name="AO_SaveCrystal" type="Decal" parent="VillageGeometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0, -0.2)
 size = Vector3(1.8, 0.35, 1.8)
-texture_albedo = ExtResource("20_qskac")
+texture_albedo = ExtResource("21_jo2vq")
 albedo_mix = 0.85
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_length = 6.0
 
 [node name="AO_Anvil" type="Decal" parent="VillageGeometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.4, 0, -3.9)
 size = Vector3(1.5, 0.35, 1.5)
-texture_albedo = ExtResource("20_qskac")
+texture_albedo = ExtResource("21_jo2vq")
 albedo_mix = 0.85
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_length = 6.0
 
 [node name="AO_PropsPlazaW" type="Decal" parent="VillageGeometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.8, 0, -3.5)
 size = Vector3(2, 0.35, 1.8)
-texture_albedo = ExtResource("20_qskac")
+texture_albedo = ExtResource("21_jo2vq")
 albedo_mix = 0.85
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_length = 6.0
 
 [node name="AO_PropsSmith" type="Decal" parent="VillageGeometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.8, 0, -3.8)
 size = Vector3(2, 0.35, 1.8)
-texture_albedo = ExtResource("20_qskac")
+texture_albedo = ExtResource("21_jo2vq")
 albedo_mix = 0.85
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_length = 6.0
 
 [node name="AO_PropsEast" type="Decal" parent="VillageGeometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.4, 0, -3.6)
 size = Vector3(2, 0.35, 1.8)
-texture_albedo = ExtResource("20_qskac")
+texture_albedo = ExtResource("21_jo2vq")
 albedo_mix = 0.85
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_length = 6.0
 
 [node name="AO_TreeW" type="Decal" parent="VillageGeometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, 2.2)
 size = Vector3(3.2, 0.35, 3.2)
-texture_albedo = ExtResource("20_qskac")
+texture_albedo = ExtResource("21_jo2vq")
 albedo_mix = 0.85
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_length = 6.0
 
 [node name="AO_TreeSW" type="Decal" parent="VillageGeometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 0, 7.6)
 size = Vector3(3.2, 0.35, 3.2)
-texture_albedo = ExtResource("20_qskac")
+texture_albedo = ExtResource("21_jo2vq")
 albedo_mix = 0.85
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_length = 6.0
 
 [node name="AO_TreeCN" type="Decal" parent="VillageGeometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, -4.6)
 size = Vector3(3.2, 0.35, 3.2)
-texture_albedo = ExtResource("20_qskac")
+texture_albedo = ExtResource("21_jo2vq")
 albedo_mix = 0.85
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_length = 6.0
 
 [node name="AO_TreeE" type="Decal" parent="VillageGeometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.5, 0, 4.5)
 size = Vector3(3.2, 0.35, 3.2)
-texture_albedo = ExtResource("20_qskac")
+texture_albedo = ExtResource("21_jo2vq")
 albedo_mix = 0.85
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_length = 6.0
 
 [node name="AO_FacadeSmith" type="Decal" parent="VillageGeometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.5, 0, -5.2)
 size = Vector3(5.2, 0.35, 1.3)
-texture_albedo = ExtResource("22_2oo47")
+texture_albedo = ExtResource("23_lkoh8")
 albedo_mix = 0.85
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_length = 6.0
 
 [node name="AO_FacadeInn" type="Decal" parent="VillageGeometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 0, -5.2)
 size = Vector3(5.6, 0.35, 1.3)
-texture_albedo = ExtResource("22_2oo47")
+texture_albedo = ExtResource("23_lkoh8")
 albedo_mix = 0.85
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_length = 6.0
 
 [node name="AO_FacadeNorth" type="Decal" parent="VillageGeometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0, -5.3)
 size = Vector3(5.2, 0.35, 1.3)
-texture_albedo = ExtResource("22_2oo47")
+texture_albedo = ExtResource("23_lkoh8")
 albedo_mix = 0.85
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_length = 6.0
 
 [node name="AO_FacadeLib" type="Decal" parent="VillageGeometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.8, 0, -5.2)
 size = Vector3(5.6, 0.35, 1.3)
-texture_albedo = ExtResource("22_2oo47")
+texture_albedo = ExtResource("23_lkoh8")
 albedo_mix = 0.85
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_length = 6.0
 
 [node name="AO_FacadeEast" type="Decal" parent="VillageGeometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.8, 0, -4.8)
 size = Vector3(5, 0.35, 1.3)
-texture_albedo = ExtResource("22_2oo47")
+texture_albedo = ExtResource("23_lkoh8")
 albedo_mix = 0.85
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_length = 6.0
 
-[node name="StreetLamp_0" type="Node3D" parent="VillageGeometry" instance=ExtResource("23_o7jj4")]
+[node name="StreetLampsMM_Lamp_Post" type="MultiMeshInstance3D" parent="VillageGeometry"]
+multimesh = SubResource("MultiMesh_5cyqk")
+
+[node name="StreetLampsMM_Lamp_Glass" type="MultiMeshInstance3D" parent="VillageGeometry"]
+cast_shadow = 0
+multimesh = SubResource("MultiMesh_yg4o0")
+
+[node name="StreetLampsMM_Collision" type="StaticBody3D" parent="VillageGeometry"]
+
+[node name="Col_0_0" type="CollisionShape3D" parent="VillageGeometry/StreetLampsMM_Collision"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.5, 0, -3.4)
+shape = SubResource("ConcavePolygonShape3D_q20es")
 
-[node name="StreetLamp_1" type="Node3D" parent="VillageGeometry" instance=ExtResource("23_o7jj4")]
+[node name="Col_1_0" type="CollisionShape3D" parent="VillageGeometry/StreetLampsMM_Collision"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.5, 0, -3.4)
+shape = SubResource("ConcavePolygonShape3D_q20es")
 
-[node name="StreetLamp_2" type="Node3D" parent="VillageGeometry" instance=ExtResource("23_o7jj4")]
+[node name="Col_2_0" type="CollisionShape3D" parent="VillageGeometry/StreetLampsMM_Collision"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.8, 0, -3.2)
+shape = SubResource("ConcavePolygonShape3D_q20es")
 
-[node name="StreetLamp_3" type="Node3D" parent="VillageGeometry" instance=ExtResource("23_o7jj4")]
+[node name="Col_3_0" type="CollisionShape3D" parent="VillageGeometry/StreetLampsMM_Collision"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 0, 2.8)
+shape = SubResource("ConcavePolygonShape3D_q20es")
 
-[node name="StreetLamp_4" type="Node3D" parent="VillageGeometry" instance=ExtResource("23_o7jj4")]
+[node name="Col_4_0" type="CollisionShape3D" parent="VillageGeometry/StreetLampsMM_Collision"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 0, -2.2)
+shape = SubResource("ConcavePolygonShape3D_q20es")
 
-[node name="StreetLamp_5" type="Node3D" parent="VillageGeometry" instance=ExtResource("23_o7jj4")]
+[node name="Col_5_0" type="CollisionShape3D" parent="VillageGeometry/StreetLampsMM_Collision"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.2, 0, -2.2)
+shape = SubResource("ConcavePolygonShape3D_q20es")
 
-[node name="StreetLamp_6" type="Node3D" parent="VillageGeometry" instance=ExtResource("23_o7jj4")]
+[node name="Col_6_0" type="CollisionShape3D" parent="VillageGeometry/StreetLampsMM_Collision"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.5, 0, -3.4)
+shape = SubResource("ConcavePolygonShape3D_q20es")
 
-[node name="StreetLamp_7" type="Node3D" parent="VillageGeometry" instance=ExtResource("23_o7jj4")]
+[node name="Col_7_0" type="CollisionShape3D" parent="VillageGeometry/StreetLampsMM_Collision"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0, 9.8)
+shape = SubResource("ConcavePolygonShape3D_q20es")
 
-[node name="StreetLamp_8" type="Node3D" parent="VillageGeometry" instance=ExtResource("23_o7jj4")]
+[node name="Col_8_0" type="CollisionShape3D" parent="VillageGeometry/StreetLampsMM_Collision"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0, 9.8)
+shape = SubResource("ConcavePolygonShape3D_q20es")
+
+[node name="ArenaBrazier_W" type="Node3D" parent="VillageGeometry" instance=ExtResource("24_3ijyc")]
+transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, 14, 0, -2.5)
+
+[node name="ArenaBrazier_E" type="Node3D" parent="VillageGeometry" instance=ExtResource("24_3ijyc")]
+transform = Transform3D(0.951057, 0, -0.309017, 0, 1, 0, 0.309017, 0, 0.951057, 23.2, 0, -2.1)
+
+[node name="ArenaPillar_W" type="Node3D" parent="VillageGeometry" instance=ExtResource("25_4ya2c")]
+transform = Transform3D(0.927184, 0, 0.374607, 0, 1, 0, -0.374607, 0, 0.927184, 13.8, 0, -3.5)
+
+[node name="ArenaPillar_E" type="Node3D" parent="VillageGeometry" instance=ExtResource("25_4ya2c")]
+transform = Transform3D(0.970296, 0, -0.241922, 0, 1, 0, 0.241922, 0, 0.970296, 23.5, 0, -3.4)
+
+[node name="ArenaWall_N" type="Node3D" parent="VillageGeometry" instance=ExtResource("26_33m5x")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.8, 0, -3.8)
+
+[node name="ArenaDebris_SW" type="Node3D" parent="VillageGeometry" instance=ExtResource("27_8ucql")]
+transform = Transform3D(0.788011, 0, 0.615662, 0, 1, 0, -0.615662, 0, 0.788011, 14, 0, 4.2)
+
+[node name="ArenaDebris_SE" type="Node3D" parent="VillageGeometry" instance=ExtResource("27_8ucql")]
+transform = Transform3D(0.906308, 0, -0.422618, 0, 1, 0, 0.422618, 0, 0.906308, 22.8, 0, 4.4)
+
+[node name="ArenaCrystal_NW" type="Node3D" parent="VillageGeometry" instance=ExtResource("28_ugstd")]
+transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, 13.4, 0, -2.2)
+
+[node name="ArenaScuff_Center" type="Decal" parent="VillageGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.5, 0, 1)
+size = Vector3(6.8, 0.35, 4.8)
+texture_albedo = ExtResource("29_jk007")
+albedo_mix = 0.72
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_length = 6.0
+
+[node name="ArenaCrack_W" type="Decal" parent="VillageGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.2, 0, 0.8)
+size = Vector3(2.8, 0.35, 2.8)
+texture_albedo = ExtResource("30_qmuum")
+albedo_mix = 0.68
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_length = 6.0
+
+[node name="ArenaCrack_E" type="Decal" parent="VillageGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.6, 0, 1.9)
+size = Vector3(2.4, 0.35, 2.4)
+texture_albedo = ExtResource("30_qmuum")
+albedo_mix = 0.62
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_length = 6.0
+
+[node name="ArenaDamp_Mid" type="Decal" parent="VillageGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, 2.6)
+size = Vector3(4.5, 0.35, 3.4)
+texture_albedo = ExtResource("31_xqsif")
+albedo_mix = 0.65
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_length = 6.0
+
+[node name="ArenaMoss_N" type="Decal" parent="VillageGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.6, 0, -2.9)
+size = Vector3(5.2, 0.35, 2)
+texture_albedo = ExtResource("22_u1xiv")
+albedo_mix = 0.75
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_length = 6.0
+
+[node name="ArenaAO_BrazierW" type="Decal" parent="VillageGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.3, 0, -2.5)
+size = Vector3(1.8, 0.35, 1.8)
+texture_albedo = ExtResource("21_jo2vq")
+albedo_mix = 0.88
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_length = 6.0
+
+[node name="ArenaAO_BrazierE" type="Decal" parent="VillageGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.6, 0, -2.3)
+size = Vector3(1.8, 0.35, 1.8)
+texture_albedo = ExtResource("21_jo2vq")
+albedo_mix = 0.88
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_length = 6.0
+
+[node name="ArenaAO_PillarW" type="Decal" parent="VillageGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.8, 0, -3.5)
+size = Vector3(2, 0.35, 2)
+texture_albedo = ExtResource("21_jo2vq")
+albedo_mix = 0.88
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_length = 6.0
+
+[node name="ArenaAO_PillarE" type="Decal" parent="VillageGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 0, -3.4)
+size = Vector3(2, 0.35, 2)
+texture_albedo = ExtResource("21_jo2vq")
+albedo_mix = 0.88
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_length = 6.0
 
 [node name="StreetLights" type="Node3D" parent="."]
 
@@ -956,94 +1309,157 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0, 9.8)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.95, 2.75, -3.4)
 light_color = Color(1, 0.619608, 0.266667, 1)
 shadow_bias = 0.04
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_shadow = 14.0
+distance_fade_length = 6.0
 omni_range = 7.2
 omni_attenuation = 1.55
-script = ExtResource("24_aav7w")
+omni_shadow_mode = 0
+script = ExtResource("32_0wrcj")
 
 [node name="FlickerLamp_1" type="OmniLight3D" parent="StreetLights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.95, 2.75, -3.4)
 light_color = Color(1, 0.619608, 0.266667, 1)
 shadow_enabled = true
 shadow_bias = 0.04
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_shadow = 14.0
+distance_fade_length = 6.0
 omni_range = 7.2
 omni_attenuation = 1.55
-script = ExtResource("24_aav7w")
+omni_shadow_mode = 0
+script = ExtResource("32_0wrcj")
 
 [node name="FlickerLamp_2" type="OmniLight3D" parent="StreetLights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.25, 2.75, -3.2)
 light_color = Color(1, 0.619608, 0.266667, 1)
 shadow_enabled = true
 shadow_bias = 0.04
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_shadow = 14.0
+distance_fade_length = 6.0
 omni_range = 7.2
 omni_attenuation = 1.55
-script = ExtResource("24_aav7w")
+omni_shadow_mode = 0
+script = ExtResource("32_0wrcj")
 
 [node name="FlickerLamp_3" type="OmniLight3D" parent="StreetLights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.35, 2.75, 2.8)
 light_color = Color(1, 0.619608, 0.266667, 1)
 shadow_bias = 0.04
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_shadow = 14.0
+distance_fade_length = 6.0
 omni_range = 7.2
 omni_attenuation = 1.55
-script = ExtResource("24_aav7w")
+omni_shadow_mode = 0
+script = ExtResource("32_0wrcj")
 
 [node name="FlickerLamp_4" type="OmniLight3D" parent="StreetLights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.75, 2.75, -2.2)
 light_color = Color(1, 0.619608, 0.266667, 1)
 shadow_bias = 0.04
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_shadow = 14.0
+distance_fade_length = 6.0
 omni_range = 7.2
 omni_attenuation = 1.55
-script = ExtResource("24_aav7w")
+omni_shadow_mode = 0
+script = ExtResource("32_0wrcj")
 
 [node name="FlickerLamp_5" type="OmniLight3D" parent="StreetLights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.75, 2.75, -2.2)
 light_color = Color(1, 0.619608, 0.266667, 1)
 shadow_enabled = true
 shadow_bias = 0.04
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_shadow = 14.0
+distance_fade_length = 6.0
 omni_range = 7.2
 omni_attenuation = 1.55
-script = ExtResource("24_aav7w")
+omni_shadow_mode = 0
+script = ExtResource("32_0wrcj")
 
 [node name="FlickerLamp_6" type="OmniLight3D" parent="StreetLights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.05, 2.75, -3.4)
 light_color = Color(1, 0.619608, 0.266667, 1)
 shadow_bias = 0.04
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_shadow = 14.0
+distance_fade_length = 6.0
 omni_range = 7.2
 omni_attenuation = 1.55
-script = ExtResource("24_aav7w")
+omni_shadow_mode = 0
+script = ExtResource("32_0wrcj")
 
 [node name="FlickerLamp_7" type="OmniLight3D" parent="StreetLights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.65, 2.75, 9.8)
 light_color = Color(1, 0.619608, 0.266667, 1)
 shadow_bias = 0.04
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_shadow = 14.0
+distance_fade_length = 6.0
 omni_range = 7.2
 omni_attenuation = 1.55
-script = ExtResource("24_aav7w")
+omni_shadow_mode = 0
+script = ExtResource("32_0wrcj")
 
 [node name="FlickerLamp_8" type="OmniLight3D" parent="StreetLights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.15, 2.75, 9.8)
 light_color = Color(1, 0.619608, 0.266667, 1)
 shadow_bias = 0.04
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_shadow = 14.0
+distance_fade_length = 6.0
 omni_range = 7.2
 omni_attenuation = 1.55
-script = ExtResource("24_aav7w")
+omni_shadow_mode = 0
+script = ExtResource("32_0wrcj")
+
+[node name="ArenaBrazierLight_W" type="OmniLight3D" parent="StreetLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.3, 1.85, -2.4)
+light_color = Color(1, 0.611765, 0.258824, 1)
+light_energy = 1.65
+omni_range = 8.2
+omni_attenuation = 1.45
+script = ExtResource("32_0wrcj")
+
+[node name="ArenaBrazierLight_E" type="OmniLight3D" parent="StreetLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.6, 1.85, -2.2)
+light_color = Color(1, 0.611765, 0.258824, 1)
+light_energy = 1.65
+omni_range = 8.2
+omni_attenuation = 1.45
+script = ExtResource("32_0wrcj")
 
 [node name="RainParticles" type="GPUParticles3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9, 2)
-amount = 900
+cast_shadow = 0
+amount = 480
 lifetime = 1.1
 preprocess = 1.0
 visibility_aabb = AABB(-28, -12, -16, 56, 14, 32)
-process_material = SubResource("ParticleProcessMaterial_u4gvr")
-draw_pass_1 = SubResource("BoxMesh_oealp")
+process_material = SubResource("ParticleProcessMaterial_cmede")
+draw_pass_1 = SubResource("QuadMesh_wm4mr")
 
 [node name="DustParticles" type="GPUParticles3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 1)
-amount = 110
-lifetime = 4.5
+cast_shadow = 0
+amount = 96
+lifetime = 4.8
 preprocess = 2.0
 visibility_aabb = AABB(-28, -3, -14, 56, 7, 28)
-process_material = SubResource("ParticleProcessMaterial_qyssl")
-draw_pass_1 = SubResource("QuadMesh_2uto7")
+process_material = SubResource("ParticleProcessMaterial_7d6sl")
+draw_pass_1 = SubResource("QuadMesh_qalbe")
 
 [node name="SpawnPoints" type="Node3D" parent="."]
 
@@ -1062,57 +1478,60 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.8, 0.06, -3)
 [node name="spawn_south_gate" type="Marker3D" parent="SpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0.06, 9.4)
 
+[node name="spawn_port" type="Marker3D" parent="SpawnPoints"]
+position = Vector3(41, 0.06, 0)
+
 [node name="Interactables" type="Node3D" parent="."]
 
-[node name="Portal_Inn" type="Area3D" parent="Interactables" instance=ExtResource("25_t1ser")]
+[node name="Portal_Inn" type="Area3D" parent="Interactables" instance=ExtResource("34_ngq3m")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 0, -4.6)
-script = ExtResource("26_wdy3a")
+script = ExtResource("35_yeyvh")
 target_scene = "res://scenes/interiors/InteriorInn.tscn"
 target_spawn_id = "spawn_door"
 prompt_text = "[Enter] Entrar — Taverna da Bruma"
 
-[node name="Portal_Blacksmith" type="Area3D" parent="Interactables" instance=ExtResource("25_t1ser")]
+[node name="Portal_Blacksmith" type="Area3D" parent="Interactables" instance=ExtResource("34_ngq3m")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.5, 0, -4.4)
-script = ExtResource("26_wdy3a")
+script = ExtResource("35_yeyvh")
 target_scene = "res://scenes/interiors/InteriorBlacksmith.tscn"
 target_spawn_id = "spawn_door"
 prompt_text = "[Enter] Entrar — Forja Magitek"
 
-[node name="Portal_Library" type="Area3D" parent="Interactables" instance=ExtResource("25_t1ser")]
+[node name="Portal_Library" type="Area3D" parent="Interactables" instance=ExtResource("34_ngq3m")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.8, 0, -4.6)
-script = ExtResource("26_wdy3a")
+script = ExtResource("35_yeyvh")
 target_scene = "res://scenes/interiors/InteriorLibrary.tscn"
 target_spawn_id = "spawn_door"
 prompt_text = "[Enter] Entrar — Biblioteca Rúnica"
 
-[node name="Portal_Colosseum" type="Area3D" parent="Interactables" instance=ExtResource("25_t1ser")]
+[node name="Portal_Colosseum" type="Area3D" parent="Interactables" instance=ExtResource("34_ngq3m")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0, 8.6)
-script = ExtResource("26_wdy3a")
+script = ExtResource("35_yeyvh")
 target_scene = "res://scenes/world/ColosseumArena.tscn"
 target_spawn_id = "spawn_entrance"
 prompt_text = "[Enter] Coliseu dos Campeões"
 
-[node name="Portal_SouthGate" type="Area3D" parent="Interactables" instance=ExtResource("25_t1ser")]
+[node name="Portal_SouthGate" type="Area3D" parent="Interactables" instance=ExtResource("34_ngq3m")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0, 11.2)
-script = ExtResource("26_wdy3a")
+script = ExtResource("35_yeyvh")
 prompt_text = "[Enter] Portão Sul — Mapa-Múndi"
 opens_world_map = true
 
-[node name="Chest_Plaza" type="Area3D" parent="Interactables" instance=ExtResource("27_dra4k")]
+[node name="Chest_Plaza" type="Area3D" parent="Interactables" instance=ExtResource("36_ejanx")]
 transform = Transform3D(0.906308, 0, 0.422618, 0, 1, 0, -0.422618, 0, 0.906308, -5.2, 0, -2.5)
-script = ExtResource("28_omcew")
+script = ExtResource("37_284yy")
 chest_id = "village_plaza_chest"
 gold_reward = 180
 
-[node name="Chest_Canal" type="Area3D" parent="Interactables" instance=ExtResource("27_dra4k")]
+[node name="Chest_Canal" type="Area3D" parent="Interactables" instance=ExtResource("36_ejanx")]
 transform = Transform3D(0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866025, 13.6, 0, 3.8)
-script = ExtResource("28_omcew")
+script = ExtResource("37_284yy")
 chest_id = "village_canal_chest"
 gold_reward = 220
 
-[node name="SaveCrystal" type="Area3D" parent="Interactables" instance=ExtResource("29_1uant")]
+[node name="SaveCrystal" type="Area3D" parent="Interactables" instance=ExtResource("38_pfk0o")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0, -0.2)
-script = ExtResource("30_dvika")
+script = ExtResource("39_h8rcb")
 
 [node name="BattleArena" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.5, 0, 1)
@@ -1138,50 +1557,72 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.85, 0, 0.95)
 [node name="BattleCameraAnchor" type="Marker3D" parent="BattleArena"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 4.3, 10.4)
 
+[node name="BattleGodRay_0" type="MeshInstance3D" parent="BattleArena"]
+transform = Transform3D(0.970296, -0.241922, 0, 0.230081, 0.922806, 0.309017, -0.074758, -0.299838, 0.951057, -1.8, 3.6, -1.2)
+material_override = SubResource("ShaderMaterial_bi38d")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_84fsm")
+
+[node name="BattleGodRay_1" type="MeshInstance3D" parent="BattleArena"]
+transform = Transform3D(0.984808, 0.173648, 0, -0.16849, 0.955555, 0.241922, 0.0420093, -0.238247, 0.970296, 2.1, 3.8, -0.8)
+material_override = SubResource("ShaderMaterial_6wpbb")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_qbdou")
+
 [node name="ArenaKeyLight" type="OmniLight3D" parent="BattleArena"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 2.8)
-light_color = Color(0.862745, 0.901961, 1, 1)
-light_energy = 1.15
-omni_range = 10.5
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 3, 2.6)
+light_color = Color(1, 0.815686, 0.588235, 1)
+light_energy = 1.48
+omni_range = 12.5
 
 [node name="ArenaEnemyFillLight" type="OmniLight3D" parent="BattleArena"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 2.2, 2.2)
-light_color = Color(0.862745, 0.909804, 1, 1)
-light_energy = 1.55
-omni_range = 8.0
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 2.4, 2.5)
+light_color = Color(1, 0.85098, 0.658824, 1)
+light_energy = 1.9
+omni_range = 9.5
+
+[node name="ArenaRimLight" type="OmniLight3D" parent="BattleArena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, -3.2)
+light_color = Color(0.486275, 0.682353, 1, 1)
+light_energy = 1.05
+omni_range = 14.0
 
 [node name="BattleManager" type="Node" parent="."]
-script = ExtResource("31_jo2vq")
+script = ExtResource("41_yeg8y")
 
-[node name="Player" type="CharacterBody3D" parent="." instance=ExtResource("32_u1xiv")]
+[node name="Player" type="CharacterBody3D" parent="." instance=ExtResource("42_lwsdl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0.06, 2.8)
 floor_max_angle = 0.872665
 floor_snap_length = 0.25
-script = ExtResource("33_lkoh8")
+script = ExtResource("43_mve0i")
 
 [node name="PlayerFillLight" type="OmniLight3D" parent="Player"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 1.3)
 light_color = Color(1, 0.901961, 0.784314, 1)
-light_energy = 0.5
-omni_range = 3.8
+light_energy = 0.34
+omni_range = 4.5
 
 [node name="HD2DCamera" type="Camera3D" parent="."]
 current = true
-script = ExtResource("34_3ijyc")
+script = ExtResource("44_jxbhi")
 target_path = NodePath("../Player")
+base_fov = 43.0
+base_rotation_deg = Vector3(-23, 0, 0)
+dof_far_dist = 16.0
+dof_amount = 0.058
 
 [node name="NPCs" type="Node3D" parent="."]
 
-[node name="NPC_Alden" type="StaticBody3D" parent="NPCs" instance=ExtResource("35_4ya2c")]
+[node name="NPC_Alden" type="StaticBody3D" parent="NPCs" instance=ExtResource("45_di6ym")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.8, 0, 1.8)
-script = ExtResource("36_33m5x")
+script = ExtResource("46_ygbvo")
 npc_name = "Mercador Alden"
 dialogue_text = "Valenfort tem tudo: a Forja e a Taverna ficam a oeste; atravesse a ponte a leste para a Biblioteca.
 Pressione [M] para abrir o Mapa-Múndi ou vá ao Portão Sul!"
 
-[node name="NPC_Mirelle" type="StaticBody3D" parent="NPCs" instance=ExtResource("35_4ya2c")]
+[node name="NPC_Mirelle" type="StaticBody3D" parent="NPCs" instance=ExtResource("45_di6ym")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.8, 0, -0.8)
-script = ExtResource("36_33m5x")
+script = ExtResource("46_ygbvo")
 npc_name = "Guarda Mirelle"
 dialogue_text = "As poças refletem magia elemental! Experimente novas armas compradas na Forja de Borin para quebrar escudos."
 sprite_key = "npc_guard"
@@ -1189,52 +1630,52 @@ flip_sprite = true
 
 [node name="UILayer" type="CanvasLayer" parent="."]
 
-[node name="BattleHUD" type="Control" parent="UILayer" instance=ExtResource("37_8ucql")]
+[node name="BattleHUD" type="Control" parent="UILayer" instance=ExtResource("47_uu2f3")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-theme = ExtResource("38_ugstd")
-script = ExtResource("39_jk007")
+theme = ExtResource("48_x7wuu")
+script = ExtResource("49_7aelp")
 
-[node name="EquipmentMenu" type="Control" parent="UILayer" instance=ExtResource("40_qmuum")]
+[node name="EquipmentMenu" type="Control" parent="UILayer" instance=ExtResource("50_a8jhf")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 theme = SubResource("Theme_mbb02")
-script = ExtResource("41_xqsif")
+script = ExtResource("51_b3ue4")
 
-[node name="ShopMenu" type="Control" parent="UILayer" instance=ExtResource("42_0wrcj")]
+[node name="ShopMenu" type="Control" parent="UILayer" instance=ExtResource("52_weqqo")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-theme = ExtResource("38_ugstd")
-script = ExtResource("43_pyql5")
+theme = ExtResource("48_x7wuu")
+script = ExtResource("53_crtk5")
 
-[node name="WorldMap" type="Control" parent="UILayer" instance=ExtResource("44_ngq3m")]
+[node name="WorldMap" type="Control" parent="UILayer" instance=ExtResource("54_n124n")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-theme = ExtResource("38_ugstd")
-script = ExtResource("45_yeyvh")
+theme = ExtResource("48_x7wuu")
+script = ExtResource("55_5mbph")
 
-[node name="NotificationPopup" type="Control" parent="UILayer" instance=ExtResource("46_ejanx")]
+[node name="NotificationPopup" type="Control" parent="UILayer" instance=ExtResource("56_b1bio")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-theme = SubResource("Theme_j2p15")
-script = ExtResource("47_284yy")
+theme = SubResource("Theme_3j70q")
+script = ExtResource("57_jndsf")
 
-[node name="DebugOverlay" type="Control" parent="UILayer" instance=ExtResource("48_pfk0o")]
+[node name="DebugOverlay" type="Control" parent="UILayer" instance=ExtResource("58_1rxx1")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-theme = SubResource("Theme_yg4o0")
-script = ExtResource("49_h8rcb")
+theme = SubResource("Theme_2th7t")
+script = ExtResource("59_2v4ua")

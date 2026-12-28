@@ -41,13 +41,19 @@ var active_leader_index: int = 0
 var opened_chests: Dictionary = {}
 var chest_regions: Dictionary = {}
 var region_chest_totals: Dictionary = {
-	"valenfort_village": 4,
-	"outskirts_road": 1,
+	"valenfort_village": 7,
+	"outskirts_road": 2,
+	"ash_port": 4,
+	"glacial_peak": 3,
+	"bell_grotto": 3,
 	"magitek_ruins": 1,
+	"tidal_cistern": 3,
 }
 var unlocked_regions: Dictionary = {
 	"valenfort_village": true,
 	"outskirts_road": true,
+	"ash_port": true,
+	"glacial_peak": true,
 	"magitek_ruins": true,
 	"colosseum_arena": true,
 	"terro_sanctuary": true,
@@ -188,7 +194,7 @@ func get_character(char_id: String) -> CharacterData:
 
 func equip_item(char_id: String, new_item: EquipmentData) -> bool:
 	var character: CharacterData = get_character(char_id)
-	if character == null or new_item == null:
+	if character == null or new_item == null or new_item.slot == EquipmentData.Slot.SUPPLY:
 		return false
 	var idx: int = inventory.find(new_item)
 	if idx == -1:
@@ -198,6 +204,22 @@ func equip_item(char_id: String, new_item: EquipmentData) -> bool:
 	if old_item != null:
 		inventory.append(old_item)
 	EventBus.equipment_changed.emit(char_id)
+	return true
+
+
+func use_supply(hero: CharacterData, item: EquipmentData) -> bool:
+	if current_state != GameState.MENU or hero == null or not party.has(hero): return false
+	if item == null or item.slot != EquipmentData.Slot.SUPPLY: return false
+	var index := inventory.find(item)
+	if index < 0: return false
+	var hp := get_hero_hp(hero)
+	var mp := get_hero_mp(hero)
+	var gain_hp := clampi(item.restore_hp, 0, maxi(0, hero.max_hp - hp))
+	var gain_mp := clampi(item.restore_mp, 0, maxi(0, hero.max_mp - mp))
+	if gain_hp + gain_mp == 0: return false
+	inventory.remove_at(index)
+	set_hero_hp(hero, hp + gain_hp)
+	set_hero_mp(hero, mp + gain_mp)
 	return true
 
 
@@ -392,8 +414,16 @@ func get_region_display_name(region_id: String) -> String:
 			return "Vila de Valenfort"
 		"outskirts_road":
 			return "Estrada do Crepúsculo"
+		"glacial_peak":
+			return "Pico Glacial"
+		"bell_grotto":
+			return "Gruta dos Sinos"
+		"ash_port":
+			return "Porto de Cinzas"
 		"magitek_ruins":
 			return "Ruínas Magitek"
+		"tidal_cistern":
+			return "Cisterna das Marés"
 		"colosseum_arena":
 			return "Coliseu dos Campeões"
 		"terro_sanctuary":
@@ -471,6 +501,8 @@ func reset_for_new_game() -> void:
 	unlocked_regions = {
 		"valenfort_village": true,
 		"outskirts_road": true,
+		"ash_port": true,
+		"glacial_peak": true,
 		"magitek_ruins": true,
 		"colosseum_arena": true,
 	}

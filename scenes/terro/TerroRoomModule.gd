@@ -72,6 +72,9 @@ func build_from_data(
 	for c_var: Variant in (room_data.get("connectors", []) as Array):
 		connectors[int(c_var)] = true
 
+	preload("res://scripts/world/DistrictDetails.gd").new(self).room(
+		region, room_kind, grid_pos, connectors.has(TerroTypes.Direction.NORTH)
+	)
 	var arch_path: String = str(kit["arch_glb"])
 	var pillar_path: String = str(kit["pillar_glb"])
 	var accent_path: String = str(kit["accent_glb"])
@@ -106,6 +109,7 @@ func build_from_data(
 		l.omni_range = 9.0
 		l.shadow_enabled = false
 		add_child(l)
+	preload("res://scripts/world/Relief.gd").apply(self,connectors,has_node("AccentPropL"),is_torre)
 
 
 static func _resolve_kit_profile(region: TerroRegionData) -> Dictionary:

@@ -29,10 +29,12 @@ func _ready() -> void:
 	_band.offset_bottom = 64.0
 	_band.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	var sb: StyleBoxFlat = StyleBoxFlat.new()
-	sb.bg_color = Color(0.051, 0.067, 0.106, 0.91)
-	sb.border_color = Color("#f5d061")
+	sb.bg_color = Color(0.038, 0.048, 0.082, 0.94)
+	sb.border_color = Color("#e2bd68")
 	sb.border_width_top = 3
 	sb.border_width_bottom = 3
+	sb.shadow_color = Color(0.0, 0.0, 0.0, 0.62)
+	sb.shadow_size = 12
 	sb.content_margin_left = 48
 	sb.content_margin_right = 48
 	sb.content_margin_top = 12
@@ -41,12 +43,32 @@ func _ready() -> void:
 	_band.modulate.a = 0.0
 	root.add_child(_band)
 
+	var deco_layer: Control = Control.new()
+	deco_layer.name = "DecoLayer"
+	deco_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	deco_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_band.add_child(deco_layer)
+
 	_accent_bar = ColorRect.new()
 	_accent_bar.name = "AccentStripe"
 	_accent_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_accent_bar.color = Color(0.96, 0.82, 0.38, 0.22)
+	_accent_bar.color = Color(0.96, 0.82, 0.38, 0.20)
 	_accent_bar.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_band.add_child(_accent_bar)
+	deco_layer.add_child(_accent_bar)
+
+	# Crisp inner double gold trim hairlines (safe inside plain Control!)
+	for edge_cfg: Array in [["TopHairline", 0.0, 0.0, 4.0, 5.0], ["BotHairline", 1.0, 1.0, -5.0, -4.0]]:
+		var hl: ColorRect = ColorRect.new()
+		hl.name = str(edge_cfg[0])
+		hl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		hl.anchor_left = 0.0
+		hl.anchor_right = 1.0
+		hl.anchor_top = float(edge_cfg[1])
+		hl.anchor_bottom = float(edge_cfg[2])
+		hl.offset_top = float(edge_cfg[3])
+		hl.offset_bottom = float(edge_cfg[4])
+		hl.color = Color(0.92, 0.78, 0.44, 0.55)
+		deco_layer.add_child(hl)
 
 	var hbox: HBoxContainer = HBoxContainer.new()
 	hbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -114,7 +136,8 @@ func play_cutin(hero_id: String, hero_name: String, power_title: String, accent_
 
 	var sb: StyleBoxFlat = _band.get_theme_stylebox("panel") as StyleBoxFlat
 	if sb != null:
-		sb.border_color = Color("#f5d061").lerp(accent_col, 0.25)
+		sb.border_color = Color("#e2bd68").lerp(accent_col, 0.32)
+		sb.shadow_color = Color(accent_col.r * 0.25, accent_col.g * 0.22, accent_col.b * 0.28, 0.65)
 
 	_band.position.x = -340.0
 	_band.modulate.a = 0.0
@@ -128,6 +151,4 @@ func play_cutin(hero_id: String, hero_name: String, power_title: String, accent_
 	tw.set_parallel(true)
 	tw.tween_property(_band, "position:x", 340.0, 0.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	tw.tween_property(_band, "modulate:a", 0.0, 0.20)
-	await tw.finished
-	if is_instance_valid(self):
-		queue_free()
+	tw.chain().tween_callback(queue_free)

@@ -11,14 +11,18 @@ const SHADER_SHATTER: Shader = preload("res://shaders/vfx/vfx_break_shatter.gdsh
 const SHADER_STATUS: Shader = preload("res://shaders/vfx/vfx_status_aura.gdshader")
 
 const BOOST_SCALES: Array[float] = [1.0, 1.22, 1.48, 1.80]
-const BOOST_HDR: Array[float] = [1.45, 1.95, 2.50, 3.10]
-const BOOST_LIGHT: Array[float] = [2.4, 3.4, 4.6, 6.0]
+const BOOST_HDR: Array[float] = [1.25, 1.55, 1.85, 2.15]
+const BOOST_LIGHT: Array[float] = [2.1, 2.9, 3.8, 4.9]
 const BOOST_PARTICLE_MULT: Array[float] = [1.0, 1.35, 1.70, 2.10]
 
 static var _mesh_cache: Dictionary = {}
 static var _tex_cache: Dictionary = {}
 static var _active_shadow_lights: int = 0
 static var _self_scene: PackedScene = null
+static var _shared_burst_quad: QuadMesh = null
+static var _shared_smoke_quad: QuadMesh = null
+static var _pool: Array[VFXController] = []
+const MAX_POOL_SIZE: int = 8
 
 @onready var core_mesh: MeshInstance3D = $CoreMesh
 @onready var secondary_mesh: MeshInstance3D = $SecondaryMesh
@@ -34,6 +38,9 @@ var _core_mat: ShaderMaterial = null
 var _sec_mat: ShaderMaterial = null
 var _recipe: Dictionary = {}
 var _boost: int = 0
+var _reusable_anim: Animation = null
+var _reusable_lib: AnimationLibrary = null
+var _anim_method_track: int = -1
 
 
 func _exit_tree() -> void:
@@ -95,6 +102,44 @@ static func _load_flipbook(name_no_ext: String) -> Texture2D:
 	return tex
 
 
+static func clear_pool() -> void:
+	for inst: VFXController in _pool:
+		if is_instance_valid(inst):
+			inst.free()
+	_pool.clear()
+
+
+static func _acquire_instance() -> VFXController:
+	while not _pool.is_empty():
+		var cand: VFXController = _pool.pop_back()
+		if is_instance_valid(cand) and cand.get_parent() == null:
+			return cand
+	if _self_scene == null and ResourceLoader.exists(VFX_SCENE_PATH):
+		_self_scene = load(VFX_SCENE_PATH) as PackedScene
+	if _self_scene != null:
+		return _self_scene.instantiate() as VFXController
+	return null
+
+
+static func _recycle_instance(ctrl: VFXController) -> void:
+	if not is_instance_valid(ctrl):
+		return
+	ctrl._release_shadow_slot()
+	if ctrl.burst_particles != null:
+		ctrl.burst_particles.emitting = false
+	if ctrl.residual_smoke != null:
+		ctrl.residual_smoke.emitting = false
+	if ctrl.vfx_animator != null and ctrl.vfx_animator.is_playing():
+		ctrl.vfx_animator.stop()
+	var par: Node = ctrl.get_parent()
+	if par != null:
+		par.remove_child(ctrl)
+	if _pool.size() < MAX_POOL_SIZE:
+		_pool.append(ctrl)
+	else:
+		ctrl.queue_free()
+
+
 static func play_effect(
 	parent: Node3D,
 	preset_id: String,
@@ -105,11 +150,7 @@ static func play_effect(
 ) -> void:
 	if parent == null or not is_instance_valid(parent) or parent.get_tree() == null:
 		return
-	if _self_scene == null and ResourceLoader.exists(VFX_SCENE_PATH):
-		_self_scene = load(VFX_SCENE_PATH) as PackedScene
-	var ctrl: VFXController = null
-	if _self_scene != null:
-		ctrl = _self_scene.instantiate() as VFXController
+	var ctrl: VFXController = _acquire_instance()
 	if ctrl == null:
 		return
 	parent.add_child(ctrl)
@@ -231,16 +272,20 @@ func _execute(
 	elif pixel_flipbook != null:
 		pixel_flipbook.visible = false
 
-	# 4. GPUParticles3D (capped <= 64 Ultra, 50% in Leve mode)
+	# 4. GPUParticles3D (capped <= 64 Ultra, 50% in Leve mode; skip secondary smoke in Leve to cut overdraw)
 	var p_mult: float = BOOST_PARTICLE_MULT[_boost] * (1.0 if ultra else 0.5)
 	var burst_count: int = clampi(int(round(20.0 * p_mult)), 4, 64)
-	var smoke_count: int = clampi(int(round(8.0 * p_mult)), 4, 32)
 	_configure_particles(burst_particles, edge_col, core_col, burst_count, 3.8 * scale_mult, 0.36, true)
-	_configure_particles(residual_smoke, edge_col.darkened(0.35), Color(0.5, 0.5, 0.55, 0.45), smoke_count, 1.6 * scale_mult, 0.44, false)
 	if burst_particles != null:
 		burst_particles.position = target_pos - global_position + Vector3(0.0, 0.35, 0.0)
 	if residual_smoke != null:
-		residual_smoke.position = target_pos - global_position + Vector3(0.0, 0.20, 0.0)
+		residual_smoke.visible = ultra
+		if ultra:
+			var smoke_count: int = clampi(int(round(8.0 * p_mult)), 4, 32)
+			_configure_particles(residual_smoke, edge_col.darkened(0.35), Color(0.5, 0.5, 0.55, 0.45), smoke_count, 1.6 * scale_mult, 0.44, false)
+			residual_smoke.position = target_pos - global_position + Vector3(0.0, 0.20, 0.0)
+		else:
+			residual_smoke.emitting = false
 
 	# 5. DynamicLight (at most 1 shadow_enabled=true OmniLight3D in Ultra when Lv.3 or shadow requested)
 	var wants_shadow: bool = bool(options.get("force_shadow", _boost >= 3 or bool(_recipe.get("allow_shadow", false))))
@@ -286,25 +331,27 @@ func _execute(
 		tw.tween_property(dynamic_light, "light_energy", 0.0, duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	await tw.finished
 
-	_release_shadow_slot()
-	if is_instance_valid(self):
-		queue_free()
+	_recycle_instance(self)
 
 
 func _setup_animator_track(duration: float) -> void:
 	if vfx_animator == null:
 		return
-	var lib: AnimationLibrary = AnimationLibrary.new()
-	var anim: Animation = Animation.new()
-	anim.length = maxf(0.18, duration)
-	var track_idx: int = anim.add_track(Animation.TYPE_METHOD)
-	anim.track_set_path(track_idx, NodePath("."))
-	anim.track_insert_key(track_idx, 0.02, {"method": &"_anim_trigger_burst", "args": []})
-	anim.track_insert_key(track_idx, minf(duration * 0.42, 0.22), {"method": &"_anim_trigger_smoke", "args": []})
-	lib.add_animation(&"fx_play", anim)
-	if vfx_animator.has_animation_library(&""):
-		vfx_animator.remove_animation_library(&"")
-	vfx_animator.add_animation_library(&"", lib)
+	var len_sec: float = maxf(0.18, duration)
+	var smoke_t: float = minf(duration * 0.42, 0.22)
+	if _reusable_anim == null:
+		_reusable_lib = AnimationLibrary.new()
+		_reusable_anim = Animation.new()
+		_anim_method_track = _reusable_anim.add_track(Animation.TYPE_METHOD)
+		_reusable_anim.track_set_path(_anim_method_track, NodePath("."))
+		_reusable_anim.track_insert_key(_anim_method_track, 0.02, {"method": &"_anim_trigger_burst", "args": []})
+		_reusable_anim.track_insert_key(_anim_method_track, smoke_t, {"method": &"_anim_trigger_smoke", "args": []})
+		_reusable_lib.add_animation(&"fx_play", _reusable_anim)
+		if vfx_animator.has_animation_library(&""):
+			vfx_animator.remove_animation_library(&"")
+		vfx_animator.add_animation_library(&"", _reusable_lib)
+	_reusable_anim.length = len_sec
+	_reusable_anim.track_set_key_time(_anim_method_track, 1, smoke_t)
 
 
 func _anim_trigger_burst() -> void:
@@ -314,7 +361,7 @@ func _anim_trigger_burst() -> void:
 
 
 func _anim_trigger_smoke() -> void:
-	if residual_smoke != null and is_instance_valid(residual_smoke):
+	if residual_smoke != null and is_instance_valid(residual_smoke) and residual_smoke.visible:
 		residual_smoke.restart()
 		residual_smoke.emitting = true
 
@@ -372,20 +419,37 @@ func _configure_particles(
 	pmat.color_ramp = gtex
 	node.process_material = pmat
 
-	var quad: QuadMesh = QuadMesh.new()
-	quad.size = Vector2(0.11, 0.11) if is_burst else Vector2(0.22, 0.22)
-	var mmat: StandardMaterial3D = StandardMaterial3D.new()
-	mmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mmat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	mmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mmat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD if is_burst else BaseMaterial3D.BLEND_MODE_MIX
-	mmat.vertex_color_use_as_albedo = true
-	quad.material = mmat
-	node.draw_pass_1 = quad
+	if is_burst:
+		if _shared_burst_quad == null:
+			_shared_burst_quad = QuadMesh.new()
+			_shared_burst_quad.size = Vector2(0.18, 0.18)
+			var bm: StandardMaterial3D = StandardMaterial3D.new()
+			bm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			bm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+			bm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			bm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+			bm.vertex_color_use_as_albedo = true
+			if ResourceLoader.exists("res://assets/textures/vfx/soft_spark.png"):
+				bm.albedo_texture = load("res://assets/textures/vfx/soft_spark.png") as Texture2D
+			_shared_burst_quad.material = bm
+		node.draw_pass_1 = _shared_burst_quad
+	else:
+		if _shared_smoke_quad == null:
+			_shared_smoke_quad = QuadMesh.new()
+			_shared_smoke_quad.size = Vector2(0.34, 0.34)
+			var sm: StandardMaterial3D = StandardMaterial3D.new()
+			sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			sm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+			sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			sm.blend_mode = BaseMaterial3D.BLEND_MODE_MIX
+			sm.vertex_color_use_as_albedo = true
+			if ResourceLoader.exists("res://assets/textures/vfx/soft_smoke.png"):
+				sm.albedo_texture = load("res://assets/textures/vfx/soft_smoke.png") as Texture2D
+			_shared_smoke_quad.material = sm
+		node.draw_pass_1 = _shared_smoke_quad
 
 
-static func _get_recipe(preset_id: String) -> Dictionary:
-	var table: Dictionary = {
+const RECIPES: Dictionary = {
 		"fx_claw_rend": {"mesh": "vfx_slash_arc.glb", "secondary_mesh": "", "shader_kind": "slash", "flipbook": "fx_claw_rend", "core_color": Color("#ffcf87"), "edge_color": Color("#ff5b4d"), "duration": 0.34, "sfx": "hit_normal", "allow_shadow": false},
 		"fx_heavy_slam": {"mesh": "vfx_shockwave_ring.glb", "secondary_mesh": "vfx_nova_dome.glb", "shader_kind": "erosion", "flipbook": "fx_heavy_slam", "core_color": Color("#ffd98e"), "edge_color": Color("#ff7c2e"), "duration": 0.42, "sfx": "hit_normal", "allow_shadow": false},
 		"fx_arrow_volley": {"mesh": "vfx_slash_arc.glb", "secondary_mesh": "vfx_shockwave_ring.glb", "shader_kind": "slash", "flipbook": "fx_arrow_volley", "core_color": Color("#e8f0a8"), "edge_color": Color("#8fd8ff"), "duration": 0.36, "sfx": "hit_weakness", "allow_shadow": false},
@@ -409,7 +473,7 @@ static func _get_recipe(preset_id: String) -> Dictionary:
 		"spell_thunder": {"mesh": "vfx_energy_pillar.glb", "secondary_mesh": "vfx_shockwave_ring.glb", "shader_kind": "erosion", "flipbook": "fx_volt_chain", "core_color": Color("#fffbd0"), "edge_color": Color("#ffd840"), "duration": 0.42, "sfx": "magic_thunder", "allow_shadow": true},
 		"spell_cure": {"mesh": "vfx_energy_pillar.glb", "secondary_mesh": "vfx_rune_disc.glb", "shader_kind": "erosion", "flipbook": "", "core_color": Color("#e8ffe8"), "edge_color": Color("#5ae88a"), "duration": 0.44, "sfx": "crystal_heal", "allow_shadow": false},
 		"spell_buff": {"mesh": "vfx_aura_shell.glb", "secondary_mesh": "vfx_rune_disc.glb", "shader_kind": "erosion", "flipbook": "", "core_color": Color("#fff2b5"), "edge_color": Color("#6ad8ff"), "duration": 0.42, "sfx": "magic_buff", "allow_shadow": false},
-		"spell_arcane_storm": {"mesh": "vfx_vortex_cone.glb", "secondary_mesh": "vfx_rune_disc.glb", "shader_kind": "erosion", "flipbook": "fx_aether_beam", "core_color": Color("#e5f8ff"), "edge_color": Color("#68a8ff"), "duration": 0.48, "sfx": "magic_thunder", "allow_shadow": true},
+		"spell_arcane_storm": {"mesh": "vfx_vortex_cone.glb", "secondary_mesh": "vfx_rune_disc.glb", "shader_kind": "erosion", "flipbook": "", "core_color": Color("#e5f8ff"), "edge_color": Color("#68a8ff"), "duration": 0.48, "sfx": "magic_thunder", "allow_shadow": true},
 		"spell_meteor": {"mesh": "vfx_nova_dome.glb", "secondary_mesh": "vfx_shockwave_ring.glb", "shader_kind": "erosion", "flipbook": "fx_solar_nova", "core_color": Color("#ffd87a"), "edge_color": Color("#ff3b22"), "duration": 0.54, "sfx": "magic_meteor", "allow_shadow": true},
 		"spell_phoenix": {"mesh": "vfx_energy_pillar.glb", "secondary_mesh": "vfx_nova_dome.glb", "shader_kind": "erosion", "flipbook": "fx_solar_nova", "core_color": Color("#fff6cc"), "edge_color": Color("#ff7020"), "duration": 0.54, "sfx": "phoenix_cry", "allow_shadow": true},
 		"spell_dagger_rain": {"mesh": "vfx_vortex_cone.glb", "secondary_mesh": "vfx_slash_arc.glb", "shader_kind": "erosion", "flipbook": "fx_arrow_volley", "core_color": Color("#a8ffe2"), "edge_color": Color("#38c8ff"), "duration": 0.42, "sfx": "hit_weakness", "allow_shadow": false},
@@ -420,8 +484,11 @@ static func _get_recipe(preset_id: String) -> Dictionary:
 		"latent_lyra": {"mesh": "vfx_energy_pillar.glb", "secondary_mesh": "vfx_rune_disc.glb", "shader_kind": "erosion", "flipbook": "fx_aether_beam", "core_color": Color("#d8f6ff"), "edge_color": Color("#5590ff"), "duration": 0.54, "sfx": "magic_meteor", "allow_shadow": true, "light_mult": 1.25},
 		"latent_kael": {"mesh": "vfx_slash_arc.glb", "secondary_mesh": "vfx_vortex_cone.glb", "shader_kind": "slash", "flipbook": "fx_arrow_volley", "core_color": Color("#ccfff0"), "edge_color": Color("#28e6b8"), "duration": 0.36, "sfx": "hit_weakness", "allow_shadow": true},
 		"latent_sera": {"mesh": "vfx_energy_pillar.glb", "secondary_mesh": "vfx_nova_dome.glb", "shader_kind": "erosion", "flipbook": "fx_celestial_judgment", "core_color": Color("#fff9dc"), "edge_color": Color("#ffcf56"), "duration": 0.54, "sfx": "phoenix_cry", "allow_shadow": true, "light_mult": 1.3},
-		"latent_wallace": {"mesh": "vfx_slash_arc.glb", "secondary_mesh": "vfx_shockwave_ring.glb", "shader_kind": "slash", "flipbook": "fx_heavy_slam", "core_color": Color("#ffe29a"), "edge_color": Color("#ff3820"), "duration": 0.44, "sfx": "boss_roar", "allow_shadow": true, "light_mult": 1.35},
-	}
-	if table.has(preset_id):
-		return table[preset_id] as Dictionary
-	return table["fx_claw_rend"] as Dictionary
+	"latent_wallace": {"mesh": "vfx_slash_arc.glb", "secondary_mesh": "vfx_shockwave_ring.glb", "shader_kind": "slash", "flipbook": "fx_heavy_slam", "core_color": Color("#ffe29a"), "edge_color": Color("#ff3820"), "duration": 0.44, "sfx": "boss_roar", "allow_shadow": true, "light_mult": 1.35},
+}
+
+
+static func _get_recipe(preset_id: String) -> Dictionary:
+	if RECIPES.has(preset_id):
+		return RECIPES[preset_id] as Dictionary
+	return RECIPES["fx_claw_rend"] as Dictionary

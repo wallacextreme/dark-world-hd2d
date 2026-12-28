@@ -1,0 +1,23 @@
+extends RefCounted
+const MAPS := {
+	"BellGrotto": [Vector4(-38,-24,54,40),preload("res://assets/models/relief/BellGrotto.res")],
+	"Cistern": [Vector4(-24,-24,48,48),preload("res://assets/models/relief/Cistern.res")],
+	"ClockHouse": [Vector4(-6,-5,12,10),preload("res://assets/models/relief/ClockHouse.res")],
+	"ColosseumArena": [Vector4(-13,-11,26,22),preload("res://assets/models/relief/ColosseumArena.res")],
+	"CopperMill": [Vector4(-6,-5,12,10),preload("res://assets/models/relief/CopperMill.res")],
+	"DyeHouse": [Vector4(-6,-5,12,10),preload("res://assets/models/relief/DyeHouse.res")],
+	"GlacialPeak": [Vector4(-28,-9,56,42),preload("res://assets/models/relief/GlacialPeak.res")],
+	"GrainMill": [Vector4(-6,-5,12,10),preload("res://assets/models/relief/GrainMill.res")],
+	"GreenHouse": [Vector4(-6,-5,12,10),preload("res://assets/models/relief/GreenHouse.res")],
+	"InteriorBlacksmith": [Vector4(-6,-5,12,10),preload("res://assets/models/relief/InteriorBlacksmith.res")],
+	"InteriorInn": [Vector4(-6,-5,12,10),preload("res://assets/models/relief/InteriorInn.res")],
+	"InteriorLibrary": [Vector4(-6,-5,12,10),preload("res://assets/models/relief/InteriorLibrary.res")],
+	"MagitekRuins": [Vector4(-8,-24,16,42),preload("res://assets/models/relief/MagitekRuins.res")],
+	"OutskirtsRoad": [Vector4(-19,-9,56,18),preload("res://assets/models/relief/OutskirtsRoad.res")],
+	"PilotHouse": [Vector4(-6,-5,12,10),preload("res://assets/models/relief/PilotHouse.res")],
+	"SnowInn": [Vector4(-6,-5,12,10),preload("res://assets/models/relief/SnowInn.res")],
+	"StarHall": [Vector4(-6,-5,12,10),preload("res://assets/models/relief/StarHall.res")],
+	"TerroSanctuary": [Vector4(-11,-11,22,22),preload("res://assets/models/relief/TerroSanctuary.res")],
+	"WeaverHouse": [Vector4(-6,-5,12,10),preload("res://assets/models/relief/WeaverHouse.res")],
+	"WinterGarden": [Vector4(-6,-5,12,10),preload("res://assets/models/relief/WinterGarden.res")],
+}

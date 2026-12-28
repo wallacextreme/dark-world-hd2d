@@ -22,6 +22,8 @@ func _ready() -> void:
 	_materials = DioramaMaterials.new()
 	if world_geo != null:
 		_materials.apply_recursive(world_geo)
+		preload("res://scripts/world/DistrictDetails.gd").new(world_geo).road()
+		preload("res://scripts/world/HarborRoutes.gd").new(world_geo).post(interactables)
 	if interactables != null:
 		_materials.apply_recursive(interactables)
 
@@ -44,6 +46,7 @@ func _ready() -> void:
 		]
 		battle_manager.setup_references(self, hd2d_camera, player, battle_arena, battle_hud, ui_layer)
 
+	preload("res://scripts/world/Relief.gd").apply(world_geo)
 	set_quality_preset(GameManager.ultra_graphics)
 	SceneTransition.set_post_grade_preset("outskirts")
 	if TimeOfDayManager != null and TimeOfDayManager.current_period != TimeOfDayManager.Period.NIGHT:

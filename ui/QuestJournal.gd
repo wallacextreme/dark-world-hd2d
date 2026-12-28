@@ -60,6 +60,7 @@ func refresh_ui() -> void:
 			completed_n += 1
 	header_label.text = "DIÁRIO DE MISSÕES   |   Concluídas: %d / %d" % [completed_n, QuestManager.QUEST_ORDER.size()]
 
+	header_label.text += "   |   Caçador • %s" % QuestManager.hunt_rank()
 	for c: Node in quest_list.get_children():
 		c.queue_free()
 
@@ -67,6 +68,7 @@ func refresh_ui() -> void:
 		var q: Dictionary = QuestManager.get_quest(qid)
 		var st: QuestManager.Status = QuestManager.get_status(qid)
 		var prefix: String = "[★]" if str(q.get("category", "")) == "Principal" else "[•]"
+		if q.has("rank"): prefix="[%s]"%q.rank
 		var badge: String = _status_short(st)
 		var btn: Button = Button.new()
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -117,6 +119,7 @@ func _update_detail() -> void:
 
 func _status_short(st: QuestManager.Status) -> String:
 	match st:
+		QuestManager.Status.LOCKED: return "Bloqueada"
 		QuestManager.Status.AVAILABLE:
 			return "Disponível"
 		QuestManager.Status.ACTIVE:
@@ -130,6 +133,7 @@ func _status_short(st: QuestManager.Status) -> String:
 
 func _status_long(st: QuestManager.Status) -> String:
 	match st:
+		QuestManager.Status.LOCKED: return "Bloqueada pela Guilda de Caça"
 		QuestManager.Status.AVAILABLE:
 			return "Disponível (Converse com o NPC marcado com !)"
 		QuestManager.Status.ACTIVE:

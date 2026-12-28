@@ -530,7 +530,8 @@ current = true
 script = ExtResource("7_nlmbe")
 target_path = NodePath("../Player")
 follow_offset = Vector3(0, 6.8, 10.6)
-base_rotation_deg = Vector3(-31.5, 0, 0)
+base_rotation_deg = Vector3(-28.4, 0, 0)
+base_fov = 35.0
 
 [node name="TerroHUDLayer" type="CanvasLayer" parent="."]
 layer = 14

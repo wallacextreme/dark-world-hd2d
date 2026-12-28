@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EquipmentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EquipmentData.gd" id="1_3bu6d"]
+
+[resource]
+script = ExtResource("1_3bu6d")
+id = "relogio_lina"
+nome = "Relógio de Lina"
+descricao = "O ponteiro dos segundos leva a marca dos carroceiros."
+slot = 2
+bonus_ataque = 3
+bonus_magia = 0
+bonus_defesa = 0
+bonus_velocidade = 9
+elemento_ataque = 0
+price = 415

@@ -43,6 +43,9 @@ static func get_all_keys() -> Array[String]:
 
 
 static func load_sprite_texture(key: String) -> Texture2D:
+	const POSES = preload("res://scripts/world/ActorMotion.gd").SHEETS
+	if POSES.has(key):
+		return POSES[key]
 	var entry: Dictionary = get_entry(key)
 	var path: String = str(entry.get("path", ""))
 	if path.is_empty() or not ResourceLoader.exists(path):

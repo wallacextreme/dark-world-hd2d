@@ -36,3 +36,10 @@ desktop.ini
 *.blend1
 .env
 .env.*
+
+# Local comparison captures, presentation archives and downloaded references
+/resources.zip
+/docs/Dark_World_*.zip
+/docs/Dark_World_Prompts.*
+/tools/*_frames/
+/tools/*.jpg

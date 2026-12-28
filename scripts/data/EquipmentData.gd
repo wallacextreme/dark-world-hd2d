@@ -1,7 +1,7 @@
 class_name EquipmentData
 extends Resource
 
-enum Slot { WEAPON, ARMOR, RELIC }
+enum Slot { WEAPON, ARMOR, RELIC, SUPPLY }
 enum Element { PHYSICAL, FIRE, ICE, THUNDER }
 
 @export var id: String = ""
@@ -13,6 +13,8 @@ enum Element { PHYSICAL, FIRE, ICE, THUNDER }
 @export var bonus_defesa: int = 0
 @export var bonus_velocidade: int = 0
 @export var elemento_ataque: Element = Element.PHYSICAL
+@export var restore_hp: int = 0
+@export var restore_mp: int = 0
 @export var price: int = 150
 @export var icone: Texture2D = null
 
@@ -50,4 +52,6 @@ static func slot_to_name(s: Slot) -> String:
 			return "Armadura"
 		Slot.RELIC:
 			return "Relíquia"
+		Slot.SUPPLY:
+			return "Usar"
 	return "Item"

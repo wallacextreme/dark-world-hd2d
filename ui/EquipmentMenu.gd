@@ -184,7 +184,14 @@ func _rebuild_item_buttons(hero: CharacterData) -> void:
 			_update_preview(hero, captured)
 		)
 		btn.pressed.connect(func() -> void:
-			if GameManager.equip_item(hero.id, captured):
+			if captured.slot == EquipmentData.Slot.SUPPLY:
+				if not GameManager.use_supply(hero,captured):
+					preview_label.text = "%s não precisa desta provisão. O item foi mantido." % hero.nome
+					return
+				AudioManager.play_sfx("magic_heal")
+				refresh_ui()
+				_focus_first_item_or_hero()
+			elif GameManager.equip_item(hero.id, captured):
 				AudioManager.play_sfx("ui_confirm")
 				refresh_ui()
 				_focus_first_item_or_hero()
@@ -197,6 +204,9 @@ func _rebuild_item_buttons(hero: CharacterData) -> void:
 func _update_preview(hero: CharacterData, item: EquipmentData) -> void:
 	if item == null:
 		preview_label.text = "[color=#c8bfa8]Selecione um equipamento para comparar atributos.[/color]"
+		return
+	if item.slot == EquipmentData.Slot.SUPPLY:
+		preview_label.text = "[b]%s[/b]\n%s\n\nUsar em %s · HP %d/%d · MP %d/%d" % [item.nome,item.descricao,hero.nome,GameManager.get_hero_hp(hero),hero.max_hp,GameManager.get_hero_mp(hero),hero.max_mp]
 		return
 	var current_in_slot: EquipmentData = hero.get_equipped_for_slot(item.slot)
 	var old_atk: int = current_in_slot.bonus_ataque if current_in_slot != null else 0

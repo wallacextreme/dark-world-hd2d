@@ -29,6 +29,7 @@ func _ready() -> void:
 	_materials = DioramaMaterials.new()
 	if arena_geo != null:
 		_materials.apply_recursive(arena_geo)
+		preload("res://scripts/world/DistrictDetails.gd").new(arena_geo).arena()
 	if interactables != null:
 		_materials.apply_recursive(interactables)
 
@@ -48,6 +49,7 @@ func _ready() -> void:
 	if not EventBus.colosseum_menu_requested.is_connected(open_colosseum_menu):
 		EventBus.colosseum_menu_requested.connect(open_colosseum_menu)
 
+	preload("res://scripts/world/Relief.gd").apply(arena_geo)
 	set_quality_preset(GameManager.ultra_graphics)
 	SceneTransition.set_post_grade_preset("colosseum_sunset")
 	AudioManager.stop_ambience()

@@ -144,7 +144,7 @@ func _on_options_pressed() -> void:
 
 func _on_quit_pressed() -> void:
 	AudioManager.play_sfx("ui_cancel")
-	get_tree().quit(0)
+	AudioManager.quit_game()
 
 
 func _on_global_submenu_closed() -> void:

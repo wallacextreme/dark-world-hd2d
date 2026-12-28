@@ -76,10 +76,10 @@ uv1_scale = Vector3(14, 8, 1)
 texture_filter = 0
 
 [sub_resource type="BoxMesh" id="BoxMesh_ljjx1"]
-size = Vector3(38, 0.5, 18)
+size = Vector3(56, 0.5, 18)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_0m0vq"]
-size = Vector3(38, 0.5, 18)
+size = Vector3(56, 0.5, 18)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_j364l"]
 render_priority = 0
@@ -95,13 +95,13 @@ shader_parameter/puddle_softness = null
 shader_parameter/rain_ripple_strength = null
 
 [sub_resource type="BoxMesh" id="BoxMesh_bryrj"]
-size = Vector3(36, 0.5, 4.2)
+size = Vector3(54, 0.5, 4.2)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ukspc"]
-size = Vector3(38, 3, 0.6)
+size = Vector3(56, 3, 0.6)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_jd6ar"]
-size = Vector3(38, 3, 0.6)
+size = Vector3(56, 3, 0.6)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_255qn"]
 size = Vector3(0.6, 3, 16)
@@ -531,7 +531,7 @@ shadow_normal_bias = 1.2
 [node name="WorldGeometry" type="Node3D" parent="."]
 
 [node name="RoadGround" type="StaticBody3D" parent="WorldGeometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, -0.25, 0)
 
 [node name="RoadGroundMesh" type="MeshInstance3D" parent="WorldGeometry/RoadGround"]
 material_override = SubResource("StandardMaterial3D_fm5rb")
@@ -541,18 +541,18 @@ mesh = SubResource("BoxMesh_ljjx1")
 shape = SubResource("BoxShape3D_0m0vq")
 
 [node name="StonePathStrip" type="MeshInstance3D" parent="WorldGeometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.22, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, -0.22, 0)
 material_override = SubResource("ShaderMaterial_j364l")
 mesh = SubResource("BoxMesh_bryrj")
 
 [node name="WallN" type="StaticBody3D" parent="WorldGeometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 1.5, -7)
 
 [node name="Collision" type="CollisionShape3D" parent="WorldGeometry/WallN"]
 shape = SubResource("BoxShape3D_ukspc")
 
 [node name="WallS" type="StaticBody3D" parent="WorldGeometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 1.5, 7)
 
 [node name="Collision" type="CollisionShape3D" parent="WorldGeometry/WallS"]
 shape = SubResource("BoxShape3D_jd6ar")
@@ -564,7 +564,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 1.5, 0)
 shape = SubResource("BoxShape3D_255qn")
 
 [node name="WallE" type="StaticBody3D" parent="WorldGeometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 1.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.5, 1.5, 0)
 
 [node name="Collision" type="CollisionShape3D" parent="WorldGeometry/WallE"]
 shape = SubResource("BoxShape3D_ur5vi")
@@ -661,6 +661,9 @@ base_energy = 1.65
 
 [node name="spawn_from_village" type="Marker3D" parent="SpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.5, 0.06, 0.2)
+
+[node name="spawn_port" type="Marker3D" parent="SpawnPoints"]
+position = Vector3(30, 0.06, 0)
 
 [node name="Interactables" type="Node3D" parent="."]
 

@@ -9,6 +9,7 @@ extends Resource
 @export var defesa: int = 14
 @export var velocidade: int = 18
 @export var max_shields: int = 3
+@export_range(0, 50) var guarded_skill_reduction_pct: int = 0
 @export var weaknesses: Array[EquipmentData.Element] = []
 @export var sprite_key: String = "soldado_imperial"
 @export var exp_reward: int = 45

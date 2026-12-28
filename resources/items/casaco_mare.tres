@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EquipmentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EquipmentData.gd" id="1_3bu6d"]
+
+[resource]
+script = ExtResource("1_3bu6d")
+id = "casaco_mare"
+nome = "Casaco de Maré"
+descricao = "Lona encerada e placas leves de concha."
+slot = 1
+bonus_ataque = 0
+bonus_magia = 2
+bonus_defesa = 14
+bonus_velocidade = 3
+elemento_ataque = 0
+price = 445

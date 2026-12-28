@@ -1,6 +1,8 @@
 class_name SpellVFX
 extends Node3D
 
+static var _cached_spark_tex: Texture2D = null
+
 
 static func play_weapon_slash(parent: Node3D, target: Vector3, elem: EquipmentData.Element, boost_level: int = 0) -> void:
 	var col: Color = Color(0.96, 0.96, 1.0)
@@ -225,6 +227,7 @@ static func _make_burst_particles(col: Color, amount: int, lifetime: float, spee
 	gpu.amount = clamped_amt
 	gpu.lifetime = lifetime
 	gpu.explosiveness = 0.85
+	gpu.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 	var pm: ParticleProcessMaterial = ParticleProcessMaterial.new()
 	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
@@ -236,15 +239,17 @@ static func _make_burst_particles(col: Color, amount: int, lifetime: float, spee
 	gpu.process_material = pm
 
 	var mesh: QuadMesh = QuadMesh.new()
-	mesh.size = Vector2(0.14, 0.14)
+	mesh.size = Vector2(0.22, 0.22)
 	var mat: StandardMaterial3D = StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	mat.albedo_color = col
-	mat.emission_enabled = true
-	mat.emission = col
-	mat.emission_energy_multiplier = 3.0
+	if _cached_spark_tex == null and ResourceLoader.exists("res://assets/textures/vfx/soft_spark.png"):
+		_cached_spark_tex = load("res://assets/textures/vfx/soft_spark.png") as Texture2D
+	if _cached_spark_tex != null:
+		mat.albedo_texture = _cached_spark_tex
 	mesh.material = mat
 	gpu.draw_pass_1 = mesh
 	return gpu

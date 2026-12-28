@@ -14,8 +14,7 @@ const FOLLOWER_SPACING: float = 1.05
 
 var _manifest_entry: Dictionary = {}
 var _active_sprite_key: String = "vael"
-var _anim_timer: float = 0.0
-var _anim_frame: int = 0
+var _motion := preload("res://scripts/world/ActorMotion.gd").new()
 var _is_walking: bool = false
 var _steps_accum: float = 0.0
 var _encounter_cooldown: float = 4.0
@@ -25,6 +24,7 @@ var _followers: Array[Node3D] = []
 
 
 func _ready() -> void:
+	preload("res://scripts/world/SpriteLighting.gd").ground_sprite(sprite)
 	var leader: CharacterData = GameManager.get_active_leader()
 	_active_sprite_key = leader.sprite_key if leader != null else "vael"
 	_setup_sprite()
@@ -52,11 +52,7 @@ func _apply_billboard_mode(mode: GameManager.CameraMode) -> void:
 
 func _setup_sprite() -> void:
 	_manifest_entry = AssetManifest.get_entry(_active_sprite_key)
-	var tex: Texture2D = AssetManifest.load_sprite_texture(_active_sprite_key)
-	if tex != null:
-		sprite.texture = tex
-	sprite.hframes = int(_manifest_entry.get("hframes", 4))
-	sprite.vframes = int(_manifest_entry.get("vframes", 5))
+	_motion.setup_field(sprite, _active_sprite_key, _manifest_entry)
 	sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	sprite.shaded = true
 	sprite.double_sided = true
@@ -64,7 +60,7 @@ func _setup_sprite() -> void:
 	sprite.alpha_scissor_threshold = 0.5
 	sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	sprite.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
-	sprite.pixel_size = 0.030
+	sprite.pixel_size = 0.030 * preload("res://scripts/world/SpriteLighting.gd").field_scale(self)
 	sprite.offset = Vector2(0.0, float(_manifest_entry.get("frame_h", 64)) * 0.5)
 	sprite.frame = 0
 
@@ -98,12 +94,13 @@ func _physics_process(delta: float) -> void:
 	var prev_pos: Vector3 = global_position
 	move_and_slide()
 
-	var planar_speed: float = Vector2(velocity.x, velocity.z).length()
-	_is_walking = planar_speed > 0.35 and GameManager.can_player_move()
+	var travel := Vector2(global_position.x-prev_pos.x,global_position.z-prev_pos.z).length()
+	var planar_speed := travel / maxf(delta,0.0001)
+	_is_walking = planar_speed > (0.22 if _is_walking else 0.38) and GameManager.can_player_move()
 	if absf(input_vec.x) > 0.05:
 		sprite.flip_h = input_vec.x < 0.0
 
-	_update_animation(delta)
+	_update_animation(delta, travel)
 	_update_trail_and_followers(delta)
 	GameManager.update_active_interactable(global_position, 2.30)
 
@@ -177,6 +174,10 @@ func _is_screen_point_over_interactable(screen_pos: Vector2, target: Node3D) -> 
 	return hit_rect.has_point(screen_pos)
 
 
+func _party_gap() -> float:
+	return .72 if get_parent() is InteriorScene else FOLLOWER_SPACING
+
+
 func _init_trail_and_followers() -> void:
 	if GameManager.title_preview_mode or not is_inside_tree():
 		return
@@ -189,7 +190,7 @@ func _init_trail_and_followers() -> void:
 		for i: int in range(count_needed):
 			var fl: Node3D = FOLLOWER_SCENE.instantiate() as Node3D
 			fl.name = "PartyFollower_%d" % i
-			fl.position = global_position + Vector3(-0.75 * float(i + 1), 0.0, 0.25 * float(i + 1))
+			fl.position = _sample_trail_at_distance(_party_gap() * float(i + 1))
 			scene_root.add_child.call_deferred(fl)
 			_followers.append(fl)
 	_refresh_follower_characters()
@@ -197,8 +198,39 @@ func _init_trail_and_followers() -> void:
 
 func reset_trail_positions() -> void:
 	_trail.clear()
+	# At the west door, form the line inside the room.
+	if GameManager.current_region_id in ["glacial_peak","bell_grotto"] and not get_parent() is InteriorScene:
+		var step := Vector3(.18 if global_position.x < 0 else -.18,0,0)
+		var underground := GameManager.current_region_id == "bell_grotto"
+		var stair_x := -38. if underground else -22.
+		var stair_z := 0. if underground else 25.
+		if global_position.x < stair_x and absf(global_position.z-stair_z)<2.:
+			for i in 28:
+				var sample_pos := global_position + Vector3(.18*i,0,0)
+				sample_pos.y = clampf((stair_x-sample_pos.x)*.25,0.,1.5)-.02
+				_trail.append(sample_pos)
+			return
+		if underground:
+			if absf(global_position.z)<9:
+				step = Vector3(0,0,.18)
+			elif global_position.z < -15:
+				step = Vector3(0,0,.18)
+		for i in 28:
+			_trail.append(global_position+step*i)
+		return
+	if GameManager.current_region_id == "ash_port" and not get_parent() is InteriorScene:
+		# Reload pier saves in single file. Stay inside the rail even at the west gate.
+		var offset := Vector3(.18 if global_position.x < -17.0 else -.18,0,0)
+		if global_position.z <= -13.0:
+			offset = Vector3(.18 if global_position.x < -12.0 else -.18,0,0)
+		elif global_position.z < -4.5:
+			offset = Vector3(0,0,.18)
+		for i in 28:
+			_trail.append(global_position+offset*i)
+		return
+	var dx := 0.18 if get_parent() is InteriorScene and global_position.x < 0.0 else -0.18
 	for i: int in range(28):
-		_trail.append(global_position + Vector3(-0.18 * float(i), 0.0, 0.04 * float(i)))
+		_trail.append(global_position + Vector3(dx * float(i), 0.0, 0.04 * float(i)))
 
 
 func _on_leader_changed(_leader_id: String, sprite_key: String) -> void:
@@ -236,8 +268,9 @@ func _update_trail_and_followers(delta: float) -> void:
 		var fl: Node3D = _followers[i]
 		if not is_instance_valid(fl):
 			continue
-		var target_pt: Vector3 = _sample_trail_at_distance(FOLLOWER_SPACING * float(i + 1))
-		target_pt.y = global_position.y
+		var target_pt: Vector3 = _sample_trail_at_distance(_party_gap() * float(i + 1))
+		if GameManager.current_region_id not in ["glacial_peak","bell_grotto"]:
+			target_pt.y = global_position.y
 		fl.call("follow_target", target_pt, delta, sprite.flip_h)
 
 
@@ -276,15 +309,11 @@ func _get_nearest_interactable() -> Node3D:
 	return best
 
 
-func _update_animation(delta: float) -> void:
+func _update_animation(delta: float, travelled: float) -> void:
 	var rows: Dictionary = _manifest_entry.get("rows", {"idle": 0, "walk": 1})
 	var row_idx: int = int(rows.get("walk" if _is_walking else "idle", 0))
-	var fps: float = 8.0 if _is_walking else 3.5
-	_anim_timer += delta * fps
-	if _anim_timer >= 1.0:
-		_anim_timer -= 1.0
-		_anim_frame = (_anim_frame + 1) % maxi(sprite.hframes, 1)
-	sprite.frame = row_idx * maxi(sprite.hframes, 1) + _anim_frame
+	var col := _motion.advance(delta, _is_walking, travelled, sprite.hframes)
+	sprite.frame = row_idx * sprite.hframes + col
 
 
 func reset_step_counter() -> void:

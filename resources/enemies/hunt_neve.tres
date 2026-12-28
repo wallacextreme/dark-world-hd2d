@@ -1,0 +1,106 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EnemyData.gd" id="1_hhsix"]
+[ext_resource type="Script" path="res://scripts/data/EnemyAttackData.gd" id="1_iva8v"]
+
+[sub_resource type="Resource" id="Resource_jwhrv"]
+script = ExtResource("1_iva8v")
+id = "hunt_neve_atk1"
+nome = "Presa glacial"
+descricao = "Investida física devastadora de Draco da Geada contra um herói."
+element = 0
+target_scope = "SINGLE_ALLY"
+power_multiplier = 1.22
+hit_count = 1
+anim_state = "attack_phys"
+vfx_id = "fx_heavy_slam"
+sfx_id = "hit_normal"
+is_telegraphed = false
+telegraph_banner = ""
+status_effect = "NONE"
+weight = 1.4
+phase_requirement = 0
+
+[sub_resource type="Resource" id="Resource_t4kim"]
+script = ExtResource("1_iva8v")
+id = "hunt_neve_atk2"
+nome = "Brasa sob a neve"
+descricao = "Técnica em área que atinge toda a party com impacto elemental (BURN)."
+element = 1
+target_scope = "ALL_ALLIES"
+power_multiplier = 0.9
+hit_count = 1
+anim_state = "attack_magic"
+vfx_id = "fx_magma_breath"
+sfx_id = "magic_fire"
+is_telegraphed = false
+telegraph_banner = ""
+status_effect = "BURN"
+weight = 1.2
+phase_requirement = 0
+
+[sub_resource type="Resource" id="Resource_exrav"]
+script = ExtResource("1_iva8v")
+id = "hunt_neve_atk3"
+nome = "Garras do inverno"
+descricao = "Sequência dupla focada para quebrar a guarda do alvo."
+element = 2
+target_scope = "SINGLE_ALLY"
+power_multiplier = 1.29
+hit_count = 2
+anim_state = "attack_magic"
+vfx_id = "fx_claw_rend"
+sfx_id = "hit_weakness"
+is_telegraphed = false
+telegraph_banner = ""
+status_effect = "DEF_DOWN"
+weight = 1.0
+phase_requirement = 1
+
+[sub_resource type="Resource" id="Resource_nyw26"]
+script = ExtResource("1_iva8v")
+id = "hunt_neve_ult"
+nome = "Sopro de cinzas"
+descricao = "Golpe supremo telegrafado de Draco da Geada. Interrompível via BREAK!"
+element = 1
+target_scope = "ALL_ALLIES"
+power_multiplier = 1.64
+hit_count = 1
+anim_state = "attack_magic"
+vfx_id = "fx_magma_breath"
+sfx_id = "boss_ultimate"
+is_telegraphed = true
+telegraph_banner = "SOPRO DE CINZAS — QUEBRE OS ESCUDOS!"
+status_effect = "NONE"
+weight = 1.0
+phase_requirement = 0
+
+[resource]
+script = ExtResource("1_hhsix")
+id = "hunt_neve"
+nome = "Draco da Geada"
+max_hp = 2390
+ataque = 52
+magia = 50
+defesa = 30
+velocidade = 40
+max_shields = 9
+guarded_skill_reduction_pct = 25
+weaknesses = Array[int]([2, 3])
+sprite_key = "hunt_neve"
+exp_reward = 225
+is_boss = true
+boss_title = "Caçada de rank A"
+boss_scale_multiplier = 2.61
+phase2_hp_ratio = 0.5
+phase2_shields = 10
+phase2_weaknesses = Array[int]([2, 0])
+phase2_heal_amount = 0
+phase2_banner_text = "DEGELO BRUTAL"
+ultimate_charge_text = "SOPRO DE CINZAS — QUEBRE OS ESCUDOS!"
+emissive_phase1_color = Color(0.639,0.667,1.0,1)
+gold_reward = 330
+enemy_attacks = Array[ExtResource("1_iva8v")]([SubResource("Resource_jwhrv"), SubResource("Resource_t4kim"), SubResource("Resource_exrav"), SubResource("Resource_nyw26")])
+lore_entry = "A última patrulha encontrou pegadas quentes no gelo. O draco usa o calor das fendas para emboscar viajantes."
+habitat_region = "Gruta dos Sinos"
+visual_treatment_status = "REMASTERED_3D"

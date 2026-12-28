@@ -329,27 +329,46 @@ def build_healing_crystal() -> None:
     export_glb("healing_crystal.glb")
 
 
-# 8. Boss Reactor Dais (octagonal elevated platform, no -col)
+# 8. Boss Reactor Dais (octagonal elevated platform, dark obsidian core + thin recessed ring, no white blowout!)
 def build_boss_reactor_dais() -> None:
     clear_scene()
-    mat_stone = make_material("Dais_Stone", (0.25, 0.30, 0.39), roughness=0.84)
-    mat_bronze = make_material("Dais_Bronze", (0.55, 0.40, 0.25), roughness=0.45, metallic=0.68)
-    mat_cyan = make_material("Dais_Cyan", (0.24, 0.86, 1.0), roughness=0.2, emission=(0.20, 0.82, 1.0), emission_strength=2.5)
+    mat_stone = make_material("Dais_Stone", (0.28, 0.27, 0.29), roughness=0.86)
+    mat_obsidian = make_material("Dais_Obsidian", (0.10, 0.11, 0.15), roughness=0.42, metallic=0.38)
+    mat_bronze = make_material("Dais_Bronze", (0.56, 0.40, 0.24), roughness=0.38, metallic=0.72)
+    mat_cyan = make_material("Dais_Cyan", (0.22, 0.78, 0.96), roughness=0.22, emission=(0.18, 0.74, 0.94), emission_strength=1.10)
 
     bm_s = bmesh.new()
     add_cyl(bm_s, (0.0, 0.0, 0.08), 4.8, 4.5, 0.16, segs=8)
     add_cyl(bm_s, (0.0, 0.0, 0.18), 3.6, 3.4, 0.08, segs=8)
     finalize_obj(bm_s, "Dais_RuinsStone", mat_stone)
 
-    bm_b = bmesh.new()
-    add_cyl(bm_b, (0.0, 0.0, 0.22), 2.55, 2.55, 0.04, segs=8)
-    finalize_obj(bm_b, "Dais_Bronze", mat_bronze)
+    # Dark carved obsidian central medallion (prevents solid cyan blowout!)
+    bm_o = bmesh.new()
+    add_cyl(bm_o, (0.0, 0.0, 0.225), 2.18, 2.14, 0.05, segs=8)
+    add_cyl(bm_o, (0.0, 0.0, 0.252), 1.32, 1.28, 0.025, segs=8)
+    finalize_obj(bm_o, "Dais_Obsidian", mat_obsidian)
 
-    bm_c = bmesh.new()
-    add_cyl(bm_c, (0.0, 0.0, 0.235), 1.65, 1.65, 0.03, segs=8)
+    # Ornate bronze outer & inner ring segments
+    bm_b = bmesh.new()
+    for r_ring, w_ring, z_ring in [(2.42, 0.22, 0.24), (1.44, 0.14, 0.26)]:
+        for i in range(8):
+            a = (i + 0.5) * math.pi * 0.25
+            seg_len = 2.0 * r_ring * math.tan(math.pi / 8.0) * 0.96
+            add_box(bm_b, (math.cos(a) * r_ring, math.sin(a) * r_ring, z_ring), (w_ring, seg_len, 0.04), rot_z=a)
     for i in range(4):
         a = i * math.pi * 0.5
-        add_box(bm_c, (math.cos(a) * 3.1, math.sin(a) * 3.1, 0.23), (2.2, 0.14, 0.03), rot_z=a)
+        add_box(bm_b, (math.cos(a) * 3.05, math.sin(a) * 3.05, 0.228), (1.35, 0.22, 0.03), rot_z=a)
+    finalize_obj(bm_b, "Dais_Bronze", mat_bronze)
+
+    # Thin recessed arcane cyan ring & 4 slender radial conduits
+    bm_c = bmesh.new()
+    for i in range(8):
+        a = (i + 0.5) * math.pi * 0.25
+        seg_len = 2.0 * 1.92 * math.tan(math.pi / 8.0) * 0.92
+        add_box(bm_c, (math.cos(a) * 1.92, math.sin(a) * 1.92, 0.252), (0.10, seg_len, 0.018), rot_z=a)
+    for i in range(4):
+        a = i * math.pi * 0.5
+        add_box(bm_c, (math.cos(a) * 3.08, math.sin(a) * 3.08, 0.244), (1.18, 0.075, 0.018), rot_z=a)
     finalize_obj(bm_c, "Dais_ConduitCyan", mat_cyan)
     export_glb("boss_reactor_dais.glb")
 

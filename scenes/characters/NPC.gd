@@ -2,7 +2,7 @@ class_name NPC
 extends StaticBody3D
 
 @export var npc_name: String = "Alden"
-@export_multiline var dialogue_text: String = "A chuva não dá trégua esta noite."
+@export_multiline var dialogue_text: String = "A chuva nÃ£o dÃ¡ trÃ©gua esta noite."
 @export var sprite_key: String = "npc_villager"
 @export var flip_sprite: bool = false
 @export var interaction_type: String = "dialogue"  # dialogue | inn | shop
@@ -15,15 +15,17 @@ extends StaticBody3D
 @onready var detect_area: Area3D = $DetectArea
 
 var _manifest_entry: Dictionary = {}
-var _anim_timer: float = 0.0
-var _anim_frame: int = 0
+var _motion := preload("res://scripts/world/ActorMotion.gd").new()
+var resident_id := ""
 var _player_near: bool = false
+var _visitor: Player
 var _quest_marker: Label3D = null
 var _marker_time: float = 0.0
 var _has_quest_marker: bool = false
 
 
 func _ready() -> void:
+	preload("res://scripts/world/SpriteLighting.gd").ground_sprite(sprite)
 	_setup_sprite()
 	_setup_quest_marker()
 	EventBus.camera_mode_changed.connect(_on_camera_mode_changed)
@@ -32,10 +34,11 @@ func _ready() -> void:
 	_apply_billboard_mode(GameManager.camera_mode)
 	GameManager.register_interactable(self)
 	if prompt_label != null:
-		var action_word: String = "Forja" if interaction_type == "shop" else ("Coliseu" if interaction_type == "colosseum" else ("Descansar" if interaction_type == "inn" else "Falar"))
+		var action_word: String = "Forja" if interaction_type == "shop" else ("Coliseu" if interaction_type == "colosseum" else ("Descansar (%d G)" % inn_cost if interaction_type == "inn" else "Falar"))
 		prompt_label.text = "[Enter / Clique] %s" % action_word
 		prompt_label.pixel_size = 0.0085
 		prompt_label.font_size = 24
+		prompt_label.position.y *= preload("res://scripts/world/SpriteLighting.gd").field_scale(self)
 		prompt_label.outline_size = 6
 		prompt_label.no_depth_test = true
 		prompt_label.render_priority = 10
@@ -67,6 +70,7 @@ func _apply_billboard_mode(mode: GameManager.CameraMode) -> void:
 
 
 func _setup_sprite() -> void:
+	_motion.bind(sprite_key, npc_name)
 	_manifest_entry = AssetManifest.get_entry(sprite_key)
 	var tex: Texture2D = AssetManifest.load_sprite_texture(sprite_key)
 	if tex != null:
@@ -80,28 +84,32 @@ func _setup_sprite() -> void:
 	sprite.alpha_scissor_threshold = 0.5
 	sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	sprite.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
-	sprite.pixel_size = 0.030
+	sprite.pixel_size = 0.030 * preload("res://scripts/world/SpriteLighting.gd").field_scale(self)
 	sprite.flip_h = flip_sprite
 	sprite.offset = Vector2(0.0, float(_manifest_entry.get("frame_h", 64)) * 0.5)
 	sprite.frame = 0
 
 
 func _process(delta: float) -> void:
-	_anim_timer += delta * 3.0
-	if _anim_timer >= 1.0:
-		_anim_timer -= 1.0
-		_anim_frame = (_anim_frame + 1) % maxi(sprite.hframes, 1)
-		sprite.frame = _anim_frame
+	if _player_near and is_instance_valid(_visitor):
+		var camera := get_viewport().get_camera_3d()
+		if camera != null:
+			var side := (_visitor.global_position-global_position).dot(camera.global_basis.x)
+			if absf(side) > 0.24:
+				sprite.flip_h = side < 0.0
+	sprite.frame = _motion.advance(delta, false, 0.0, sprite.hframes)
 	if prompt_label != null:
 		prompt_label.visible = GameManager.current_state == GameManager.GameState.EXPLORATION and not GameManager.popup_open and GameManager.active_interactable == self
 	if _quest_marker != null:
 		_quest_marker.visible = _has_quest_marker and GameManager.current_state == GameManager.GameState.EXPLORATION and not GameManager.popup_open
 		if _quest_marker.visible:
 			_marker_time += delta * 3.5
-			_quest_marker.position.y = 2.38 + sin(_marker_time) * 0.08
+			_quest_marker.position.y = 2.38 * preload("res://scripts/world/SpriteLighting.gd").field_scale(self) + sin(_marker_time) * 0.08
 
 
 func get_npc_key() -> String:
+	if not resident_id.is_empty():
+		return resident_id
 	var low: String = npc_name.to_lower()
 	if "orin" in low:
 		return "orin"
@@ -125,7 +133,7 @@ func get_npc_key() -> String:
 func _setup_quest_marker() -> void:
 	_quest_marker = Label3D.new()
 	_quest_marker.name = "QuestMarker"
-	_quest_marker.position = Vector3(0.0, 2.38, 0.0)
+	_quest_marker.position = Vector3.UP * 2.38 * preload("res://scripts/world/SpriteLighting.gd").field_scale(self)
 	_quest_marker.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_quest_marker.font_size = 64
 	_quest_marker.pixel_size = 0.0085
@@ -157,11 +165,62 @@ func _refresh_quest_marker() -> void:
 func interact_dialogue() -> void:
 	AudioManager.play_sfx("ui_confirm")
 	var key: String = get_npc_key()
-	var lines: Array[Dictionary] = _build_dialogue_lines(key)
+	var lines: Array[Dictionary] = conversation(key)
 	SceneTransition.start_dialogue(lines, func() -> void:
 		EventBus.dialogue_finished.emit(key)
 		_refresh_quest_marker()
 	)
+
+
+# Keep local directions and inn services available throughout every quest.
+func conversation(key:String) -> Array[Dictionary]:
+	if key==QuestManager.MASTER: return _hunt_dialogue()
+	var lines:=_build_dialogue_lines(key)
+	if resident_id.is_empty(): return lines
+	var report:=QuestManager.report_line(key)
+	if not report.is_empty():
+		lines.push_front({"speaker":npc_name,"role":"Recado","portrait":"","side":"left","text":report})
+		if interaction_type=="inn":
+			lines.back().choices[0].callback=Callable(self,"_rest_after_report").bind(key)
+	var job:=QuestManager.job_for(key)
+	if job.is_empty() or job.status==QuestManager.Status.COMPLETED: return lines
+	var entry:Dictionary={"speaker":npc_name,"role":job.title,"portrait":"","side":"left"}
+	match job.status:
+		QuestManager.Status.AVAILABLE:
+			entry.text=job.description+"\n[color=#ffdf5a]"+job.reward_text+"[/color]"
+			entry.choices=[{"label":"Aceitar missão","callback":Callable(self,"_accept_quest").bind(job.id)},{"label":"Agora não"}]
+		QuestManager.Status.ACTIVE:
+			entry.text=QuestManager.get_current_objective(job.id)
+		QuestManager.Status.READY_TO_TURN_IN:
+			entry.text=job.ending+"\n[color=#ffdf5a]"+job.reward_text+"[/color]"
+			entry.choices=[{"label":"Receber recompensa","callback":Callable(self,"_complete_quest").bind(job.id)}]
+	lines.append(entry)
+	return lines
+
+
+func _hunt_dialogue() -> Array[Dictionary]:
+	var q:=QuestManager.current_hunt()
+	var line:Dictionary={"speaker":"Mestra Mara","role":"Guilda de Caça • "+QuestManager.hunt_rank(),"portrait":"","side":"left"}
+	if q.is_empty():
+		line.text="Seis marcas no seu brasão. Agora é você quem ensina os novatos a voltar para casa. A guilda reconhece sua caçada como lenda."
+	elif q.status==QuestManager.Status.READY_TO_TURN_IN:
+		line.text="A queda de %s está confirmada. Você conquistou o título de %s!\n[color=#ffdf5a]%s[/color]" % [q.title,q.promotion,q.reward_text]
+		line.choices=[{"label":"Receber e subir de rank","callback":Callable(self,"_complete_quest").bind(q.id)}]
+	elif q.status==QuestManager.Status.ACTIVE:
+		line.text=QuestManager.get_current_objective(q.id)+"\nProcure o alvo marcado e use Enter para enfrentá-lo."
+	else:
+		var briefing:=line.duplicate()
+		briefing.text="[color=#ffdf5a]%s[/color] • %s\n%s" % [q.title,q.location,q.description]
+		line.text="%s\n[color=#ffdf5a]%s[/color]\nPróximo rank • %s" % [q.hint,q.reward_text,q.promotion]
+		line.choices=[{"label":"Aceitar caçada","callback":Callable(self,"_accept_quest").bind(q.id)},{"label":"Agora não"}]
+		return [briefing,line]
+	return [line]
+
+
+func _rest_after_report(key:String) -> void:
+	# Rest closes the dialogue without its normal completion callback.
+	EventBus.dialogue_finished.emit(key)
+	interact()
 
 
 func _build_dialogue_lines(key: String) -> Array[Dictionary]:
@@ -169,29 +228,39 @@ func _build_dialogue_lines(key: String) -> Array[Dictionary]:
 	var boss_slain: bool = GameManager.is_boss_defeated("colosso_magitek")
 	var arena_wins: int = GameManager.get_arena_cleared_count()
 
+	if not resident_id.is_empty():
+		var entry := {"speaker":npc_name, "role":GameManager.get_region_display_name(GameManager.current_region_id),
+			"portrait":"", "side":"left", "text":dialogue_text}
+		if interaction_type == "inn":
+			entry["choices"] = [
+				{"label":"Descansar (%d G)" % inn_cost, "callback":Callable(self,"interact")},
+				{"label":"Seguir viagem"}
+			]
+		lines.append(entry)
+		return lines
 	if key == "orin":
 		QuestManager.notify_talked_npc("orin")
 		var q_main_st: QuestManager.Status = QuestManager.get_status("q_main_ruins")
 		if q_main_st == QuestManager.Status.READY_TO_TURN_IN:
 			lines.append({
 				"speaker": npc_name, "role": "Arquivista de Valenfort", "portrait": "orin", "side": "left",
-				"text": "Pelos astros! Vocês derrotaram o [color=#ffdf5a]Colosso Magitek MK-IV[/color] e silenciaram a sobrecarga do reator antigo!",
+				"text": "Pelos astros! VocÃªs derrotaram o [color=#ffdf5a]Colosso Magitek MK-IV[/color] e silenciaram a sobrecarga do reator antigo!",
 			})
 			lines.append({
-				"speaker": "Lyra", "role": "Maga Rúnica", "portrait": "lyra", "side": "right",
-				"text": "O selo das 3 alavancas protegia o núcleo desde a Era Antiga, Orin. Trouxemos paz às ruínas.",
+				"speaker": "Lyra", "role": "Maga RÃºnica", "portrait": "lyra", "side": "right",
+				"text": "O selo das 3 alavancas protegia o nÃºcleo desde a Era Antiga, Orin. Trouxemos paz Ã s ruÃ­nas.",
 			})
 			lines.append({
 				"speaker": npc_name, "role": "Arquivista de Valenfort", "portrait": "orin", "side": "left",
-				"text": "Como gratidão, recebam o [color=#6ee68a]Amuleto do Erudito[/color] e o fundo de pesquisa da Biblioteca!",
+				"text": "Como gratidÃ£o, recebam o [color=#6ee68a]Amuleto do Erudito[/color] e o fundo de pesquisa da Biblioteca!",
 				"choices": [
-					{"label": "Concluir Missão (+600 G, Amuleto)", "callback": Callable(self, "_complete_quest").bind("q_main_ruins")},
+					{"label": "Concluir MissÃ£o (+600 G, Amuleto)", "callback": Callable(self, "_complete_quest").bind("q_main_ruins")},
 				],
 			})
 		elif boss_slain:
 			lines.append({
 				"speaker": npc_name, "role": "Arquivista de Valenfort", "portrait": "orin", "side": "left",
-				"text": "Com o Colosso destruído, Valenfort pode respirar em paz. Estudem os tomos antigos sempre que precisarem!",
+				"text": "Com o Colosso destruÃ­do, Valenfort pode respirar em paz. Estudem os tomos antigos sempre que precisarem!",
 			})
 			lines.append({
 				"speaker": "Sera", "role": "Paladina Solar", "portrait": "sera", "side": "right",
@@ -204,17 +273,17 @@ func _build_dialogue_lines(key: String) -> Array[Dictionary]:
 			})
 			lines.append({
 				"speaker": "Kael", "role": "Patrulheiro das Sombras", "portrait": "kael", "side": "right",
-				"text": "E minhas adagas triplas podem quebrar múltiplos escudos num único turno!",
+				"text": "E minhas adagas triplas podem quebrar mÃºltiplos escudos num Ãºnico turno!",
 			})
 			lines.append({
 				"speaker": npc_name, "role": "Arquivista de Valenfort", "portrait": "orin", "side": "left",
-				"text": "Nas [color=#7ec8ff]Ruínas Magitek[/color] ao norte (acesse via Mapa [M]), sigam a ordem das runas: Oeste -> Leste -> Centro para abrir o selo.",
+				"text": "Nas [color=#7ec8ff]RuÃ­nas Magitek[/color] ao norte (acesse via Mapa [M]), sigam a ordem das runas: Oeste -> Leste -> Centro para abrir o selo.",
 			})
 	elif key == "borin":
 		var q_forja_st: QuestManager.Status = QuestManager.get_status("q_side_forja")
-		var greeting: String = "Aço temperado com éter! Um verdadeiro guerreiro não enfrenta a noite sem uma lâmina afiada."
+		var greeting: String = "AÃ§o temperado com Ã©ter! Um verdadeiro guerreiro nÃ£o enfrenta a noite sem uma lÃ¢mina afiada."
 		if boss_slain:
-			greeting = "Ouvi dizer que vocês partiram a blindagem do Colosso! Meu aço nunca esteve tão orgulhoso."
+			greeting = "Ouvi dizer que vocÃªs partiram a blindagem do Colosso! Meu aÃ§o nunca esteve tÃ£o orgulhoso."
 		lines.append({
 			"speaker": npc_name, "role": "Ferreiro de Valenfort", "portrait": "borin", "side": "left",
 			"text": greeting,
@@ -223,9 +292,9 @@ func _build_dialogue_lines(key: String) -> Array[Dictionary]:
 			{"label": "Abrir Forja (Loja)", "callback": Callable(self, "_open_shop")},
 		]
 		if q_forja_st == QuestManager.Status.AVAILABLE:
-			choices.append({"label": "Aceitar Missão: Aço de Mestre", "callback": Callable(self, "_accept_quest").bind("q_side_forja")})
+			choices.append({"label": "Aceitar MissÃ£o: AÃ§o de Mestre", "callback": Callable(self, "_accept_quest").bind("q_side_forja")})
 		elif q_forja_st == QuestManager.Status.READY_TO_TURN_IN:
-			choices.append({"label": "Entregar Missão (+300 G, +180 EXP)", "callback": Callable(self, "_complete_quest").bind("q_side_forja")})
+			choices.append({"label": "Entregar MissÃ£o (+300 G, +180 EXP)", "callback": Callable(self, "_complete_quest").bind("q_side_forja")})
 		choices.append({"label": "Sair"})
 		lines.append({
 			"speaker": npc_name, "role": "Forja Magitek", "portrait": "borin", "side": "left",
@@ -235,13 +304,13 @@ func _build_dialogue_lines(key: String) -> Array[Dictionary]:
 	elif key == "clara":
 		lines.append({
 			"speaker": npc_name, "role": "Estalajadeira", "portrait": "clara", "side": "left",
-			"text": "Bem-vindos à Taverna da Bruma! Uma noite quente junto à lareira restaura HP e MP de todos os 4 heróis.",
+			"text": "Bem-vindos Ã  Taverna da Bruma! Uma noite quente junto Ã  lareira restaura HP e MP de todos os 4 herÃ³is.",
 		})
 		lines.append({
 			"speaker": "Sera", "role": "Paladina Solar", "portrait": "sera", "side": "right",
-			"text": "Descansar antes de explorar as Ruínas ou o Coliseu sempre faz diferença.",
+			"text": "Descansar antes de explorar as RuÃ­nas ou o Coliseu sempre faz diferenÃ§a.",
 			"choices": [
-				{"label": "Descansar (%d G — 100%% HP/MP)" % inn_cost, "callback": Callable(self, "interact")},
+				{"label": "Descansar (%d G â€” 100%% HP/MP)" % inn_cost, "callback": Callable(self, "interact")},
 				{"label": "Conversar mais tarde"},
 			],
 		})
@@ -254,30 +323,30 @@ func _build_dialogue_lines(key: String) -> Array[Dictionary]:
 		if q_ch_st == QuestManager.Status.AVAILABLE:
 			lines.append({
 				"speaker": npc_name, "role": "Mercador de Valenfort", "portrait": "alden", "side": "left",
-				"text": "Aliás, vários baús de suprimentos ficaram esquecidos pela vila e estradas. Se abrirem 3 deles, pago uma recompensa!",
+				"text": "AliÃ¡s, vÃ¡rios baÃºs de suprimentos ficaram esquecidos pela vila e estradas. Se abrirem 3 deles, pago uma recompensa!",
 				"choices": [
-					{"label": "Aceitar: Relíquias de Valenfort", "callback": Callable(self, "_accept_quest").bind("q_side_chests")},
-					{"label": "Agora não"},
+					{"label": "Aceitar: RelÃ­quias de Valenfort", "callback": Callable(self, "_accept_quest").bind("q_side_chests")},
+					{"label": "Agora nÃ£o"},
 				],
 			})
 		elif q_ch_st == QuestManager.Status.READY_TO_TURN_IN:
 			lines.append({
 				"speaker": npc_name, "role": "Mercador de Valenfort", "portrait": "alden", "side": "left",
-				"text": "Vocês já localizaram os 3 baús! Aqui está a recompensa combinada pela ajuda!",
+				"text": "VocÃªs jÃ¡ localizaram os 3 baÃºs! Aqui estÃ¡ a recompensa combinada pela ajuda!",
 				"choices": [
-					{"label": "Concluir Missão (+350 G, +200 EXP)", "callback": Callable(self, "_complete_quest").bind("q_side_chests")},
+					{"label": "Concluir MissÃ£o (+350 G, +200 EXP)", "callback": Callable(self, "_complete_quest").bind("q_side_chests")},
 				],
 			})
 		else:
 			lines.append({
 				"speaker": "Vael", "role": "Cavaleiro Magitek", "portrait": "vael", "side": "right",
-				"text": "Pressione [M] para o Mapa-Múndi, [J] para Missões ou [Tab] para alternar quem lidera nossa marcha.",
+				"text": "Pressione [M] para o Mapa-MÃºndi, [J] para MissÃµes ou [Tab] para alternar quem lidera nossa marcha.",
 			})
 	elif key == "arena_master":
 		var q_col_st: QuestManager.Status = QuestManager.get_status("q_side_colosseum")
-		var greet: String = "Bem-vindos ao Coliseu dos Campeões! Seis colossais feras aguardam no tablado de areia."
+		var greet: String = "Bem-vindos ao Coliseu dos CampeÃµes! Seis colossais feras aguardam no tablado de areia."
 		if arena_wins >= 6:
-			greet = "Salve, Campeões Invictos do Coliseu! Todos os 6 guardiões da arena curvaram-se ao seu poder!"
+			greet = "Salve, CampeÃµes Invictos do Coliseu! Todos os 6 guardiÃµes da arena curvaram-se ao seu poder!"
 		lines.append({
 			"speaker": npc_name, "role": "Mestre do Coliseu", "portrait": "arena_master", "side": "left",
 			"text": greet,
@@ -286,43 +355,43 @@ func _build_dialogue_lines(key: String) -> Array[Dictionary]:
 			{"label": "Desafiar Coliseu", "callback": Callable(self, "_open_colosseum")},
 		]
 		if q_col_st == QuestManager.Status.AVAILABLE:
-			a_choices.append({"label": "Aceitar Missão: Glória na Arena", "callback": Callable(self, "_accept_quest").bind("q_side_colosseum")})
+			a_choices.append({"label": "Aceitar MissÃ£o: GlÃ³ria na Arena", "callback": Callable(self, "_accept_quest").bind("q_side_colosseum")})
 		elif q_col_st == QuestManager.Status.READY_TO_TURN_IN:
-			a_choices.append({"label": "Receber Consagração (+1200 G)", "callback": Callable(self, "_complete_quest").bind("q_side_colosseum")})
+			a_choices.append({"label": "Receber ConsagraÃ§Ã£o (+1200 G)", "callback": Callable(self, "_complete_quest").bind("q_side_colosseum")})
 		a_choices.append({"label": "Voltar"})
 		lines.append({
 			"speaker": npc_name, "role": "Mestre do Coliseu", "portrait": "arena_master", "side": "left",
-			"text": "Escolha seu desafio na escada progressiva ou registre sua glória!",
+			"text": "Escolha seu desafio na escada progressiva ou registre sua glÃ³ria!",
 			"choices": a_choices,
 		})
 	elif key == "veyra":
 		var f_sum: Dictionary = GameManager.terro_progress.get_summary(TerroTypes.Structure.FOSSO)
 		var t_sum: Dictionary = GameManager.terro_progress.get_summary(TerroTypes.Structure.TORRE)
 		lines.append({
-			"speaker": npc_name, "role": "Guardiã das Crônicas de Terro", "portrait": "orin", "side": "left",
-			"text": "Bem-vindos ao [color=#ffdf5a]Santuário de Terro[/color] — a Cicatriz do Mundo. Aqui convergem o [color=#ff6e6e]Fosso[/color] (150 níveis de descida) e a [color=#7ce8ff]Torre[/color] (150 níveis de ascensão).",
+			"speaker": npc_name, "role": "GuardiÃ£ das CrÃ´nicas de Terro", "portrait": "orin", "side": "left",
+			"text": "Bem-vindos ao [color=#ffdf5a]SantuÃ¡rio de Terro[/color] â€” a Cicatriz do Mundo. Aqui convergem o [color=#ff6e6e]Fosso[/color] (150 nÃ­veis de descida) e a [color=#7ce8ff]Torre[/color] (150 nÃ­veis de ascensÃ£o).",
 		})
 		lines.append({
-			"speaker": "Lyra", "role": "Maga Rúnica", "portrait": "lyra", "side": "right",
-			"text": "Cada grupo de 10 níveis forma uma região distinta com seu próprio Guardião... e checkpoints seguros a cada 5 andares.",
+			"speaker": "Lyra", "role": "Maga RÃºnica", "portrait": "lyra", "side": "right",
+			"text": "Cada grupo de 10 nÃ­veis forma uma regiÃ£o distinta com seu prÃ³prio GuardiÃ£o... e checkpoints seguros a cada 5 andares.",
 		})
 		lines.append({
-			"speaker": npc_name, "role": "Guardiã das Crônicas de Terro", "portrait": "orin", "side": "left",
-			"text": "Recorde atual — Fosso: Andar [color=#ff6e6e]%d[/color] (%d/15 chefes)  |  Torre: Andar [color=#7ce8ff]%d[/color] (%d/15 chefes)." % [
+			"speaker": npc_name, "role": "GuardiÃ£ das CrÃ´nicas de Terro", "portrait": "orin", "side": "left",
+			"text": "Recorde atual â€” Fosso: Andar [color=#ff6e6e]%d[/color] (%d/15 chefes)  |  Torre: Andar [color=#7ce8ff]%d[/color] (%d/15 chefes)." % [
 				int(f_sum["highest_floor"]), int(f_sum["bosses_defeated_count"]),
 				int(t_sum["highest_floor"]), int(t_sum["bosses_defeated_count"]),
 			],
 			"choices": [
-				{"label": "Painel de Expedições de Terro", "callback": Callable(self, "_open_terro_overview")},
+				{"label": "Painel de ExpediÃ§Ãµes de Terro", "callback": Callable(self, "_open_terro_overview")},
 				{"label": "Continuar Explorando"},
 			],
 		})
 	elif key == "kaelen":
 		lines.append({
-			"speaker": npc_name, "role": "Intendente do Santuário", "portrait": "borin", "side": "left",
-			"text": "Suprimentos, armas temperadas e registro de relíquias para quem ousa descer ao Fosso ou escalar a Torre!",
+			"speaker": npc_name, "role": "Intendente do SantuÃ¡rio", "portrait": "borin", "side": "left",
+			"text": "Suprimentos, armas temperadas e registro de relÃ­quias para quem ousa descer ao Fosso ou escalar a Torre!",
 			"choices": [
-				{"label": "Suprimentos de Expedição (Loja)", "callback": Callable(self, "_open_shop")},
+				{"label": "Suprimentos de ExpediÃ§Ã£o (Loja)", "callback": Callable(self, "_open_shop")},
 				{"label": "Consultar Painel Fosso / Torre", "callback": Callable(self, "_open_terro_overview")},
 				{"label": "Voltar"},
 			],
@@ -331,7 +400,7 @@ func _build_dialogue_lines(key: String) -> Array[Dictionary]:
 		# Mirelle / default
 		var m_txt: String = dialogue_text
 		if boss_slain:
-			m_txt = "As patrulhas relataram que as Ruínas Magitek ficaram calmas desde a queda do Colosso. Excelente trabalho, grupo!"
+			m_txt = "As patrulhas relataram que as RuÃ­nas Magitek ficaram calmas desde a queda do Colosso. Excelente trabalho, grupo!"
 		lines.append({
 			"speaker": npc_name, "role": "Guarda de Valenfort", "portrait": "mirelle", "side": "left",
 			"text": m_txt,
@@ -384,7 +453,7 @@ func interact() -> void:
 		else:
 			EventBus.notification_requested.emit(
 				npc_name,
-				"São %d G para descansar na estalagem, mas você tem apenas %d G." % [inn_cost, GameManager.gold]
+				"SÃ£o %d G para descansar na estalagem, mas vocÃª tem apenas %d G." % [inn_cost, GameManager.gold]
 			)
 	else:
 		EventBus.notification_requested.emit(npc_name, dialogue_text)
@@ -393,8 +462,11 @@ func interact() -> void:
 func _on_body_entered(body: Node3D) -> void:
 	if body is Player:
 		_player_near = true
+		_visitor = body as Player
 
 
 func _on_body_exited(body: Node3D) -> void:
 	if body is Player:
 		_player_near = false
+		_visitor = null
+		sprite.flip_h = flip_sprite

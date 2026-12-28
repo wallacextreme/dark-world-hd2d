@@ -28,6 +28,12 @@ func _ready() -> void:
 	_materials = DioramaMaterials.new()
 	if village_geo != null:
 		_materials.apply_recursive(village_geo)
+		preload("res://scripts/world/DistrictDetails.gd").new(village_geo).village()
+		preload("res://scripts/world/PlazaDetails.gd").decorate(village_geo, street_lights)
+		preload("res://scripts/world/Filigree.gd").new(village_geo).plaza()
+		preload("res://scripts/world/HarborRoutes.gd").new(village_geo).fair(interactables)
+		preload("res://scripts/world/ShopStreets.gd").new(village_geo).west(interactables)
+		preload("res://scripts/world/Alpine.gd").new(village_geo).passage(interactables,false)
 	if interactables != null:
 		_materials.apply_recursive(interactables)
 
@@ -130,14 +136,36 @@ func _get_qa_gate_arg() -> int:
 func set_quality_preset(ultra: bool) -> void:
 	is_ultra_preset = ultra
 	GameManager.ultra_graphics = ultra
-	if world_env == null or world_env.environment == null:
-		return
-	var env: Environment = world_env.environment
-	env.sdfgi_enabled = ultra
-	env.ssr_enabled = ultra
-	env.ssao_enabled = ultra
-	env.volumetric_fog_enabled = ultra
-	env.glow_enabled = true
+	if world_env != null and world_env.environment != null:
+		var env: Environment = world_env.environment
+		env.sdfgi_enabled = ultra
+		env.ssr_enabled = ultra
+		env.ssao_enabled = ultra
+		env.volumetric_fog_enabled = ultra
+		env.glow_enabled = true
+	if sun_light != null:
+		sun_light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if ultra else DirectionalLight3D.SHADOW_ORTHOGONAL
+		sun_light.directional_shadow_max_distance = 32.0 if ultra else 24.0
+	if street_lights != null:
+		for lamp_name: String in ["FlickerLamp_1", "FlickerLamp_2", "FlickerLamp_5"]:
+			var omni: OmniLight3D = street_lights.get_node_or_null(lamp_name) as OmniLight3D
+			if omni != null:
+				omni.shadow_enabled = ultra
+	if rain_particles != null:
+		rain_particles.amount = 480 if ultra else 220
+	if dust_particles != null:
+		dust_particles.amount = 96 if ultra else 48
+	if village_geo != null:
+		for slab_path: String in ["CobblestoneWestPlaza/CobblestoneWestPlazaMesh", "CobblestoneEastCanal/CobblestoneEastCanalMesh"]:
+			var mi: MeshInstance3D = village_geo.get_node_or_null(slab_path) as MeshInstance3D
+			if mi != null and mi.material_override is ShaderMaterial:
+				(mi.material_override as ShaderMaterial).set_shader_parameter("enable_ripples", ultra)
+	if hd2d_camera != null and hd2d_camera.has_method("set_quality_preset"):
+		hd2d_camera.call("set_quality_preset", ultra)
+	if SceneTransition != null and SceneTransition.has_method("set_post_grade_quality"):
+		SceneTransition.call("set_post_grade_quality", ultra)
+	if battle_manager != null and battle_manager.has_method("apply_battle_quality_preset"):
+		battle_manager.call("apply_battle_quality_preset", ultra)
 
 
 func set_moonlight_dim(dimmed: bool) -> void:

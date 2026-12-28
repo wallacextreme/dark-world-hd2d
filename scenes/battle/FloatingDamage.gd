@@ -26,8 +26,7 @@ func setup(amount: int, screen_pos: Vector2, is_weak: bool = false, is_heal: boo
 	var tw: Tween = create_tween().set_parallel(true)
 	tw.tween_property(self, "position:y", position.y - 46.0, 0.85).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.tween_property(self, "modulate:a", 0.0, 0.85).set_delay(0.25)
-	await tw.finished
-	queue_free()
+	tw.chain().tween_callback(queue_free)
 
 
 func setup_text(msg: String, screen_pos: Vector2, col: Color = Color("#ff5038"), font_sz: int = 22) -> void:
@@ -43,5 +42,4 @@ func setup_text(msg: String, screen_pos: Vector2, col: Color = Color("#ff5038"),
 	var tw: Tween = create_tween().set_parallel(true)
 	tw.tween_property(self, "position:y", position.y - 52.0, 1.05).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.tween_property(self, "modulate:a", 0.0, 1.05).set_delay(0.35)
-	await tw.finished
-	queue_free()
+	tw.chain().tween_callback(queue_free)

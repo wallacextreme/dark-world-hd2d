@@ -28,7 +28,11 @@ func _ready() -> void:
 	_materials = DioramaMaterials.new()
 	if world_geo != null:
 		_materials.apply_recursive(world_geo)
+		preload("res://scripts/world/DistrictDetails.gd").new(world_geo).ruins()
+		if GameManager.is_puzzle_solved("cistern_gate"):
+			preload("res://scripts/world/Tideworks.gd").new(world_geo).entrance(interactables,false)
 	if interactables != null:
+		preload("res://scripts/world/HarborRoutes.gd").new(world_geo).citizen(interactables,-2.78,13.47,"Mecânica Zila","Antes de tudo isso, as máquinas traziam água para a cidade.")
 		_materials.apply_recursive(interactables)
 
 	_place_player_at_spawn()
@@ -50,6 +54,7 @@ func _ready() -> void:
 		var colosso: EnemyData = load("res://resources/enemies/colosso_magitek.tres") as EnemyData
 		battle_manager.set_boss_arena(boss_arena, colosso)
 
+	preload("res://scripts/world/Relief.gd").apply(world_geo)
 	set_quality_preset(GameManager.ultra_graphics)
 	SceneTransition.set_post_grade_preset("ruins_magitek")
 	AudioManager.start_ambience("rain_loop")
@@ -79,14 +84,33 @@ func _place_player_at_spawn() -> void:
 func set_quality_preset(ultra: bool) -> void:
 	is_ultra_preset = ultra
 	GameManager.ultra_graphics = ultra
-	if world_env == null or world_env.environment == null:
-		return
-	var env: Environment = world_env.environment
-	env.sdfgi_enabled = ultra
-	env.ssr_enabled = ultra
-	env.ssao_enabled = ultra
-	env.volumetric_fog_enabled = false
-	env.glow_enabled = true
+	if world_env != null and world_env.environment != null:
+		var env: Environment = world_env.environment
+		env.sdfgi_enabled = ultra
+		env.ssr_enabled = ultra
+		env.ssao_enabled = ultra
+		env.volumetric_fog_enabled = false
+		env.glow_enabled = true
+	if sun_light != null:
+		sun_light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if ultra else DirectionalLight3D.SHADOW_ORTHOGONAL
+		sun_light.directional_shadow_max_distance = 30.0 if ultra else 22.0
+	if world_geo != null:
+		for l_name: String in ["GalleryKeyLight", "ReactorBossLight"]:
+			var omni: OmniLight3D = world_geo.get_node_or_null(l_name) as OmniLight3D
+			if omni != null:
+				omni.shadow_enabled = ultra
+		var wet_strip: MeshInstance3D = world_geo.get_node_or_null("WetRuinsStrip") as MeshInstance3D
+		if wet_strip != null and wet_strip.material_override is ShaderMaterial:
+			(wet_strip.material_override as ShaderMaterial).set_shader_parameter("enable_ripples", ultra)
+	var motes: GPUParticles3D = get_node_or_null("RuinsSteamMotes") as GPUParticles3D
+	if motes != null:
+		motes.amount = 65 if ultra else 32
+	if hd2d_camera != null and hd2d_camera.has_method("set_quality_preset"):
+		hd2d_camera.call("set_quality_preset", ultra)
+	if SceneTransition != null and SceneTransition.has_method("set_post_grade_quality"):
+		SceneTransition.call("set_post_grade_quality", ultra)
+	if battle_manager != null and battle_manager.has_method("apply_battle_quality_preset"):
+		battle_manager.call("apply_battle_quality_preset", ultra)
 
 
 func set_moonlight_dim(dimmed: bool) -> void:

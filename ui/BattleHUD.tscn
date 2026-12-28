@@ -145,10 +145,10 @@ anchor_left = 1.0
 anchor_top = 0.0
 anchor_right = 1.0
 anchor_bottom = 0.0
-offset_left = -236.0
+offset_left = -238.0
 offset_top = 14.0
 offset_right = -16.0
-offset_bottom = 220.0
+offset_bottom = 228.0
 
 [node name="Margin" type="MarginContainer" parent="CommandPanel"]
 layout_mode = 2
@@ -198,10 +198,10 @@ anchor_left = 1.0
 anchor_top = 0.0
 anchor_right = 1.0
 anchor_bottom = 0.0
-offset_left = -566.0
+offset_left = -572.0
 offset_top = 14.0
-offset_right = -244.0
-offset_bottom = 220.0
+offset_right = -246.0
+offset_bottom = 246.0
 
 [node name="Margin" type="MarginContainer" parent="SubmenuPanel"]
 layout_mode = 2

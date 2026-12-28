@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EquipmentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EquipmentData.gd" id="1_3bu6d"]
+
+[resource]
+script = ExtResource("1_3bu6d")
+id = "agulha_mare"
+nome = "Agulha das Marés"
+descricao = "Uma bússola de bolso feita para os pilotos do canal."
+slot = 2
+bonus_ataque = 4
+bonus_magia = 5
+bonus_defesa = 0
+bonus_velocidade = 8
+elemento_ataque = 0
+price = 442

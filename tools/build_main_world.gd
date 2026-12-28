@@ -31,8 +31,11 @@ func run() -> void:
 	env.ssao_radius = 0.90
 	env.ssao_intensity = 1.55
 	env.ssr_enabled = true
+	env.ssr_max_steps = 24
 	env.sdfgi_enabled = true
-	env.sdfgi_use_occlusion = true
+	env.sdfgi_cascades = 2
+	env.sdfgi_min_cell_size = 0.35
+	env.sdfgi_use_occlusion = false
 	env.volumetric_fog_enabled = true
 	env.volumetric_fog_density = 0.015
 	env.volumetric_fog_albedo = Color(0.35, 0.46, 0.68)
@@ -48,7 +51,10 @@ func run() -> void:
 	sun.shadow_enabled = true
 	sun.shadow_bias = 0.06
 	sun.shadow_normal_bias = 1.2
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	sun.directional_shadow_max_distance = 32.0
+	sun.directional_shadow_split_1 = 0.38
+	sun.directional_shadow_fade_start = 0.82
 	sun.rotation_degrees = Vector3(-42.0, -28.0, 0.0)
 	root.add_child(sun)
 	sun.owner = root
@@ -65,25 +71,30 @@ func run() -> void:
 	wet_mat.set_shader_parameter("albedo_tex", load("res://assets/textures/cobblestone.png"))
 	wet_mat.set_shader_parameter("normal_tex", load("res://assets/textures/cobblestone_normal.png"))
 	wet_mat.set_shader_parameter("roughness_tex", load("res://assets/textures/cobblestone_roughness.png"))
-	wet_mat.set_shader_parameter("uv_scale", Vector2(22.0, 16.0))
-	wet_mat.set_shader_parameter("normal_strength", 0.45)
+	if ResourceLoader.exists("res://assets/textures/noise_cobble_lut.png"):
+		wet_mat.set_shader_parameter("noise_lut", load("res://assets/textures/noise_cobble_lut.png"))
+		wet_mat.set_shader_parameter("use_noise_lut", true)
+	wet_mat.set_shader_parameter("use_world_space", true)
+	wet_mat.set_shader_parameter("world_tile_scale", 0.34)
+	wet_mat.set_shader_parameter("normal_strength", 0.40)
 	wet_mat.set_shader_parameter("puddle_threshold", 0.64)
-	wet_mat.set_shader_parameter("puddle_softness", 0.10)
+	wet_mat.set_shader_parameter("puddle_softness", 0.12)
 
 	# West + Central Plaza ground (X = -26..+7.0, Z = -10..+14)
 	_add_ground_slab(vg, root, "CobblestoneWestPlaza", Vector3(-9.5, -0.25, 2.0), Vector3(33.0, 0.5, 24.0), wet_mat)
 	# East Canal District + Terrace (X = +12.2..+28, Z = -10..+14)
 	_add_ground_slab(vg, root, "CobblestoneEastCanal", Vector3(20.1, -0.25, 2.0), Vector3(15.8, 0.5, 24.0), wet_mat)
 	# Backdrop ground strip behind buildings
-	_add_ground_slab(vg, root, "BackdropGround", Vector3(0.0, -0.35, -14.0), Vector3(64.0, 0.5, 16.0), _make_stone_mat())
+	_add_ground_slab(vg, root, "BackdropGround", Vector3(0.0, -0.35, -14.0), Vector3(64.0, 0.5, 16.0), _make_stone_mat(), false)
 
 	# Canal centered at X = +9.6 (X = +7.0..+12.2)
-	_add_ground_slab(vg, root, "CanalBed", Vector3(9.6, -1.85, 1.0), Vector3(6.2, 0.5, 36.0), _make_stone_mat())
-	_add_ground_slab(vg, root, "CanalWallWest", Vector3(6.92, -0.85, 1.0), Vector3(0.45, 1.7, 34.0), _make_stone_mat())
-	_add_ground_slab(vg, root, "CanalWallEast", Vector3(12.28, -0.85, 1.0), Vector3(0.45, 1.7, 34.0), _make_stone_mat())
+	_add_ground_slab(vg, root, "CanalBed", Vector3(9.6, -1.85, 1.0), Vector3(6.2, 0.5, 36.0), _make_stone_mat(), false)
+	_add_ground_slab(vg, root, "CanalWallWest", Vector3(6.92, -0.85, 1.0), Vector3(0.45, 1.7, 34.0), _make_stone_mat(), false)
+	_add_ground_slab(vg, root, "CanalWallEast", Vector3(12.28, -0.85, 1.0), Vector3(0.45, 1.7, 34.0), _make_stone_mat(), false)
 
 	var water_mi: MeshInstance3D = MeshInstance3D.new()
 	water_mi.name = "CanalWater"
+	water_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var water_plane: PlaneMesh = PlaneMesh.new()
 	water_plane.size = Vector2(5.2, 34.0)
 	water_plane.subdivide_width = 16
@@ -123,14 +134,14 @@ func run() -> void:
 	_spawn_glb(vg, root, "res://assets/models/house_b.glb", "House_Library", Vector3(17.8, 0.0, -7.4), Vector3(0, 3, 0))
 	_spawn_glb(vg, root, "res://assets/models/house_a.glb", "House_EastEnd", Vector3(23.8, 0.0, -6.8), Vector3(0, -7, 0))
 
-	# Distant silhouette houses for Far DOF
-	_spawn_glb(vg, root, "res://assets/models/house_b.glb", "DistantHouse1", Vector3(-16.0, 0.3, -13.6), Vector3(0, 8, 0))
-	_spawn_glb(vg, root, "res://assets/models/house_b.glb", "DistantHouse2", Vector3(-4.2, 0.4, -14.0), Vector3(0, -4, 0))
-	_spawn_glb(vg, root, "res://assets/models/house_a.glb", "DistantHouse3", Vector3(14.5, 0.3, -13.4), Vector3(0, -9, 0))
+	# Distant silhouette houses for Far DOF (shadow casting off — off-frustum/backdrop)
+	_set_shadow_recursive(_spawn_glb(vg, root, "res://assets/models/house_b.glb", "DistantHouse1", Vector3(-16.0, 0.3, -13.6), Vector3(0, 8, 0)), false)
+	_set_shadow_recursive(_spawn_glb(vg, root, "res://assets/models/house_b.glb", "DistantHouse2", Vector3(-4.2, 0.4, -14.0), Vector3(0, -4, 0)), false)
+	_set_shadow_recursive(_spawn_glb(vg, root, "res://assets/models/house_a.glb", "DistantHouse3", Vector3(14.5, 0.3, -13.4), Vector3(0, -9, 0)), false)
 
 	# Subtle blurred foreground eaves along far south corners
-	_spawn_glb(vg, root, "res://assets/models/house_a.glb", "ForegroundRoofLeft", Vector3(-7.4, -4.1, 13.5), Vector3(0, 7, 0))
-	_spawn_glb(vg, root, "res://assets/models/house_b.glb", "ForegroundRoofRight", Vector3(5.6, -4.5, 13.5), Vector3(0, -6, 0))
+	_set_shadow_recursive(_spawn_glb(vg, root, "res://assets/models/house_a.glb", "ForegroundRoofLeft", Vector3(-7.4, -4.1, 13.5), Vector3(0, 7, 0)), false)
+	_set_shadow_recursive(_spawn_glb(vg, root, "res://assets/models/house_b.glb", "ForegroundRoofRight", Vector3(5.6, -4.5, 13.5), Vector3(0, -6, 0)), false)
 
 	# Props, Anvil outside Blacksmith, Signs, Trees
 	_spawn_glb(vg, root, "res://assets/models/interiors/anvil.glb", "OutdoorSmithAnvil", Vector3(-17.4, 0.0, -3.9), Vector3(0, 20, 0))
@@ -183,10 +194,11 @@ func run() -> void:
 		{"pos": Vector3(-4.2, 0.0, 9.8), "shadow": false},
 		{"pos": Vector3(2.6, 0.0, 9.8), "shadow": false},
 	]
+	var lamp_transforms: Array[Transform3D] = []
 	for idx: int in range(lamp_positions.size()):
 		var cfg: Dictionary = lamp_positions[idx]
 		var p: Vector3 = cfg["pos"] as Vector3
-		_spawn_glb(vg, root, "res://assets/models/street_lamp.glb", "StreetLamp_%d" % idx, p, Vector3.ZERO)
+		lamp_transforms.append(Transform3D(Basis.IDENTITY, p))
 		var omni: OmniLight3D = OmniLight3D.new()
 		omni.name = "FlickerLamp_%d" % idx
 		omni.set_script(load("res://scripts/world/FlickerLight.gd"))
@@ -194,10 +206,17 @@ func run() -> void:
 		omni.light_color = Color("#ff9e44")
 		omni.omni_range = 7.2
 		omni.omni_attenuation = 1.55
+		omni.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID
 		omni.shadow_enabled = bool(cfg["shadow"])
 		omni.shadow_bias = 0.04
+		omni.distance_fade_enabled = true
+		omni.distance_fade_begin = 18.0
+		omni.distance_fade_shadow = 14.0
+		omni.distance_fade_length = 6.0
 		lights_node.add_child(omni)
 		omni.owner = root
+	# Batch all 9 identical static street lamps into MultiMeshInstance3D (18 -> 2 draw calls)
+	_spawn_multimesh_glb(vg, root, "res://assets/models/street_lamp.glb", "StreetLampsMM", lamp_transforms, true)
 
 	# 5. Rain & Dust Particles
 	var rain: GPUParticles3D = _make_rain_particles()
@@ -267,7 +286,7 @@ func run() -> void:
 	inter.add_child(save_crys)
 	save_crys.owner = root
 
-	# 8. BattleArena on East Terrace
+	# 8. BattleArena on East Terrace (centered at 18.5, 0.0, 1.0)
 	var arena: Node3D = Node3D.new()
 	arena.name = "BattleArena"
 	arena.position = Vector3(18.5, 0.0, 1.0)
@@ -281,25 +300,80 @@ func run() -> void:
 	_add_marker(arena, root, "EnemySlot1", Vector3(-2.85, 0.0, 0.95))
 	_add_marker(arena, root, "BattleCameraAnchor", Vector3(0.2, 4.3, 10.4))
 
+	# Battle Kit Modular Staging around East Terrace Arena (non-blocking perimeter!)
+	_spawn_glb(vg, root, "res://assets/models/battle_kit/battle_brazier_magitek.glb", "ArenaBrazier_W", Vector3(14.0, 0.0, -2.5), Vector3(0, 15, 0))
+	_spawn_glb(vg, root, "res://assets/models/battle_kit/battle_brazier_magitek.glb", "ArenaBrazier_E", Vector3(23.2, 0.0, -2.1), Vector3(0, -18, 0))
+	_spawn_glb(vg, root, "res://assets/models/battle_kit/battle_pillar_ruined.glb", "ArenaPillar_W", Vector3(13.8, 0.0, -3.5), Vector3(0, 22, 0))
+	_spawn_glb(vg, root, "res://assets/models/battle_kit/battle_pillar_ruined.glb", "ArenaPillar_E", Vector3(23.5, 0.0, -3.4), Vector3(0, -14, 0))
+	_spawn_glb(vg, root, "res://assets/models/battle_kit/battle_low_wall_bevel.glb", "ArenaWall_N", Vector3(17.8, 0.0, -3.8), Vector3(0, 0, 0))
+	_set_shadow_recursive(_spawn_glb(vg, root, "res://assets/models/battle_kit/battle_stone_debris.glb", "ArenaDebris_SW", Vector3(14.0, 0.0, 4.2), Vector3(0, 38, 0)), false)
+	_set_shadow_recursive(_spawn_glb(vg, root, "res://assets/models/battle_kit/battle_stone_debris.glb", "ArenaDebris_SE", Vector3(22.8, 0.0, 4.4), Vector3(0, -25, 0)), false)
+	_spawn_glb(vg, root, "res://assets/models/battle_kit/battle_crystal_cluster.glb", "ArenaCrystal_NW", Vector3(13.4, 0.0, -2.2), Vector3(0, 30, 0))
+
+	# Warm non-shadowed brazier glow pools framing the battle stage (warm-vs-cool chiaroscuro!)
+	for b_pair: Array in [
+		["ArenaBrazierLight_W", Vector3(14.3, 1.85, -2.4)],
+		["ArenaBrazierLight_E", Vector3(22.6, 1.85, -2.2)],
+	]:
+		var bl: OmniLight3D = OmniLight3D.new()
+		bl.name = str(b_pair[0])
+		bl.set_script(load("res://scripts/world/FlickerLight.gd"))
+		bl.position = b_pair[1] as Vector3
+		bl.light_color = Color("#ff9c42")
+		bl.light_energy = 1.65
+		bl.omni_range = 8.2
+		bl.omni_attenuation = 1.45
+		bl.shadow_enabled = false
+		lights_node.add_child(bl)
+		bl.owner = root
+
+	# Floor Decals on East Terrace BattleArena to break stone repetition
+	for ad: Array in [
+		["ArenaScuff_Center", Vector3(18.5, 0.0, 1.0), Vector3(6.8, 0.35, 4.8), "res://assets/textures/decals/decal_arena_scuff.png", 0.72],
+		["ArenaCrack_W", Vector3(16.2, 0.0, 0.8), Vector3(2.8, 0.35, 2.8), "res://assets/textures/decals/decal_battle_crack.png", 0.68],
+		["ArenaCrack_E", Vector3(20.6, 0.0, 1.9), Vector3(2.4, 0.35, 2.4), "res://assets/textures/decals/decal_battle_crack.png", 0.62],
+		["ArenaDamp_Mid", Vector3(18.0, 0.0, 2.6), Vector3(4.5, 0.35, 3.4), "res://assets/textures/decals/decal_damp_stain.png", 0.65],
+		["ArenaMoss_N", Vector3(17.6, 0.0, -2.9), Vector3(5.2, 0.35, 2.0), "res://assets/textures/decals/decal_moss_grime.png", 0.75],
+		["ArenaAO_BrazierW", Vector3(14.3, 0.0, -2.5), Vector3(1.8, 0.35, 1.8), "res://assets/textures/decals/decal_ao_round.png", 0.88],
+		["ArenaAO_BrazierE", Vector3(22.6, 0.0, -2.3), Vector3(1.8, 0.35, 1.8), "res://assets/textures/decals/decal_ao_round.png", 0.88],
+		["ArenaAO_PillarW", Vector3(13.8, 0.0, -3.5), Vector3(2.0, 0.35, 2.0), "res://assets/textures/decals/decal_ao_round.png", 0.88],
+		["ArenaAO_PillarE", Vector3(23.5, 0.0, -3.4), Vector3(2.0, 0.35, 2.0), "res://assets/textures/decals/decal_ao_round.png", 0.88],
+	]:
+		_add_decal(vg, root, str(ad[0]), ad[1] as Vector3, ad[2] as Vector3, str(ad[3]), float(ad[4]))
+
+	# Subtle volumetric god rays descending onto the battle stage (hidden in Leve F1!)
+	_add_god_ray(arena, root, "BattleGodRay_0", Vector3(-1.8, 3.6, -1.2), Vector3(-18.0, 0.0, 14.0), Color(1.0, 0.82, 0.50), 0.075, 0.9, 2.2, 7.6)
+	_add_god_ray(arena, root, "BattleGodRay_1", Vector3(2.1, 3.8, -0.8), Vector3(-14.0, 0.0, -10.0), Color(1.0, 0.84, 0.56), 0.065, 0.8, 2.0, 7.8)
+
 	var arena_key: OmniLight3D = OmniLight3D.new()
 	arena_key.name = "ArenaKeyLight"
-	arena_key.position = Vector3(0.0, 3.2, 2.8)
-	arena_key.light_color = Color("#dce6ff")
-	arena_key.light_energy = 1.15
-	arena_key.omni_range = 10.5
+	arena_key.position = Vector3(1.8, 3.0, 2.6)
+	arena_key.light_color = Color("#ffd096")
+	arena_key.light_energy = 1.48
+	arena_key.omni_range = 12.5
 	arena_key.shadow_enabled = false
 	arena.add_child(arena_key)
 	arena_key.owner = root
 
 	var enemy_fill: OmniLight3D = OmniLight3D.new()
 	enemy_fill.name = "ArenaEnemyFillLight"
-	enemy_fill.position = Vector3(-1.4, 2.2, 2.2)
-	enemy_fill.light_color = Color("#dce8ff")
-	enemy_fill.light_energy = 1.55
-	enemy_fill.omni_range = 8.0
+	enemy_fill.position = Vector3(-1.4, 2.4, 2.5)
+	enemy_fill.light_color = Color("#ffd9a8")
+	enemy_fill.light_energy = 1.90
+	enemy_fill.omni_range = 9.5
 	enemy_fill.shadow_enabled = false
 	arena.add_child(enemy_fill)
 	enemy_fill.owner = root
+
+	var arena_rim: OmniLight3D = OmniLight3D.new()
+	arena_rim.name = "ArenaRimLight"
+	arena_rim.position = Vector3(0.0, 3.6, -3.2)
+	arena_rim.light_color = Color("#7caeff")
+	arena_rim.light_energy = 1.05
+	arena_rim.omni_range = 14.0
+	arena_rim.shadow_enabled = false
+	arena.add_child(arena_rim)
+	arena_rim.owner = root
 
 	var bm: Node = Node.new()
 	bm.name = "BattleManager"
@@ -397,7 +471,7 @@ func _make_stone_mat() -> StandardMaterial3D:
 	return m
 
 
-func _add_ground_slab(parent: Node3D, owner_node: Node, node_name: String, pos: Vector3, sz: Vector3, mat: Material) -> void:
+func _add_ground_slab(parent: Node3D, owner_node: Node, node_name: String, pos: Vector3, sz: Vector3, mat: Material, cast_sh: bool = true) -> void:
 	var sb: StaticBody3D = StaticBody3D.new()
 	sb.name = node_name
 	sb.position = pos
@@ -407,6 +481,8 @@ func _add_ground_slab(parent: Node3D, owner_node: Node, node_name: String, pos: 
 	box.size = sz
 	mi.mesh = box
 	mi.material_override = mat
+	if not cast_sh:
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var cs: CollisionShape3D = CollisionShape3D.new()
 	cs.name = "Collision"
 	var shape: BoxShape3D = BoxShape3D.new()
@@ -435,7 +511,7 @@ func _add_invisible_wall(parent: Node3D, owner_node: Node, node_name: String, po
 	cs.owner = owner_node
 
 
-func _spawn_glb(parent: Node3D, owner_node: Node, path: String, node_name: String, pos: Vector3, rot_deg: Vector3) -> void:
+func _spawn_glb(parent: Node3D, owner_node: Node, path: String, node_name: String, pos: Vector3, rot_deg: Vector3) -> Node3D:
 	var scene: PackedScene = load(path) as PackedScene
 	var inst: Node3D = scene.instantiate() as Node3D
 	inst.name = node_name
@@ -443,6 +519,69 @@ func _spawn_glb(parent: Node3D, owner_node: Node, path: String, node_name: Strin
 	inst.rotation_degrees = rot_deg
 	parent.add_child(inst)
 	inst.owner = owner_node
+	return inst
+
+
+func _set_shadow_recursive(node: Node, enabled: bool) -> void:
+	if node is GeometryInstance3D:
+		(node as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if enabled else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for ch: Node in node.get_children():
+		_set_shadow_recursive(ch, enabled)
+
+
+func _spawn_multimesh_glb(parent: Node3D, owner_node: Node, path: String, group_name: String, transforms: Array[Transform3D], include_collisions: bool = false) -> void:
+	if transforms.is_empty():
+		return
+	var scene: PackedScene = load(path) as PackedScene
+	var proto: Node3D = scene.instantiate() as Node3D
+	var mesh_entries: Array[Dictionary] = []
+	var col_entries: Array[Dictionary] = []
+	var stack: Array[Dictionary] = [{"node": proto, "xf": Transform3D.IDENTITY}]
+	while not stack.is_empty():
+		var item: Dictionary = stack.pop_back()
+		var n: Node = item["node"] as Node
+		var xf: Transform3D = item["xf"] as Transform3D
+		if n is Node3D and n != proto:
+			xf = xf * (n as Node3D).transform
+		if n is MeshInstance3D and (n as MeshInstance3D).mesh != null:
+			mesh_entries.append({"name": n.name, "mesh": (n as MeshInstance3D).mesh, "xf": xf})
+		elif include_collisions and n is CollisionShape3D and (n as CollisionShape3D).shape != null:
+			col_entries.append({"shape": (n as CollisionShape3D).shape, "xf": xf})
+		for ch: Node in n.get_children():
+			stack.append({"node": ch, "xf": xf})
+	proto.free()
+
+	for entry: Dictionary in mesh_entries:
+		var mmi: MultiMeshInstance3D = MultiMeshInstance3D.new()
+		var mname: String = str(entry["name"])
+		mmi.name = "%s_%s" % [group_name, mname]
+		var nlow: String = mname.to_lower()
+		if "lamp_glass" in nlow or "conduitcyan" in nlow or "glow" in nlow:
+			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var mm: MultiMesh = MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = entry["mesh"] as Mesh
+		mm.instance_count = transforms.size()
+		var local_xf: Transform3D = entry["xf"] as Transform3D
+		for i: int in range(transforms.size()):
+			mm.set_instance_transform(i, transforms[i] * local_xf)
+		mmi.multimesh = mm
+		parent.add_child(mmi)
+		mmi.owner = owner_node
+
+	if include_collisions and not col_entries.is_empty():
+		var sb: StaticBody3D = StaticBody3D.new()
+		sb.name = "%s_Collision" % group_name
+		parent.add_child(sb)
+		sb.owner = owner_node
+		for i: int in range(transforms.size()):
+			for ci: int in range(col_entries.size()):
+				var cs: CollisionShape3D = CollisionShape3D.new()
+				cs.name = "Col_%d_%d" % [i, ci]
+				cs.shape = col_entries[ci]["shape"] as Shape3D
+				cs.transform = transforms[i] * (col_entries[ci]["xf"] as Transform3D)
+				sb.add_child(cs)
+				cs.owner = owner_node
 
 
 func _set_owner_recursive(node: Node, owner_node: Node) -> void:
@@ -459,7 +598,7 @@ func _add_marker(parent: Node3D, owner_node: Node, node_name: String, pos: Vecto
 	m.owner = owner_node
 
 
-func _add_decal(parent: Node3D, owner_node: Node, node_name: String, pos: Vector3, sz: Vector3, tex_path: String) -> void:
+func _add_decal(parent: Node3D, owner_node: Node, node_name: String, pos: Vector3, sz: Vector3, tex_path: String, mix_val: float = 0.85) -> void:
 	if not ResourceLoader.exists(tex_path):
 		return
 	var d: Decal = Decal.new()
@@ -467,18 +606,47 @@ func _add_decal(parent: Node3D, owner_node: Node, node_name: String, pos: Vector
 	d.position = pos
 	d.size = sz
 	d.texture_albedo = load(tex_path) as Texture2D
-	d.albedo_mix = 0.85
+	d.albedo_mix = mix_val
+	d.distance_fade_enabled = true
+	d.distance_fade_begin = 22.0
+	d.distance_fade_length = 6.0
 	parent.add_child(d)
 	d.owner = owner_node
+
+
+func _add_god_ray(parent: Node3D, owner_node: Node, node_name: String, pos: Vector3, rot_deg: Vector3, col: Color, alpha_val: float, r_top: float, r_bot: float, height: float) -> void:
+	var mi: MeshInstance3D = MeshInstance3D.new()
+	mi.name = node_name
+	var cyl: CylinderMesh = CylinderMesh.new()
+	cyl.top_radius = r_top
+	cyl.bottom_radius = r_bot
+	cyl.height = height
+	cyl.radial_segments = 16
+	cyl.rings = 1
+	cyl.cap_top = false
+	cyl.cap_bottom = false
+	mi.mesh = cyl
+	mi.position = pos
+	mi.rotation_degrees = rot_deg
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var smat: ShaderMaterial = ShaderMaterial.new()
+	smat.shader = load("res://shaders/god_ray.gdshader") as Shader
+	smat.set_shader_parameter("ray_color", col)
+	smat.set_shader_parameter("ray_alpha", alpha_val)
+	smat.set_shader_parameter("edge_power", 2.6)
+	mi.material_override = smat
+	parent.add_child(mi)
+	mi.owner = owner_node
 
 
 func _make_rain_particles() -> GPUParticles3D:
 	var gpu: GPUParticles3D = GPUParticles3D.new()
 	gpu.name = "RainParticles"
 	gpu.position = Vector3(0.0, 9.0, 2.0)
-	gpu.amount = 900
+	gpu.amount = 480
 	gpu.lifetime = 1.1
 	gpu.preprocess = 1.0
+	gpu.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	gpu.visibility_aabb = AABB(Vector3(-28, -12, -16), Vector3(56, 14, 32))
 
 	var pmat: ParticleProcessMaterial = ParticleProcessMaterial.new()
@@ -491,10 +659,11 @@ func _make_rain_particles() -> GPUParticles3D:
 	pmat.gravity = Vector3(0.0, -4.0, 0.0)
 	gpu.process_material = pmat
 
-	var mesh: BoxMesh = BoxMesh.new()
-	mesh.size = Vector3(0.008, 0.34, 0.008)
+	var mesh: QuadMesh = QuadMesh.new()
+	mesh.size = Vector2(0.014, 0.36)
 	var mat: StandardMaterial3D = StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.albedo_color = Color(0.68, 0.80, 0.98, 0.28)
 	mesh.material = mat
@@ -506,9 +675,10 @@ func _make_dust_particles() -> GPUParticles3D:
 	var gpu: GPUParticles3D = GPUParticles3D.new()
 	gpu.name = "DustParticles"
 	gpu.position = Vector3(0.0, 1.8, 1.0)
-	gpu.amount = 110
-	gpu.lifetime = 4.5
+	gpu.amount = 96
+	gpu.lifetime = 4.8
 	gpu.preprocess = 2.0
+	gpu.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	gpu.visibility_aabb = AABB(Vector3(-28, -3, -14), Vector3(56, 7, 28))
 
 	var pmat: ParticleProcessMaterial = ParticleProcessMaterial.new()
@@ -516,18 +686,31 @@ func _make_dust_particles() -> GPUParticles3D:
 	pmat.emission_box_extents = Vector3(24.0, 1.6, 10.0)
 	pmat.direction = Vector3(0.2, 0.4, 0.0)
 	pmat.spread = 45.0
-	pmat.initial_velocity_min = 0.15
-	pmat.initial_velocity_max = 0.45
-	pmat.gravity = Vector3(0.0, 0.05, 0.0)
+	pmat.initial_velocity_min = 0.14
+	pmat.initial_velocity_max = 0.38
+	pmat.gravity = Vector3(0.0, 0.04, 0.0)
+	var grad: Gradient = Gradient.new()
+	grad.set_color(0, Color(1.0, 0.82, 0.50, 0.0))
+	grad.add_point(0.28, Color(1.0, 0.84, 0.54, 0.46))
+	grad.add_point(0.72, Color(1.0, 0.78, 0.46, 0.34))
+	grad.set_color(grad.get_point_count() - 1, Color(1.0, 0.76, 0.44, 0.0))
+	var gtex: GradientTexture1D = GradientTexture1D.new()
+	gtex.gradient = grad
+	pmat.color_ramp = gtex
 	gpu.process_material = pmat
 
 	var mesh: QuadMesh = QuadMesh.new()
-	mesh.size = Vector2(0.06, 0.06)
+	mesh.size = Vector2(0.11, 0.11)
 	var mat: StandardMaterial3D = StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.albedo_color = Color(1.0, 0.84, 0.52, 0.55)
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mat.vertex_color_use_as_albedo = true
+	if ResourceLoader.exists("res://assets/textures/vfx/soft_mote.png"):
+		mat.albedo_texture = load("res://assets/textures/vfx/soft_mote.png") as Texture2D
+	else:
+		mat.albedo_color = Color(1.0, 0.84, 0.52, 0.42)
 	mesh.material = mat
 	gpu.draw_pass_1 = mesh
 	return gpu

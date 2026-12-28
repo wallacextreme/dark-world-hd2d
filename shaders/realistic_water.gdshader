@@ -1,8 +1,8 @@
 shader_type spatial;
 render_mode blend_mix, depth_draw_always, cull_back;
 
-uniform sampler2D depth_texture : hint_depth_texture, filter_linear_mipmap;
-uniform sampler2D screen_texture : hint_screen_texture, filter_linear_mipmap;
+uniform sampler2D depth_texture : hint_depth_texture, filter_linear;
+uniform sampler2D screen_texture : hint_screen_texture, filter_linear;
 uniform sampler2D normal_map_a : hint_normal, filter_linear;
 uniform sampler2D normal_map_b : hint_normal, filter_linear;
 

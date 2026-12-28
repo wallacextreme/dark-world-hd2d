@@ -12,16 +12,19 @@ cast_shadow = 0
 cast_shadow = 0
 
 [node name="PixelFlipbook" type="Sprite3D" parent="."]
+cast_shadow = 0
 billboard = 1
 shaded = false
 double_sided = true
 texture_filter = 0
 
 [node name="BurstParticles" type="GPUParticles3D" parent="."]
+cast_shadow = 0
 emitting = false
 one_shot = true
 
 [node name="ResidualSmoke" type="GPUParticles3D" parent="."]
+cast_shadow = 0
 emitting = false
 one_shot = true
 

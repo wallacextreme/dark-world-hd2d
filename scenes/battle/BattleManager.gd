@@ -11,6 +11,7 @@ var _arena: Node3D = null
 var _normal_arena: Node3D = null
 var _boss_arena: Node3D = null
 var _boss_data: EnemyData = null
+var _hunt: EnemyData = null
 var _hud: BattleHUD = null
 var _ui_layer: CanvasLayer = null
 
@@ -38,6 +39,7 @@ var _terro_blessings: Dictionary = {"atk_mult": 1.0, "mag_mult": 1.0, "def_mult"
 var _terro_retry_templates: Array[EnemyData] = []
 var _current_attacking_enemy: CombatantNode = null
 var _hitstop_watchdog_end_msec: int = 0
+var _visual_director: BattleVisualDirector = BattleVisualDirector.new()
 
 
 func _ready() -> void:
@@ -47,10 +49,24 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	# Mandatory safety guarantee: never leave Engine.time_scale locked on exit
 	Engine.time_scale = 1.0
+	VFXController.clear_pool()
+	if _visual_director != null:
+		_visual_director.exit_battle()
 
 
 func setup_references(world: Node, cam: HD2DCamera, player_node: Player, arena: Node3D, hud: BattleHUD, ui_layer: CanvasLayer) -> void:
 	_world = world
+	var contract:=QuestManager.current_hunt()
+	if not contract.is_empty() and contract.status==QuestManager.Status.ACTIVE and contract.region==GameManager.current_region_id:
+		var host:=world.get_node_or_null("Interactables")
+		if host and not host.has_node("HuntTarget"):
+			var target:=preload("res://scripts/world/HuntTarget.gd").new()
+			target.name="HuntTarget"
+			target.manager=self
+			target.contract=contract
+			target.enemy=load("res://resources/enemies/%s.tres"%contract.enemy) as EnemyData
+			target.position=Vector3(float(contract.x),0,float(contract.z))
+			host.add_child(target)
 	_camera = cam
 	_player = player_node
 	_arena = arena
@@ -126,6 +142,22 @@ func start_battle() -> void:
 		enemy_list = region_enemies if not region_enemies.is_empty() else GameManager.enemy_templates
 
 	await _begin_battle_sequence(enemy_list, 33.0)
+
+
+func start_hunt(enemy:EnemyData) -> void:
+	if _battle_active or _normal_arena==null or enemy==null: return
+	var q:=QuestManager.current_hunt()
+	if q.is_empty() or q.status!=QuestManager.Status.ACTIVE or q.enemy!=enemy.id or q.region!=GameManager.current_region_id: return
+	_hunt=enemy
+	_arena=_normal_arena
+	_is_boss_battle=true
+	_is_arena_battle=false
+	_active_arena_tier={}
+	_reset_terro_state()
+	_boss_turn_counter=0
+	AudioManager.play_sfx("boss_roar")
+	var group:Array[EnemyData]=[enemy]
+	await _begin_battle_sequence(group,36.)
 
 
 func start_boss_battle(custom_boss: EnemyData = null) -> void:
@@ -250,25 +282,33 @@ func _begin_battle_sequence(enemy_list: Array[EnemyData], target_fov: float) -> 
 
 	_clear_combatants()
 	_spawn_combatants(enemy_list)
+	if _visual_director != null:
+		_visual_director.enter_battle(_world, _arena, heroes, enemies, GameManager.current_region_id, _is_boss_battle)
 
 	var cam_anchor: Marker3D = _arena.get_node("BattleCameraAnchor") as Marker3D
 	if _camera != null and cam_anchor != null:
 		await _camera.transition_to_battle(cam_anchor.global_position, _arena.global_position + Vector3(0.0, 1.35 if _is_boss_battle else 0.85, 0.0), target_fov, 0.55)
 
 	if _hud != null:
+		_hud.shield_step = _shield_step()
 		_hud.start_battle_ui(_camera, heroes, enemies)
 	GameManager.set_state(GameManager.GameState.BATTLE)
+
+
+func apply_battle_quality_preset(ultra: bool) -> void:
+	if _visual_director != null:
+		_visual_director.apply_quality_preset(ultra)
 
 
 func _spawn_combatants(enemy_list: Array[EnemyData]) -> void:
 	var s0: Marker3D = _arena.get_node_or_null("HeroSlot0") as Marker3D
 	var base_p: Vector3 = s0.global_position if s0 != null else (_arena.global_position + Vector3(1.85, 0.0, -1.75))
 	var offsets: Array[Vector3] = [
-		Vector3(0.55, 0.0, 0.55),   # 0: Vael (Back-Top)
+		Vector3(0.35, 0.0, 0.30),   # 0: Vael (Back-Top)
 		Vector3(1.35, 0.0, 1.45),   # 1: Lyra (Back-Mid)
-		Vector3(-0.10, 0.0, 2.25),  # 2: Kael (Front-Low)
+		Vector3(-0.34, 0.0, 2.58),  # 2: Kael (Front-Low)
 		Vector3(2.00, 0.0, 2.40),   # 3: Sera (Back-Low)
-		Vector3(-0.75, 0.0, 1.20),  # 4: Wallace (Front-Vanguard)
+		Vector3(-1.16, 0.0, 1.10),  # 4: Wallace (Front-Vanguard)
 	]
 	for i: int in range(GameManager.party.size()):
 		var pos: Vector3 = base_p + (offsets[i] if i < offsets.size() else Vector3(0.70 * float(i), 0.0, 0.85 * float(i)))
@@ -297,7 +337,7 @@ func _spawn_combatants(enemy_list: Array[EnemyData]) -> void:
 			elif i == 1:
 				pos = slot1.global_position + Vector3(-0.35, 0.0, -0.40)
 			else:
-				pos = slot1.global_position + Vector3(0.45, 0.0, 1.05)
+				pos = slot1.global_position + Vector3(1.75, 0.0, 0.82)
 		else:
 			var slot: Marker3D = _arena.get_node_or_null("EnemySlot%d" % i) as Marker3D
 			if slot != null:
@@ -305,6 +345,9 @@ func _spawn_combatants(enemy_list: Array[EnemyData]) -> void:
 		var node: CombatantNode = COMBATANT_SCENE.instantiate() as CombatantNode
 		_arena.add_child(node)
 		node.setup_enemy(enemy_list[i], pos)
+		# A marked quarry is alert. Give it time to act before a full party can chain breaks.
+		if _hunt != null and enemy_list[i] == _hunt:
+			node.atb = 67.0
 		enemies.append(node)
 		if BestiaryManager != null and enemy_list[i] != null:
 			BestiaryManager.record_encounter(enemy_list[i].id)
@@ -327,9 +370,10 @@ func _ensure_enemy_fill_light() -> void:
 		avg_pos += e.global_position
 	avg_pos /= float(maxi(1, enemies.size()))
 	fill.global_position = avg_pos + Vector3(1.1, 2.25, 2.35)
-	fill.light_color = Color("#dceeff")
-	fill.light_energy = 1.60
-	fill.omni_range = 8.5
+	var prof: BattleArenaProfile = BattleArenaProfile.get_profile_for_region(GameManager.current_region_id, _is_boss_battle)
+	fill.light_color = prof.enemy_key_color
+	fill.light_energy = prof.enemy_key_energy
+	fill.omni_range = 9.5
 	fill.visible = true
 
 
@@ -732,7 +776,11 @@ func _perform_hero_magic(hero: CombatantNode, skill_id: String, target: Combatan
 		for en: CombatantNode in targets:
 			if en.is_dead:
 				continue
-			total_dmg_dealt += await _apply_damage_to_enemy(hero, en, stat_val, skill_mult, sp.element, ig_def, force_brk)
+			# Check each hit so the rest of a combo benefits immediately from a break.
+			var hit_mult := skill_mult
+			if _hunt != null and en.enemy_data == _hunt and not en.is_broken and en.shields > 0:
+				hit_mult *= 1.0 - _hunt.guarded_skill_reduction_pct / 100.0
+			total_dmg_dealt += await _apply_damage_to_enemy(hero, en, stat_val, hit_mult, sp.element, ig_def, force_brk)
 
 	if sp.lifesteal_ratio > 0.0 and total_dmg_dealt > 0 and not hero.is_dead:
 		var ls_heal: int = maxi(1, int(round(float(total_dmg_dealt) * sp.lifesteal_ratio)))
@@ -788,6 +836,8 @@ func _perform_limit_break(hero: CombatantNode) -> void:
 			preset_id = "latent_vael"
 
 	hero.set_rim_aura(2.4, accent_col)
+	if _visual_director != null:
+		_visual_director.set_limit_break_mood(true, accent_col)
 	if _camera != null:
 		_camera.trigger_action_focus(hero.global_position, 1.15, 0.55)
 
@@ -942,6 +992,8 @@ func _perform_limit_break(hero: CombatantNode) -> void:
 		else:
 			await _check_boss_phase2_trigger(en)
 
+	if _visual_director != null:
+		_visual_director.set_limit_break_mood(false, accent_col)
 	if is_instance_valid(hero):
 		if hero.is_berserker_active:
 			hero.recalculate_berserker_state()
@@ -1423,21 +1475,19 @@ func _apply_damage_to_enemy(
 	ignore_def_ratio: float = 0.0,
 	force_shield_break: bool = false
 ) -> int:
-	var weak_list: Array[EquipmentData.Element] = enemy.active_weaknesses if not enemy.active_weaknesses.is_empty() else (enemy.enemy_data.weaknesses if enemy.enemy_data != null else [])
-	var is_weak: bool = weak_list.has(elem)
+	var is_weak: bool = enemy.current_weaknesses().has(elem)
 	if is_weak and BestiaryManager != null and enemy.enemy_data != null:
 		BestiaryManager.record_weakness(enemy.enemy_data.id, int(elem))
 	var mult_fraqueza: float = 1.4 if is_weak else 1.0
 	var mult_break: float = 2.0 if enemy.is_broken else 1.0
 
 	var stat_effective: float = atk_or_mag
-	var shield_break_step: int = 1
+	var shield_break_step: int = _shield_step()
 	if _is_terro_battle:
 		if elem == EquipmentData.Element.PHYSICAL:
 			stat_effective *= float(_terro_blessings.get("atk_mult", 1.0))
 		else:
 			stat_effective *= float(_terro_blessings.get("mag_mult", 1.0))
-		shield_break_step += int(_terro_blessings.get("extra_shield_break", 0))
 
 	var eff_def: float = float(enemy.get_defense()) * clampf(1.0 - ignore_def_ratio, 0.0, 1.0)
 	var raw_dmg: float = (stat_effective * mult_skill - eff_def * 0.5) * mult_fraqueza * mult_break * randf_range(0.92, 1.08)
@@ -1477,6 +1527,8 @@ func _apply_damage_to_enemy(
 
 	if triggered_break:
 		var brk_pos: Vector3 = enemy.get_center_world_pos()
+		if _visual_director != null:
+			_visual_director.pulse_break_flash()
 		VFXController.play_effect(_arena, "break_shatter", brk_pos, brk_pos, 2, {
 			"sfx_id": "break_shatter_aaa",
 			"force_shadow": true,
@@ -1519,7 +1571,7 @@ func _check_boss_phase2_trigger(enemy: CombatantNode) -> void:
 			AudioManager.play_sfx("boss_roar")
 		if _camera != null:
 			_camera.add_trauma(0.75)
-		if _world != null and _world.has_method("set_boss_overload_lighting"):
+		if _hunt==null and _world != null and _world.has_method("set_boss_overload_lighting"):
 			_world.call("set_boss_overload_lighting", true)
 		if _hud != null:
 			var b_txt: String = enemy.enemy_data.phase2_banner_text if not enemy.enemy_data.phase2_banner_text.is_empty() else "SOBRECARGA MAGITEK — FASE 2!"
@@ -1652,7 +1704,10 @@ func _handle_victory() -> void:
 	if _is_boss_battle:
 		if _world != null and _world.has_method("set_boss_overload_lighting"):
 			_world.call("set_boss_overload_lighting", false)
-		if _is_arena_battle:
+		if _hunt != null:
+			if _active_boss != null and _active_boss.enemy_data == _hunt:
+				QuestManager.hunt_victory(_hunt.id)
+		elif _is_arena_battle:
 			EventBus.arena_match_won.emit(arena_tid, first_clear_arena)
 		else:
 			var boss_id: String = _active_boss.enemy_data.id if (_active_boss != null and _active_boss.enemy_data != null) else "colosso_magitek"
@@ -1673,8 +1728,9 @@ func _handle_victory() -> void:
 		var drop_line: String = ("\nItem Obtido: ★ %s!" % ", ".join(drop_names)) if not drop_names.is_empty() else ""
 		var boss_disp: String = _active_boss.combatant_name if _active_boss != null else "Colosso Magitek MK-IV"
 		var slay_line: String = "O Colosso Magitek MK-IV foi destruído!" if "Colosso Magitek" in boss_disp else ("%s foi derrotado!" % boss_disp)
+		if _hunt!=null: slay_line=boss_disp+" caiu! Volte à Mestra Mara em Valenfort."
 		EventBus.notification_requested.emit(
-			"VITÓRIA ÉPICA — CHEFE DERROTADO!",
+			"ALVO ABATIDO" if _hunt!=null else "VITÓRIA ÉPICA — CHEFE DERROTADO!",
 			"%s%s%s\nEXP: +%d  |  Ouro: +%d G (Total: %d G)\nPressione Close / Enter para retornar." % [
 				slay_line, drop_line, lv_block, total_exp, gold_reward, GameManager.gold
 			]
@@ -1705,7 +1761,7 @@ func _handle_defeat() -> void:
 	Engine.time_scale = 1.0
 	GameManager.set_state(GameManager.GameState.DEFEAT)
 	if _hud != null:
-		_hud.show_defeat_overlay(_is_arena_battle or _is_terro_battle)
+		_hud.show_defeat_overlay(_is_arena_battle or _is_terro_battle or _hunt!=null, _hunt!=null)
 
 
 func _on_retry_requested() -> void:
@@ -1715,7 +1771,9 @@ func _on_retry_requested() -> void:
 	var was_arena: bool = _is_arena_battle
 	var was_terro: bool = _is_terro_battle
 	_battle_active = false
-	if was_terro and not _terro_retry_templates.is_empty():
+	if _hunt!=null:
+		start_hunt(_hunt)
+	elif was_terro and not _terro_retry_templates.is_empty():
 		if _world != null and _world.has_method("set_boss_overload_lighting"):
 			_world.call("set_boss_overload_lighting", false)
 		var retry_list: Array[EnemyData] = []
@@ -1748,12 +1806,15 @@ func _on_lobby_requested() -> void:
 
 
 func finish_battle_return(victory: bool) -> void:
+	_hunt=null
 	_hitstop_watchdog_end_msec = 0
 	Engine.time_scale = 1.0
 	_reset_terro_state()
 	if _hud != null:
 		_hud.end_battle_ui()
 	_clear_combatants()
+	if _visual_director != null:
+		_visual_director.exit_battle()
 	if _player != null:
 		_player.visible = true
 		_player.reset_step_counter()
@@ -1784,3 +1845,6 @@ func _random_alive_hero() -> CombatantNode:
 	if alive.is_empty():
 		return null
 	return alive[randi() % alive.size()]
+
+func _shield_step() -> int:
+	return 1 + int(_terro_blessings.get("extra_shield_break", 0)) if _is_terro_battle else 1

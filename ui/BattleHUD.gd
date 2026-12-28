@@ -41,6 +41,8 @@ var _camera: Camera3D = null
 var _heroes: Array[CombatantNode] = []
 var _enemies: Array[CombatantNode] = []
 var _active_hero: CombatantNode = null
+var shield_step: int = 1
+var _lit_target: CombatantNode
 var _pending_action: String = ""
 var _pending_skill: String = ""
 var _menu_state: MenuState = MenuState.NONE
@@ -53,6 +55,10 @@ var _hero_card_refs: Dictionary = {}
 var _enemy_widgets: Dictionary = {}
 var _limit_pulse_time: float = 0.0
 var _rendered_boss_phase: int = -1
+var _last_cam_xform: Transform3D = Transform3D.IDENTITY
+var _last_cam_fov: float = -1.0
+var _last_enemy_layout_sig: String = ""
+var _last_boss_sig: String = ""
 
 var is_in_submenu: bool = false
 
@@ -89,7 +95,8 @@ func _ready() -> void:
 	if phase_banner != null:
 		phase_banner.visible = false
 	if boss_hp_bar != null:
-		boss_hp_bar.add_theme_stylebox_override("fill", _make_fill_box(Color("#d94848")))
+		boss_hp_bar.add_theme_stylebox_override("fill", _make_fill_box(Color("#d84048")))
+		boss_hp_bar.add_theme_stylebox_override("background", _make_trough_box())
 	_apply_hud_panel_styles()
 	var footer_lbl: Label = get_node_or_null("FooterBar/FooterLabel") as Label
 	if footer_lbl != null:
@@ -137,6 +144,9 @@ func start_battle_ui(cam: Camera3D, heroes: Array[CombatantNode], enemies: Array
 	_menu_state = MenuState.NONE
 	_hovered_combatant = null
 	_target_buttons_map.clear()
+	_last_cam_fov = -1.0
+	_last_enemy_layout_sig = ""
+	_last_boss_sig = ""
 	is_in_submenu = false
 	defeat_panel.visible = false
 	defeat_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -150,8 +160,12 @@ func start_battle_ui(cam: Camera3D, heroes: Array[CombatantNode], enemies: Array
 func end_battle_ui() -> void:
 	visible = false
 	_menu_state = MenuState.NONE
+	_sync_target_camera_bias()
 	_hovered_combatant = null
 	_target_buttons_map.clear()
+	_last_cam_fov = -1.0
+	_last_enemy_layout_sig = ""
+	_last_boss_sig = ""
 	is_in_submenu = false
 	command_panel.visible = false
 	submenu_panel.visible = false
@@ -164,6 +178,9 @@ func end_battle_ui() -> void:
 	if phase_banner != null:
 		phase_banner.visible = false
 	_rendered_boss_phase = -1
+	_last_cam_fov = -1.0
+	_last_enemy_layout_sig = ""
+	_last_boss_sig = ""
 	_clear_enemy_widgets()
 
 
@@ -180,6 +197,9 @@ func show_command_for_hero(hero: CombatantNode) -> void:
 	_menu_state = MenuState.MAIN
 	_hovered_combatant = null
 	_target_buttons_map.clear()
+	_last_cam_fov = -1.0
+	_last_enemy_layout_sig = ""
+	_last_boss_sig = ""
 	is_in_submenu = false
 	submenu_panel.visible = false
 	command_panel.modulate.a = 1.0
@@ -204,6 +224,7 @@ func show_command_for_hero(hero: CombatantNode) -> void:
 	_last_main_button = btn_attack
 	btn_attack.grab_focus()
 	call_deferred("_focus_control_safe", btn_attack)
+	_sync_target_camera_bias()
 
 
 func _build_boost_row() -> void:
@@ -252,6 +273,8 @@ func _adjust_active_hero_boost(delta: int) -> void:
 		return
 	_active_hero.adjust_selected_boost(delta)
 	_refresh_boost_row()
+	if _menu_state == MenuState.TARGET and _pending_action == "attack":
+		_refresh_forecast()
 
 
 func _refresh_boost_row() -> void:
@@ -276,7 +299,8 @@ func _refresh_boost_row() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible or GameManager.current_state != GameManager.GameState.BATTLE or GameManager.popup_open:
 		return
-	if _active_hero == null or _menu_state != MenuState.MAIN:
+	var aiming: bool = _menu_state == MenuState.TARGET and _pending_action == "attack"
+	if _active_hero == null or (_menu_state != MenuState.MAIN and not aiming):
 		return
 	if event.is_action_pressed("rotate_camera_left"):
 		_adjust_active_hero_boost(-1)
@@ -296,15 +320,21 @@ func hide_command_menus() -> void:
 	_menu_state = MenuState.NONE
 	_hovered_combatant = null
 	_target_buttons_map.clear()
+	_last_cam_fov = -1.0
+	_last_enemy_layout_sig = ""
+	_last_boss_sig = ""
 	is_in_submenu = false
 	command_panel.modulate.a = 1.0
 	command_panel.visible = false
 	submenu_panel.visible = false
+	_sync_target_camera_bias()
 
 
-func show_defeat_overlay(allow_lobby: bool = false) -> void:
+func show_defeat_overlay(allow_lobby: bool = false, hunt: bool = false) -> void:
 	hide_command_menus()
 	if btn_lobby != null:
+		if not btn_lobby.has_meta("default_text"): btn_lobby.set_meta("default_text",btn_lobby.text)
+		btn_lobby.text="Recuar" if hunt else btn_lobby.get_meta("default_text")
 		btn_lobby.visible = allow_lobby
 	defeat_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	defeat_panel.visible = true
@@ -506,8 +536,8 @@ func _open_enemy_target_submenu(title: String) -> void:
 		if en.is_dead:
 			continue
 		var btn: Button = Button.new()
-		var brk_txt: String = " [BREAK!]" if en.is_broken else (" [Escudos: %d]" % en.shields)
-		btn.text = "%s (%d/%d)%s" % [en.combatant_name, en.current_hp, en.max_hp, brk_txt]
+		btn.clip_text = true
+		btn.custom_minimum_size.y = 44
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		btn.add_theme_font_size_override("font_size", 12)
@@ -519,16 +549,19 @@ func _open_enemy_target_submenu(title: String) -> void:
 			first_enabled = btn
 		btn.mouse_entered.connect(func() -> void:
 			_hovered_combatant = target_ref
+			_sync_target_camera_bias()
 			btn.grab_focus()
 		)
 		btn.focus_entered.connect(func() -> void:
 			_hovered_combatant = target_ref
+			_sync_target_camera_bias()
 		)
 		btn.pressed.connect(func() -> void:
 			_execute_target_selection(target_ref)
 		)
 		submenu_buttons.add_child(btn)
 
+	_refresh_forecast()
 	focus_candidates.append(btn_submenu_back)
 	_wire_vertical_focus(focus_candidates)
 	if submenu_scroll != null:
@@ -542,6 +575,42 @@ func _open_enemy_target_submenu(title: String) -> void:
 		target_focus.grab_focus()
 		if submenu_scroll != null and target_focus != btn_submenu_back:
 			submenu_scroll.ensure_control_visible(target_focus)
+
+
+func _refresh_forecast() -> void:
+	var elem: EquipmentData.Element = _active_hero.hero_data.get_attack_element()
+	var hits: int = 1 + _active_hero.selected_boost
+	var forced: bool = false
+	if _pending_action == "magic":
+		var spell: SpellData = GameManager.get_spell(_pending_skill)
+		if spell == null:
+			return
+		elem = spell.element
+		hits = maxi(1, spell.hit_count)
+		forced = spell.special_effect == "brutal_axe" and _active_hero.is_berserker_active
+	else:
+		submenu_title.text = "Atacar   |   Q / E  Boost %d   |   Saldo BP: %d" % [
+			_active_hero.selected_boost, _active_hero.boost_points - _active_hero.selected_boost]
+	for en: CombatantNode in _target_buttons_map:
+		var btn: Button = _target_buttons_map[en]
+		var weak: bool = en.current_weaknesses().has(elem)
+		var remaining: int = maxi(0, en.shields - hits * shield_step) if weak or forced else en.shields
+		var hint: String = "Escudos %d" % en.shields
+		var tint: Color = Color("#e2e4ed")
+		if en.is_broken:
+			hint = "Vulnerável  x2"
+			tint = Color("#ffbd8a")
+		elif remaining < en.shields:
+			hint = "Escudos %d → %d" % [en.shields, remaining]
+			tint = Color("#90ebdc")
+			if remaining == 0:
+				hint += "   QUEBRA"
+				tint = Color("#ffda79")
+		btn.text = "%s   %d/%d PV\n%s  x%d    %s" % [
+			en.combatant_name, en.current_hp, en.max_hp, EquipmentData.element_to_name(elem), hits, hint]
+		btn.tooltip_text = btn.text
+		for state: String in ["font_color", "font_focus_color", "font_hover_color"]:
+			btn.add_theme_color_override(state, tint)
 
 
 func _execute_target_selection(target_ref: CombatantNode) -> void:
@@ -562,11 +631,13 @@ func _on_submenu_back() -> void:
 	_target_buttons_map.clear()
 	if _menu_state == MenuState.TARGET and _target_return_state == MenuState.MAGIC:
 		_open_magic_submenu()
+		_sync_target_camera_bias()
 		return
 	_menu_state = MenuState.MAIN
 	is_in_submenu = false
 	submenu_panel.visible = false
 	command_panel.modulate.a = 1.0
+	_sync_target_camera_bias()
 	if command_panel.visible:
 		var back_btn: Button = _last_main_button if (_last_main_button != null and not _last_main_button.disabled and _last_main_button.visible) else btn_attack
 		call_deferred("_focus_control_safe", back_btn)
@@ -589,6 +660,7 @@ func _input(event: InputEvent) -> void:
 				var hit: CombatantNode = _find_combatant_at_screen_pos(mpos)
 				if hit != _hovered_combatant:
 					_hovered_combatant = hit
+					_sync_target_camera_bias()
 					if hit != null and _target_buttons_map.has(hit):
 						var tb: Button = _target_buttons_map[hit] as Button
 						if is_instance_valid(tb) and not tb.disabled:
@@ -679,31 +751,72 @@ func _clear_submenu_buttons() -> void:
 		c.queue_free()
 
 
+func _sync_target_camera_bias() -> void:
+	var next: CombatantNode = _hovered_combatant if _menu_state == MenuState.TARGET else null
+	if next != _lit_target:
+		if is_instance_valid(_lit_target):
+			_lit_target.set_target_light(false)
+		_lit_target = next
+		if is_instance_valid(next):
+			next.set_target_light(true)
+	if _camera == null or not _camera.has_method("set_battle_target_bias"):
+		return
+	if _menu_state == MenuState.TARGET and _hovered_combatant != null and is_instance_valid(_hovered_combatant):
+		_camera.call("set_battle_target_bias", _hovered_combatant.get_center_world_pos(), true)
+	else:
+		_camera.call("set_battle_target_bias", Vector3.ZERO, false)
+
+
 func _apply_hud_panel_styles() -> void:
 	var menu_sb: StyleBoxFlat = StyleBoxFlat.new()
-	menu_sb.bg_color = Color(0.05, 0.065, 0.105, 0.82)
-	menu_sb.border_color = Color(0.84, 0.78, 0.62, 0.78)
+	menu_sb.bg_color = Color(0.042, 0.052, 0.088, 0.86)
+	menu_sb.border_color = Color(0.85, 0.72, 0.44, 0.85)
 	menu_sb.border_width_left = 1
 	menu_sb.border_width_right = 1
 	menu_sb.border_width_bottom = 1
 	menu_sb.border_width_top = 2
-	menu_sb.set_corner_radius_all(2)
+	menu_sb.shadow_color = Color(0.0, 0.0, 0.0, 0.50)
+	menu_sb.shadow_size = 6
+	menu_sb.set_corner_radius_all(3)
 
 	if command_panel != null:
 		command_panel.add_theme_stylebox_override("panel", menu_sb)
 	if submenu_panel != null:
 		submenu_panel.add_theme_stylebox_override("panel", menu_sb.duplicate())
+	if boss_bar_panel != null:
+		var boss_sb: StyleBoxFlat = menu_sb.duplicate()
+		boss_sb.bg_color = Color(0.042, 0.048, 0.082, 0.88)
+		boss_sb.border_color = Color(0.88, 0.68, 0.36, 0.88)
+		boss_bar_panel.add_theme_stylebox_override("panel", boss_sb)
+	if boss_charge_banner != null:
+		var ch_sb: StyleBoxFlat = StyleBoxFlat.new()
+		ch_sb.bg_color = Color(0.16, 0.045, 0.045, 0.90)
+		ch_sb.border_color = Color(0.95, 0.38, 0.28, 0.90)
+		ch_sb.set_border_width_all(1)
+		ch_sb.border_width_top = 2
+		ch_sb.set_corner_radius_all(3)
+		boss_charge_banner.add_theme_stylebox_override("panel", ch_sb)
+	if phase_banner != null:
+		var ph_sb: StyleBoxFlat = StyleBoxFlat.new()
+		ph_sb.bg_color = Color(0.045, 0.055, 0.095, 0.90)
+		ph_sb.border_color = Color(0.92, 0.78, 0.42, 0.88)
+		ph_sb.border_width_top = 2
+		ph_sb.border_width_bottom = 2
+		ph_sb.set_corner_radius_all(2)
+		phase_banner.add_theme_stylebox_override("panel", ph_sb)
 
 	var br_panel: PanelContainer = get_node_or_null("BottomRightPanel") as PanelContainer
 	if br_panel != null:
 		var bar_sb: StyleBoxFlat = StyleBoxFlat.new()
-		bar_sb.bg_color = Color(0.04, 0.05, 0.085, 0.72)
-		bar_sb.border_color = Color(0.75, 0.69, 0.55, 0.60)
+		bar_sb.bg_color = Color(0.036, 0.045, 0.078, 0.78)
+		bar_sb.border_color = Color(0.78, 0.68, 0.46, 0.68)
 		bar_sb.border_width_left = 1
 		bar_sb.border_width_right = 1
 		bar_sb.border_width_bottom = 1
 		bar_sb.border_width_top = 2
-		bar_sb.set_corner_radius_all(2)
+		bar_sb.shadow_color = Color(0.0, 0.0, 0.0, 0.44)
+		bar_sb.shadow_size = 5
+		bar_sb.set_corner_radius_all(3)
 		br_panel.add_theme_stylebox_override("panel", bar_sb)
 
 	var footer_bar: PanelContainer = get_node_or_null("FooterBar") as PanelContainer
@@ -852,6 +965,7 @@ func _build_party_cards() -> void:
 		hp_bar.custom_minimum_size = Vector2(0, 4)
 		hp_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		hp_bar.add_theme_stylebox_override("fill", hp_fill)
+		hp_bar.add_theme_stylebox_override("background", _make_trough_box())
 
 		var bars: HBoxContainer = HBoxContainer.new()
 		bars.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -863,6 +977,7 @@ func _build_party_cards() -> void:
 		atb_bar.custom_minimum_size = Vector2(0, 5)
 		atb_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		atb_bar.add_theme_stylebox_override("fill", _make_fill_box(Color("#4fb6e8")))
+		atb_bar.add_theme_stylebox_override("background", _make_trough_box())
 
 		var lim_bar: ProgressBar = ProgressBar.new()
 		lim_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -870,6 +985,7 @@ func _build_party_cards() -> void:
 		lim_bar.show_percentage = false
 		lim_bar.custom_minimum_size = Vector2(58, 5)
 		lim_bar.add_theme_stylebox_override("fill", _make_fill_box(Color("#f2c94c")))
+		lim_bar.add_theme_stylebox_override("background", _make_trough_box())
 
 		bars.add_child(atb_bar)
 		bars.add_child(lim_bar)
@@ -892,6 +1008,7 @@ func _build_party_cards() -> void:
 			"hp_fill": hp_fill,
 			"atb": atb_bar,
 			"limit": lim_bar,
+			"dirty": {},
 		}
 	_update_party_cards()
 
@@ -901,6 +1018,7 @@ func _update_party_cards() -> void:
 		if not _hero_card_refs.has(h):
 			continue
 		var refs: Dictionary = _hero_card_refs[h] as Dictionary
+		var d: Dictionary = refs["dirty"] as Dictionary
 		var card_sb: StyleBoxFlat = refs["style"] as StyleBoxFlat
 		var name_lbl: Label = refs["name"] as Label
 		var status_lbl: Label = refs["status"] as Label
@@ -912,15 +1030,22 @@ func _update_party_cards() -> void:
 		var atb_bar: ProgressBar = refs["atb"] as ProgressBar
 		var lim_bar: ProgressBar = refs["limit"] as ProgressBar
 
-		var lv_str: String = "Nv.%d" % h.hero_data.level if h.hero_data != null else "Nv.1"
-		name_lbl.text = "%s %s" % [h.combatant_name, lv_str]
+		var lv_num: int = h.hero_data.level if h.hero_data != null else 1
+		var name_key: String = "%s|%d" % [h.combatant_name, lv_num]
+		if d.get("name_key", "") != name_key:
+			d["name_key"] = name_key
+			name_lbl.text = "%s Nv.%d" % [h.combatant_name, lv_num]
 
-		var tags: PackedStringArray = PackedStringArray()
+		var st_txt: String = ""
+		var st_kind: int = 0
 		if h.is_dead:
-			tags.append("CAÍDO")
+			st_txt = "CAÍDO"
+			st_kind = 1
 		else:
+			var tags: PackedStringArray = PackedStringArray()
 			if h.is_berserker_active:
 				tags.append("BRK x%d %dT" % [h.berserker_stacks, h.berserker_turns])
+				st_kind = 2
 			if h.fury_shield_hp > 0:
 				tags.append("ESC %d" % h.fury_shield_hp)
 			if h.taunt_turns > 0:
@@ -935,61 +1060,101 @@ func _update_party_cards() -> void:
 				tags.append("VEN")
 			if h.status_regen_turns > 0:
 				tags.append("REG")
-		status_lbl.text = " ".join(tags)
-		status_lbl.visible = not tags.is_empty()
-		if h.is_dead:
-			status_lbl.add_theme_color_override("font_color", Color("#e06060"))
-		elif h.is_berserker_active:
-			status_lbl.add_theme_color_override("font_color", Color("#ff5a38"))
-		else:
-			status_lbl.add_theme_color_override("font_color", Color("#f5d061"))
+			if not tags.is_empty():
+				st_txt = " ".join(tags)
+		if d.get("st_txt", null) != st_txt:
+			d["st_txt"] = st_txt
+			status_lbl.text = st_txt
+			status_lbl.visible = not st_txt.is_empty()
+		if int(d.get("st_kind", -1)) != st_kind:
+			d["st_kind"] = st_kind
+			if st_kind == 1:
+				status_lbl.add_theme_color_override("font_color", Color("#e06060"))
+			elif st_kind == 2:
+				status_lbl.add_theme_color_override("font_color", Color("#ff5a38"))
+			else:
+				status_lbl.add_theme_color_override("font_color", Color("#f5d061"))
 
-		hp_lbl.text = "HP %d/%d" % [h.current_hp, h.max_hp]
-		mp_lbl.text = "MP %d/%d" % [h.current_mp, h.max_mp]
-		bp_lbl.text = _format_bp_pips(h.boost_points)
+		if int(d.get("hp", -1)) != h.current_hp or int(d.get("max_hp", -1)) != h.max_hp:
+			d["hp"] = h.current_hp
+			d["max_hp"] = h.max_hp
+			hp_lbl.text = "HP %d/%d" % [h.current_hp, h.max_hp]
+			hp_bar.max_value = maxf(1.0, float(h.max_hp))
+			hp_bar.value = float(h.current_hp)
+		if int(d.get("mp", -1)) != h.current_mp or int(d.get("max_mp", -1)) != h.max_mp:
+			d["mp"] = h.current_mp
+			d["max_mp"] = h.max_mp
+			mp_lbl.text = "MP %d/%d" % [h.current_mp, h.max_mp]
+		if int(d.get("bp", -1)) != h.boost_points:
+			d["bp"] = h.boost_points
+			bp_lbl.text = _format_bp_pips(h.boost_points)
 
 		var hp_ratio: float = clampf(float(h.current_hp) / maxf(1.0, float(h.max_hp)), 0.0, 1.0)
-		hp_bar.max_value = maxf(1.0, float(h.max_hp))
-		hp_bar.value = float(h.current_hp)
-		if h.is_dead or hp_ratio <= 0.25:
-			hp_fill.bg_color = Color("#e04848")
-			hp_lbl.add_theme_color_override("font_color", Color("#ff7070"))
-		elif hp_ratio <= 0.50:
-			hp_fill.bg_color = Color("#e8a838")
-			hp_lbl.add_theme_color_override("font_color", Color("#ffd070"))
-		else:
-			hp_fill.bg_color = Color("#48b878")
-			hp_lbl.add_theme_color_override("font_color", Color("#f5f2e8"))
+		var hp_tier: int = 0 if (h.is_dead or hp_ratio <= 0.25) else (1 if hp_ratio <= 0.50 else 2)
+		if int(d.get("hp_tier", -1)) != hp_tier:
+			d["hp_tier"] = hp_tier
+			if hp_tier == 0:
+				hp_fill.bg_color = Color("#e04848")
+				hp_lbl.add_theme_color_override("font_color", Color("#ff7070"))
+			elif hp_tier == 1:
+				hp_fill.bg_color = Color("#e8a838")
+				hp_lbl.add_theme_color_override("font_color", Color("#ffd070"))
+			else:
+				hp_fill.bg_color = Color("#48b878")
+				hp_lbl.add_theme_color_override("font_color", Color("#f5f2e8"))
 
-		atb_bar.value = h.atb
-		lim_bar.value = h.limit_gauge
+		var atb_q: int = int(round(h.atb * 2.0))
+		if int(d.get("atb_q", -1)) != atb_q:
+			d["atb_q"] = atb_q
+			atb_bar.value = h.atb
+		var lim_q: int = int(round(h.limit_gauge * 2.0))
+		if int(d.get("lim_q", -1)) != lim_q:
+			d["lim_q"] = lim_q
+			lim_bar.value = h.limit_gauge
 
+		var card_state: int = 4
 		if h.is_dead:
-			name_lbl.add_theme_color_override("font_color", Color(0.55, 0.45, 0.45))
-			card_sb.bg_color = Color(0.08, 0.05, 0.06, 0.72)
-			card_sb.border_color = Color(0.45, 0.28, 0.28, 0.55)
-			card_sb.set_border_width_all(1)
+			card_state = 0
 		elif h == _active_hero:
-			name_lbl.add_theme_color_override("font_color", Color("#f5d061"))
-			card_sb.bg_color = Color(0.11, 0.135, 0.21, 0.92)
-			card_sb.border_color = Color("#f5d061")
-			card_sb.set_border_width_all(2)
+			card_state = 1
 		elif h.is_berserker_active:
-			name_lbl.add_theme_color_override("font_color", Color("#ff5a38"))
-			card_sb.bg_color = Color(0.16, 0.06, 0.06, 0.90)
-			card_sb.border_color = Color("#ff4a2e")
-			card_sb.set_border_width_all(2)
+			card_state = 2
 		elif h.limit_gauge >= 100.0:
+			card_state = 3
+
+		if int(d.get("card_state", -1)) != card_state:
+			d["card_state"] = card_state
+			if card_state == 0:
+				name_lbl.add_theme_color_override("font_color", Color(0.55, 0.45, 0.45))
+				card_sb.bg_color = Color(0.08, 0.05, 0.06, 0.72)
+				card_sb.border_color = Color(0.45, 0.28, 0.28, 0.55)
+				card_sb.set_border_width_all(1)
+			elif card_state == 1:
+				name_lbl.add_theme_color_override("font_color", Color("#f5d061"))
+				card_sb.bg_color = Color(0.11, 0.135, 0.21, 0.92)
+				card_sb.border_color = Color("#f5d061")
+				card_sb.set_border_width_all(2)
+			elif card_state == 2:
+				name_lbl.add_theme_color_override("font_color", Color("#ff5a38"))
+				card_sb.bg_color = Color(0.16, 0.06, 0.06, 0.90)
+				card_sb.border_color = Color("#ff4a2e")
+				card_sb.set_border_width_all(2)
+			elif card_state == 3:
+				card_sb.bg_color = Color(0.065, 0.085, 0.135, 0.84)
+				card_sb.border_color = Color(0.95, 0.80, 0.35, 0.75)
+				card_sb.set_border_width_all(1)
+			else:
+				name_lbl.add_theme_color_override("font_color", Color("#f2efe6"))
+				card_sb.bg_color = Color(0.065, 0.085, 0.135, 0.84)
+				card_sb.border_color = Color(0.56, 0.51, 0.42, 0.52)
+				card_sb.set_border_width_all(1)
+
+		if card_state == 3:
 			var pulse: float = 0.7 + 0.3 * sin(_limit_pulse_time)
-			name_lbl.add_theme_color_override("font_color", Color(1.0, 0.86 * pulse, 0.28))
-			card_sb.bg_color = Color(0.065, 0.085, 0.135, 0.84)
-			card_sb.border_color = Color(0.95, 0.80, 0.35, 0.75)
-			card_sb.set_border_width_all(1)
-		else:
-			name_lbl.add_theme_color_override("font_color", Color("#f2efe6"))
-			card_sb.bg_color = Color(0.065, 0.085, 0.135, 0.84)
-			card_sb.border_color = Color(0.56, 0.51, 0.42, 0.52)
-			card_sb.set_border_width_all(1)
+			var pulse_q: int = int(round(pulse * 20.0))
+			if int(d.get("pulse_q", -1)) != pulse_q:
+				d["pulse_q"] = pulse_q
+				name_lbl.add_theme_color_override("font_color", Color(1.0, 0.86 * pulse, 0.28))
 
 
 func _clear_enemy_widgets() -> void:
@@ -1012,24 +1177,51 @@ func _build_enemy_widgets() -> void:
 			_setup_boss_bar(en)
 			continue
 		var panel: PanelContainer = PanelContainer.new()
-		panel.custom_minimum_size = Vector2(168, 56)
+		panel.custom_minimum_size = Vector2(168, 52)
 		panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var en_sb: StyleBoxFlat = StyleBoxFlat.new()
+		en_sb.bg_color = Color(0.042, 0.052, 0.088, 0.86)
+		en_sb.border_color = Color(0.78, 0.67, 0.44, 0.72)
+		en_sb.border_width_left = 1
+		en_sb.border_width_right = 1
+		en_sb.border_width_bottom = 1
+		en_sb.border_width_top = 2
+		en_sb.shadow_color = Color(0.0, 0.0, 0.0, 0.45)
+		en_sb.shadow_size = 4
+		en_sb.set_corner_radius_all(2)
+		en_sb.content_margin_left = 6
+		en_sb.content_margin_right = 6
+		en_sb.content_margin_top = 4
+		en_sb.content_margin_bottom = 4
+		panel.add_theme_stylebox_override("panel", en_sb)
+
 		var vb: VBoxContainer = VBoxContainer.new()
 		vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		vb.add_theme_constant_override("separation", 2)
 
+		var name_row: HBoxContainer = HBoxContainer.new()
+		name_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var name_lbl: Label = Label.new()
 		name_lbl.text = en.combatant_name
-		name_lbl.add_theme_font_size_override("font_size", 12)
-		vb.add_child(name_lbl)
+		name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		name_lbl.add_theme_font_size_override("font_size", 11)
+		name_row.add_child(name_lbl)
+		var target_chev: Label = Label.new()
+		target_chev.text = "ALVO"
+		target_chev.visible = false
+		target_chev.add_theme_font_size_override("font_size", 11)
+		target_chev.add_theme_color_override("font_color", Color("#f5d061"))
+		name_row.add_child(target_chev)
+		vb.add_child(name_row)
 
 		var hp_bar: ProgressBar = ProgressBar.new()
 		hp_bar.max_value = en.max_hp
 		hp_bar.value = en.current_hp
 		hp_bar.show_percentage = false
 		hp_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		hp_bar.custom_minimum_size = Vector2(150, 8)
-		hp_bar.add_theme_stylebox_override("fill", _make_fill_box(Color("#d94848")))
+		hp_bar.custom_minimum_size = Vector2(150, 7)
+		hp_bar.add_theme_stylebox_override("fill", _make_fill_box(Color("#d84048")))
+		hp_bar.add_theme_stylebox_override("background", _make_trough_box())
 		vb.add_child(hp_bar)
 
 		var info_row: HBoxContainer = HBoxContainer.new()
@@ -1057,14 +1249,8 @@ func _build_enemy_widgets() -> void:
 		spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		info_row.add_child(spacer)
 
-		if en.enemy_data != null:
-			for w_elem: EquipmentData.Element in en.enemy_data.weaknesses:
-				var w_icon: TextureRect = TextureRect.new()
-				w_icon.texture = load(EquipmentData.element_icon_path(w_elem)) as Texture2D
-				w_icon.custom_minimum_size = Vector2(16, 16)
-				w_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-				info_row.add_child(w_icon)
-
+		var icons := HBoxContainer.new()
+		info_row.add_child(icons)
 		vb.add_child(info_row)
 
 		var status_lbl: Label = Label.new()
@@ -1080,42 +1266,155 @@ func _build_enemy_widgets() -> void:
 
 		_enemy_widgets[en] = {
 			"panel": panel,
+			"style": en_sb,
 			"hp": hp_bar,
 			"shields": s_lbl,
 			"break_lbl": brk_lbl,
 			"status_lbl": status_lbl,
+			"target_chev": target_chev,
+			"icons": icons,
+			"dirty": {},
 		}
+
+
+static func _sort_placed_by_y(a: Dictionary, b: Dictionary) -> bool:
+	return (a["pos"] as Vector2).y < (b["pos"] as Vector2).y
 
 
 func _update_enemy_widgets() -> void:
 	if _camera == null:
 		return
+	var cam_xf: Transform3D = _camera.global_transform
+	var cam_fov: float = _camera.fov
+	var cam_changed: bool = (not cam_xf.is_equal_approx(_last_cam_xform)) or absf(cam_fov - _last_cam_fov) > 0.01
+	var sig_parts: PackedStringArray = PackedStringArray()
+	var non_boss_count: int = 0
+
 	for en: CombatantNode in _enemies:
 		if en.is_boss:
 			_update_boss_bar(en)
 			continue
 		if not _enemy_widgets.has(en):
 			continue
+		non_boss_count += 1
 		var refs: Dictionary = _enemy_widgets[en] as Dictionary
+		var d: Dictionary = refs["dirty"] as Dictionary
 		var panel: PanelContainer = refs["panel"] as PanelContainer
-		if en.is_dead or _camera.is_position_behind(en.get_head_world_pos()):
-			panel.visible = false
+		var head_w: Vector3 = en.get_head_world_pos()
+		var vis: bool = (not en.is_dead) and (not _camera.is_position_behind(head_w))
+		if d.get("vis", null) != vis:
+			d["vis"] = vis
+			panel.visible = vis
+		if not vis:
+			sig_parts.append("H")
 			continue
-		panel.visible = true
-		var sp: Vector2 = _camera.unproject_position(en.get_head_world_pos())
-		panel.position = sp - Vector2(panel.size.x * 0.5, panel.size.y + 8.0)
-		(refs["hp"] as ProgressBar).value = en.current_hp
-		(refs["shields"] as Label).text = str(en.shields)
-		(refs["break_lbl"] as Label).visible = en.is_broken
+		var psize: Vector2 = panel.size
+		if psize.x < 10.0 or psize.y < 10.0:
+			psize = panel.get_combined_minimum_size()
+		sig_parts.append("%d,%d,%d,%d,%d" % [
+			int(round(head_w.x * 20.0)), int(round(head_w.y * 20.0)), int(round(head_w.z * 20.0)),
+			int(round(psize.x)), int(round(psize.y))
+		])
+
+		if d.get("weaknesses") != en.current_weaknesses():
+			d["weaknesses"] = en.current_weaknesses().duplicate()
+			var icons: HBoxContainer = refs["icons"]
+			for old_icon: Node in icons.get_children():
+				old_icon.queue_free()
+			for element: EquipmentData.Element in en.current_weaknesses():
+				var icon := TextureRect.new()
+				icon.texture = load(EquipmentData.element_icon_path(element)) as Texture2D
+				icon.custom_minimum_size = Vector2(16, 16)
+				icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+				icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				icons.add_child(icon)
+		if int(d.get("hp", -1)) != en.current_hp:
+			d["hp"] = en.current_hp
+			(refs["hp"] as ProgressBar).value = en.current_hp
+		if int(d.get("shields", -1)) != en.shields:
+			d["shields"] = en.shields
+			(refs["shields"] as Label).text = str(en.shields)
+		if d.get("broken", null) != en.is_broken:
+			d["broken"] = en.is_broken
+			(refs["break_lbl"] as Label).visible = en.is_broken
 		var st_lbl: Label = refs.get("status_lbl") as Label
 		if st_lbl != null:
 			var tags: String = _collect_status_tags(en)
-			st_lbl.text = tags
-			st_lbl.visible = not tags.is_empty()
-		if _menu_state == MenuState.TARGET and en == _hovered_combatant:
-			panel.self_modulate = Color(1.35, 1.25, 0.85, 1.0)
-		else:
-			panel.self_modulate = Color.WHITE
+			if d.get("status", null) != tags:
+				d["status"] = tags
+				st_lbl.text = tags
+				st_lbl.visible = not tags.is_empty()
+		var is_targeted: bool = (_menu_state == MenuState.TARGET and en == _hovered_combatant)
+		if d.get("targeted", null) != is_targeted:
+			d["targeted"] = is_targeted
+			var chev: Label = refs.get("target_chev") as Label
+			if chev != null:
+				chev.visible = is_targeted
+			var en_sb: StyleBoxFlat = refs.get("style") as StyleBoxFlat
+			if en_sb != null:
+				if is_targeted:
+					en_sb.border_color = Color("#f5d061")
+					en_sb.set_border_width_all(2)
+				else:
+					en_sb.border_color = Color(0.78, 0.67, 0.44, 0.72)
+					en_sb.set_border_width_all(1)
+					en_sb.border_width_top = 2
+
+	if non_boss_count == 0:
+		return
+	var layout_sig: String = "|".join(sig_parts)
+	if not cam_changed and layout_sig == _last_enemy_layout_sig:
+		return
+	_last_cam_xform = cam_xf
+	_last_cam_fov = cam_fov
+	_last_enemy_layout_sig = layout_sig
+
+	var placed: Array[Dictionary] = []
+	for en: CombatantNode in _enemies:
+		if en.is_boss or not _enemy_widgets.has(en):
+			continue
+		var refs: Dictionary = _enemy_widgets[en] as Dictionary
+		var panel: PanelContainer = refs["panel"] as PanelContainer
+		if not panel.visible:
+			continue
+		var sp: Vector2 = _camera.unproject_position(en.get_head_world_pos())
+		var psize: Vector2 = panel.size
+		if psize.x < 10.0 or psize.y < 10.0:
+			psize = panel.get_combined_minimum_size()
+		var desired_pos: Vector2 = Vector2(
+			clampf(sp.x - psize.x * 0.5, 14.0, 1266.0 - psize.x),
+			clampf(sp.y - psize.y - 10.0, 14.0, 520.0 - psize.y)
+		)
+		placed.append({"panel": panel, "pos": desired_pos, "size": psize})
+
+	# Anti-overlap pass: sort top-to-bottom and separate any intersecting enemy nameplates cleanly
+	placed.sort_custom(_sort_placed_by_y)
+	var vp_pad: float = 8.0
+	for _pass: int in range(3):
+		for i: int in range(placed.size()):
+			for j: int in range(i + 1, placed.size()):
+				var pa: Vector2 = placed[i]["pos"] as Vector2
+				var sa: Vector2 = placed[i]["size"] as Vector2
+				var pb: Vector2 = placed[j]["pos"] as Vector2
+				var sb_sz: Vector2 = placed[j]["size"] as Vector2
+				var ra: Rect2 = Rect2(pa - Vector2(vp_pad * 0.5, vp_pad * 0.5), sa + Vector2(vp_pad, vp_pad))
+				var rb: Rect2 = Rect2(pb - Vector2(vp_pad * 0.5, vp_pad * 0.5), sb_sz + Vector2(vp_pad, vp_pad))
+				if ra.intersects(rb):
+					var push_up: float = (rb.position.y - ra.end.y)
+					var shift: float = absf(push_up) + 2.0
+					if pa.y - shift * 0.6 >= 12.0:
+						pa.y -= shift * 0.6
+						pb.y = minf(520.0 - sb_sz.y, pb.y + shift * 0.4)
+					else:
+						pb.y = minf(520.0 - sb_sz.y, pb.y + shift)
+					placed[i]["pos"] = pa
+					placed[j]["pos"] = pb
+	for item: Dictionary in placed:
+		var pan: PanelContainer = item["panel"] as PanelContainer
+		var target_pos: Vector2 = item["pos"] as Vector2
+		if not pan.position.is_equal_approx(target_pos):
+			pan.position = target_pos
 
 
 func _setup_boss_bar(boss: CombatantNode) -> void:
@@ -1137,7 +1436,7 @@ func _rebuild_boss_weaknesses(boss: CombatantNode) -> void:
 		return
 	for c: Node in boss_weakness_box.get_children():
 		c.queue_free()
-	for w_elem: EquipmentData.Element in boss.active_weaknesses:
+	for w_elem: EquipmentData.Element in boss.current_weaknesses():
 		var w_icon: TextureRect = TextureRect.new()
 		w_icon.texture = load(EquipmentData.element_icon_path(w_elem)) as Texture2D
 		w_icon.custom_minimum_size = Vector2(18, 18)
@@ -1148,31 +1447,39 @@ func _rebuild_boss_weaknesses(boss: CombatantNode) -> void:
 func _update_boss_bar(boss: CombatantNode) -> void:
 	if boss_bar_panel == null:
 		return
-	boss_bar_panel.visible = not boss.is_dead
-	if boss_hp_bar != null:
-		boss_hp_bar.value = boss.current_hp
-	if boss_shields_label != null:
-		boss_shields_label.text = str(boss.shields)
-	if boss_break_label != null:
-		boss_break_label.visible = boss.is_broken
-	if boss_phase_badge != null:
-		boss_phase_badge.text = "FASE %d" % boss.boss_phase
-		boss_phase_badge.add_theme_color_override("font_color", Color("#ff483a") if boss.boss_phase >= 2 else Color("#6ec8ff"))
-	if boss_name_label != null:
-		var b_title: String = boss.enemy_data.boss_title if boss.enemy_data != null else ""
-		var base_bn: String = "%s — %s" % [boss.combatant_name, b_title] if not b_title.is_empty() else boss.combatant_name
-		var b_tags: String = _collect_status_tags(boss)
-		boss_name_label.text = "%s  %s" % [base_bn, b_tags] if not b_tags.is_empty() else base_bn
-	if boss.boss_phase != _rendered_boss_phase:
-		_rebuild_boss_weaknesses(boss)
-	if boss_charge_banner != null:
-		boss_charge_banner.visible = boss.is_charging_ultimate and not boss.is_dead
-		if boss_charge_banner.visible:
-			var ch_lbl: Label = boss_charge_banner.get_node_or_null("ChargeLabel") as Label
-			if ch_lbl != null and boss.enemy_data != null and not boss.enemy_data.ultimate_charge_text.is_empty():
-				ch_lbl.text = boss.enemy_data.ultimate_charge_text
-			var p: float = 0.72 + 0.28 * sin(_limit_pulse_time * 1.4)
-			boss_charge_banner.modulate = Color(1.0, p, p, 1.0)
+	var charging: bool = boss.is_charging_ultimate and not boss.is_dead
+	var b_tags: String = _collect_status_tags(boss)
+	var sig: String = "%d|%d|%d|%d|%d|%d|%s" % [
+		1 if boss.is_dead else 0, boss.current_hp, boss.shields,
+		1 if boss.is_broken else 0, boss.boss_phase, 1 if charging else 0, b_tags
+	]
+	if sig != _last_boss_sig:
+		_last_boss_sig = sig
+		boss_bar_panel.visible = not boss.is_dead
+		if boss_hp_bar != null:
+			boss_hp_bar.value = boss.current_hp
+		if boss_shields_label != null:
+			boss_shields_label.text = str(boss.shields)
+		if boss_break_label != null:
+			boss_break_label.visible = boss.is_broken
+		if boss_phase_badge != null:
+			boss_phase_badge.text = "FASE %d" % boss.boss_phase
+			boss_phase_badge.add_theme_color_override("font_color", Color("#ff483a") if boss.boss_phase >= 2 else Color("#6ec8ff"))
+		if boss_name_label != null:
+			var b_title: String = boss.enemy_data.boss_title if boss.enemy_data != null else ""
+			var base_bn: String = "%s — %s" % [boss.combatant_name, b_title] if not b_title.is_empty() else boss.combatant_name
+			boss_name_label.text = "%s  %s" % [base_bn, b_tags] if not b_tags.is_empty() else base_bn
+		if boss.boss_phase != _rendered_boss_phase:
+			_rebuild_boss_weaknesses(boss)
+		if boss_charge_banner != null:
+			boss_charge_banner.visible = charging
+			if charging:
+				var ch_lbl: Label = boss_charge_banner.get_node_or_null("ChargeLabel") as Label
+				if ch_lbl != null and boss.enemy_data != null and not boss.enemy_data.ultimate_charge_text.is_empty():
+					ch_lbl.text = boss.enemy_data.ultimate_charge_text
+	if charging and boss_charge_banner != null:
+		var p: float = 0.72 + 0.28 * sin(_limit_pulse_time * 1.4)
+		boss_charge_banner.modulate = Color(1.0, p, p, 1.0)
 
 
 func show_phase_banner(msg: String, col: Color = Color("#ff5a3a")) -> void:
@@ -1185,14 +1492,21 @@ func show_phase_banner(msg: String, col: Color = Color("#ff5a3a")) -> void:
 	var tw: Tween = create_tween()
 	tw.tween_interval(1.8)
 	tw.tween_property(phase_banner, "modulate:a", 0.0, 0.45)
-	await tw.finished
-	if is_instance_valid(phase_banner):
-		phase_banner.visible = false
+	tw.tween_callback(phase_banner.hide)
 
 
 func _make_fill_box(col: Color) -> StyleBoxFlat:
 	var sb: StyleBoxFlat = StyleBoxFlat.new()
 	sb.bg_color = col
+	sb.set_corner_radius_all(1)
+	return sb
+
+
+func _make_trough_box() -> StyleBoxFlat:
+	var sb: StyleBoxFlat = StyleBoxFlat.new()
+	sb.bg_color = Color(0.025, 0.032, 0.055, 0.92)
+	sb.border_color = Color(0.42, 0.39, 0.33, 0.45)
+	sb.set_border_width_all(1)
 	sb.set_corner_radius_all(1)
 	return sb
 

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EquipmentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EquipmentData.gd" id="1_3bu6d"]
+
+[resource]
+script = ExtResource("1_3bu6d")
+id = "peitoral_ferro"
+nome = "Peitoral da Manada"
+descricao = "Troféu da Guilda de Caça • Casco de Ferro."
+price = 370
+slot = 1
+bonus_ataque = 4
+bonus_magia = 0
+bonus_defesa = 16
+bonus_velocidade = 2
+elemento_ataque = 0

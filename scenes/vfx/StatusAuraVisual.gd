@@ -79,13 +79,15 @@ func _build_visuals() -> void:
 	_particles.process_material = pm
 
 	var qm: QuadMesh = QuadMesh.new()
-	qm.size = Vector2(0.08, 0.08)
+	qm.size = Vector2(0.14, 0.14)
 	_particle_mat = StandardMaterial3D.new()
 	_particle_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_particle_mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	_particle_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_particle_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	_particle_mat.albedo_color = Color("#5ad8ff")
+	if ResourceLoader.exists("res://assets/textures/vfx/soft_spark.png"):
+		_particle_mat.albedo_texture = load("res://assets/textures/vfx/soft_spark.png") as Texture2D
 	qm.material = _particle_mat
 	_particles.draw_pass_1 = qm
 	add_child(_particles)

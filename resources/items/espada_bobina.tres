@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EquipmentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EquipmentData.gd" id="1_3bu6d"]
+
+[resource]
+script = ExtResource("1_3bu6d")
+id = "espada_bobina"
+nome = "Espada de Bobina"
+descricao = "O fio de cobre da lâmina conduz relâmpagos."
+slot = 0
+bonus_ataque = 20
+bonus_magia = 6
+bonus_defesa = 0
+bonus_velocidade = 2
+elemento_ataque = 3
+price = 530

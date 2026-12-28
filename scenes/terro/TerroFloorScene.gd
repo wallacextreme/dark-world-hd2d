@@ -192,14 +192,17 @@ func _build_biome_particles() -> void:
 	p.initial_velocity_max = 0.48
 
 	var q: QuadMesh = QuadMesh.new()
-	q.size = Vector2(0.06, 0.06)
+	q.size = Vector2(0.11, 0.11)
 	var pmat: StandardMaterial3D = StandardMaterial3D.new()
 	pmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	var pcol: Color = active_region.palette_accent.lerp(Color.WHITE, 0.35)
-	pcol.a = 0.58
+	pcol.a = 0.46
 	pmat.albedo_color = pcol
 	pmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	pmat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	pmat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	if ResourceLoader.exists("res://assets/textures/vfx/soft_mote.png"):
+		pmat.albedo_texture = load("res://assets/textures/vfx/soft_mote.png") as Texture2D
 	q.material = pmat
 	p.mesh = q
 	add_child(p)

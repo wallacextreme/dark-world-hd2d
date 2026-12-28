@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EquipmentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EquipmentData.gd" id="1_3bu6d"]
+
+[resource]
+script = ExtResource("1_3bu6d")
+id = "dente_vidro"
+nome = "Dente de Vidro"
+descricao = "Troféu da Guilda de Caça • Serra da Maré."
+price = 550
+slot = 2
+bonus_ataque = 8
+bonus_magia = 6
+bonus_defesa = 3
+bonus_velocidade = 7
+elemento_ataque = 0

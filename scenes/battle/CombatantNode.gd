@@ -39,11 +39,18 @@ var spent_bp_last_turn: bool = false
 
 var home_position: Vector3 = Vector3.ZERO
 
+static var _shared_contact_shadow_mat: StandardMaterial3D = null
+
 var _shader_mat: ShaderMaterial = null
 var _manifest_entry: Dictionary = {}
 var _current_anim: String = "idle"
+var _motion := preload("res://scripts/world/ActorMotion.gd").new()
 var _anim_timer: float = 0.0
 var _anim_frame: int = 0
+var _cached_row_idx: int = 0
+var _cached_hframes: int = 4
+var _cached_fps: float = 4.5
+var _last_applied_frame: int = -1
 var _manual_override: bool = false
 var _base_flip_h: bool = false
 var _base_pixel_size: float = 0.035
@@ -51,6 +58,7 @@ var _quad_height: float = 2.0
 var _boost_aura_mesh: MeshInstance3D = null
 var _boost_light: OmniLight3D = null
 var _status_aura: StatusAuraVisual = null
+var _contact_shadow: MeshInstance3D = null
 var active_status_visual: String = "NONE"
 
 # Berserker / Barbarian Hero State
@@ -150,6 +158,7 @@ func setup_enemy(data: EnemyData, start_pos: Vector3) -> void:
 
 
 func _configure_visual(sprite_key: String, pixel_size: float) -> void:
+	_motion.bind(sprite_key)
 	_base_pixel_size = pixel_size
 	_manifest_entry = AssetManifest.get_entry(sprite_key)
 	var fw: float = float(_manifest_entry.get("frame_w", 64))
@@ -179,9 +188,40 @@ func _configure_visual(sprite_key: String, pixel_size: float) -> void:
 	_shader_mat.set_shader_parameter("flip_h", _base_flip_h)
 	_shader_mat.set_shader_parameter("full_billboard", GameManager.camera_mode == GameManager.CameraMode.TOP_DOWN)
 	_shader_mat.set_shader_parameter("current_frame", 0)
+	_cached_hframes = maxi(int(_manifest_entry.get("hframes", 4)), 1)
+	_cached_row_idx = _resolve_anim_row(_current_anim)
+	_cached_fps = _state_fps(_current_anim)
+	_last_applied_frame = 0
+	_shader_mat.set_shader_parameter("env_rim_color", Color(1.0, 0.88, 0.68) if is_hero else Color(0.76, 0.88, 1.0))
+	_shader_mat.set_shader_parameter("env_rim_strength", 0.28 if is_hero else 0.52)
+	_shader_mat.set_shader_parameter("foot_ao_strength", 0.16)
+	_shader_mat.set_shader_parameter("albedo_lift", 1.04 if is_hero else (1.24 if norm_tex != null else 1.10))
 	sprite_mesh.material_override = _shader_mat
+	_ensure_contact_shadow(q.size)
 	if not EventBus.camera_mode_changed.is_connected(_on_camera_mode_changed):
 		EventBus.camera_mode_changed.connect(_on_camera_mode_changed)
+
+
+func _ensure_contact_shadow(quad_sz: Vector2) -> void:
+	if _contact_shadow == null or not is_instance_valid(_contact_shadow):
+		_contact_shadow = MeshInstance3D.new()
+		_contact_shadow.name = "ContactShadow"
+		_contact_shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if _shared_contact_shadow_mat == null:
+			_shared_contact_shadow_mat = StandardMaterial3D.new()
+			_shared_contact_shadow_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			_shared_contact_shadow_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			_shared_contact_shadow_mat.albedo_color = Color(0.03, 0.04, 0.08, 0.72)
+			_shared_contact_shadow_mat.render_priority = -1
+			if ResourceLoader.exists("res://assets/textures/vfx/contact_shadow.png"):
+				_shared_contact_shadow_mat.albedo_texture = load("res://assets/textures/vfx/contact_shadow.png") as Texture2D
+		_contact_shadow.material_override = _shared_contact_shadow_mat
+		add_child(_contact_shadow)
+	var pm: PlaneMesh = PlaneMesh.new()
+	pm.size = Vector2(quad_sz.x * 0.93, quad_sz.x * 0.52)
+	_contact_shadow.mesh = pm
+	_contact_shadow.position = Vector3(0.0, 0.02, 0.0)
+	_contact_shadow.visible = not is_dead
 
 
 func swap_sprite_sheet(new_sprite_key: String) -> void:
@@ -201,17 +241,41 @@ func _process(delta: float) -> void:
 		return
 	if is_dead and _current_anim != "death":
 		return
-	var row_idx: int = _resolve_anim_row(_current_anim)
-	var hframes: int = maxi(int(_manifest_entry.get("hframes", 4)), 1)
-	var fps: float = _state_fps(_current_anim)
-	_anim_timer += delta * fps
-	if _anim_timer >= 1.0:
-		_anim_timer -= 1.0
+	if _current_anim == "idle" and _motion.active:
+		var idle_frame := _motion.rest(delta)
+		if idle_frame != _last_applied_frame:
+			_last_applied_frame = idle_frame
+			_shader_mat.set_shader_parameter("current_frame", idle_frame)
+		return
+	_anim_timer += delta * _cached_fps
+	var hold := _pose_duration()
+	if _anim_timer < hold:
+		return
+	while _anim_timer >= hold:
+		_anim_timer -= hold
 		if _current_anim == "death":
-			_anim_frame = mini(_anim_frame + 1, hframes - 1)
+			_anim_frame = mini(_anim_frame + 1, _cached_hframes - 1)
 		else:
-			_anim_frame = (_anim_frame + 1) % hframes
-	_shader_mat.set_shader_parameter("current_frame", row_idx * hframes + _anim_frame)
+			_anim_frame = (_anim_frame + 1) % _cached_hframes
+		hold = _pose_duration()
+	var next_frame: int = _cached_row_idx * _cached_hframes + _anim_frame
+	if next_frame != _last_applied_frame:
+		_last_applied_frame = next_frame
+		_shader_mat.set_shader_parameter("current_frame", next_frame)
+
+
+# Each four-pose strip keeps the same total length for battle cues.
+func _pose_duration() -> float:
+	if _cached_hframes != 4:
+		return 1.0
+	match _current_anim:
+		"attack_phys", "attack":
+			return [1.22, 0.66, 1.26, 0.86][_anim_frame]
+		"attack_magic", "cast":
+			return [1.04, 1.28, 0.72, 0.96][_anim_frame]
+		"hit":
+			return [0.72, 1.38, 1.05, 0.85][_anim_frame]
+	return 1.0
 
 
 func _resolve_anim_row(anim_name: String) -> int:
@@ -258,9 +322,13 @@ func play_anim(anim_name: String) -> void:
 	_current_anim = anim_name
 	_anim_frame = 0
 	_anim_timer = 0.0
-	if _shader_mat != null:
-		var hframes: int = maxi(int(_manifest_entry.get("hframes", 4)), 1)
-		_shader_mat.set_shader_parameter("current_frame", _resolve_anim_row(anim_name) * hframes)
+	_cached_row_idx = _resolve_anim_row(anim_name)
+	_cached_fps = _state_fps(anim_name)
+	_cached_hframes = maxi(int(_manifest_entry.get("hframes", 4)), 1)
+	var next_frame: int = _cached_row_idx * _cached_hframes
+	if _shader_mat != null and next_frame != _last_applied_frame:
+		_last_applied_frame = next_frame
+		_shader_mat.set_shader_parameter("current_frame", next_frame)
 
 
 func play_state(state_name: String) -> void:
@@ -275,7 +343,9 @@ func set_manual_frame(row: int, col: int) -> void:
 	var vframes: int = maxi(int(_manifest_entry.get("vframes", 4)), 1)
 	var rc: int = clampi(row, 0, vframes - 1)
 	var cc: int = clampi(col, 0, hframes - 1)
-	_shader_mat.set_shader_parameter("current_frame", rc * hframes + cc)
+	var next_frame: int = rc * hframes + cc
+	_last_applied_frame = next_frame
+	_shader_mat.set_shader_parameter("current_frame", next_frame)
 
 
 func get_manifest_entry() -> Dictionary:
@@ -496,18 +566,18 @@ func set_boost_visual(level: int) -> void:
 		AudioManager.play_sfx("boost_charge_%d" % lv)
 
 	if _boost_aura_mesh == null:
-		var shell_m: Mesh = VFXController.extract_mesh("vfx_aura_shell.glb")
-		if shell_m != null:
-			_boost_aura_mesh = MeshInstance3D.new()
-			_boost_aura_mesh.name = "BoostAuraMesh"
-			_boost_aura_mesh.mesh = shell_m
-			_boost_aura_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			var smat: ShaderMaterial = ShaderMaterial.new()
-			smat.shader = VFXController.SHADER_EROSION
-			smat.set_shader_parameter("erosion_progress", 0.38)
-			smat.set_shader_parameter("opacity", 0.36)
-			_boost_aura_mesh.material_override = smat
-			add_child(_boost_aura_mesh)
+		# Ground the charge beneath the caster so the face and weapon stay readable.
+		var plane := PlaneMesh.new()
+		plane.size = Vector2(2.0, 2.0)
+		_boost_aura_mesh = MeshInstance3D.new()
+		_boost_aura_mesh.name = "BoostAuraMesh"
+		_boost_aura_mesh.mesh = plane
+		_boost_aura_mesh.position.y = 0.045
+		_boost_aura_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var seal := ShaderMaterial.new()
+		seal.shader = preload("res://shaders/vfx/boost_seal.gdshader")
+		_boost_aura_mesh.material_override = seal
+		add_child(_boost_aura_mesh)
 
 	if _boost_light == null:
 		_boost_light = OmniLight3D.new()
@@ -522,19 +592,18 @@ func set_boost_visual(level: int) -> void:
 		_boost_aura_mesh.scale = Vector3.ONE * (0.72 + 0.14 * float(lv))
 		var smat: ShaderMaterial = _boost_aura_mesh.material_override as ShaderMaterial
 		if smat != null:
-			smat.set_shader_parameter("core_color", tier_col.lightened(0.4))
-			smat.set_shader_parameter("edge_color", tier_col)
-			smat.set_shader_parameter("hdr_emission", 1.25 + 0.55 * float(lv))
+			smat.set_shader_parameter("tint", tier_col)
+			smat.set_shader_parameter("tier", float(lv))
 	if _boost_light != null and is_instance_valid(_boost_light):
 		_boost_light.visible = true
 		_boost_light.light_color = tier_col
-		_boost_light.light_energy = 0.8 + 0.75 * float(lv)
+		_boost_light.light_energy = 0.24 + 0.19 * float(lv)
 		_boost_light.omni_range = 2.6 + 0.6 * float(lv)
 	if _shader_mat != null:
-		set_rim_aura(1.1 + 0.45 * float(lv), tier_col)
+		set_rim_aura(0.46 + 0.17 * float(lv), tier_col)
 		if limit_gauge < 100.0 and not is_charging_ultimate:
 			_shader_mat.set_shader_parameter("aura_color", tier_col)
-			_shader_mat.set_shader_parameter("aura_intensity", 0.75 + 0.25 * float(lv))
+			_shader_mat.set_shader_parameter("aura_intensity", 0.35 + 0.12 * float(lv))
 
 
 func get_head_world_pos() -> Vector3:
@@ -573,13 +642,28 @@ func enter_phase2() -> void:
 
 func lunge_toward(target_pos: Vector3, step_dist: float = 0.95) -> void:
 	var dir: Vector3 = (target_pos - home_position).normalized()
+	# Keep the contact shadow on the ground throughout the push and landing.
+	var windup_pos: Vector3 = home_position - dir * 0.14
+	if is_hero:
+		var center := _quad_height * 0.5
+		var lift := create_tween()
+		lift.tween_property(sprite_mesh,"position:y",center-0.042,0.06)
+		lift.tween_property(sprite_mesh,"position:y",center+0.098,0.068).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		lift.tween_property(sprite_mesh,"position:y",center,0.062).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	var dest: Vector3 = home_position + dir * step_dist
-	var tw: Tween = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tw.tween_property(self, "global_position", dest, 0.14)
+	var tw: Tween = create_tween()
+	tw.tween_property(self, "global_position", windup_pos, 0.06).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(self, "global_position", dest, 0.13).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	await tw.finished
 
 
 func return_home() -> void:
+	if is_hero and global_position.distance_squared_to(home_position) > .01:
+		var center := _quad_height*.5
+		var hop := create_tween().set_trans(Tween.TRANS_QUAD)
+		hop.tween_property(sprite_mesh,"position:y",center+.064,.079).set_ease(Tween.EASE_OUT)
+		hop.tween_property(sprite_mesh,"position:y",center-.018,.075).set_ease(Tween.EASE_IN)
+		hop.tween_property(sprite_mesh,"position:y",center,.026).set_ease(Tween.EASE_OUT)
 	var tw: Tween = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
 	tw.tween_property(self, "global_position", home_position, 0.18)
 	await tw.finished
@@ -606,10 +690,10 @@ func play_hit_flash(color: Color = Color(1.0, 0.25, 0.25, 1.0)) -> void:
 	if _shader_mat != null:
 		_shader_mat.set_shader_parameter("hit_flash_color", color)
 		_shader_mat.set_shader_parameter("hit_flash_amount", 0.88)
-	var shake_x: float = -0.18 if is_hero else 0.18
+	var shake_x: float = 0.18 if is_hero else -0.18
 	var tw: Tween = create_tween()
-	tw.tween_property(self, "global_position", home_position + Vector3(shake_x, 0.0, 0.0), 0.07)
-	tw.tween_property(self, "global_position", home_position, 0.10)
+	tw.tween_property(self, "global_position", home_position + Vector3(shake_x, 0.0, 0.0), 0.07).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(self, "global_position", home_position, 0.10).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await tw.finished
 	if _shader_mat != null:
 		_shader_mat.set_shader_parameter("hit_flash_amount", 0.0)
@@ -651,6 +735,8 @@ func mark_dead() -> void:
 	var tw: Tween = create_tween()
 	tw.tween_property(sprite_mesh, "scale", Vector3(1.0, 0.05, 1.0), 0.18)
 	await tw.finished
+	if _contact_shadow != null:
+		_contact_shadow.visible = false
 	visible = false
 
 
@@ -675,6 +761,8 @@ func play_boss_collapse() -> void:
 	tw.tween_property(sprite_mesh, "scale", Vector3(1.15, 0.04, 1.0), 0.35)
 	tw.tween_property(sprite_mesh, "position:y", 0.1, 0.35)
 	await tw.finished
+	if _contact_shadow != null:
+		_contact_shadow.visible = false
 	visible = false
 
 
@@ -714,3 +802,13 @@ func revive_with_ratio(hp_ratio: float = 0.5) -> int:
 	refresh_status_visuals()
 	play_anim("idle")
 	return current_hp
+
+func current_weaknesses() -> Array[EquipmentData.Element]:
+	if active_weaknesses.is_empty() and enemy_data != null:
+		return enemy_data.weaknesses
+	return active_weaknesses
+
+
+func set_target_light(enabled: bool) -> void:
+	if _shader_mat != null:
+		_shader_mat.set_shader_parameter("target_light", enabled)

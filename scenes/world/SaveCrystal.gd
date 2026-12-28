@@ -22,7 +22,7 @@ func _ready() -> void:
 			m.albedo_color = Color(1.0, 0.85, 0.34)
 			m.emission_enabled = true
 			m.emission = Color(1.0, 0.72, 0.20)
-			m.emission_energy_multiplier = 3.2
+			m.emission_energy_multiplier = 1.25
 			m.roughness = 0.14
 			(_crystal_core as MeshInstance3D).material_override = m
 	GameManager.register_interactable(self)

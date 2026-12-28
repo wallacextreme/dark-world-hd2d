@@ -19,6 +19,7 @@ func _ready() -> void:
 	_materials = DioramaMaterials.new()
 	if room_geo != null:
 		_materials.apply_recursive(room_geo)
+		preload("res://scripts/world/DistrictDetails.gd").new(room_geo).interior(str(name))
 	if interactables != null:
 		_materials.apply_recursive(interactables)
 
@@ -30,6 +31,7 @@ func _ready() -> void:
 	if debug_overlay != null:
 		debug_overlay.bind_world(self, player)
 
+	preload("res://scripts/world/Relief.gd").apply.call_deferred(room_geo)
 	set_quality_preset(GameManager.ultra_graphics)
 	SceneTransition.set_post_grade_preset("interior_warm")
 	AudioManager.start_ambience("rain_loop")

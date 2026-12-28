@@ -7,6 +7,7 @@ var mat_ruins_stone: StandardMaterial3D = null
 var mat_magitek_bronze: StandardMaterial3D = null
 var mat_ruins_floor: StandardMaterial3D = null
 var mat_conduit_cyan: StandardMaterial3D = null
+var mat_crystal_arcane: StandardMaterial3D = null
 var mat_obsidian: StandardMaterial3D = null
 var mat_brick_wall: StandardMaterial3D = null
 var mat_plaster_wall: StandardMaterial3D = null
@@ -53,22 +54,32 @@ var mat_banner_blue: StandardMaterial3D = null
 func _init() -> void:
 	mat_stone_wall = _make_pbr("stone_wall", Vector2(0.48, 0.48), Color(0.92, 0.92, 0.96), 0.42, true)
 	mat_colosseum_stone = _make_pbr("colosseum_stone", Vector2(0.45, 0.45), Color(0.95, 0.88, 0.78), 0.42, true)
-	mat_ruins_stone = _make_pbr("ruins_stone", Vector2(0.48, 0.48), Color(0.92, 0.94, 0.98), 0.40, true)
-	mat_magitek_bronze = _make_pbr("magitek_bronze", Vector2(0.55, 0.55), Color(0.95, 0.90, 0.85), 0.38, true)
-	mat_magitek_bronze.metallic = 0.58
-	mat_ruins_floor = _make_pbr("ruins_floor_tile", Vector2(0.55, 0.55), Color(0.92, 0.94, 0.98), 0.38, true)
+	mat_ruins_stone = _make_pbr("ruins_stone", Vector2(0.46, 0.46), Color(0.96, 0.91, 0.88), 0.44, true)
+	mat_magitek_bronze = _make_pbr("magitek_bronze", Vector2(0.55, 0.55), Color(0.96, 0.84, 0.72), 0.38, true)
+	mat_magitek_bronze.metallic = 0.66
+	mat_magitek_bronze.roughness = 0.38
+	mat_ruins_floor = _make_pbr("ruins_floor_tile", Vector2(0.48, 0.48), Color(0.76, 0.80, 0.88), 0.40, true)
+	mat_ruins_floor.metallic = 0.08
 
 	mat_conduit_cyan = StandardMaterial3D.new()
-	mat_conduit_cyan.albedo_color = Color(0.28, 0.90, 1.0)
+	mat_conduit_cyan.albedo_color = Color(0.24, 0.82, 0.96)
 	mat_conduit_cyan.emission_enabled = true
-	mat_conduit_cyan.emission = Color(0.22, 0.85, 1.0)
-	mat_conduit_cyan.emission_energy_multiplier = 1.95
+	mat_conduit_cyan.emission = Color(0.18, 0.76, 0.94)
+	mat_conduit_cyan.emission_energy_multiplier = 1.15
 	mat_conduit_cyan.roughness = 0.24
 
+	mat_crystal_arcane = StandardMaterial3D.new()
+	mat_crystal_arcane.albedo_color = Color(0.22, 0.68, 0.90)
+	mat_crystal_arcane.metallic = 0.16
+	mat_crystal_arcane.roughness = 0.18
+	mat_crystal_arcane.emission_enabled = true
+	mat_crystal_arcane.emission = Color(0.16, 0.62, 0.88)
+	mat_crystal_arcane.emission_energy_multiplier = 1.10
+
 	mat_obsidian = StandardMaterial3D.new()
-	mat_obsidian.albedo_color = Color(0.10, 0.11, 0.16)
-	mat_obsidian.metallic = 0.45
-	mat_obsidian.roughness = 0.32
+	mat_obsidian.albedo_color = Color(0.06, 0.065, 0.095)
+	mat_obsidian.metallic = 0.18
+	mat_obsidian.roughness = 0.68
 
 	mat_brick_wall = _make_pbr("brick_wall", Vector2(0.58, 0.58), Color(0.92, 0.85, 0.82), 0.45, true)
 	mat_plaster_wall = _make_pbr("plaster_wall", Vector2(0.45, 0.45), Color(0.94, 0.90, 0.86), 0.32, true)
@@ -116,11 +127,11 @@ func _init() -> void:
 	mat_door_light.roughness = 0.24
 
 	mat_flame = StandardMaterial3D.new()
-	mat_flame.albedo_color = Color(1.0, 0.80, 0.38)
+	mat_flame.albedo_color = Color(1.0, 0.66, 0.24)
 	mat_flame.emission_enabled = true
-	mat_flame.emission = Color(1.0, 0.64, 0.20)
-	mat_flame.emission_energy_multiplier = 1.6
-	mat_flame.roughness = 0.24
+	mat_flame.emission = Color(1.0, 0.54, 0.14)
+	mat_flame.emission_energy_multiplier = 1.15
+	mat_flame.roughness = 0.32
 
 	mat_iron = StandardMaterial3D.new()
 	mat_iron.albedo_color = Color(0.11, 0.12, 0.15)
@@ -254,103 +265,114 @@ func _make_pbr(tex_name: String, uv_scale: Vector2, tint: Color, n_scale: float,
 	return m
 
 
+func _resolve_material_for_name(nlow: String) -> Material:
+	# The two plaza slabs already have a wet paving shader assigned in MainWorld.
+	if nlow in ["cobblestonewestplazamesh", "cobblestoneeastcanalmesh"]:
+		return null
+	if "levercrystal" in nlow or "sealgem" in nlow or "conduit_glow" in nlow or "crystalcore" in nlow or "godray" in nlow:
+		return null
+	elif "overhang" in nlow or "dioramaframe" in nlow:
+		return mat_cutaway_frame
+	elif "cutaway" in nlow:
+		return mat_cutaway_cap
+	elif "colosseumexit_tunnel" in nlow:
+		return mat_colosseum_exit_arch
+	elif "lightslit" in nlow:
+		return mat_door_light
+	elif "doormat" in nlow or "rug" in nlow:
+		return mat_rug
+	elif "board_parchment" in nlow or "board_posters" in nlow:
+		return mat_parchment_board
+	elif "windows" in nlow:
+		return mat_window_glow
+	elif "lamp_glass" in nlow:
+		return mat_lamp_glass
+	elif "flameglow" in nlow or "candleglow" in nlow or "brazierflame" in nlow:
+		return mat_flame
+	elif "coalember" in nlow or "ember" in nlow:
+		return mat_ember
+	elif "watertrough" in nlow or "fountain_water" in nlow:
+		return mat_fountain_water
+	elif "potionemerald" in nlow:
+		return mat_potion_emerald
+	elif "potioncobalt" in nlow:
+		return mat_potion_cobalt
+	elif "potionruby" in nlow:
+		return mat_potion_ruby
+	elif "bookred" in nlow or "ribbonred" in nlow or "shieldred" in nlow:
+		return mat_book_red
+	elif "bookblue" in nlow:
+		return mat_book_blue
+	elif "bookbrown" in nlow or "bookshelf_books" in nlow:
+		return mat_book_brown
+	elif "parchment" in nlow:
+		return mat_parchment
+	elif "quill" in nlow:
+		return mat_quill
+	elif "wax" in nlow:
+		return mat_wax
+	elif "ceramic" in nlow:
+		return mat_ceramic
+	elif "fern" in nlow:
+		return mat_foliage_wind
+	elif "brass" in nlow or "counter_props" in nlow:
+		return mat_brass
+	elif "steel" in nlow:
+		return mat_steel
+	elif "ruinsfloor" in nlow:
+		return mat_ruins_floor
+	elif "ruinsstone" in nlow:
+		return mat_ruins_stone
+	elif "obsidian" in nlow:
+		return mat_obsidian
+	elif "crystalshard" in nlow:
+		return mat_crystal_arcane
+	elif "conduitcyan" in nlow or "runecyan" in nlow:
+		return mat_conduit_cyan
+	elif "bronze" in nlow:
+		return mat_magitek_bronze
+	elif "iron" in nlow or "lamp_post" in nlow or "shopsign_post" in nlow or "props_props" in nlow:
+		return mat_iron
+	elif "brick" in nlow:
+		return mat_brick_wall
+	elif "plaster" in nlow:
+		return mat_plaster_wall
+	elif "arenasand" in nlow:
+		return mat_arena_sand
+	elif "colosseumwall" in nlow or "colosseumbleachers" in nlow or "colosseumgate_stone" in nlow or "colosseumstatue_stone" in nlow or "colosseumexit_stone" in nlow:
+		return mat_colosseum_stone
+	elif "bannercloth_red" in nlow:
+		return mat_banner_red
+	elif "bannercloth_blue" in nlow:
+		return mat_banner_blue
+	elif "stone" in nlow or "body" in nlow:
+		return mat_stone_wall
+	elif "fabric" in nlow:
+		return mat_fabric
+	elif "roof" in nlow:
+		return mat_roof_slate
+	elif "floorflagstone" in nlow:
+		return mat_interior_flagstone
+	elif "floor" in nlow:
+		return mat_interior_wood
+	elif "door" in nlow:
+		return mat_door_wood
+	elif "timber" in nlow or "barrel" in nlow or "board" in nlow or "wood" in nlow or "chest_" in nlow or "ladder" in nlow or "basket" in nlow:
+		return mat_wood_planks
+	elif "bridge" in nlow:
+		return mat_bridge_stone
+	elif "trunk" in nlow:
+		return mat_bark
+	elif "canopy" in nlow:
+		return mat_foliage_wind
+	return null
+
+
 func apply_recursive(node: Node) -> void:
-	if node is MeshInstance3D:
-		var mi: MeshInstance3D = node as MeshInstance3D
-		var nlow: String = mi.name.to_lower()
-		if "levercrystal" in nlow or "sealgem" in nlow or "conduit_glow" in nlow or "crystalcore" in nlow or "godray" in nlow:
-			pass
-		elif "overhang" in nlow or "dioramaframe" in nlow:
-			mi.material_override = mat_cutaway_frame
-		elif "cutaway" in nlow:
-			mi.material_override = mat_cutaway_cap
-		elif "colosseumexit_tunnel" in nlow:
-			mi.material_override = mat_colosseum_exit_arch
-		elif "lightslit" in nlow:
-			mi.material_override = mat_door_light
-		elif "doormat" in nlow or "rug" in nlow:
-			mi.material_override = mat_rug
-		elif "board_parchment" in nlow or "board_posters" in nlow:
-			mi.material_override = mat_parchment_board
-		elif "windows" in nlow:
-			mi.material_override = mat_window_glow
-		elif "lamp_glass" in nlow:
-			mi.material_override = mat_lamp_glass
-		elif "flameglow" in nlow or "candleglow" in nlow or "brazierflame" in nlow:
-			mi.material_override = mat_flame
-		elif "coalember" in nlow or "ember" in nlow:
-			mi.material_override = mat_ember
-		elif "watertrough" in nlow or "fountain_water" in nlow:
-			mi.material_override = mat_fountain_water
-		elif "potionemerald" in nlow:
-			mi.material_override = mat_potion_emerald
-		elif "potioncobalt" in nlow:
-			mi.material_override = mat_potion_cobalt
-		elif "potionruby" in nlow:
-			mi.material_override = mat_potion_ruby
-		elif "bookred" in nlow or "ribbonred" in nlow or "shieldred" in nlow:
-			mi.material_override = mat_book_red
-		elif "bookblue" in nlow:
-			mi.material_override = mat_book_blue
-		elif "bookbrown" in nlow or "bookshelf_books" in nlow:
-			mi.material_override = mat_book_brown
-		elif "parchment" in nlow:
-			mi.material_override = mat_parchment
-		elif "quill" in nlow:
-			mi.material_override = mat_quill
-		elif "wax" in nlow:
-			mi.material_override = mat_wax
-		elif "ceramic" in nlow:
-			mi.material_override = mat_ceramic
-		elif "fern" in nlow:
-			mi.material_override = mat_foliage_wind
-		elif "brass" in nlow or "counter_props" in nlow:
-			mi.material_override = mat_brass
-		elif "steel" in nlow:
-			mi.material_override = mat_steel
-		elif "ruinsfloor" in nlow:
-			mi.material_override = mat_ruins_floor
-		elif "ruinsstone" in nlow:
-			mi.material_override = mat_ruins_stone
-		elif "obsidian" in nlow:
-			mi.material_override = mat_obsidian
-		elif "conduitcyan" in nlow or "runecyan" in nlow:
-			mi.material_override = mat_conduit_cyan
-		elif "bronze" in nlow:
-			mi.material_override = mat_magitek_bronze
-		elif "iron" in nlow or "lamp_post" in nlow or "shopsign_post" in nlow or "props_props" in nlow:
-			mi.material_override = mat_iron
-		elif "brick" in nlow:
-			mi.material_override = mat_brick_wall
-		elif "plaster" in nlow:
-			mi.material_override = mat_plaster_wall
-		elif "arenasand" in nlow:
-			mi.material_override = mat_arena_sand
-		elif "colosseumwall" in nlow or "colosseumbleachers" in nlow or "colosseumgate_stone" in nlow or "colosseumstatue_stone" in nlow or "colosseumexit_stone" in nlow:
-			mi.material_override = mat_colosseum_stone
-		elif "bannercloth_red" in nlow:
-			mi.material_override = mat_banner_red
-		elif "bannercloth_blue" in nlow:
-			mi.material_override = mat_banner_blue
-		elif "stone" in nlow or "body" in nlow:
-			mi.material_override = mat_stone_wall
-		elif "fabric" in nlow:
-			mi.material_override = mat_fabric
-		elif "roof" in nlow:
-			mi.material_override = mat_roof_slate
-		elif "floorflagstone" in nlow:
-			mi.material_override = mat_interior_flagstone
-		elif "floor" in nlow:
-			mi.material_override = mat_interior_wood
-		elif "door" in nlow:
-			mi.material_override = mat_door_wood
-		elif "timber" in nlow or "barrel" in nlow or "board" in nlow or "wood" in nlow or "chest_" in nlow or "ladder" in nlow or "basket" in nlow:
-			mi.material_override = mat_wood_planks
-		elif "bridge" in nlow:
-			mi.material_override = mat_bridge_stone
-		elif "trunk" in nlow:
-			mi.material_override = mat_bark
-		elif "canopy" in nlow:
-			mi.material_override = mat_foliage_wind
+	if node is MeshInstance3D or node is MultiMeshInstance3D:
+		var gi: GeometryInstance3D = node as GeometryInstance3D
+		var resolved: Material = _resolve_material_for_name(gi.name.to_lower())
+		if resolved != null:
+			gi.material_override = resolved
 	for child: Node in node.get_children():
 		apply_recursive(child)

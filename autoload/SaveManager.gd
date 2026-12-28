@@ -250,6 +250,8 @@ func load_game(slot: int) -> bool:
 		"colosseum_arena": true,
 		"terro_sanctuary": true,
 	}) as Dictionary).duplicate(true)
+	GameManager.unlocked_regions["ash_port"] = true
+	GameManager.unlocked_regions["glacial_peak"] = true
 	GameManager.unlocked_regions["colosseum_arena"] = true
 	GameManager.unlocked_regions["terro_sanctuary"] = true
 	GameManager.arena_cleared_tiers = (world.get("arena_cleared_tiers", {}) as Dictionary).duplicate(true)

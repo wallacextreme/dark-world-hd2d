@@ -24,7 +24,11 @@ func _ready() -> void:
 	_materials = DioramaMaterials.new()
 	if sanctuary_geo != null:
 		_materials.apply_recursive(sanctuary_geo)
+		preload("res://scripts/world/DistrictDetails.gd").new(sanctuary_geo).sanctuary()
 	if interactables != null:
+		var guides := preload("res://scripts/world/HarborRoutes.gd").new(sanctuary_geo)
+		guides.citizen(interactables,4.25,1.27,"Nilo","A Torre parece menor quando a gente sobe em companhia.","dialogue",true)
+		guides.citizen(interactables,-4.25,1.27,"Lume","No fundo do Fosso, cada centelha marca o caminho de volta.")
 		_materials.apply_recursive(interactables)
 
 	_build_sanctuary_particles()
@@ -44,6 +48,7 @@ func _ready() -> void:
 		if not sanctuary_menu.equipment_requested.is_connected(_on_equipment_requested):
 			sanctuary_menu.equipment_requested.connect(_on_equipment_requested)
 
+	preload("res://scripts/world/Relief.gd").apply(sanctuary_geo)
 	set_quality_preset(GameManager.ultra_graphics)
 	SceneTransition.set_post_grade_preset("terro_sanctuary")
 	AudioManager.stop_ambience()

@@ -1,5 +1,20 @@
 # Dark World HD-2D
 
+## Retomar o desenvolvimento
+
+Este ponto de continuação fica na branch `feature/enemy-art-remaster-v3`. Use Git, Godot 4.4.1 e o renderizador Forward+. Para editar os modelos originais, use o Blender. As cenas do jogo já incluem os recursos preparados.
+
+```sh
+git clone --branch feature/enemy-art-remaster-v3 https://github.com/wallacextreme/dark-world-hd2d.git
+cd dark-world-hd2d
+```
+
+Importe o arquivo `project.godot` da raiz pelo gerenciador de projetos do Godot. Aguarde o fim da importação e pressione F5. O editor recria o cache local. Os saves pessoais e os executáveis ficam fora do repositório. Antes de trocar de computador, envie seus próximos commits para essa mesma branch. No outro computador, rode `git pull --ff-only` com a branch aberta.
+
+[Guia das caçadas](docs/Guilda_de_Caca.md) · [Testes de estratégias](docs/Estrategias_Guilda.md) · [Missões dos moradores](docs/Missoes_dos_moradores.md)
+
+## Histórico da demonstração
+
 [![Godot Engine](https://img.shields.io/badge/Godot-4.4.1%20Forward%2B-478CBF?logo=godotengine&logoColor=white)](https://godotengine.org/)
 [![Blender](https://img.shields.io/badge/Blender-5.3%20Diorama%203D-E87D0D?logo=blender&logoColor=white)](https://www.blender.org/)
 [![License: Open Assets](https://img.shields.io/badge/Assets-CC0%20%2F%20CC--BY--SA%20%2F%20OGA--BY-2EA44F)](#cr%C3%A9ditos--licen%C3%A7as-de-assets)

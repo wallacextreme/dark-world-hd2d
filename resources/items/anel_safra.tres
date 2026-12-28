@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EquipmentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EquipmentData.gd" id="1_3bu6d"]
+
+[resource]
+script = ExtResource("1_3bu6d")
+id = "anel_safra"
+nome = "Anel da Safra"
+descricao = "Um aro de bronze gravado com espigas."
+slot = 2
+bonus_ataque = 6
+bonus_magia = 0
+bonus_defesa = 8
+bonus_velocidade = 2
+elemento_ataque = 0
+price = 430

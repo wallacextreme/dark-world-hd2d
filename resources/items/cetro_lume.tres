@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EquipmentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EquipmentData.gd" id="1_3bu6d"]
+
+[resource]
+script = ExtResource("1_3bu6d")
+id = "cetro_lume"
+nome = "Cetro de Lume"
+descricao = "Um pavio de cristal arde dentro da madeira."
+slot = 0
+bonus_ataque = 4
+bonus_magia = 21
+bonus_defesa = 2
+bonus_velocidade = 3
+elemento_ataque = 1
+price = 517

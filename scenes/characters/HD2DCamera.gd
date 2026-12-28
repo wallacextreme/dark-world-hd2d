@@ -33,6 +33,9 @@ var _battle_center: Vector3 = Vector3.ZERO
 var _battle_classic_fov: float = 34.0
 var _mode_tween: Tween = null
 var _action_focus_tween: Tween = null
+var _target_bias_tween: Tween = null
+var _last_bias_pos: Vector3 = Vector3.ZERO
+var _bias_active: bool = false
 
 
 func _ready() -> void:
@@ -48,6 +51,7 @@ func _ready() -> void:
 	_shake_noise.seed = 42
 	_shake_noise.frequency = 18.0
 	_setup_dof_attributes()
+	preload("res://scripts/world/SpriteLighting.gd").add_fill(self)
 
 	if not target_path.is_empty():
 		_target = get_node_or_null(target_path) as Node3D
@@ -132,6 +136,7 @@ func _on_camera_mode_changed(mode_int: int, _yaw_deg: float) -> void:
 		_mode_tween.kill()
 
 	if _in_battle:
+		_focus_battle(mode)
 		var bp: Dictionary = _get_battle_mode_params(mode)
 		_anchor_pos = bp["pos"] as Vector3
 		_mode_tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
@@ -180,14 +185,22 @@ func _clamp_pos(p: Vector3) -> Vector3:
 
 func _setup_dof_attributes() -> void:
 	var attr: CameraAttributesPractical = CameraAttributesPractical.new()
-	attr.dof_blur_far_enabled = true
+	var ultra: bool = GameManager.ultra_graphics if GameManager != null else true
+	attr.dof_blur_far_enabled = ultra
 	attr.dof_blur_far_distance = dof_far_dist
 	attr.dof_blur_far_transition = 6.5
-	attr.dof_blur_near_enabled = true
+	attr.dof_blur_near_enabled = ultra
 	attr.dof_blur_near_distance = dof_near_dist
 	attr.dof_blur_near_transition = 2.6
 	attr.dof_blur_amount = dof_amount
 	attributes = attr
+
+
+func set_quality_preset(ultra: bool) -> void:
+	if attributes is CameraAttributesPractical:
+		var attr: CameraAttributesPractical = attributes as CameraAttributesPractical
+		attr.dof_blur_far_enabled = ultra
+		attr.dof_blur_near_enabled = ultra
 
 
 func _apply_dof_values(near_d: float, far_d: float, amt: float) -> void:
@@ -198,6 +211,7 @@ func _apply_dof_values(near_d: float, far_d: float, amt: float) -> void:
 		var attr: CameraAttributesPractical = attributes as CameraAttributesPractical
 		attr.dof_blur_near_distance = near_d
 		attr.dof_blur_far_distance = far_d
+		attr.dof_blur_far_transition = 6.5
 		attr.dof_blur_amount = amt
 
 
@@ -231,6 +245,13 @@ func set_follow_target(node: Node3D) -> void:
 		global_position = _anchor_pos
 
 
+func _focus_battle(mode: GameManager.CameraMode) -> void:
+	var attr := attributes as CameraAttributesPractical
+	if attr != null:
+		var distance := _battle_classic_pos.distance_to(_battle_center)
+		attr.dof_blur_far_distance = distance + 1.8 if mode == GameManager.CameraMode.HD2D_CLASSIC else 19.5
+
+
 func transition_to_battle(cam_pos: Vector3, look_target: Vector3, target_fov: float = 34.0, duration: float = 0.65) -> void:
 	_follow_enabled = false
 	_in_battle = true
@@ -239,8 +260,11 @@ func transition_to_battle(cam_pos: Vector3, look_target: Vector3, target_fov: fl
 	_battle_classic_fov = target_fov
 	if attributes is CameraAttributesPractical:
 		var attr: CameraAttributesPractical = attributes as CameraAttributesPractical
-		attr.dof_blur_near_distance = 5.8
-		attr.dof_blur_far_distance = 22.0
+		attr.dof_blur_near_distance = 5.2
+		_focus_battle(GameManager.camera_mode)
+		attr.dof_blur_far_transition = 4.0
+		attr.dof_blur_amount = 0.095
+	_bias_active = false
 	var bp: Dictionary = _get_battle_mode_params(GameManager.camera_mode)
 	_anchor_pos = bp["pos"] as Vector3
 
@@ -253,6 +277,10 @@ func transition_to_battle(cam_pos: Vector3, look_target: Vector3, target_fov: fl
 
 func return_to_exploration(duration: float = 0.60) -> void:
 	_in_battle = false
+	_bias_active = false
+	if _target_bias_tween != null and _target_bias_tween.is_valid():
+		_target_bias_tween.kill()
+		_target_bias_tween = null
 	if _action_focus_tween != null and _action_focus_tween.is_valid():
 		_action_focus_tween.kill()
 		_action_focus_tween = null
@@ -287,9 +315,50 @@ func trigger_screen_shake(strength: float, duration: float = 0.25) -> void:
 	add_trauma(clampf(strength * (0.25 / maxf(duration, 0.12)), 0.1, 0.95))
 
 
+func set_battle_target_bias(target_pos: Vector3, active: bool) -> void:
+	if not _in_battle:
+		return
+	if _action_focus_tween != null and _action_focus_tween.is_running():
+		return
+	if active and _bias_active and target_pos.distance_squared_to(_last_bias_pos) < 0.04:
+		return
+	if not active and not _bias_active:
+		return
+	_bias_active = active
+	_last_bias_pos = target_pos
+	if _target_bias_tween != null and _target_bias_tween.is_valid():
+		_target_bias_tween.kill()
+
+	var bp: Dictionary = _get_battle_mode_params(GameManager.camera_mode)
+	var rest_pos: Vector3 = bp["pos"] as Vector3
+	var rest_rot: Vector3 = bp["rot"] as Vector3
+	var rest_fov: float = float(bp["fov"])
+
+	var dest_pos: Vector3 = rest_pos
+	var dest_rot: Vector3 = rest_rot
+	var dest_fov: float = rest_fov
+	if active:
+		var side: float = clampf((target_pos.x - _battle_center.x) * 0.12, -0.42, 0.42)
+		dest_pos = rest_pos + Vector3(side, -0.10, -0.35)
+		var look_pt: Vector3 = _battle_center.lerp(target_pos + Vector3(0.0, 0.72, 0.0), 0.18)
+		var xf: Transform3D = Transform3D(Basis.IDENTITY, dest_pos).looking_at(look_pt, Vector3.UP)
+		dest_rot = xf.basis.get_euler() * (180.0 / PI)
+		dest_fov = rest_fov - 1.1
+
+	_anchor_pos = dest_pos
+	_target_bias_tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_target_bias_tween.tween_property(self, "global_position", dest_pos, 0.24)
+	_target_bias_tween.tween_property(self, "rotation_degrees", dest_rot, 0.24)
+	_target_bias_tween.tween_property(self, "fov", dest_fov, 0.24)
+
+
 func trigger_action_focus(target_pos: Vector3, intensity: float = 1.0, duration: float = 0.55) -> void:
 	if not _in_battle:
 		return
+	if _target_bias_tween != null and _target_bias_tween.is_valid():
+		_target_bias_tween.kill()
+		_target_bias_tween = null
+	_bias_active = false
 	if _action_focus_tween != null and _action_focus_tween.is_valid():
 		_action_focus_tween.kill()
 	var bp: Dictionary = _get_battle_mode_params(GameManager.camera_mode)

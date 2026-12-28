@@ -16,6 +16,8 @@ var _quest_toast_tween: Tween = null
 var _post_grade_layer: CanvasLayer = null
 var _post_grade_rect: ColorRect = null
 var _post_grade_mat: ShaderMaterial = null
+var _active_post_grade_biome: String = "village_night"
+var _custom_post_grade_active: bool = false
 
 
 func _ready() -> void:
@@ -354,7 +356,31 @@ func _on_game_state_changed(new_state: int) -> void:
 	_post_grade_layer.visible = not hide_for_menu
 
 
+func apply_custom_post_grade(params: Dictionary) -> void:
+	if _post_grade_mat == null:
+		_build_post_grade_layer()
+	if _post_grade_mat == null or params.is_empty():
+		return
+	_custom_post_grade_active = true
+	for k: String in params.keys():
+		_post_grade_mat.set_shader_parameter(k, params[k])
+
+
+func restore_post_grade() -> void:
+	if not _custom_post_grade_active:
+		return
+	_custom_post_grade_active = false
+	set_post_grade_preset(_active_post_grade_biome)
+
+
+func set_post_grade_quality(ultra: bool) -> void:
+	if _post_grade_mat != null:
+		_post_grade_mat.set_shader_parameter("enable_grain", ultra)
+
+
 func set_post_grade_preset(biome: String) -> void:
+	_active_post_grade_biome = biome
+	_custom_post_grade_active = false
 	if _post_grade_mat == null:
 		_build_post_grade_layer()
 	if _post_grade_mat == null:
